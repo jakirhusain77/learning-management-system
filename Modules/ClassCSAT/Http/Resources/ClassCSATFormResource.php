@@ -21,6 +21,7 @@ class ClassCSATFormResource extends JsonResource
      */
     public function toArray($request)
     {
+
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
@@ -44,7 +45,13 @@ class ClassCSATFormResource extends JsonResource
                 return $cp->package->only('id', 'name');
             }),
             'class'         => $this->class_occurance_date->classes->only('class_name'),
-            'student'       => $this->student->only('full_name'),
+            // 'student'       => $this->student->only('full_name'),
+            'student' => [
+                'full_name' => $this->student->full_name,
+                'email' => $this->student->email,
+                'country_code' => $this->student?->countryRelation?->phone_code,
+                'phone' => $this->student->phone,
+            ],
             'question'      => app(ClassCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
             // 'reasons'       => ClassCSATFormReasonMapingReasource::collection($this->classCSATFormReasonMaping),
             'reasons'       => $this->getReason($this->classCSATFormReasonMaping),

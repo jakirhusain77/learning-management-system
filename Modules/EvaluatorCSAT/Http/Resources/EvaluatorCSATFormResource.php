@@ -21,6 +21,7 @@ class EvaluatorCSATFormResource extends JsonResource
      */
     public function toArray($request)
     {
+
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), ['rating', 'other_option', 'comment', 'status'])
@@ -33,7 +34,13 @@ class EvaluatorCSATFormResource extends JsonResource
                 ?->only('id', 'name'),
             // 'assignment' => $this->result->student_assignment->assignment
             //     ?->only('id', 'assignment_code'),
-            'student' => $this->student?->only('full_name', 'email'),
+            // 'student' => $this->student?->only('full_name', 'email'),
+            'student' => [
+                'full_name' => $this->student->full_name,
+                'email' => $this->student->email,
+                'country_code' => $this->student?->countryRelation?->phone_code,
+                'phone' => $this->student->phone,
+            ],
             'evaluator' => $this->evaluator?->only('id', 'full_name'),
             'question' => app(
                 EvaluatorCSATController::class

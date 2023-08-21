@@ -34,6 +34,8 @@ class PerformanceCoachCSATFormResource extends JsonResource
             'email' => $this->student?->email,
             'stuReg' => $this->student?->reg_code,
             'student' => $this->student?->full_name,
+            'phone' => $this->student?->phone,
+            'country_code' => $this->student?->countryRelation?->phone_code,
             'allocatedPc' => $this->performanceCoach?->full_name,
             'submitted_date' => $this->created_at,
             'question' => app(

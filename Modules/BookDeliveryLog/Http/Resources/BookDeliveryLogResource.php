@@ -25,7 +25,8 @@ class BookDeliveryLogResource extends JsonResource
                     'updated_at'
                 ])
             ),
-            'status' => $this->getStatus($this)
+            'status' => $this->getStatus($this),
+            'country_code' => $this->student?->countryRelation?->phone_code,
         ];
     }
 

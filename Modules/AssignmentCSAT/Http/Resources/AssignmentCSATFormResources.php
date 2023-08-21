@@ -23,6 +23,7 @@ class AssignmentCSATFormResources extends JsonResource
      */
     public function toArray($request)
     {
+
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
@@ -31,7 +32,13 @@ class AssignmentCSATFormResources extends JsonResource
                     'comment'
                 ])
             ),
-            'student'       => $this->student?->only('full_name'),
+            'student'=> [
+                'full_name' => $this->student->full_name,
+                'country_code' => $this->student?->countryRelation?->phone_code,
+                'phone' => $this->student->phone,
+                'email' => $this->student->email
+            ],
+            // 'student'       => $this->student?->only('full_name'),
             // 'enrollment'    => $this->enrollment ? $this->enrollment->only('id', 'enrollment_code') : null,
             'course'        => $this->course->only('course_name'),
             'batch'         => $this->batch?->only('batch_date'),

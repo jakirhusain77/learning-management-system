@@ -1047,4 +1047,5 @@ class PerformanceCoachCallScheduleController extends Controller
 
         return false;
     }
+    
 }

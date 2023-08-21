@@ -22,6 +22,7 @@ class AllocationResource extends JsonResource
             'id' => $this->student->id,
             'name' => $this->student->full_name,
             'email' => $this->student->email,
+            'country_code'=>$this->student->countryRelation?->phone_code,
             'phone' => $this->student->phone,
             'performance_coaching_status' => $this->getPauseResult(
                 $this->student->performanceCoachStartAndPause

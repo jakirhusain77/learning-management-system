@@ -26,6 +26,7 @@ class StudentCallHistoryResource extends JsonResource
             'name' => $this->student->full_name,
             'email' => $this->student->email,
             'phone' => $this->student->phone,
+            'country_code' => $this->student->countryRelation?->phone_code,
             'scheduleStartDate' => $this->due_on,
             'scheduleEndDate' => $this->booked_call ?? $this->overdue_on,
             'callInitAt' => $this->call_initiated_on,

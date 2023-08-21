@@ -26,6 +26,7 @@ class CallScheduleAllocationResource extends JsonResource
             'name' => $this->student->full_name,
             'email' => $this->student->email,
             'phone' => $this->student->phone,
+            'country_code' => $this->student->countryRelation?->phone_code,
             'performance_coaching_status' => $this->getPauseResult(
                 $this->student->performanceCoachStartAndPause
             ),
