@@ -43,7 +43,18 @@ class StudentExport implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query->Where('id', request('student_id'));
                 })
-            )->when(
+            )
+            ->when(
+                !is_null(request('course_id')) &&
+                $this->checkCourseIds(request('course_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereIn('course_id', request('course_id'));
+                    }
+                )
+            )
+             ->when(
                 !is_null(request('course_id') ?? null) &&
                     !is_null(request('batch_id') ?? null) &&
                     !is_null(request('enrollment_status') ?? null) &&
