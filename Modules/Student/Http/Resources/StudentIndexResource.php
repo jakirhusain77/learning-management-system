@@ -20,12 +20,13 @@ class StudentIndexResource extends JsonResource
                 Arr::only(parent::toArray($request), [
                     'full_name',
                     'status',
-                    'email',
                     'phone',
+                    'email',
                     'id',
                     'reg_code'
-                ])
+                ],)
             ),
+            'country_code' => $this->countryRelation?->phone_code,
             'last_login' => $this->getLastLogin($this->last_login),
             'enrollment_form_filled' => $this->enrollment_form_filled(
                 $this->enrollment_form_filled_at
@@ -41,7 +42,7 @@ class StudentIndexResource extends JsonResource
             'lms_id' => $this->lms_id,
             'date_of_birth' => $this->date_of_birth,
             'linked_in_link' => $this->linked_in_link,
-            'country_code' => $this->countryRelation?->phone_code
+
         ];
     }
 

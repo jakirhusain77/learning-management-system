@@ -26,6 +26,7 @@ class PerformanceCoachAllocationResource extends JsonResource
             'email' => $this->email,
             'stuReg' => $this->reg_code,
             'phone' => $this->phone,
+            'country_code'=>$this->countryRelation?->phone_code,
             'performance_coaching_status' => $this->getPauseResult(
                 $this->performanceCoachStartAndPause
             ),

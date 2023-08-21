@@ -123,6 +123,7 @@ class AssignmentCSATExport implements
         return [
             'Student Name',
             'Student Email',
+            'Country Code',
             'Phone Number',
             'Rating',
             'Course',
@@ -148,6 +149,7 @@ class AssignmentCSATExport implements
         return [
             $csat->student->full_name,
             $csat->student->email,
+            $csat->student?->countryRelation?->phone_code,
             $csat->student->phone,
             $csat->rating,
             $csat->course->course_name,

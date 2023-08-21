@@ -69,6 +69,7 @@ class EnrollmentCsvDownload implements ShouldQueue
             'Enrollment Code',
             'Student Name',
             'Student Email',
+            'Country Code',
             'Student Phone',
             'Course Name',
             'Batch',
@@ -77,19 +78,20 @@ class EnrollmentCsvDownload implements ShouldQueue
             'Bootcamp Name'
         ]);
 
-        
+
         $this->getEnrollments()->each(function ($enrollment) use ($handle) {
             fputcsv($handle, [
                 $enrollment->enrollment_code,
                 $enrollment->student->full_name,
                 $enrollment->student->email,
+                $enrollment->student?->countryRelation?->phone_code,
                 $enrollment->student->phone,
                 $enrollment->course->course_name,
                 $enrollment->batch->batch_date ?? null,
                 $enrollment->status === Enrollment::ACTIVE
                     ? 'ACTIVE'
                     : 'DEACTIVE',
-                getStudentWeeklyAvailability($enrollment->student->weekdayAvailability), 
+                getStudentWeeklyAvailability($enrollment->student->weekdayAvailability),
                 $this->getBootcampName($enrollment)
             ]);
         });
@@ -187,7 +189,7 @@ class EnrollmentCsvDownload implements ShouldQueue
             ->when(
                 Arr::has($this->request, 'enrollment_type') &&
                     $this->request['enrollment_type'] ==
-                        Enrollment::NORMAL_ENROLLMENT,
+                    Enrollment::NORMAL_ENROLLMENT,
                 fn (Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNull('bootcamp_id')
@@ -196,7 +198,7 @@ class EnrollmentCsvDownload implements ShouldQueue
             ->when(
                 Arr::has($this->request, 'enrollment_type') &&
                     $this->request['enrollment_type'] ==
-                        Enrollment::PACKAGE_ENROLLMENT,
+                    Enrollment::PACKAGE_ENROLLMENT,
                 fn (Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNull('batch_id')
@@ -206,7 +208,7 @@ class EnrollmentCsvDownload implements ShouldQueue
             ->when(
                 Arr::has($this->request, 'enrollment_type') &&
                     $this->request['enrollment_type'] ==
-                        Enrollment::PACKAGE_BATCH_ENROLLMENT,
+                    Enrollment::PACKAGE_BATCH_ENROLLMENT,
                 fn (Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNotNull('batch_id')
@@ -216,7 +218,7 @@ class EnrollmentCsvDownload implements ShouldQueue
             ->when(
                 Arr::has($this->request, 'enrollment_type') &&
                     $this->request['enrollment_type'] ==
-                        Enrollment::BOOTCAMP_ENROLLMENT,
+                    Enrollment::BOOTCAMP_ENROLLMENT,
                 fn (Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNotNull('bootcamp_id')
@@ -257,7 +259,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                         );
                 })
             )
-            ->with(['student', 'course', 'batch','student.weekdayAvailability.range','student.weekdayAvailability.weekDay'])
+            ->with(['student', 'course', 'batch', 'student.weekdayAvailability.range', 'student.weekdayAvailability.weekDay'])
             ->withSum(
                 'studentAssignments as total_exercises',
                 'number_of_exercises'
@@ -268,10 +270,9 @@ class EnrollmentCsvDownload implements ShouldQueue
 
     private function getBootcampName($enrollment)
     {
-      if(is_null($enrollment->bootcamp_id) && is_null($enrollment->bootcamp_name))
-      {
-        return ""; 
-      }
-      return $enrollment->bootcamp_name;
+        if (is_null($enrollment->bootcamp_id) && is_null($enrollment->bootcamp_name)) {
+            return "";
+        }
+        return $enrollment->bootcamp_name;
     }
 }

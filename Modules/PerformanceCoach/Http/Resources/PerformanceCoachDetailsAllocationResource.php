@@ -26,6 +26,7 @@ class PerformanceCoachDetailsAllocationResource extends JsonResource
             'email' => $this->email,
             'stuReg' => $this->reg_code,
             'phone' => $this->phone,
+            'country_code' => $this->countryRelation?->phone_code,
             'status' =>
                 $this?->performanceCoaches
                     ->where('performance_coach_id', self::$pc_id)
