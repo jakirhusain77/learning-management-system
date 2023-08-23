@@ -54,6 +54,20 @@ class StudentExport implements
                     }
                 )
             )
+             ->when(
+                !is_null(request('course_id') ?? null) &&
+                    !is_null(request('batch_id') ?? null) &&
+                    !is_null(request('enrollment_status') ?? null) &&
+                    $this->checkCourseIds(request('course_id')),
+                fn (Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                     function (Builder $builder) {
+                        $builder->whereIn('course_id', request('course_id'))
+                        ->whereIn('batch_id', request('batch_id'))
+                        ->whereIn('status', request('enrollment_status'));
+                    }
+                )
+            )
             ->when(
                 !is_null(request('package_id')),
                 fn(Builder $builder) => $builder->whereHas(
