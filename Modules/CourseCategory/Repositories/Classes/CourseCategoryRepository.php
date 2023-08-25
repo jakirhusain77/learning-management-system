@@ -33,8 +33,7 @@ class CourseCategoryRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int   $count = 15
-    ): CursorPaginator
-    {
+    ): CursorPaginator {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -44,14 +43,14 @@ class CourseCategoryRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('status')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'status',
                     request('status')
                 )
             )
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query->where(
                         'category_name',
                         'like',
@@ -71,8 +70,7 @@ class CourseCategoryRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -86,8 +84,7 @@ class CourseCategoryRepository extends BaseRepository implements
         int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -103,8 +100,7 @@ class CourseCategoryRepository extends BaseRepository implements
         int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -116,15 +112,14 @@ class CourseCategoryRepository extends BaseRepository implements
      */
     public function searchCourseCategories(
         array $columns = ['id', 'category_name']
-    ): Collection
-    {
+    ): Collection {
         $offset = request('offset') ?? 0;
         $limit = request('limit') ?? 10;
         return $this->model
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
@@ -149,7 +144,7 @@ class CourseCategoryRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
@@ -168,13 +163,12 @@ class CourseCategoryRepository extends BaseRepository implements
      */
     public function searchCourseCategoriesWithArray(
         array $columns = ['id', 'category_name']
-    ): Collection
-    {
+    ): Collection {
         return $this->model
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'id',
                     request('search')
                 )
