@@ -153,53 +153,55 @@ class RolesController extends Controller
      * @param $id
      * @return JsonResponse
      */
-    // public function show($id): JsonResponse
-    // {
-    //     if (!($role = $this->roleRepository->findById($id))) {
-    //         return $this->apiResponse([], 'Role Not Found', 'error', 404);
-    //     }
+    public function show($id): JsonResponse
+    {
+        \Log::info($id);
 
-    //     $role->load(['permissions']);
-    //     return $this->apiResponse([
-    //         'role' => RoleResource::customMake(
-    //             $role,
-    //             Permission::query()
-    //                 ->whereNull('parent_id')
-    //                 ->with(['children'])
-    //                 ->get()
-    //         )
-    //     ]);
-    // }
+        if (!($role = $this->roleRepository->findById($id))) {
+            return $this->apiResponse([], 'Role Not Found', 'error', 404);
+        }
+
+        $role->load(['permissions']);
+        return $this->apiResponse([
+            'role' => RoleResource::customMake(
+                $role,
+                Permission::query()
+                    ->whereNull('parent_id')
+                    ->with(['children'])
+                    ->get()
+            )
+        ]);
+    }
 
     /**
      * @param $id
      * @return JsonResponse
      */
-    // public function destroy($id): JsonResponse
-    // {
-    //     // if (!($role = $this->roleRepository->findById($id))) {
-    //     //     return $this->apiResponse([], 'Role Not Found', 'error', 404);
-    //     // }
-    //     if ($role->users()->count() > 0) {
-    //         return $this->apiResponse(
-    //             [],
-    //             'Roles is assigned to users',
-    //             'error',
-    //             statusCode: 422
-    //         );
-    //     }
-    //     $actionBy = auth()->user();
-    //     activity()
-    //         ->on($role)
-    //         ->by($actionBy)
-    //         ->withProperties([
-    //             'role_id' => $role->id
-    //         ])
-    //         ->event('Role Deleted')
-    //         ->log('Role Deleted');
-    //     $this->roleRepository->delete($id);
-    //     return $this->apiResponse([], 'Role deleted successfully');
-    // }
+    public function destroy($id): JsonResponse
+    {
+        // if (!($role = $this->roleRepository->findById($id))) {
+        //     return $this->apiResponse([], 'Role Not Found', 'error', 404);
+        // }
+        if ($role->users()->count() > 0) {
+            return $this->apiResponse(
+                [],
+                'Roles is assigned to users',
+                'error',
+                statusCode: 422
+            );
+        }
+        $actionBy = auth()->user();
+        activity()
+            ->on($role)
+            ->by($actionBy)
+            ->withProperties([
+                'role_id' => $role->id
+            ])
+            ->event('Role Deleted')
+            ->log('Role Deleted');
+        $this->roleRepository->delete($id);
+        return $this->apiResponse([], 'Role deleted successfully');
+    }
 
     /**
      * @return JsonResponse
@@ -216,24 +218,24 @@ class RolesController extends Controller
         return $this->apiResponse($data);
     }
 
-    // public function transferToOther(
-    //     TransferToNewRoleRequest $request
-    // ): JsonResponse {
-    //     if (
-    //         $this->roleRepository
-    //             ->findById($request->current_id)
-    //             ?->users()
-    //             ->count() > 0
-    //     ) {
-    //         $this->modelHasRoleRepo->updateTheRolesToNew(
-    //             $request->current_id,
-    //             $request->new_id
-    //         );
+    public function transferToOther(
+        TransferToNewRoleRequest $request
+    ): JsonResponse {
+        if (
+            $this->roleRepository
+            ->findById($request->current_id)
+            ?->users()
+            ->count() > 0
+        ) {
+            $this->modelHasRoleRepo->updateTheRolesToNew(
+                $request->current_id,
+                $request->new_id
+            );
 
-    //         return $this->apiResponse([], 'Users updated with new role');
-    //     }
-    //     return $this->apiResponse([], 'Nothing to update');
-    // }
+            return $this->apiResponse([], 'Users updated with new role');
+        }
+        return $this->apiResponse([], 'Nothing to update');
+    }
 
     /**
      * @return JsonResponse
@@ -301,63 +303,61 @@ class RolesController extends Controller
      * @return JsonResponse
      * @throws Throwable
      */
-    // public function update(Update $request, $id): JsonResponse
-    // {
-    //     if (!($role = $this->roleRepository->findById($id))) {
-    //         return $this->apiResponse([], 'Role Not Found', 'error', 404);
-    //     }
-    //     $request->request->add(['updated_by' => auth()->user()->id]);
+    public function update(Update $request, $id): JsonResponse
+    {
+        if (!($role = $this->roleRepository->findById($id))) {
+            return $this->apiResponse([], 'Role Not Found', 'error', 404);
+        }
+        $request->request->add(['updated_by' => auth()->user()->id]);
 
-    //     DB::transaction(function ($result) use ($role, $id, $request) {
-    //         $this->roleRepository->update(
-    //             $id,
-    //             $request->except('permissions', 'role_id')
-    //         );
-    //         $role->syncPermissions($request->only('permissions'));
-    //     });
+        DB::transaction(function ($result) use ($role, $id, $request) {
+            $this->roleRepository->update(
+                $id,
+                $request->except('permissions', 'role_id')
+            );
+            $role->syncPermissions($request->only('permissions'));
+        });
 
-    //     return $this->apiResponse(
-    //         [
-    //             'role' => RoleResource::customMake(
-    //                 $role->fresh(),
-    //                 Permission::query()
-    //                     ->whereNull('parent_id')
-    //                     ->with(['children'])
-    //                     ->get()
-    //             )
-    //         ],
-    //         'Role updated successfully'
-    //     );
-    // }
+        return $this->apiResponse(
+            [
+                'role' => RoleResource::customMake(
+                    $role->fresh(),
+                    Permission::query()
+                        ->whereNull('parent_id')
+                        ->with(['children'])
+                        ->get()
+                )
+            ],
+            'Role updated successfully'
+        );
+    }
 
     /**
      * @param $id
      * @return JsonResponse
      */
-    // public function activity($id): mixed
-    // {
-    //     if (!$this->roleRepository->findById($id)) {
-    //         return apiResponse([], 'Role Not Found', 'error', 404);
-    //     }
-    //     return $this->logOfRole(
-    //         ['id', 'description', 'causer_id', 'event', 'created_at'],
-    //         $id
-    //     );
-    // }
+    public function activity($id): mixed
+    {
+        if (!$this->roleRepository->findById($id)) {
+            return apiResponse([], 'Role Not Found', 'error', 404);
+        }
+        return $this->logOfRole(
+            ['id', 'description', 'causer_id', 'event', 'created_at'],
+            $id
+        );
+    }
 
     public function export(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
-            ])->validate();
-            RolesCSVDownloadStart::dispatch(
-                $request?->user(),
-                $request?->all(),
-                $data['data'] ?? []
-            )->onQueue('default_medium');
-    
-            return apiResponse('', 'Roles Csv file exporting started');
-    }
+        ])->validate();
+        RolesCSVDownloadStart::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? []
+        )->onQueue('default_medium');
 
-    
+        return apiResponse('', 'Roles Csv file exporting started');
+    }
 }

@@ -50,6 +50,14 @@ class Role extends SpatieRole
     ): Builder {
         return $query
             ->when(
+                !is_null($filters['search'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use (
+                    $filters
+                ) {
+                    $query->where('name', 'like', '%' . $filters['search'] . '%');
+                })
+            )
+            ->when(
                 !is_null($filters['status'] ?? null),
                 fn (Builder $builder) => $builder->where(function ($query) use (
                     $filters
@@ -57,6 +65,5 @@ class Role extends SpatieRole
                     $query->where('status', $filters['status']);
                 })
             );
-        }
-        
+    }
 }
