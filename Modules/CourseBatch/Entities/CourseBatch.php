@@ -104,24 +104,24 @@ class CourseBatch extends Model
     public function scopeWithSearchAndFilters(
         Builder $query,
         array $filters,
-        
+
     ): Builder {
         return $query
-        ->when(
-            !is_null($filters['search'] ?? null),
-            fn (Builder $builder) => $builder->where(function ($query) use (
-                $filters
-            ) {
-                $query->where('id', 'like', '%' . $filters['search'] . '%');
-            })
-        )
+            ->when(
+                !is_null($filters['search'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use (
+                    $filters
+                ) {
+                    $query->where('course_batches.batch_date', 'like', '%' . $filters['search'] . '%');
+                })
+            )
             ->when(
                 !is_null($filters['status'] ?? null),
                 fn (Builder $builder) => $builder->where(function ($query) use (
                     $filters
                 ) {
-                    $query->where('status', $filters['status']);
+                    $query->where('course_batches.status', $filters['status']);
                 })
             );
-        }
+    }
 }

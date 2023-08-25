@@ -1,5 +1,7 @@
 <?php
+
 namespace Modules\CourseBatch\Jobs;
+
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -54,14 +56,19 @@ class BatchCSVDownload implements ShouldQueue
         $localFileName = storage_path("tmp/{$filename}");
         $handle = fopen($localFileName, 'w');
         fputcsv($handle, [
-             'Batch Id',
-             'Batch Status',
+            'Batch Id',
+            'Batch Name',
+            'Enrolled with this batch',
+            'Start Date',
+            'Batch Status',
         ]);
         $this->getPackage()->each(function ($batch) use ($handle) {
             fputcsv($handle, [
-                 $batch->id,
-                 $batch->status,
-                
+                $batch->id,
+                $batch->batch_date,
+                $batch->enrollment_count,
+                Carbon::parse($batch->start_date)->toDateString(),
+                $batch->status == 1 ? "Active" : "Inactive",
             ]);
         });
         $storageInstance->putFileAs(
@@ -86,8 +93,12 @@ class BatchCSVDownload implements ShouldQueue
     {
         $data = collect($this->data);
         return CourseBatch::query()
-           ->withSearchAndFilters($this->request, $data)
-            ->latest('id')
+            ->withSearchAndFilters($this->request, $data)
+            ->select('course_batches.*')
+            ->selectRaw('COUNT(enrollments.id) as enrollment_count')
+            ->leftJoin('enrollments', 'course_batches.id', '=', 'enrollments.batch_id')
+            ->groupBy('course_batches.id')
+            ->orderByDesc('course_batches.id')
             ->lazy();
     }
 }
