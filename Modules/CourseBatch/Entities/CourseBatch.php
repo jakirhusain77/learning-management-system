@@ -16,6 +16,7 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Notification\Entities\BatchNotification;
 use Modules\NPS\Entities\NPSForm;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Illuminate\Database\Eloquent\Builder;
 
 class CourseBatch extends Model
 {
@@ -100,4 +101,27 @@ class CourseBatch extends Model
     {
         return $this->hasMany(BatchNotification::class, 'batch_id');
     }
+    public function scopeWithSearchAndFilters(
+        Builder $query,
+        array $filters,
+        
+    ): Builder {
+        return $query
+        ->when(
+            !is_null($filters['search'] ?? null),
+            fn (Builder $builder) => $builder->where(function ($query) use (
+                $filters
+            ) {
+                $query->where('id', 'like', '%' . $filters['search'] . '%');
+            })
+        )
+            ->when(
+                !is_null($filters['status'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use (
+                    $filters
+                ) {
+                    $query->where('status', $filters['status']);
+                })
+            );
+        }
 }

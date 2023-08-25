@@ -14,6 +14,9 @@ use Modules\Package\Http\Resources\SearchPackageResource;
 use Modules\Package\Http\Traits\PackageTrait;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
+use Modules\Package\Jobs\PackageCSVDownload;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Http\Request;
 use Throwable;
 
 class PackageController extends Controller
@@ -50,6 +53,7 @@ class PackageController extends Controller
                             ->groupBy('student_id');
                     }
                 ],
+                
                 withCount: ['courses'],
                 count: $rows
             )
@@ -194,5 +198,17 @@ class PackageController extends Controller
         return $this->apiResponse(
             $this->packageRepo->searchPackagesWithCourses()
         );
+    }
+    public function export(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+            ])->validate();
+            PackageCSVDownload::dispatch(
+                $request?->user(),
+                $request?->all(),
+                $data['data'] ?? []
+            )->onQueue('default_medium');
+            return apiResponse('', 'Package Csv file exporting started');
     }
 }

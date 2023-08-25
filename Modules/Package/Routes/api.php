@@ -1,4 +1,5 @@
 <?php
+use Illuminate\Support\Facades\Route;
 
 use Modules\Package\Http\Controllers\PackageController;
 
@@ -18,4 +19,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PackageController::class,
             'searchPackagesWithArray'
         ])->name('packages.specific.search');
+        Route::get('/export/package', [
+            PackageController::class,
+            'export'
+        ]);
     });
