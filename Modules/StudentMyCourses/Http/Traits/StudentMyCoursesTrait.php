@@ -558,7 +558,7 @@ trait StudentMyCoursesTrait
                 422
             );
         }
-        $total_result_per_page = 20;
+        $total_result_per_page = 100;
         if (!is_null(request('page'))) {
             $count =
                 request('page') * $total_result_per_page -
