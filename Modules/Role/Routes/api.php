@@ -42,4 +42,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             RolesController::class,
             'activity'
         ])->name('roles.activity');
+        Route::post('/roles/export', [
+            RolesController::class,
+            'export'
+            ])->name('roles.export');
     });
