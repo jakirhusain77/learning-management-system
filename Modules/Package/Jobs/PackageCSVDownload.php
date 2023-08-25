@@ -1,5 +1,7 @@
 <?php
+
 namespace Modules\Package\Jobs;
+
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -16,11 +18,14 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Emails\PackageCSVCompletedMail;
 use Modules\Package\Entities\Package;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\Package\Notifications\PackageCSVComplitedNotification;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
+
 class PackageCSVDownload implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    private PackageRepositoryInterface $packageRepo;
     /**
      * Create a new job instance.
      *
@@ -55,14 +60,18 @@ class PackageCSVDownload implements ShouldQueue
         $localFileName = storage_path("tmp/{$filename}");
         $handle = fopen($localFileName, 'w');
         fputcsv($handle, [
-             'Package Name',
-             'Package Id',
+            'Package Name',
+            'No of Enrollments',
+            'No of Course',
+            'Duration',
         ]);
         $this->getPackage()->each(function ($package) use ($handle) {
             fputcsv($handle, [
-                 $package->name,
-                 $package->id,
-                
+                $package->name,
+                $package->enrollments->count(),
+                $package->courses_count,
+                $package->duration_days,
+
             ]);
         });
         $storageInstance->putFileAs(
@@ -73,9 +82,7 @@ class PackageCSVDownload implements ShouldQueue
         $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
         $data['path'] = $s3FileUrl;
         File::delete($localFileName);
-        // $this->user->notifyNow(
-        //     new PackageCSVComplitedNotification($this->user, $s3FileUrl)
-        // );
+
         Mail::to($this->user->email)->send(
             new PackageCSVCompletedMail(data: $data)
         );
@@ -87,7 +94,22 @@ class PackageCSVDownload implements ShouldQueue
     {
         $data = collect($this->data);
         return Package::query()
-            ->withSearchAndFilters($this->request, $data)
+            ->when(
+                !is_null(request('search')),
+                fn (Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', '=', request('search'))
+                        ->orWhere('name', 'LIKE', '%' . '%' . request('search') . '%');
+                })
+            )
+            ->with([
+                'enrollments' => function ($query) {
+                    $query
+                        ->select(['id', 'package_id', 'student_id'])
+                        ->groupBy('student_id');
+                }
+            ])
+            ->withCount('courses')
             ->latest('id')
             ->lazy();
     }
