@@ -8,7 +8,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 use Modules\User\Http\Resources\UserSearchResource;
+use Modules\User\Jobs\UserCSVDownloadStart;
 
 trait UserTrait
 {
@@ -162,4 +164,17 @@ trait UserTrait
 
         return apiResponse([], 'users activated successfully', statusCode: 200);
     }
+
+    public function export(Request $request)
+    {
+        UserCSVDownloadStart::dispatch(
+            $request?->user(),
+            // $request?->all(),
+            $data['data'] ?? []
+        )->onQueue('default_medium');
+
+        return apiResponse('', 'Users Csv file exporting started');
+        // return Excel::download(new User,'user.xlsx');
+    }
+
 }

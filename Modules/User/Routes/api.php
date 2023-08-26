@@ -53,4 +53,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
         );
         Route::get('search/roles', [UserController::class, 'search_roles']);
         Route::apiResource('users', 'UserController');
+        Route::post('/users/export', [
+            UserController::class,
+            'export'
+        ])->name('users.export');
     });
