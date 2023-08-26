@@ -364,12 +364,15 @@ class User extends Authenticatable
     ): Builder {
         return $query
             ->when(
-                !is_null($filters['status'] ?? null),
-                fn (Builder $builder) => $builder->where(function ($query) use (
-                    $filters
-                ) {
-                    $query->where('status', $filters['status']);
+                !is_null($filters['search'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
+                    $query->where('name', 'like', '%' . $filters['search'] . '%');
                 })
+            )
+            ->when(
+                isset($filters['status']) && in_array($filters['status'], ['active', 'inactive']),
+                fn (Builder $builder) => $builder->where('status', $filters['status'] === 'active' ? 1 : 0)
             );
-        }
+    }    
+    
 }

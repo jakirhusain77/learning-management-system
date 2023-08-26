@@ -45,7 +45,7 @@ class UserCSVDownloadStart implements ShouldQueue
 
         $data = [
             'user_name' => $this->user->full_name,
-            'csv_from_listing' => 'Student',
+            'csv_from_listing' => 'User',
             'subject1' => 'User CSV Export Started',
             'subject2' => 'User CSV Export file Download',
             'file_name' => $filename
@@ -73,7 +73,7 @@ class UserCSVDownloadStart implements ShouldQueue
         
         $this->getUsers()->each(function ($user) use ($handle) {
             $roleNames = $user->roles->pluck('name')->implode(', '); 
-            
+
             fputcsv($handle, [
                 $user->id,
                 $user->full_name,
@@ -108,6 +108,8 @@ class UserCSVDownloadStart implements ShouldQueue
     private function getUsers()
     {
         $data = collect($this->data);
+        
+        // dd($this->request, $data);
         return User::query()
             ->withSearchAndFilters($this->request, $data)
             ->latest('id')

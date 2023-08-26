@@ -165,11 +165,11 @@ trait UserTrait
         return apiResponse([], 'users activated successfully', statusCode: 200);
     }
 
-    public function export(Request $request)
+    public function export(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
-            ])->validate();
+        ])->validate();
 
         UserCSVDownloadStart::dispatch(
             $request?->user(),
