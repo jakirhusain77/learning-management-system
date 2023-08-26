@@ -167,14 +167,17 @@ trait UserTrait
 
     public function export(Request $request)
     {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+            ])->validate();
+
         UserCSVDownloadStart::dispatch(
             $request?->user(),
-            // $request?->all(),
+            $request?->all(),
             $data['data'] ?? []
         )->onQueue('default_medium');
 
         return apiResponse('', 'Users Csv file exporting started');
-        // return Excel::download(new User,'user.xlsx');
     }
 
 }

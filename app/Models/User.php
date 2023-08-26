@@ -37,6 +37,8 @@ use Modules\User\Entities\UserJobRoleMapping;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class User extends Authenticatable
 {
@@ -354,4 +356,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserEmail::class, 'user_id');
     }
+
+    public function scopeWithSearchAndFilters(
+        Builder $query,
+        array $filters,
+        Collection $data
+    ): Builder {
+        return $query
+            ->when(
+                !is_null($filters['status'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use (
+                    $filters
+                ) {
+                    $query->where('status', $filters['status']);
+                })
+            );
+        }
 }

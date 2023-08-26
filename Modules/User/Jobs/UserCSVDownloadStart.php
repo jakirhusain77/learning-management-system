@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
+use Modules\User\Notifications\UserCSVCompleteNotification;
 
 class UserCSVDownloadStart implements ShouldQueue
 {
@@ -25,6 +26,7 @@ class UserCSVDownloadStart implements ShouldQueue
      */
     public function __construct(
         protected User $user,
+        protected array $request,
         protected array $data
     ){
         
@@ -40,6 +42,14 @@ class UserCSVDownloadStart implements ShouldQueue
         $filename = 'users-' . time() . $this->user->id . '.csv';
 
         $fileS3Path = 'exports/tmp/users';
+
+        $data = [
+            'user_name' => $this->user->full_name,
+            'csv_from_listing' => 'Student',
+            'subject1' => 'User CSV Export Started',
+            'subject2' => 'User CSV Export file Download',
+            'file_name' => $filename
+        ];
 
         $storageInstance = Storage::disk('s3');
 
@@ -57,28 +67,24 @@ class UserCSVDownloadStart implements ShouldQueue
             'Email',
             'Country Code',
             'Mobile',
-            'Status'
+            'Status',
+            'Roles'
         ]);
         
         $this->getUsers()->each(function ($user) use ($handle) {
+            $roleNames = $user->roles->pluck('name')->implode(', '); 
+            
             fputcsv($handle, [
                 $user->id,
                 $user->full_name,
                 $user->email,
                 $user->country_id,
                 $user->phone,
-                $user->status,
+                ($user->status == 1) ? 'Active' : 'Deactive',
+                $roleNames,
             ]);
         });
         
-        $data = [
-            'user_name' => $this->user->full_name,
-            'csv_from_listing' => 'Student',
-            'subject1' => 'Student CSV Export Started',
-            'subject2' => 'Student CSV Export file Download',
-            'file_name' => $filename
-        ];
-
         $storageInstance->putFileAs(
             $fileS3Path,
             new \Illuminate\Http\File($localFileName),
@@ -90,6 +96,10 @@ class UserCSVDownloadStart implements ShouldQueue
 
         File::delete($localFileName);
 
+        $this->user->notifyNow(
+            new UserCSVCompleteNotification($this->user, $s3FileUrl)
+        );
+
         Mail::to($this->user->email)->send(
             new UserCSVCompleteMail(data: $data)
         );
@@ -99,6 +109,8 @@ class UserCSVDownloadStart implements ShouldQueue
     {
         $data = collect($this->data);
         return User::query()
-            ->latest('id');
+            ->withSearchAndFilters($this->request, $data)
+            ->latest('id')
+            ->lazy();
     }
 }
