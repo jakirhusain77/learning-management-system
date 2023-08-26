@@ -31,6 +31,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'changeStatus'
         ])->name('roles.status.change');
 
+        Route::post('/roles/export', [
+            RolesController::class,
+            'export'
+        ])->name('roles.export');
+
         Route::apiResource('roles', 'RolesController');
 
         Route::get('/search/specific-roles', [
