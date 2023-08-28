@@ -27,6 +27,8 @@ use Modules\ProjectManagement\Entities\Project;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class Course extends Model
 {
@@ -261,5 +263,42 @@ class Course extends Model
     public function projects(): HasMany
     {
         return $this->hasMany(Project::class);
+    }
+
+    public function scopeWithSearchAndFilters(
+        Builder $query,
+        array $filters,
+        Collection $data
+    ): Builder {
+        return $query
+            ->when(
+                !is_null($filters['search'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
+                    $query->where('id', 'like', '%' . $filters['search'] . '%')
+                        ->orWhere('course_name', 'like', '%' . $filters['search'] . '%')
+                        ->orWhereRelation(
+                            'category',
+                            'category_name',
+                            'like',
+                            '%' . $filters['search'] . '%'
+                        );
+                })
+            )
+            ->when(
+                !is_null($filters['status'] ?? null),
+                fn (Builder $builder) => $builder->where('status', $filters['status'])
+            )
+            ->when(array_key_exists('course_category_id', $filters), function (
+                Builder $query
+            ) use ($filters) {
+                $search = $filters["course_category_id"];
+                return $query->whereRelation(
+                    'category',
+                    fn (Builder $query) => $query->whereIn(
+                        'course_category_id',
+                        (array) $search
+                    )
+                );
+            });
     }
 }

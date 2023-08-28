@@ -62,10 +62,13 @@ class SendCourseCSVEmail implements ShouldQueue
             'Status'
         ]);
         $this->getCourses()->each(function ($course) use ($handle) {
+            $categoryName = $course->course_category_id
+                ? CourseCategory::find($course->course_category_id)->category_name
+                : null;
             fputcsv($handle, [
                 $course->id,
                 $course->course_name,
-                $course->course_category_id,
+                $categoryName,
                 $course->duration_days,
                 ($course->status == 1) ? 'Active' : 'Deactive',
             ]);
@@ -90,26 +93,11 @@ class SendCourseCSVEmail implements ShouldQueue
      */
     private function getCourses()
     {
-        $courseRepo = app()->make(CourseRepository::class);
-        return  $courseRepo->allWithSearch(['*'], [
-            'evaluators.user',
-            'mentors.user',
-            'category',
-            'defaultEvaluator',
-            'defaultWritingEvaluator',
-            'creator',
-            'updater',
-            'freelancer',
-            'placement',
-            'studentWritingCoach',
-            'studentCoach',
-            'criteria'
-        ]);
-        // $data = collect($this->data);
-        // return Course::query()
-        //     // ->withSearchAndFilters($this->request, $data)
-        //     // ->with(['weekdayAvailability.weekDay', 'weekdayAvailability.range'])
-        //     ->latest('id')
-        //     ->lazy();
+        $data = collect($this->data);
+        return Course::query()
+            ->withSearchAndFilters($this->request, $data)
+            // ->with(['weekdayAvailability.weekDay', 'weekdayAvailability.range'])
+            ->latest('id')
+            ->lazy();
     }
 }
