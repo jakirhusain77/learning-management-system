@@ -366,12 +366,19 @@ class User extends Authenticatable
             ->when(
                 !is_null($filters['search'] ?? null),
                 fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
-                    $query->where('full_name', 'like', '%' . $filters['search'] . '%');
+                    $query->where('full_name', 'like', '%' . $filters['search'] . '%')
+                    ->orWhere('email', 'like', '%' . $filters['search'] . '%');
                 })
             )
             ->when(
                 !is_null($filters['status'] ?? null),
                 fn (Builder $builder) => $builder->where('status', $filters['status'])
+            )
+            ->when(
+                !is_null($filters['system_role'] ?? null),
+                fn (Builder $builder) => $builder->whereHas('roles', function ($query) use ($filters) {
+                    $query->where('name', $filters['system_role']);
+                })
             );
     }
 }
