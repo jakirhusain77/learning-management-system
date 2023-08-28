@@ -88,7 +88,7 @@ class SendCourseCSVEmail implements ShouldQueue
     /**
      * @return LazyCollection
      */
-    private function getCourses(): LazyCollection
+    private function getCourses()
     {
         $courseRepo = app()->make(CourseRepository::class);
         return  $courseRepo->allWithSearch(['*'], [
