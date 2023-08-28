@@ -28,8 +28,7 @@ class UserCSVDownloadStart implements ShouldQueue
         protected User $user,
         protected array $request,
         protected array $data
-    ){
-        
+    ) {
     }
 
     /**
@@ -70,9 +69,9 @@ class UserCSVDownloadStart implements ShouldQueue
             'Status',
             'Roles'
         ]);
-        
+
         $this->getUsers()->each(function ($user) use ($handle) {
-            $roleNames = $user->roles->pluck('name')->implode(', '); 
+            $roleNames = $user->roles->pluck('name')->implode(', ');
 
             fputcsv($handle, [
                 $user->id,
@@ -80,11 +79,11 @@ class UserCSVDownloadStart implements ShouldQueue
                 $user->email,
                 $user->country_id,
                 $user->phone,
-                ($user->status == 1) ? 'Active' : 'Deactive',
+                ($user->status == 1) ? 'Active' : 'Inactive',
                 $roleNames,
             ]);
         });
-        
+
         $storageInstance->putFileAs(
             $fileS3Path,
             new \Illuminate\Http\File($localFileName),
@@ -104,11 +103,11 @@ class UserCSVDownloadStart implements ShouldQueue
             new UserCSVCompleteMail(data: $data)
         );
     }
-    
+
     private function getUsers()
     {
         $data = collect($this->data);
-        
+
         // dd($this->request, $data);
         return User::query()
             ->withSearchAndFilters($this->request, $data)
