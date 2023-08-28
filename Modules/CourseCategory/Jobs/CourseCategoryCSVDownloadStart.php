@@ -89,7 +89,6 @@ class CourseCategoryCSVDownloadStart implements ShouldQueue
      */
     private function getCourses()
     {
-        // //$rows = 15;
         $courseCategoryRepo = app()->make(CourseCategoryRepository::class);
         return  $courseCategoryRepo->allWithSearch(['*'], ['courses']);
         // $data = collect($this->data);
