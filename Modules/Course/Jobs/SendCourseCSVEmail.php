@@ -63,17 +63,15 @@ class SendCourseCSVEmail implements ShouldQueue
             'Status'
         ]);
         $this->getCourses()->each(function ($course) use ($handle) {
-            $categoryName = $course->course_category_id
-                ? CourseCategory::find($course->course_category_id)->category_name
-                : null;
-            $enrollmentCount = $course->enrollments->count();
+
+
             fputcsv($handle, [
                 $course->id,
                 $course->course_name,
-                $categoryName,
+                $course->category?->category_name,
                 $course->duration_days,
-                $enrollmentCount,
-                ($course->status == 1) ? 'Active' : 'Deactive',
+                $course->enrollments->count(),
+                ($course->status == 1) ? 'Active' : 'Inactive',
             ]);
         });
         $storageInstance->putFileAs(
@@ -100,6 +98,7 @@ class SendCourseCSVEmail implements ShouldQueue
         return Course::query()
             ->withSearchAndFilters($this->request, $data)
             // ->with(['weekdayAvailability.weekDay', 'weekdayAvailability.range'])
+            ->with(['category', 'enrollments'])
             ->latest('id')
             ->lazy();
     }
