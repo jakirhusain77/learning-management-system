@@ -52,9 +52,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'get-lms'
         );
         Route::get('search/roles', [UserController::class, 'search_roles']);
-        Route::apiResource('users', 'UserController');
-        Route::post('/users/export', [
+        Route::get('users/export', [
             UserController::class,
             'export'
         ])->name('users.export');
+        Route::apiResource('users', 'UserController');
     });
