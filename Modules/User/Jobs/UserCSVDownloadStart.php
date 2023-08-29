@@ -66,7 +66,7 @@ class UserCSVDownloadStart implements ShouldQueue
             'full Name',
             'Email',
             'Country Code',
-            'Mobile',
+            'Phone',
             'Status',
             'Roles'
         ]);
