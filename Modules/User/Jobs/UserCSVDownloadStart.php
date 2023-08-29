@@ -113,14 +113,5 @@ class UserCSVDownloadStart implements ShouldQueue
         ->withSearchAndFilters($this->request, $data)
         ->latest('id')
         ->lazy();
-
-        // $sqlQuery = $abc->Sqlget(); // Get the SQL query without executing it
-
-        // Log::info("SQL Query: " . $sqlQuery);
-        
-        // // Optionally, you can also log the bindings
-        // Log::info("Bindings: " . json_encode($abc->getBindings()));
-    
-        // dd($this->request, $data);
     }
 }
