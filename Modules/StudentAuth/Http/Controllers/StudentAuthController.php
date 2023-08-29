@@ -93,8 +93,8 @@ class StudentAuthController extends Controller
         /** Token Expire at 5:30AM IST , UTC 12:00 */
         $token = $student->createToken($student->full_name);
         $tokenModel = $student->tokens->last();
-        $tomorrowDate = now()->addDay();
-        $expirationTime = $tomorrowDate->setTime(5, 30);
+        $tomorrowDate = now()->addDays(30);
+        $expirationTime = $tomorrowDate->setTime(23, 59);
         $tokenModel->update(['expires_at' => $expirationTime]);
 
         return apiResponse(
