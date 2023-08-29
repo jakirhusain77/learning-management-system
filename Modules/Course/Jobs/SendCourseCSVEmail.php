@@ -59,17 +59,20 @@ class SendCourseCSVEmail implements ShouldQueue
             'Course_name',
             'Course category',
             'Duration',
+            'Total Enrolled',
             'Status'
         ]);
         $this->getCourses()->each(function ($course) use ($handle) {
             $categoryName = $course->course_category_id
                 ? CourseCategory::find($course->course_category_id)->category_name
                 : null;
+            $enrollmentCount = $course->enrollments->count();
             fputcsv($handle, [
                 $course->id,
                 $course->course_name,
                 $categoryName,
                 $course->duration_days,
+                $enrollmentCount,
                 ($course->status == 1) ? 'Active' : 'Deactive',
             ]);
         });

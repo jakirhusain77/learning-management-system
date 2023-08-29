@@ -3,6 +3,7 @@
 namespace Modules\CourseCategory\Entities;
 
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -71,5 +72,23 @@ class CourseCategory extends Model
             'course_category_id',
             'course_id'
         );
+    }
+
+    public function scopeWithSearchAndFilters(
+        Builder $query,
+        array $filters,
+        Collection $data
+    ): Builder {
+        return $query
+            ->when(
+                !is_null($filters['search'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
+                    $query->where('category_name', 'like', '%' . $filters['search'] . '%');
+                })
+            )
+            ->when(
+                !is_null($filters['status'] ?? null),
+                fn (Builder $builder) => $builder->where('status', $filters['status'])
+            );
     }
 }

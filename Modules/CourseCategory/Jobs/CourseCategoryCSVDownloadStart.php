@@ -60,12 +60,17 @@ class CourseCategoryCSVDownloadStart implements ShouldQueue
         $handle = fopen($localFileName, 'w');
         fputcsv($handle, [
             'Category Name',
+            'Total Courses',
+            'Criteria',
             'Status'
         ]);
         $this->getCourses()->each(function ($course) use ($handle) {
+            $total_courses = $course->courses()?->count();
+            $criteria = CourseCategoryCriteriaResourse::make($course->criteria)->toArray(null);
             fputcsv($handle, [
                 $course->category_name,
-                //CourseCategoryCriteriaResourse::make($this->criteria),
+                $total_courses,
+                ($criteria) ? 'yes' : 'no',
                 ($course->status == 1) ? 'Active' : 'Deactive',
             ]);
         });
@@ -89,13 +94,13 @@ class CourseCategoryCSVDownloadStart implements ShouldQueue
      */
     private function getCourses()
     {
-        $courseCategoryRepo = app()->make(CourseCategoryRepository::class);
-        return  $courseCategoryRepo->allWithSearch(['*'], ['courses']);
-        // $data = collect($this->data);
-        // return CourseCategory::query()
-        //     ->withSearchAndFilters($this->request, $data)
-        //     // ->with(['weekdayAvailability.weekDay', 'weekdayAvailability.range'])
-        //     ->latest('id')
-        //     ->lazy();
+        // $courseCategoryRepo = app()->make(CourseCategoryRepository::class);
+        // return  $courseCategoryRepo->allWithSearch(['*'], ['courses']);
+        $data = collect($this->data);
+        return CourseCategory::query()
+            ->withSearchAndFilters($this->request, $data)
+            // ->with(['weekdayAvailability.weekDay', 'weekdayAvailability.range'])
+            ->latest('id')
+            ->lazy();
     }
 }

@@ -181,6 +181,6 @@ class CourseController extends Controller
             $request?->all(),
             $data['data'] ?? []
         )->onQueue('default_medium');
-        return apiResponse('', 'Roles Csv file exporting started');
+        return apiResponse('', 'Courses Csv file exporting started');
     }
 }
