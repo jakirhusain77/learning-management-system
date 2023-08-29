@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use App\Models\User;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
@@ -108,10 +109,18 @@ class UserCSVDownloadStart implements ShouldQueue
     {
         $data = collect($this->data);
 
-        // dd($this->request, $data);
         return User::query()
-            ->withSearchAndFilters($this->request, $data)
-            ->latest('id')
-            ->lazy();
+        ->withSearchAndFilters($this->request, $data)
+        ->latest('id')
+        ->lazy();
+
+        // $sqlQuery = $abc->Sqlget(); // Get the SQL query without executing it
+
+        // Log::info("SQL Query: " . $sqlQuery);
+        
+        // // Optionally, you can also log the bindings
+        // Log::info("Bindings: " . json_encode($abc->getBindings()));
+    
+        // dd($this->request, $data);
     }
 }

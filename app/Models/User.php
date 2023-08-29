@@ -376,9 +376,12 @@ class User extends Authenticatable
             )
             ->when(
                 !is_null($filters['system_role'] ?? null),
-                fn (Builder $builder) => $builder->whereHas('roles', function ($query) use ($filters) {
-                    $query->where('name', $filters['system_role']);
-                })
+                function (Builder $builder) use ($filters) {
+                    $builder->whereHas('roles', function ($query) use ($filters) {
+                        $query->where('id', $filters['system_role']);
+                    });
+                }
             );
+        
     }
 }
