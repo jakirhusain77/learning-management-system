@@ -101,7 +101,7 @@ class StudentAuthController extends Controller
             $expirationTime = $tomorrowDate->setTime(23, 59);
             $tokenModel->update(['expires_at' => $expirationTime]);
         } else {
-            $tomorrowDate = now()->addDay();
+            $tomorrowDate = now();
             $expirationTime = $tomorrowDate->setTime(23, 59);
             $tokenModel->update(['expires_at' => $expirationTime]);
         }
