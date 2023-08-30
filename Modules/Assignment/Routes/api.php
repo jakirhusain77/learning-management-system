@@ -56,4 +56,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             BootcampAssignmentController::class,
             'index'
         ])->name('bootcamp-assignment-library.index');
+        
+        Route::get('/assignment-library/export',[ 
+            BootcampAssignmentController::class,
+            'export'
+        ])->name('assignment-library.export');
+
     });
