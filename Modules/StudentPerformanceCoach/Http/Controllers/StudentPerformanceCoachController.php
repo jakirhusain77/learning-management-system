@@ -368,17 +368,17 @@ class StudentPerformanceCoachController extends Controller
             ]);
 
             // Send email
-            Mail::to([
-                'performancecoaching@lawsikho.in'
-            ])->queue(
-                new PerformanceCoachStudentReportForIssue(
-                    $user,
-                    $request->input('reason'),
-                    $request->input('comment'),
-                    $call,
-                    $user->performanceCoach->user
-                )
-            );
+            // Mail::to([
+            //     'performancecoaching@lawsikho.in'
+            // ])->queue(
+            //     new PerformanceCoachStudentReportForIssue(
+            //         $user,
+            //         $request->input('reason'),
+            //         $request->input('comment'),
+            //         $call,
+            //         $user->performanceCoach->user
+            //     )
+            // );
 
         }
 
@@ -489,15 +489,15 @@ class StudentPerformanceCoachController extends Controller
                 ->log($request->comment);
 
             $performanceCoach = $call->performanceCoach;
-            Mail::to($performanceCoach->email)->queue(
-                new PerformanceCoachStudentBookOneOnOneEmail(
-                    $performanceCoach,
-                    $student,
-                    Carbon::make($request->callDate)->format('Y-m-d') .
-                        ' ' .
-                        getBookingTime($call->slots, $call->range)
-                )
-            );
+            // Mail::to($performanceCoach->email)->queue(
+            //     new PerformanceCoachStudentBookOneOnOneEmail(
+            //         $performanceCoach,
+            //         $student,
+            //         Carbon::make($request->callDate)->format('Y-m-d') .
+            //             ' ' .
+            //             getBookingTime($call->slots, $call->range)
+            //     )
+            // );
 
             return response()->json([
                 'status' => 'success',
@@ -580,15 +580,15 @@ class StudentPerformanceCoachController extends Controller
             $performanceCoach = $call->performanceCoach;
             $call = $call->fresh();
 
-            Mail::to($performanceCoach->email)->queue(
-                new PerformanceCoachStudentBookOneOnOneEmail(
-                    $performanceCoach,
-                    $student,
-                    Carbon::make($request->callDate)->format('Y-m-d') .
-                        ' ' .
-                        getBookingTime($call->slots, $call->range)
-                )
-            );
+            // Mail::to($performanceCoach->email)->queue(
+            //     new PerformanceCoachStudentBookOneOnOneEmail(
+            //         $performanceCoach,
+            //         $student,
+            //         Carbon::make($request->callDate)->format('Y-m-d') .
+            //             ' ' .
+            //             getBookingTime($call->slots, $call->range)
+            //     )
+            // );
 
             return $call;
         });
@@ -690,16 +690,16 @@ class StudentPerformanceCoachController extends Controller
             $performanceCoachCallSchedule = $performanceCoachCallSchedule->fresh();
 
             $performanceCoach = $performanceCoachCallSchedule->performanceCoach;
-            Mail::to($performanceCoach->email)->queue(
-                new PerformanceCoachStudentCallUpdatedEmail(
-                    $performanceCoach,
-                    $performanceCoachCallSchedule->student,
-                    Carbon::make($request->callDate)->format('Y-m-d') .
-                        ' ' .
-                        'After ' .
-                        $performanceCoachCallSchedule->range->range_time
-                )
-            );
+            // Mail::to($performanceCoach->email)->queue(
+            //     new PerformanceCoachStudentCallUpdatedEmail(
+            //         $performanceCoach,
+            //         $performanceCoachCallSchedule->student,
+            //         Carbon::make($request->callDate)->format('Y-m-d') .
+            //             ' ' .
+            //             'After ' .
+            //             $performanceCoachCallSchedule->range->range_time
+            //     )
+            // );
 
             return response()->json([
                 'status' => 'success',
@@ -774,24 +774,24 @@ class StudentPerformanceCoachController extends Controller
             $performanceCoachCallSchedule = $performanceCoachCallSchedule->fresh();
 
             $performanceCoach = $performanceCoachCallSchedule->performanceCoach;
-            Mail::to($performanceCoach->email)->queue(
-                new PerformanceCoachStudentCallUpdatedEmail(
-                    $performanceCoach,
-                    $performanceCoachCallSchedule->student,
-                    Carbon::make($request->callDate)->format('Y-m-d') .
-                        ' ' .
-                        Carbon::make(
-                            $performanceCoachCallSchedule->slots->first()
-                                ?->start_time
-                        )->format('h:i A') .
-                        ' IST - ' .
-                        Carbon::make(
-                            $performanceCoachCallSchedule->slots->last()
-                                ?->end_time
-                        )->format('h:i A') .
-                        ' IST'
-                )
-            );
+            // Mail::to($performanceCoach->email)->queue(
+            //     new PerformanceCoachStudentCallUpdatedEmail(
+            //         $performanceCoach,
+            //         $performanceCoachCallSchedule->student,
+            //         Carbon::make($request->callDate)->format('Y-m-d') .
+            //             ' ' .
+            //             Carbon::make(
+            //                 $performanceCoachCallSchedule->slots->first()
+            //                     ?->start_time
+            //             )->format('h:i A') .
+            //             ' IST - ' .
+            //             Carbon::make(
+            //                 $performanceCoachCallSchedule->slots->last()
+            //                     ?->end_time
+            //             )->format('h:i A') .
+            //             ' IST'
+            //     )
+            // );
         });
 
         activity('performance coach re-scheduled history')
@@ -954,13 +954,13 @@ class StudentPerformanceCoachController extends Controller
                         'requested to resume the performance coaching.'
                 );
 
-            Mail::to([
-                'saumya@lawsikho.in',
-                'abhyuday@ipleaders.in',
-                'ramanuj@ipleaders.in'
-            ])->queue(
-                new PerformanceCoachStudentRequestForResumeEmail($student)
-            );
+            // Mail::to([
+            //     'saumya@lawsikho.in',
+            //     'abhyuday@ipleaders.in',
+            //     'ramanuj@ipleaders.in'
+            // ])->queue(
+            //     new PerformanceCoachStudentRequestForResumeEmail($student)
+            // );
 
             return response()->json([
                 'status' => 'success',
@@ -1023,11 +1023,11 @@ class StudentPerformanceCoachController extends Controller
                     'requested to pause the performance coaching.'
             );
 
-        Mail::to([
-            'saumya@lawsikho.in',
-            'abhyuday@ipleaders.in',
-            'ramanuj@ipleaders.in'
-        ])->queue(new PerformanceCoachStudentRequestForPauseEmail($student));
+        // Mail::to([
+        //     'saumya@lawsikho.in',
+        //     'abhyuday@ipleaders.in',
+        //     'ramanuj@ipleaders.in'
+        // ])->queue(new PerformanceCoachStudentRequestForPauseEmail($student));
 
         return response()->json([
             'status' => 'success',
@@ -1304,16 +1304,16 @@ class StudentPerformanceCoachController extends Controller
             'comment' => $validatedData['comment']
         ]);
 
-        Mail::to([
-            'saumya@lawsikho.in',
-            'abhyuday@ipleaders.in',
-            'ramanuj@ipleaders.in'
-        ])->queue(
-            new PerformanceCoachStudentReportEmail(
-                $student,
-                $validatedData['comment']
-            )
-        );
+        // Mail::to([
+        //     'saumya@lawsikho.in',
+        //     'abhyuday@ipleaders.in',
+        //     'ramanuj@ipleaders.in'
+        // ])->queue(
+        //     new PerformanceCoachStudentReportEmail(
+        //         $student,
+        //         $validatedData['comment']
+        //     )
+        // );
 
         return response()->json([
             'status' => 'success',

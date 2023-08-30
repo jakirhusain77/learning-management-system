@@ -109,12 +109,12 @@ trait PCMasterTrait
                                 ]);
 
                             // Mail for re allocation will go here
-                            Mail::to($student?->email)->queue(
-                                new PerformanceCoachStudentReAllocationEmail(
-                                    User::query()->find($pcId),
-                                    $oldPc
-                                )
-                            );
+                            // Mail::to($student?->email)->queue(
+                            //     new PerformanceCoachStudentReAllocationEmail(
+                            //         User::query()->find($pcId),
+                            //         $oldPc
+                            //     )
+                            // );
                         } else {
                             $student = Student::query()
                                 ->where('id', $val)
@@ -159,12 +159,12 @@ trait PCMasterTrait
                                 ]);
 
                             // Mail for re allocation will go here
-                            Mail::to($pcs->student->email)->queue(
-                                new PerformanceCoachStudentReAllocationEmail(
-                                    $pcs->user,
-                                    $oldPc
-                                )
-                            );
+                            // Mail::to($pcs->student->email)->queue(
+                            //     new PerformanceCoachStudentReAllocationEmail(
+                            //         $pcs->user,
+                            //         $oldPc
+                            //     )
+                            // );
                         }
                     } else {
                         $countPCStudent = PerformanceCoachStudents::where(
@@ -183,11 +183,11 @@ trait PCMasterTrait
                             $pcs->save();
 
                             // Mail of allocation will go here
-                            Mail::to($pcs->student->email)->queue(
-                                new PerformanceCoachStudentAllocationEmail(
-                                    $pcs->user
-                                )
-                            );
+                            // Mail::to($pcs->student->email)->queue(
+                            //     new PerformanceCoachStudentAllocationEmail(
+                            //         $pcs->user
+                            //     )
+                            // );
 
                             $this->callSchedular(
                                 date('Y-m-d H:i:s'),
@@ -234,12 +234,12 @@ trait PCMasterTrait
                             $pcs->save();
 
                             // Mail for re allocation will go here
-                            Mail::to($pcs->student->email)->queue(
-                                new PerformanceCoachStudentReAllocationEmail(
-                                    $pcs->user,
-                                    $oldPc
-                                )
-                            );
+                            // Mail::to($pcs->student->email)->queue(
+                            //     new PerformanceCoachStudentReAllocationEmail(
+                            //         $pcs->user,
+                            //         $oldPc
+                            //     )
+                            // );
                         } else {
                             $count++;
                         }
@@ -260,30 +260,30 @@ trait PCMasterTrait
                             $pcs->save();
 
                             // Mail for allocation will go here
-                            Mail::to($pcs->student->email)->queue(
-                                new PerformanceCoachStudentAllocationEmail(
-                                    $pcs->user
-                                )
-                            );
+                            // Mail::to($pcs->student->email)->queue(
+                            //     new PerformanceCoachStudentAllocationEmail(
+                            //         $pcs->user
+                            //     )
+                            // );
                         } else {
                             $count++;
                         }
                     }
                 }
             }
-            PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
+            // PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
 
             $studentsCount = count($studentId) - $count;
             // PC MAIL
-            if ($studentsCount > 0) {
-                $user = User::find($pcId);
-                $data['subject'] = $this->getPcMailAllocationSubject(
-                    $user,
-                    $studentsCount
-                );
-                $data['count'] = $studentsCount;
-                Mail::to($user->email)->send(new PCAllocationMail(data: $data));
-            }
+            // if ($studentsCount > 0) {
+            //     $user = User::find($pcId);
+            //     $data['subject'] = $this->getPcMailAllocationSubject(
+            //         $user,
+            //         $studentsCount
+            //     );
+            //     $data['count'] = $studentsCount;
+            //     Mail::to($user->email)->send(new PCAllocationMail(data: $data));
+            // }
             return [
                 'status' => 'success',
                 'message' =>
@@ -923,10 +923,10 @@ trait PCMasterTrait
     {
         $request = request();
 
-        PerformanceCoachCsvExportJob::dispatch(
-            $request?->user(),
-            $request?->all()
-        );
+        // PerformanceCoachCsvExportJob::dispatch(
+        //     $request?->user(),
+        //     $request?->all()
+        // );
 
         return apiResponse('', 'Performance Coach Csv file exporting started');
     }
