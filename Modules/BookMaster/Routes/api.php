@@ -10,5 +10,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             BookMasterController::class,
             'search'
         ]);
+
+        Route::get('/book_master/export', [
+            BookMasterController::class,
+            'export'
+        ]);
         Route::apiResource('book_master', 'BookMasterController');
     });
