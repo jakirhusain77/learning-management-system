@@ -30,8 +30,9 @@ class AssignmentCSVDownloadStart implements ShouldQueue
     public function __construct(
         protected User $user,
         protected array $request,
-        protected array $data
-    ){
+        protected array $data,
+        protected int $course_id,
+    ) {
         //
     }
 
@@ -55,7 +56,7 @@ class AssignmentCSVDownloadStart implements ShouldQueue
         ];
 
         $storageInstance = Storage::disk('s3');
-        
+
         if (!File::exists(storage_path() . '/tmp')) {
             File::makeDirectory(storage_path() . '/tmp', force: true);
         }
@@ -77,7 +78,7 @@ class AssignmentCSVDownloadStart implements ShouldQueue
         $this->getAssignment()->each(function ($assignment) use ($handle) {
 
             $tagNames = $assignment->tags->pluck('name')->implode(', ');
-            
+
             $AddedDate = Carbon::parse($assignment->created_at)->format('d M, Y g:i A');
 
             fputcsv($handle, [
@@ -116,7 +117,7 @@ class AssignmentCSVDownloadStart implements ShouldQueue
         $data = collect($this->data);
 
         return Assignment::query()
-            ->where('course_id', $this->request['course_id'])
+            ->where('course_id', $this->course_id)
             ->withSearchAndFilters($this->request, $data)
             ->latest('id')
             ->lazy();
