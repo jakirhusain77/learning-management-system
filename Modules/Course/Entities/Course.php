@@ -301,4 +301,22 @@ class Course extends Model
                 );
             });
     }
+
+    public function scopeWithSearchAndFiltersAssignments(
+        Builder $query,
+        array $filters,
+        Collection $data
+    ): Builder {
+        return $query
+            ->when(
+                !is_null($filters['search'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
+                    $query->where('course_name', 'like', '%' . $filters['search'] . '%');
+                })
+            )
+            ->when(
+                !is_null($filters['status'] ?? null),
+                fn (Builder $builder) => $builder->where('status', $filters['status'])
+            );
+    }
 }

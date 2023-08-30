@@ -76,4 +76,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseController::class,
             'export'
         ]);
+
+        Route::get('/courses/assignment-library/export', [
+            CourseController::class,
+            'exportAssignmentLibrary'
+        ]);
     });
