@@ -40,7 +40,7 @@ class TopicCSVDownloadStart implements ShouldQueue
      */
     public function handle()
     {
-        $filename = 'users-' . time() . $this->user->id . '.csv';
+        $filename = 'topics-' . time() . $this->user->id . '.csv';
 
         $fileS3Path = 'exports/tmp/topic';
 
@@ -48,7 +48,7 @@ class TopicCSVDownloadStart implements ShouldQueue
             'user_name' => $this->user->full_name,
             'csv_from_listing' => 'Topic',
             'subject1' => 'Topic CSV Export Started',
-            'subject2' => 'Topic CSV Export file Download',
+            'subject2' => 'Topic CSV export file download',
             'file_name' => $filename
         ];
 
