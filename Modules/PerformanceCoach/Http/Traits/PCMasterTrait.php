@@ -923,10 +923,10 @@ trait PCMasterTrait
     {
         $request = request();
 
-        PerformanceCoachCsvExportJob::dispatch(
-            $request?->user(),
-            $request?->all()
-        );
+        // PerformanceCoachCsvExportJob::dispatch(
+        //     $request?->user(),
+        //     $request?->all()
+        // );
 
         return apiResponse('', 'Performance Coach Csv file exporting started');
     }
