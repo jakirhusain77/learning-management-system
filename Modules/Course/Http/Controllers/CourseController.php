@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Modules\Course\Exports\CourseExport;
 use Modules\Course\Jobs\SendCourseCSVEmail;
+use Modules\Course\Jobs\AssignmentLibraryCSVDownload;
 use Maatwebsite\Excel\Facades\Excel;
 
 class CourseController extends Controller
@@ -131,46 +132,6 @@ class CourseController extends Controller
         $this->courseRepo->delete($id);
         return apiResponse([], 'Course deleted successfully');
     }
-
-
-    // public function export()
-    // {
-    //     $rows = 15;
-    //     if (request()?->has('rows')) {
-    //         $rows = (int) request('rows');
-    //     }
-    //     $data = CourseResource::collection(
-    //         $this->courseRepo->allWithSearch(
-    //             ['*'],
-    //             [
-    //                 'evaluators.user',
-    //                 'mentors.user',
-    //                 'category',
-    //                 'defaultEvaluator',
-    //                 'defaultWritingEvaluator',
-    //                 'creator',
-    //                 'updater',
-    //                 'freelancer',
-    //                 'placement',
-    //                 'studentWritingCoach',
-    //                 'studentCoach',
-    //                 'criteria'
-    //             ],
-    //             $rows
-    //         )
-    //     )->additional([
-    //         'meta' => [
-    //             'total_course' => $this->courseRepo->total_course(),
-    //             'total_active' => $this->courseRepo->total_active(),
-    //             'total_deactive' => $this->courseRepo->total_deactive(),
-    //             'range' => $this->calculateRangeForCursor($rows)
-    //         ]
-    //     ]);
-    //     $user = auth()->user();
-    //     SendCourseCSVEmail::dispatch($data, $user);
-    //     return response()->json(['message' => 'Export job dispatched.']);
-    //     //return Excel::download(new CourseExport($data), 'courses.csv');
-    // }
     public function export(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
@@ -182,5 +143,18 @@ class CourseController extends Controller
             $data['data'] ?? []
         )->onQueue('default_medium');
         return apiResponse('', 'Courses Csv file exporting started');
+    }
+
+    public function exportAssignmentLibrary(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+        ])->validate();
+        AssignmentLibraryCSVDownload::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? []
+        )->onQueue('default_medium');
+        return apiResponse('', 'Assignment-library Csv file exporting started');
     }
 }
