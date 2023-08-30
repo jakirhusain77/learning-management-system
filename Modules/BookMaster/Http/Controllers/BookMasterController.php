@@ -14,6 +14,10 @@ use Modules\BookMaster\Http\Traits\BookMasterTrait;
 use Modules\BookMaster\Repositories\Interfaces\BookCourseMappingRepositoryInterface;
 use Modules\BookMaster\Repositories\Interfaces\BookMasterRepositoryInterface;
 use Throwable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Modules\BookMaster\Jobs\BookMasterCSVDownloadStart;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BookMasterController extends Controller
 {
@@ -124,5 +128,18 @@ class BookMasterController extends Controller
             ],
             'Book Master Updated Successfully'
         );
+    }
+
+    public function export(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+        ])->validate();
+        BookMasterCSVDownloadStart::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? []
+        )->onQueue('default_medium');
+        return apiResponse('', 'Book-master Csv file exporting started');
     }
 }
