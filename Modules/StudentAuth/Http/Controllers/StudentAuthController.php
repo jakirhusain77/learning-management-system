@@ -93,9 +93,18 @@ class StudentAuthController extends Controller
         /** Token Expire at 5:30AM IST , UTC 12:00 */
         $token = $student->createToken($student->full_name);
         $tokenModel = $student->tokens->last();
-        $tomorrowDate = now()->addDay();
-        $expirationTime = $tomorrowDate->setTime(5, 30);
-        $tokenModel->update(['expires_at' => $expirationTime]);
+
+        // Remember Me will be conditional
+        /** Token Expire at 5:30AM IST , UTC 12:00 */
+        if ($request->input('remember_me')) {
+            $tomorrowDate = now()->addDays(30);
+            $expirationTime = $tomorrowDate->setTime(23, 59);
+            $tokenModel->update(['expires_at' => $expirationTime]);
+        } else {
+            $tomorrowDate = now();
+            $expirationTime = $tomorrowDate->setTime(23, 59);
+            $tokenModel->update(['expires_at' => $expirationTime]);
+        }
 
         return apiResponse(
             [
