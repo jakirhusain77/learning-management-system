@@ -2,7 +2,7 @@
 
 use Modules\Forum\Http\Controllers\ForumController;
 
-Route::middleware(['auth:student', 'json.response'])
+Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('v1')
     ->group(function () {
         Route::get('/forum/discussions/lists/{pageNum?}', [
@@ -173,7 +173,7 @@ Route::middleware(['auth:student', 'json.response'])
         ])->name('forum.createUser');
     });
 
-Route::middleware(['auth:student', 'json.response'])
+Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
         Route::post('/draft/discussion', [

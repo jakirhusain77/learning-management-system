@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\StudentTasks\Http\Controllers\StudentTasksController;
 
-Route::middleware(['auth:student', 'json.response'])
+Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
         Route::get('/task/{course}/{project}', [

@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\StudentResults\Http\Controllers\StudentResultsController;
 
-Route::middleware(['auth:student', 'json.response'])
+Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
         Route::post('/result/{result}/rate-evaluation-video', [

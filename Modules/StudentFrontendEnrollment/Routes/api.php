@@ -12,7 +12,7 @@ use Modules\StudentFrontendEnrollment\Http\Controllers\PerformanceCoachCSATContr
 use Modules\StudentFrontendEnrollment\Http\Controllers\StudentFrontendEnrollmentController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\TaskController;
 
-Route::middleware(['auth:student', 'json.response'])
+Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
         Route::get('/package', [
@@ -303,7 +303,7 @@ Route::middleware(['auth:student', 'json.response'])
         ])->name('student.progress-status');
     });
 
-Route::middleware(['json.response'])
+Route::middleware(['json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
         Route::get('/task/{fileId}/download_attachment', [

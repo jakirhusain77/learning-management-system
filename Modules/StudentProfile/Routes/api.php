@@ -2,7 +2,7 @@
 
 use Modules\StudentProfile\Http\Controllers\StudentProfileController;
 
-Route::middleware(['auth:student', 'json.response'])
+Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
         Route::get('/student-profile', [
@@ -70,7 +70,7 @@ Route::middleware(['auth:student', 'json.response'])
 
     });
 
-Route::middleware(['auth:student', 'json.response'])
+Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
         Route::post('address', [
