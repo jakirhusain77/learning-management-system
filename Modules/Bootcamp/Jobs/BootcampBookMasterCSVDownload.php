@@ -46,8 +46,8 @@ class BootcampBookMasterCSVDownload implements ShouldQueue
         $data = [
             'user_name' => $this->user->full_name,
             'csv_from_listing' => 'BotcampBookmasters',
-            'subject1' => 'Botcamp Book masters CSV Export Started',
-            'subject2' => 'Botcamp Book masters CSV Export file Download',
+            'subject1' => 'Botcamp book masters CSV export started',
+            'subject2' => 'Botcamp book masters CSV export file download',
             'file_name' => $filename
         ];
         $storageInstance = Storage::disk('s3');
@@ -60,12 +60,18 @@ class BootcampBookMasterCSVDownload implements ShouldQueue
             'Bootcamp_name',
             'Book name',
         ]);
+
         $this->getBooks()->each(function ($book) use ($handle) {
-            fputcsv($handle, [
-                $book->name,
-                $book->books->pluck('name')->implode(', ')
-            ]);
+            $bookNames = $book->books->pluck('name')->implode(', ');
+
+            if (!empty($bookNames)) {
+                fputcsv($handle, [
+                    $book->name,
+                    $bookNames,
+                ]);
+            }
         });
+
         $storageInstance->putFileAs(
             $fileS3Path,
             new \Illuminate\Http\File($localFileName),
