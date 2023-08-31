@@ -52,41 +52,41 @@ class EnrollmentController extends Controller
             $this->enrollmentRepo->allWithSearch(
                 ['*'],
                 [
-                    'course' => fn($query) => $query->select([
+                    'course' => fn ($query) => $query->select([
                         'course_name',
                         'id',
                         'course_type'
                     ]),
-                    'referencePackage' => fn($query) => $query->select([
+                    'referencePackage' => fn ($query) => $query->select([
                         'name',
                         'id'
                     ]),
-                    'package' => fn($query) => $query->select(['name', 'id']),
-                    'batch' => fn($query) => $query->select([
+                    'package' => fn ($query) => $query->select(['name', 'id']),
+                    'batch' => fn ($query) => $query->select([
                         'batch_date',
                         'id'
                     ]),
-                    'student' => fn($query) => $query->select([
+                    'student' => fn ($query) => $query->select([
                         'full_name',
                         'email',
                         'phone',
                         'id',
                         'country_id'
                     ]),
-                    'creator' => fn($query) => $query->select([
+                    'creator' => fn ($query) => $query->select([
                         'id',
                         'first_name',
                         'last_name'
                     ]),
-                    'batchAssigner' => fn($query) => $query->select([
+                    'batchAssigner' => fn ($query) => $query->select([
                         'id',
                         'first_name',
                         'last_name'
                     ]),
-                    'tags' => fn($query) => $query->select(['id', 'name']),
-                    'comments' => fn($query) => $query
+                    'tags' => fn ($query) => $query->select(['id', 'name']),
+                    'comments' => fn ($query) => $query
                         ->with([
-                            'creator' => fn($query) => $query->select([
+                            'creator' => fn ($query) => $query->select([
                                 'id',
                                 'full_name'
                             ])
@@ -109,7 +109,7 @@ class EnrollmentController extends Controller
                                 'results' => function ($query) {
                                     $query
                                         ->with([
-                                            'resultExerciseScores' => fn(
+                                            'resultExerciseScores' => fn (
                                                 $query
                                             ) => $query->select([
                                                 'id',
@@ -353,7 +353,7 @@ class EnrollmentController extends Controller
                     'email' => $request->input('email')
                 ]),
                 'status' => Student::ACTIVE,
-                'country_id'=> $request['country_id'],
+                'country_id' => $request['country_id'],
                 'created_by' => $request['created_by']
             ]);
             $student->update([
@@ -397,7 +397,7 @@ class EnrollmentController extends Controller
                         'email' => $request->input('email')
                     ]),
                     'status' => Student::ACTIVE,
-                    'country_id'=> $request['country_id'],
+                    'country_id' => $request['country_id'],
                     'created_by' => $request['created_by']
                 ]);
                 $student->update([
@@ -584,7 +584,7 @@ class EnrollmentController extends Controller
                                     ) {
                                         $newRequest->request->add([
                                             'batch_id' =>
-                                                $newRequest->default_batch_id
+                                            $newRequest->default_batch_id
                                         ]);
                                     }
                                 }
@@ -658,7 +658,7 @@ class EnrollmentController extends Controller
                                 if ($newRequest->default_course_id == $value) {
                                     $newRequest->request->add([
                                         'batch_id' =>
-                                            $newRequest->default_batch_id
+                                        $newRequest->default_batch_id
                                     ]);
                                 }
                             }
@@ -780,10 +780,10 @@ class EnrollmentController extends Controller
         }
 
         // Get Country Code
-        $country = Country::where('phone_code' , $request->countryCode)->first();
-        if( !$country ){
-            $country = Country::where('phone_code' , 91)->first();
-        }  
+        $country = Country::where('phone_code', $request->countryCode)->first();
+        if (!$country) {
+            $country = Country::where('phone_code', 91)->first();
+        }
 
         // create new student, & create enrollment
         if (is_array($request->course_id)) {
@@ -862,7 +862,7 @@ class EnrollmentController extends Controller
                                     ) {
                                         $newRequest->request->add([
                                             'batch_id' =>
-                                                $newRequest->default_batch_id
+                                            $newRequest->default_batch_id
                                         ]);
                                     }
                                 }
@@ -1075,7 +1075,7 @@ class EnrollmentController extends Controller
                                     ) {
                                         $newRequest->request->add([
                                             'batch_id' =>
-                                                $newRequest->default_batch_id
+                                            $newRequest->default_batch_id
                                         ]);
                                     }
                                 }
@@ -1155,7 +1155,7 @@ class EnrollmentController extends Controller
                                 if ($newRequest->default_course_id == $value) {
                                     $newRequest->request->add([
                                         'batch_id' =>
-                                            $newRequest->default_batch_id
+                                        $newRequest->default_batch_id
                                     ]);
                                 }
                             }
@@ -1350,7 +1350,7 @@ class EnrollmentController extends Controller
                                     ) {
                                         $newRequest->request->add([
                                             'batch_id' =>
-                                                $newRequest->default_batch_id
+                                            $newRequest->default_batch_id
                                         ]);
                                     }
                                 }
