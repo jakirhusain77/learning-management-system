@@ -2,7 +2,7 @@
 
 use Modules\Forum\Http\Controllers\ForumController;
 
-Route::middleware(['auth:student', 'json.response','last.login'])
+Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
     ->group(function () {
         Route::get('/forum/discussions/lists/{pageNum?}', [

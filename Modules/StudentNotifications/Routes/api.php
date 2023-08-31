@@ -2,7 +2,7 @@
 
 use Modules\StudentNotifications\Http\Controllers\StudentNotificationsController;
 
-Route::middleware(['auth:student', 'json.response','last.login'])
+Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
     ->group(function () {
 
