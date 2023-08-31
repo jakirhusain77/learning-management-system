@@ -3,7 +3,7 @@
 
 use Modules\StudentDashboard\Http\Controllers\StudentDashboardController;
 
-Route::middleware(['auth:student', 'json.response'])
+Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('v1')
     ->group(function () {
         Route::get('/student-topperlist-dashboard', [

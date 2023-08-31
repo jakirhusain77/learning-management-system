@@ -262,7 +262,7 @@ Route::middleware(['auth:student', 'json.response','last.login'])
         ])->name('student.package.filter');
     });
 
-Route::middleware(['auth:student', 'json.response'])
+Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
         Route::get('/enrollments/{enrollment}/faq', [
