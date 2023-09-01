@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Requests\DeactivateMultipleRequest;
+use Modules\Assignment\Jobs\AssignmentCSVDownloadStart;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
@@ -14,6 +15,8 @@ use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositor
 use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 use Throwable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 trait AssignmentTrait
 {
@@ -31,8 +34,7 @@ trait AssignmentTrait
         TagRepositoryInterface               $tagRepo,
         EnrollmentRepositoryInterface        $enrollmentRepo,
         StudentAssignmentRepositoryInterface $studentAssignmentRepo
-    )
-    {
+    ) {
         $this->assignmentRepo = $assignmentRepo;
         $this->topicRepository = $topicRepository;
         $this->topicDocDetailRepo = $topicDocDetailRepo;
@@ -116,8 +118,7 @@ trait AssignmentTrait
      */
     public function deactivateMultiple(
         DeactivateMultipleRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $this->assignmentRepo->deactivateMultiple($request->ids);
         return apiResponse([], 'Assignments deleted successfully');
     }
@@ -158,7 +159,7 @@ trait AssignmentTrait
 
             $assignment->update([
                 'assignment_code' =>
-                    'AL-' . $assignment->course_id . '-' . $assignment->id
+                'AL-' . $assignment->course_id . '-' . $assignment->id
             ]);
 
             if (!empty($request->topic_content)) {
@@ -268,5 +269,20 @@ trait AssignmentTrait
             }
             $this->syncTags($request, $assignment);
         });
+    }
+    public function export(Request $request, $course_id): mixed
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+        ])->validate();
+
+        AssignmentCSVDownloadStart::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? [],
+            $course_id
+        )->onQueue('default_medium');
+
+        return apiResponse('', 'Assignment Csv file exporting started');
     }
 }

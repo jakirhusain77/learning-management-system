@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Topic\Database\factories\TopicFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class Topic extends Model
 {
@@ -55,5 +57,23 @@ class Topic extends Model
             CourseFeaturedAssignmentMapping::class,
             'topic_id'
         );
+    }
+
+    public function scopeWithSearchAndFilters(
+        Builder $query,
+        array $filters,
+        Collection $data
+    ): Builder {
+        return $query
+            ->when(
+                !is_null($filters['search'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
+                    $query->where('title', 'like', '%' . $filters['search'] . '%');
+                })
+            )
+            ->when(
+                !is_null($filters['status'] ?? null),
+                fn (Builder $builder) => $builder->where('status', $filters['status'])
+            );
     }
 }
