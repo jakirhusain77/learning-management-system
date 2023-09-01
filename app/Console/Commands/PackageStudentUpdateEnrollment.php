@@ -87,14 +87,14 @@ class PackageStudentUpdateEnrollment extends Command
                 ])->count();
 
                 if (!$enrollments) {
-                    // $this->createPackageEnrollment(
-                    //     $request,
-                    //     $course->course_id,
-                    //     $request['package_id']
-                    // );
-                    \Log::info("Need to add: " . $course->course_id);
+                    $this->createPackageEnrollment(
+                        $request,
+                        $course->course_id,
+                        $request['package_id']
+                    );
+                    //\Log::info("Need to add: " . $course->course_id);
                 } else {
-                    \Log::info("Already added: " . $course->course_id);
+                    //\Log::info("Already added: " . $course->course_id);
                 }
             }
         }
