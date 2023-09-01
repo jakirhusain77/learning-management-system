@@ -50,8 +50,8 @@ class AssignmentCSVDownloadStart implements ShouldQueue
         $data = [
             'user_name' => $this->user->full_name,
             'csv_from_listing' => 'assignment',
-            'subject1' => 'Assignment CSV Export Started',
-            'subject2' => 'Assignment CSV Export file Download',
+            'subject1' => 'Assignment CSV export Started',
+            'subject2' => 'Assignment CSV export file Download',
             'file_name' => $filename
         ];
 
@@ -115,9 +115,10 @@ class AssignmentCSVDownloadStart implements ShouldQueue
     public function getAssignment()
     {
         $data = collect($this->data);
-
+        // dd($this->request);
         return Assignment::query()
             ->where('course_id', $this->course_id)
+            ->groupBy('topic_id')
             ->withSearchAndFilters($this->request, $data)
             ->latest('id')
             ->lazy();
