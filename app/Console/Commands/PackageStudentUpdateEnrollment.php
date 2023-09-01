@@ -82,17 +82,19 @@ class PackageStudentUpdateEnrollment extends Command
                 $enrollments = Enrollment::where([
                     'course_id' => $course->course_id,
                     'package_id' => $request['package_id'],
-                ])->whereNull('batch_id')->count();
+                    'type' => 2,
+                    'student_id' => $id,
+                ])->count();
 
                 if (!$enrollments) {
-                    $this->createPackageEnrollment(
-                        $request,
-                        $course->course_id,
-                        $request['package_id']
-                    );
-                    //echo "Need to add" . $course->course_id . " \n";
+                    // $this->createPackageEnrollment(
+                    //     $request,
+                    //     $course->course_id,
+                    //     $request['package_id']
+                    // );
+                    \Log::info("Need to add: " . $course->course_id);
                 } else {
-                    //echo "Already added" . $course->course_id . " \n";
+                    \Log::info("Already added: " . $course->course_id);
                 }
             }
         }
