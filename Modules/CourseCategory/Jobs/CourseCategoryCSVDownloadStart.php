@@ -71,7 +71,7 @@ class CourseCategoryCSVDownloadStart implements ShouldQueue
                 $course->category_name,
                 $total_courses,
                 ($criteria) ? 'yes' : 'no',
-                ($course->status == 1) ? 'Active' : 'Deactive',
+                ($course->status == 1) ? 'Active' : 'Inactive',
             ]);
         });
         $storageInstance->putFileAs(

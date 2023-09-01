@@ -66,19 +66,19 @@ class RolesCSVDownloadStart implements ShouldQueue
         $handle = fopen($localFileName, 'w');
 
         fputcsv($handle, [
-             'Category Name',
+            'Category Name',
             'Number of User',
             'Status',
-            
+
         ]);
 
         $this->getRoles()->each(function ($role) use ($handle) {
-            
+
             fputcsv($handle, [
-                 $role->name,
-                 $role->users?->count(),
-                ($role->status == 1) ? 'Active' : 'Deactive',
-                
+                $role->name,
+                $role->users?->count(),
+                ($role->status == 1) ? 'Active' : 'Inactive',
+
             ]);
         });
 
@@ -107,7 +107,7 @@ class RolesCSVDownloadStart implements ShouldQueue
      */
     private function getRoles(): LazyCollection
     {
-    
+
         $data = collect($this->data);
         return Role::query()
             ->withSearchAndFilters($this->request, $data)
