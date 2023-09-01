@@ -3,6 +3,8 @@
 namespace Modules\Package\Entities;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -71,4 +73,22 @@ class Package extends Model
     {
         return $this->hasMany(ClassPackage::class,'package_id');
     }
+    public function scopeWithSearchAndFilters(
+        Builder $query,
+        array $filters,
+        
+    ): Builder {
+        return $query
+        ->when(
+            !is_null($filters['search'] ?? null),
+            fn (Builder $builder) => $builder->where(function ($query) use (
+                $filters
+            ) {
+                $query->where('name', 'like', '%' . $filters['search'] . '%');
+            })
+        );
+            
+        }
+
+   
 }
