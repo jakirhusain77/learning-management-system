@@ -16,6 +16,12 @@ use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Throwable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Modules\Course\Exports\CourseExport;
+use Modules\Course\Jobs\SendCourseCSVEmail;
+use Modules\Course\Jobs\AssignmentLibraryCSVDownload;
+use Maatwebsite\Excel\Facades\Excel;
 
 class CourseController extends Controller
 {
@@ -125,5 +131,30 @@ class CourseController extends Controller
             ->log('Course');
         $this->courseRepo->delete($id);
         return apiResponse([], 'Course deleted successfully');
+    }
+    public function export(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+        ])->validate();
+        SendCourseCSVEmail::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? []
+        )->onQueue('default_medium');
+        return apiResponse('', 'Courses Csv file exporting started');
+    }
+
+    public function exportAssignmentLibrary(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+        ])->validate();
+        AssignmentLibraryCSVDownload::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? []
+        )->onQueue('default_medium');
+        return apiResponse('', 'Assignment-library Csv file exporting started');
     }
 }

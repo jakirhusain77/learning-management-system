@@ -71,4 +71,14 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseController::class,
             'courseStudentAssignmentsDashboardData'
         ])->name('course.student-assignments.dashboard.list');
+
+        Route::get('/courses/export', [
+            CourseController::class,
+            'export'
+        ]);
+
+        Route::get('/courses/assignment-library/export', [
+            CourseController::class,
+            'exportAssignmentLibrary'
+        ]);
     });
