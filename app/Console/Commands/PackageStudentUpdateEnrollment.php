@@ -11,6 +11,7 @@ use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterf
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Package\Entities\Package;
 use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
+use Symfony\Component\Console\Input\InputArgument;
 
 class PackageStudentUpdateEnrollment extends Command
 {
@@ -39,6 +40,15 @@ class PackageStudentUpdateEnrollment extends Command
     }
 
     /**
+     *  Add parameters
+     */
+    protected function configure()
+    {
+        $this->addArgument('student_id', InputArgument::REQUIRED, 'Student Ids with comma seperate');
+        $this->addArgument('package_id', InputArgument::REQUIRED, 'Student Ids with comma seperate');
+    }
+
+    /**
      * Execute the console command.
      *
      * @return int
@@ -46,15 +56,16 @@ class PackageStudentUpdateEnrollment extends Command
     public function handle()
     {
 
-        $studentIds = [
-            2900
-        ];
+        $student_id = $this->argument('student_id');
+        $package_id = $this->argument('package_id');
+        //$studentIds = [ 2900 ];
+        $studentIds = explode(",", $student_id);
 
         foreach ($studentIds as $id) {
 
             // Build Request Object
             $request = [
-                'package_id' => 4,
+                'package_id' => $package_id,
                 'created_by' => 185,
                 'student_id' => $id,
                 'ls_order_id' => null,
