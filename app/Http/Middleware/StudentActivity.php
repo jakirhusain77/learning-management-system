@@ -19,16 +19,15 @@ class StudentActivity
      */
     public function handle(Request $request, Closure $next)
     {
-       if (!$request->hasHeader('admin')) {
-    // 'admin' header exists and its value is 'true', update 'last_login'
-    if (Auth::check()) {
-        DB::table('students')
-            ->where('id', Auth::user()->id)
-            ->update(['last_login' => now()]);
-    }
-}
+      if (Auth::check()) {
+        $user = Auth::user();
 
-        
+            if (!$request->hasHeader('admin') || $request->header('admin') !== 'true') {
+                DB::table('students')->update([
+                    'last_login' => now(),
+                ]);
+            }
+        }
         return $next($request);
     }
 }
