@@ -32,8 +32,8 @@ class PerformanceCoachCSATCSVDownload implements ShouldQueue
      */
     public function handle()
     {
-        // Mail::to($this->user->email)->queue(
-        //     new PerformanceCoachCSATCSVCompletedMail(data: $this->data)
-        // );
+        Mail::to($this->user->email)->queue(
+            new PerformanceCoachCSATCSVCompletedMail(data: $this->data)
+        );
     }
 }
