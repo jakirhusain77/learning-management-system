@@ -288,10 +288,10 @@ class Course extends Model
                 !is_null($filters['status'] ?? null),
                 fn (Builder $builder) => $builder->where('status', $filters['status'])
             )
-            ->when(array_key_exists('course_category_id', $filters), function (
+            ->when(array_key_exists('course_category', $filters), function (
                 Builder $query
             ) use ($filters) {
-                $search = $filters["course_category_id"];
+                $search = $filters["course_category"];
                 return $query->whereRelation(
                     'category',
                     fn (Builder $query) => $query->whereIn(
