@@ -16,7 +16,7 @@ use Modules\StudentAuth\Http\Controllers\StudentAuthController;
 |
 */
 
-Route::middleware(['json.response'])
+Route::middleware(['json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
         Route::middleware(['guest'])->group(function () {

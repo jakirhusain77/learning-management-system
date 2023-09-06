@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachController;
 use Modules\StudentPerformanceCoach\Http\Controllers\StudentPerformanceCoachController;
 
-Route::middleware(['auth:student', 'json.response'])
+Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
         Route::post('issue-report', [
