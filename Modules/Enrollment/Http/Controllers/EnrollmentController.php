@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Log;
 use Maatwebsite\Excel\Excel;
@@ -1495,8 +1496,9 @@ class EnrollmentController extends Controller
         UpdateEnrollmentRequest $request,
         Enrollment $enrollment
     ): JsonResponse {
+       
         $request->request->add(['updated_by' => auth()->user()->id]);
-
+        
         $this->enrollmentRepo->update(
             $enrollment->id,
             $request->only('status', 'updated_by')
@@ -1512,6 +1514,20 @@ class EnrollmentController extends Controller
         if ($request->status == Enrollment::ACTIVE) {
             $event = 'Enrollment Activated';
         }
+         if ($request->status == Enrollment::PENDING) {
+        $apiUrl = config('app.REVENUE_API_GATEWAY').'/student/batch/assign';     // Retrieve API URL from .env or use a direct value
+        $params = [
+            'order_id' => $enrollment->ls_order_id,
+            'batch_id' => null,
+            'batch_name' => null,
+            'student_email' => $enrollment->student->email,
+            'brand_id' => 1,
+        ];
+
+        Http::post($apiUrl,$params);
+
+        // Handle the response and errors...
+    }
         $actionBy = auth()->user();
         activity()
             ->on($enrollment)
