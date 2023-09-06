@@ -67,7 +67,7 @@ class Bootcamp extends Model
                             'sku',
                             'like',
                             '%' . $filters['search'] . '%'
-                        );;
+                        );
                 })
             )
             ->when(array_key_exists('bootcamp_id', $filters), function (
