@@ -1399,7 +1399,7 @@ trait EnrollmentTrait
         $apiData = Enrollment::where('batch_id',$validated['batch_id'])
         ->with(['student','batch'])->first();
      
-        $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
+                     $apiUrl = config('app.REVENUE_API_GATEWAY').'/student/batch/assign';   
                 $params = [
                             'order_id' => $enrollment->ls_order_id,
                             'batch_id' =>  $apiData->batch_id,

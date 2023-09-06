@@ -1515,7 +1515,7 @@ class EnrollmentController extends Controller
             $event = 'Enrollment Activated';
         }
          if ($request->status == Enrollment::PENDING) {
-        $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';  // Retrieve API URL from .env or use a direct value
+        $apiUrl = config('app.REVENUE_API_GATEWAY').'/student/batch/assign';     // Retrieve API URL from .env or use a direct value
         $params = [
             'order_id' => $enrollment->ls_order_id,
             'batch_id' => null,
