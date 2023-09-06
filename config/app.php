@@ -27,6 +27,8 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
+    'REVENUE_API_GATEWAY' => env('REVENUE_API_GATEWAY', 'https://api-gateway-development.lawsikho.in/api'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode

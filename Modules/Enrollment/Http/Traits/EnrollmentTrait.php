@@ -22,6 +22,7 @@ use League\Csv\Reader;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
 use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\Enrollment\Emails\BootcampEnrollmentCreated;
@@ -694,10 +695,16 @@ trait EnrollmentTrait
      */
     public function addBatch(StoreBatchRequest $request): mixed
     {
-        $count_enrollment = count($request->enrollment_ids);
+       
+        // return $request['batch_id'];
+      $count_enrollment = count($request->enrollment_ids);
+     
         foreach ($request->enrollment_ids as $enrollment) {
             $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
+            
+                     
             if ($dbEnrollment !== null) {
+                
                 // get course_expiry_date
                 $duration_days_count = Course::query()
                     ->where('id', $dbEnrollment->course_id)
@@ -751,7 +758,7 @@ trait EnrollmentTrait
                             'enrollment_code_created_at' => now(),
                             'created_by' => auth()->user()->id
                         ]);
-
+                    
                         //updating New enrollment's enrollment_code
                         $this->enrollmentRepo->update($newEnrollment->id, [
                             'enrollment_code' => $this->generateEnrollmentCodeForPackageBatch(
@@ -767,7 +774,9 @@ trait EnrollmentTrait
                             'batch_assigning_eligibility' =>
                             Enrollment::NOT_ELIGIBLE
                         ]);
-
+            
+                       
+                                
                         return $newEnrollment;
                     });
                 } else {
@@ -798,9 +807,23 @@ trait EnrollmentTrait
                             ),
                             'enrollment_code_created_at' => now()
                         ]);
+                        
+                          
                     }
                 }
             }
+            
+              $batchDate = CourseBatch::where('id',$request->batch_id)->first();   
+             $apiUrl = config('app.REVENUE_API_GATEWAY').'/student/batch/assign';   
+                $params = [
+                            'order_id' => $dbEnrollment->ls_order_id,
+                            'batch_id' =>  (int)$request->batch_id,
+                            'batch_name' => $batchDate->batch_date,
+                            'student_email' => $dbEnrollment->student->email,
+                            'brand_id' => 1,
+                        ];
+
+                             Http::post($apiUrl, $params);
         }
 
         return $this->apiResponse(
@@ -1309,8 +1332,10 @@ trait EnrollmentTrait
         Request $request,
         Enrollment $enrollment
     ): JsonResponse {
+     
+      
         $enrollment->load('student');
-
+        
         $validated = $request->validate([
             'batch_id' => 'required|exists:course_batches,id|integer'
         ]);
@@ -1347,7 +1372,8 @@ trait EnrollmentTrait
             $is_passing_condition_added,
             $pass_criteria,
             $validated,
-            $enrollment
+            $enrollment,
+            $request
         ) {
             $newEnrollment = $this->enrollmentRepo->create([
                 'course_id' => $enrollment->course_id,
@@ -1369,18 +1395,31 @@ trait EnrollmentTrait
                 'created_by' => $enrollment->created_by,
                 'package_id' => $enrollment->package_id,
             ]);
-
-            $enrollmentCode = $this->generateEnrollmentCodeForCourse(
-                $newEnrollment->id,
-                $enrollment->course_id,
-                $validated['batch_id']
-            );
+         
+        $apiData = Enrollment::where('batch_id',$validated['batch_id'])
+        ->with(['student','batch'])->first();
+     
+                     $apiUrl = config('app.REVENUE_API_GATEWAY').'/student/batch/assign';   
+                $params = [
+                            'order_id' => $enrollment->ls_order_id,
+                            'batch_id' =>  $apiData->batch_id,
+                            'batch_name' => $apiData->batch->batch_date,
+                            'student_email' => $enrollment->student->email,
+                            'brand_id' => 1,
+                            ];
+                Http::post($apiUrl, $params);
+                    $enrollmentCode = $this->generateEnrollmentCodeForCourse(
+                        $newEnrollment->id,
+                        $enrollment->course_id,
+                        $validated['batch_id']
+                );
             $this->enrollmentRepo->update($newEnrollment->id, [
                 'batch_id' => $validated['batch_id'],
                 'enrollment_code' => $enrollmentCode,
                 'is_batch_migrated' => Enrollment::BATCH_MIGRATED
             ]);
 
+                    
             // Attach the batch migrated tag
             $tag = Tag::query()->firstOrCreate([
                 'name' => 'Batch Migrated',
@@ -1407,6 +1446,7 @@ trait EnrollmentTrait
             $enrollment->update(['status' => Enrollment::PENDING]);
         });
 
+        
         return apiResponse('', 'Batch migrated successfully');
     }
 
