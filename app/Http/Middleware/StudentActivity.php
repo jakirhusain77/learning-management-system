@@ -21,9 +21,9 @@ class StudentActivity
     {
       if (Auth::check()) {
         $user = Auth::user();
-
+      
             if (!$request->hasHeader('admin') || $request->header('admin') !== 'true') {
-                DB::table('students')->update([
+                DB::table('students')->where('id',$user->id)->update([
                     'last_login' => now(),
                 ]);
             }
