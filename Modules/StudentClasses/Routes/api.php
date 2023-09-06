@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\StudentClasses\Http\Controllers\StudentClassesController;
 use Modules\StudentDashboard\Http\Controllers\StudentDashboardController;
 
-Route::middleware(['auth:student', 'json.response'])
+Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
         Route::get('/class', [StudentClassesController::class, 'index'])->name(
