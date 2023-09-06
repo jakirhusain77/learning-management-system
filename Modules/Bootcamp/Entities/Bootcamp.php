@@ -70,10 +70,10 @@ class Bootcamp extends Model
                         );;
                 })
             )
-            ->when(array_key_exists('id', $filters), function (
+            ->when(array_key_exists('bootcamp_id', $filters), function (
                 Builder $query
             ) use ($filters) {
-                $search = $filters["id"];
+                $search = $filters["bootcamp_id"];
                 return $query->whereIn(
                     'id',
                     (array) $search
