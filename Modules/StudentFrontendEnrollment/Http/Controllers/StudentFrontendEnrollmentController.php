@@ -176,6 +176,7 @@ class StudentFrontendEnrollmentController extends Controller
      */
     public function bootcampEnrollments(int $bootcampId): JsonResponse
     {
+   
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');

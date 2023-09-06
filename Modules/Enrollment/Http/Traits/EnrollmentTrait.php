@@ -812,8 +812,9 @@ trait EnrollmentTrait
                     }
                 }
             }
-              $batchDate = CourseBatch::where('id',$request->batch_id)->first();
-                        $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
+            
+              $batchDate = CourseBatch::where('id',$request->batch_id)->first();   
+             $apiUrl = config('app.REVENUE_API_GATEWAY').'/api/student/batch/assign';   
                 $params = [
                             'order_id' => $dbEnrollment->ls_order_id,
                             'batch_id' =>  (int)$request->batch_id,
