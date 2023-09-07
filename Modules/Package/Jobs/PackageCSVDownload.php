@@ -94,21 +94,16 @@ class PackageCSVDownload implements ShouldQueue
     {
         \Log::info($this->request);
         $data = collect($this->data);
-        return Package::query()
-            ->when(
-                !is_null($this->request['search']),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query->where('name', 'LIKE', '%' . $this->request['search'] . '%');
-                })
-            )
-            ->with([
-                'enrollments' => function ($query) {
-                    $query
-                        ->select(['id', 'package_id', 'student_id'])
-                        ->groupBy('student_id');
-                }
-            ])
-            ->withCount('courses')
+        return Package::when(!is_null($this->request['search']), function ($query) {
+            $searchTerm = '%' . $this->request['search'] . '%';
+            $query->where('name', 'LIKE', $searchTerm);
+        })->with([
+            'enrollments' => function ($query) {
+                $query
+                    ->select(['id', 'package_id', 'student_id'])
+                    ->groupBy('student_id');
+            }
+        ])->withCount('courses')
             ->latest('id')
             ->lazy();
     }
