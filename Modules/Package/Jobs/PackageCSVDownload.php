@@ -98,8 +98,7 @@ class PackageCSVDownload implements ShouldQueue
             ->when(
                 !is_null($this->request['search']),
                 fn (Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->Where('name', 'LIKE', '%' . $this->request['search'] . '%');
+                    $query->where('name', 'LIKE', '%' . $this->request['search'] . '%');
                 })
             )
             ->with([
