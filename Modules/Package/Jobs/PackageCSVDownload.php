@@ -92,7 +92,7 @@ class PackageCSVDownload implements ShouldQueue
      */
     private function getPackage(): LazyCollection
     {
-        \Log::info($this->request);
+
         $data = collect($this->data);
         return Package::when(!is_null($this->request['search']), function ($query) {
             $searchTerm = '%' . $this->request['search'] . '%';
