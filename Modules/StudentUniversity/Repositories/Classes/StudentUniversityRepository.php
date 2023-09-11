@@ -34,19 +34,13 @@ class StudentUniversityRepository extends BaseRepository implements
             'answer',
             'is_other'
         ]
-    ): Collection
-    {
+    ): Collection {
         return $this->model
             ::query()
-            ->WhereRelation(
-                'question',
-                'question',
-                'LIKE',
-                '%Name of college/university where you obtained a degree from%'
-            )
+            ->where('question_id', 78) // 78= Name of college/university where you obtained a degree from
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query->where(
                         'answer',
                         'LIKE',
@@ -56,7 +50,7 @@ class StudentUniversityRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('count')),
-                fn(Builder $builder) => $builder->limit(request('count'))
+                fn (Builder $builder) => $builder->limit(request('count'))
             )
             ->get($columns);
     }
@@ -70,21 +64,16 @@ class StudentUniversityRepository extends BaseRepository implements
         $limit = request('limit') ?? 10;
         return $this->model
             ::query()
+            ->where('question_id', 78) // 78= Name of college/university where you obtained a degree from
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('answer', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->select('answer')
             ->distinct('answer')
-            ->WhereRelation(
-                'question',
-                'question',
-                'LIKE',
-                '%Name of college/university where you obtained a degree from%'
-            )
             ->offset($offset)
             ->limit($limit)
             ->get();
@@ -98,21 +87,16 @@ class StudentUniversityRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
+            ->where('question_id', 78) // 78= Name of college/university where you obtained a degree from
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('answer', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->select('answer')
             ->distinct('answer')
-            ->WhereRelation(
-                'question',
-                'question',
-                'LIKE',
-                '%Name of college/university where you obtained a degree from%'
-            )
             ->count();
     }
 }
