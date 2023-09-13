@@ -97,16 +97,16 @@ class PerformanceCoachCsvExportJob implements ShouldQueue
 
         File::delete($localFileName);
 
-        // $this->user->notifyNow(
-        //     new PerformanceCoachCsvCompletedNotification(
-        //         $s3FileUrl,
-        //         $this->user
-        //     )
-        // );
+        $this->user->notifyNow(
+            new PerformanceCoachCsvCompletedNotification(
+                $s3FileUrl,
+                $this->user
+            )
+        );
 
-        // Mail::to($this->user->email)->send(
-        //     new PerformanceCoachCSVCompletedMail(data: $data)
-        // );
+        Mail::to($this->user->email)->send(
+            new PerformanceCoachCSVCompletedMail(data: $data)
+        );
     }
 
     /**
@@ -118,7 +118,7 @@ class PerformanceCoachCsvExportJob implements ShouldQueue
             ->where('status', '!=', User::USER_DISABLED)
             ->when(
                 Arr::has($this->request, 'search'),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where(
                             'full_name',

@@ -95,7 +95,7 @@ trait PCMasterTrait
                                 ->whereNotNull('call_initiated_on')
                                 ->update([
                                     'is_old_pc' =>
-                                        PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH
+                                    PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH
                                 ]);
                             PerformanceCoachCallSchedule::where(
                                 'student_id',
@@ -105,7 +105,7 @@ trait PCMasterTrait
                                 ->whereNotNull('call_initiated_on')
                                 ->update([
                                     'is_old_pc' =>
-                                        PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH
+                                    PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH
                                 ]);
 
                             // Mail for re allocation will go here
@@ -133,8 +133,8 @@ trait PCMasterTrait
                             $pcs->performance_coach_id = $pcId;
                             $pcs->status =
                                 count($studentId) == 1
-                                    ? PerformanceCoachStudents::ACTIVE
-                                    : PerformanceCoachStudents::PENDING;
+                                ? PerformanceCoachStudents::ACTIVE
+                                : PerformanceCoachStudents::PENDING;
                             $pcs->created_by = auth()->user()->id;
                             $pcs->save();
 
@@ -155,7 +155,7 @@ trait PCMasterTrait
                                 ->whereNotNull('call_initiated_on')
                                 ->update([
                                     'is_old_pc' =>
-                                        PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH
+                                    PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH
                                 ]);
 
                             // Mail for re allocation will go here
@@ -177,8 +177,8 @@ trait PCMasterTrait
                             $pcs->performance_coach_id = $pcId;
                             $pcs->status =
                                 count($studentId) == 1
-                                    ? PerformanceCoachStudents::ACTIVE
-                                    : PerformanceCoachStudents::PENDING;
+                                ? PerformanceCoachStudents::ACTIVE
+                                : PerformanceCoachStudents::PENDING;
                             $pcs->created_by = auth()->user()->id;
                             $pcs->save();
 
@@ -228,8 +228,8 @@ trait PCMasterTrait
                             $pcs->performance_coach_id = $pcId;
                             $pcs->status =
                                 count($studentId) == 1
-                                    ? PerformanceCoachStudents::ACTIVE
-                                    : PerformanceCoachStudents::PENDING;
+                                ? PerformanceCoachStudents::ACTIVE
+                                : PerformanceCoachStudents::PENDING;
                             $pcs->created_by = auth()->user()->id;
                             $pcs->save();
 
@@ -254,8 +254,8 @@ trait PCMasterTrait
                             $pcs->performance_coach_id = $pcId;
                             $pcs->status =
                                 count($studentId) == 1
-                                    ? PerformanceCoachStudents::ACTIVE
-                                    : PerformanceCoachStudents::PENDING;
+                                ? PerformanceCoachStudents::ACTIVE
+                                : PerformanceCoachStudents::PENDING;
                             $pcs->created_by = auth()->user()->id;
                             $pcs->save();
 
@@ -271,7 +271,7 @@ trait PCMasterTrait
                     }
                 }
             }
-            // PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
+            PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
 
             $studentsCount = count($studentId) - $count;
             // PC MAIL
@@ -287,7 +287,7 @@ trait PCMasterTrait
             return [
                 'status' => 'success',
                 'message' =>
-                    'PC Allocation successful, Please Check Notification For Status'
+                'PC Allocation successful, Please Check Notification For Status'
             ];
         }
     }
@@ -313,8 +313,8 @@ trait PCMasterTrait
         // $endDateCh
         $diff =
             strtotime($endDate) - strtotime($startDate) > 0
-                ? (strtotime($endDate) - strtotime($startDate)) / 86400
-                : null;
+            ? (strtotime($endDate) - strtotime($startDate)) / 86400
+            : null;
 
         if ($diff) {
             $this->countDate(
@@ -424,7 +424,7 @@ trait PCMasterTrait
                 'recentlyAdded' => $recentlyAdded,
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -447,7 +447,7 @@ trait PCMasterTrait
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -466,7 +466,7 @@ trait PCMasterTrait
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -489,7 +489,7 @@ trait PCMasterTrait
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -591,7 +591,7 @@ trait PCMasterTrait
                 'pauseAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationPausedAllocationCount(),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -613,7 +613,7 @@ trait PCMasterTrait
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -635,7 +635,7 @@ trait PCMasterTrait
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -657,7 +657,7 @@ trait PCMasterTrait
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -923,10 +923,10 @@ trait PCMasterTrait
     {
         $request = request();
 
-        // PerformanceCoachCsvExportJob::dispatch(
-        //     $request?->user(),
-        //     $request?->all()
-        // );
+        PerformanceCoachCsvExportJob::dispatch(
+            $request?->user(),
+            $request?->all()
+        );
 
         return apiResponse('', 'Performance Coach Csv file exporting started');
     }
