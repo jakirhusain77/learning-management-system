@@ -271,7 +271,7 @@ trait PCMasterTrait
                     }
                 }
             }
-            // PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
+            PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
 
             $studentsCount = count($studentId) - $count;
             // PC MAIL
