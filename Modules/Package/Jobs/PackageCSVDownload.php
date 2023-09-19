@@ -92,19 +92,21 @@ class PackageCSVDownload implements ShouldQueue
      */
     private function getPackage(): LazyCollection
     {
-        \Log::info($this->request['search']);
-        $data = collect($this->data);
-        return Package::when(!is_null($this->request['search']), function ($query) {
-            $searchTerm = '%' . $this->request['search'] . '%';
-            $query->where('name', 'LIKE', $searchTerm);
-        })->with([
+        $query = Package::when(
+            isset($this->request['search']) && !is_null($this->request['search']),
+            function ($query) {
+                $searchTerm = '%' . $this->request['search'] . '%';
+                $query->where('name', 'LIKE', $searchTerm);
+            }
+        )->with([
             'enrollments' => function ($query) {
                 $query
                     ->select(['id', 'package_id', 'student_id'])
                     ->groupBy('student_id');
             }
         ])->withCount('courses')
-            ->latest('id')
-            ->lazy();
+            ->latest('id');
+
+        return $query->lazy();
     }
 }
