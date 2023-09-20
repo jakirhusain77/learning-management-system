@@ -67,6 +67,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'index'
         ])->name('bootcamp-course.index');
 
+        Route::get('/bootcamp-course/export', [
+            BootcampCourseController::class,
+            'exportBootcampCourse'
+        ])->name('bootcamp-course.export');
+
         Route::get('courses/student-assignments/dashboard/list', [
             CourseController::class,
             'courseStudentAssignmentsDashboardData'

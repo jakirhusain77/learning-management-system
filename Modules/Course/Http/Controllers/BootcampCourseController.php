@@ -19,6 +19,7 @@ use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterfac
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Spatie\Activitylog\Models\Activity;
 use Throwable;
+use Modules\Course\Jobs\BootcampCSVDownloadStart;
 
 class BootcampCourseController extends Controller
 {
@@ -218,5 +219,18 @@ class BootcampCourseController extends Controller
             ],
             'Bootcamp Course updated successfully'
         );
+    }
+
+    public function exportBootcampCourse(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+        ])->validate();
+        BootcampCSVDownloadStart::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? []
+        )->onQueue('default_medium');
+        return apiResponse('', 'Bootcamp course Csv file exporting started');
     }
 }
