@@ -16,4 +16,5 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'searchTopicsWithArray'
         ])->name('topic.specific.search');
         Route::apiResource('topic-doc-details', 'TopicDocDetailsController');
+        Route::get('/topics/export',[TopicController::class,'export'])->name('topics.export');
     });

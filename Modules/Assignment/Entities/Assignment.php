@@ -3,6 +3,8 @@
 namespace Modules\Assignment\Entities;
 
 use App\Models\User;
+use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -129,4 +131,29 @@ class Assignment extends Model
             'assignment_id'
         );
     }
+
+    public function scopeWithSearchAndFilters(
+        Builder $query,
+        array $filters,
+        Collection $data
+    ): Builder {
+        return $query
+            ->when(
+                !is_null($filters['search'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
+                    $query->where('assignment_code', 'like', '%' . $filters['search'] . '%')
+                        ->orWhereRelation(
+                            'topic',
+                            'title',
+                            'like',
+                            '%' . $filters['search'] . '%'
+                        );
+                })
+            )
+            ->when(
+                !is_null($filters['status'] ?? null),
+                fn (Builder $builder) => $builder->where('status', $filters['status'])
+            );
+    }
+    
 }

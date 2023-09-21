@@ -2,6 +2,11 @@
 
 namespace Modules\Topic\Http\Traits;
 
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Modules\Topic\Jobs\TopicCSVDownloadStart;
+
 trait TopicTrait
 {
     /**
@@ -43,5 +48,20 @@ trait TopicTrait
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+    public function export(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+        ])->validate();
+
+        TopicCSVDownloadStart::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? []
+        )->onQueue('default_medium');
+
+        return apiResponse('', 'Topics Csv file exporting started');
     }
 }

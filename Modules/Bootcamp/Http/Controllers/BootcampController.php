@@ -3,10 +3,14 @@
 namespace Modules\Bootcamp\Http\Controllers;
 
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Routing\Controller;
 use Modules\Bootcamp\Http\Resources\BootcampResource;
 use Modules\Bootcamp\Http\Traits\BootcampBooksTrait;
 use Modules\Bootcamp\Repositories\Interfaces\BootcampRepositoryInterface;
+use Modules\Bootcamp\Jobs\BootcampBookMasterCSVDownload;
 
 class BootcampController extends Controller
 {
@@ -79,5 +83,18 @@ class BootcampController extends Controller
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+    public function export(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+        ])->validate();
+        BootcampBookMasterCSVDownload::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? []
+        )->onQueue('default_medium');
+        return apiResponse('', 'Bootcamp Book-master Csv file exporting started');
     }
 }

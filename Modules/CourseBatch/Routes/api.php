@@ -24,4 +24,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseBatchController::class,
             'searchBatchesWithArray'
         ])->name('course-batches.specific.search');
+        Route::get('/coursebatch/export', [
+            CourseBatchController::class,
+            'export'
+        ]);
     });
