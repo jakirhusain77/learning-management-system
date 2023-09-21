@@ -19,4 +19,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('search/all_bootcamp', [BootcampController::class, 'all_bootcamps']);
         Route::get('search/specific-bootcamp-list', [BootcampController::class, 'specific_bootcamp_list']);
         Route::get('student_specific_bootcamps', [BootcampController::class, 'student_specific_bootcamps']);
+        Route::get('/bootcamps/book_master/export', [
+            BootcampController::class,
+            'export'
+        ]);
     });

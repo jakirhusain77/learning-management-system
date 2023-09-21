@@ -37,6 +37,8 @@ use Modules\User\Entities\UserJobRoleMapping;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class User extends Authenticatable
 {
@@ -91,9 +93,9 @@ class User extends Authenticatable
             'token' => hash('sha256', $plainTextToken = Str::random(40)),
             'abilities' => $abilities,
             'expires_at' =>
-                $rememberMe == true
-                    ? null
-                    : now()->addHours(env('TOKEN_EXPIRY_HOURS', 6))
+            $rememberMe == true
+                ? null
+                : now()->addHours(env('TOKEN_EXPIRY_HOURS', 6))
         ]);
 
         return new NewAccessToken(
@@ -280,40 +282,40 @@ class User extends Authenticatable
     }
 
     public function getDescriptionForEvent(string $eventName): string
-{
-    $dirtyAttributes = $this->getDirty();
-    $updatedColumns = [];
+    {
+        $dirtyAttributes = $this->getDirty();
+        $updatedColumns = [];
 
-    $columnsToSkip = ['updated_at']; // Replace with the columns you want to skip
+        $columnsToSkip = ['updated_at']; // Replace with the columns you want to skip
 
-    if ($eventName === 'updated') {
-        $originalAttributes = $this->getOriginal();
+        if ($eventName === 'updated') {
+            $originalAttributes = $this->getOriginal();
 
-        foreach ($dirtyAttributes as $column => $value) {
-            if (
-                $this->getOriginal($column) !== $value &&
-                !in_array($column, $columnsToSkip)
-            ) {
-                $updatedColumns[] = $column;
+            foreach ($dirtyAttributes as $column => $value) {
+                if (
+                    $this->getOriginal($column) !== $value &&
+                    !in_array($column, $columnsToSkip)
+                ) {
+                    $updatedColumns[] = $column;
+                }
             }
         }
+
+        $columnValues = [];
+
+        foreach ($updatedColumns as $column) {
+            $oldValue = $originalAttributes[$column];
+            $columnValues[] = $column . ':' . $oldValue;
+        }
+
+        $message = 'Record ' . $eventName;
+
+        if ($eventName === 'updated' && !empty($columnValues)) {
+            $message .= ': Previous ' . implode(', ', $columnValues);
+        }
+
+        return $message;
     }
-
-    $columnValues = [];
-
-    foreach ($updatedColumns as $column) {
-        $oldValue = $originalAttributes[$column];
-        $columnValues[] = $column . ':' . $oldValue;
-    }
-
-    $message = 'Record ' . $eventName;
-
-    if ($eventName === 'updated' && !empty($columnValues)) {
-        $message .= ': Previous ' . implode(', ', $columnValues);
-    }
-
-    return $message;
-}
 
 
     /**
@@ -353,5 +355,33 @@ class User extends Authenticatable
     public function emails(): HasMany
     {
         return $this->hasMany(UserEmail::class, 'user_id');
+    }
+
+    public function scopeWithSearchAndFilters(
+        Builder $query,
+        array $filters,
+        Collection $data
+    ): Builder {
+        return $query
+            ->when(
+                !is_null($filters['search'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
+                    $query->where('full_name', 'like', '%' . $filters['search'] . '%')
+                    ->orWhere('email', 'like', '%' . $filters['search'] . '%');
+                })
+            )
+            ->when(
+                !is_null($filters['status'] ?? null),
+                fn (Builder $builder) => $builder->where('status', $filters['status'])
+            )
+            ->when(
+                isset($filters['system_role']),
+                function ($query) use ($filters) {
+                    $query->whereHas('roles', function ($query) use ($filters) {
+                        $query->whereIn('id', $filters['system_role']);
+                    });
+                }
+            );
+        
     }
 }

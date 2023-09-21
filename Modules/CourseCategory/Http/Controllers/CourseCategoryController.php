@@ -26,6 +26,7 @@ use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInter
 use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteriaRepositoryInterface;
 use Modules\Role\Entities\Role;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\CourseCategory\Jobs\CourseCategoryCSVDownloadStart;
 
 class CourseCategoryController extends Controller
 {
@@ -236,9 +237,9 @@ class CourseCategoryController extends Controller
     ): JsonResponse {
         if (
             $this->courseCategoryRepo
-                ->findById($request->current_id)
-                ?->courses()
-                ->count() > 0
+            ->findById($request->current_id)
+            ?->courses()
+            ->count() > 0
         ) {
             $this->courseRepo->updateTheCourseCategoriesToNew(
                 $request->current_id,
@@ -466,5 +467,17 @@ class CourseCategoryController extends Controller
             'categories activated successfully',
             statusCode: 200
         );
+    }
+    public function export(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+        ])->validate();
+        CourseCategoryCSVDownloadStart::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? []
+        )->onQueue('default_medium');
+        return apiResponse('', 'Course Category Csv file exporting started');
     }
 }

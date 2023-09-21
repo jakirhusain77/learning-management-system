@@ -2,6 +2,8 @@
 
 namespace Modules\Role\Http\Controllers;
 
+use Modules\Role\Http\Controllers;
+use Modules\Role\Jobs\RolesCSVDownloadStart;
 use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
 use App\Traits\ActivationAndDeactivationProcess;
@@ -10,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 use Modules\Permission\Entities\Permission;
 use Modules\Role\Entities\Role;
 use Modules\Role\Http\Requests\Store;
@@ -19,6 +22,7 @@ use Modules\Role\Http\Resources\RoleCollectionResource;
 use Modules\Role\Http\Resources\RoleResource;
 use Modules\Role\Repositories\Interfaces\ModelHasRoleRepositoryInterface;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
+use Modules\Role\Export\RolesExport;
 use Throwable;
 
 class RolesController extends Controller
@@ -151,6 +155,8 @@ class RolesController extends Controller
      */
     public function show($id): JsonResponse
     {
+        \Log::info($id);
+
         if (!($role = $this->roleRepository->findById($id))) {
             return $this->apiResponse([], 'Role Not Found', 'error', 404);
         }
@@ -173,9 +179,9 @@ class RolesController extends Controller
      */
     public function destroy($id): JsonResponse
     {
-        if (!($role = $this->roleRepository->findById($id))) {
-            return $this->apiResponse([], 'Role Not Found', 'error', 404);
-        }
+        // if (!($role = $this->roleRepository->findById($id))) {
+        //     return $this->apiResponse([], 'Role Not Found', 'error', 404);
+        // }
         if ($role->users()->count() > 0) {
             return $this->apiResponse(
                 [],
@@ -217,9 +223,9 @@ class RolesController extends Controller
     ): JsonResponse {
         if (
             $this->roleRepository
-                ->findById($request->current_id)
-                ?->users()
-                ->count() > 0
+            ->findById($request->current_id)
+            ?->users()
+            ->count() > 0
         ) {
             $this->modelHasRoleRepo->updateTheRolesToNew(
                 $request->current_id,
@@ -339,5 +345,19 @@ class RolesController extends Controller
             ['id', 'description', 'causer_id', 'event', 'created_at'],
             $id
         );
+    }
+
+    public function export(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+        ])->validate();
+        RolesCSVDownloadStart::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? []
+        )->onQueue('default_medium');
+
+        return apiResponse('', 'Roles Csv file exporting started');
     }
 }

@@ -17,6 +17,8 @@ use Modules\CourseBatch\Http\Resources\CourseBatchResource;
 use Modules\CourseBatch\Http\Resources\SearchCourseBatchResource;
 use Modules\CourseBatch\Repositories\Interfaces\CourseBatchesRepositoryInterface;
 use Modules\Role\Entities\Role;
+use Modules\CourseBatch\Jobs\BatchCSVDownload;
+
 use Spatie\Activitylog\Models\Activity;
 
 class CourseBatchController extends Controller
@@ -294,5 +296,17 @@ class CourseBatchController extends Controller
                 ]
             ]
         ]);
+    }
+    public function export(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+            ])->validate();
+            BatchCSVDownload::dispatch(
+                $request?->user(),
+                $request?->all(),
+                $data['data'] ?? []
+            )->onQueue('default_medium');
+            return apiResponse('', 'Batch Csv file exporting started');
     }
 }

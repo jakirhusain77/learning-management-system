@@ -6,6 +6,10 @@ use Modules\CourseCategory\Http\Controllers\CourseCategoryController;
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
+        Route::get('/course-categories/export', [
+            CourseCategoryController::class,
+            'export'
+        ]);
         Route::get('/search/course-categories', [
             CourseCategoryController::class,
             'search'
