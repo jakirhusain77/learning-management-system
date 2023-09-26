@@ -41,13 +41,13 @@ class BootcampBookMasterCSVDownload implements ShouldQueue
      */
     public function handle(): void
     {
-        $filename = 'botcampBookmasters-' . time() . $this->user->id . '.csv';
+        $filename = 'bootcampBookmasters-' . time() . $this->user->id . '.csv';
         $fileS3Path = 'exports/tmp/botcampBookmasters';
         $data = [
             'user_name' => $this->user->full_name,
-            'csv_from_listing' => 'BotcampBookmasters',
-            'subject1' => 'Botcamp book masters CSV export started',
-            'subject2' => 'Botcamp book masters CSV export file download',
+            'csv_from_listing' => 'Bootcamp Book Masters',
+            'subject1' => 'Bootcamp book masters CSV export started',
+            'subject2' => 'Bootcamp book masters CSV export file download',
             'file_name' => $filename
         ];
         $storageInstance = Storage::disk('s3');
