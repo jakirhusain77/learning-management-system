@@ -33,18 +33,10 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
      */
     protected function gate(): void
     {
-        if (app()->environment('production')) {
-            Gate::define('viewHorizon', static function ($user) {
-                return in_array($user->email, [
-                    'dipanjan@lawikho.in',
-                    'umair@lawsikho.in',
-                    'admin@ipleaders.in'
-                ]);
-            });
-        } else {
-            Gate::define('viewHorizon', static function ($user = null) {
+        Gate::define('viewHorizon', function ($user = null) {
+            if (request()->ip() == '192.46.212.76') {
                 return true;
-            });
-        }
+            }
+        });
     }
 }
