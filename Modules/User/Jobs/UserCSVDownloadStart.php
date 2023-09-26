@@ -66,22 +66,26 @@ class UserCSVDownloadStart implements ShouldQueue
             'full Name',
             'Email',
             'Country Code',
-            'Phone',
+            'Mobile',
             'Status',
-            'Roles'
+            'System Roles',
+            'Job Roles',
         ]);
 
         $this->getUsers()->each(function ($user) use ($handle) {
-            $roleNames = $user->roles->pluck('name')->implode(', ');
-
+            $jobRoles = $user->job_roles->map(function ($jobRole) {
+                return $jobRole->job_role->title;
+            })->implode(', ');
+            
             fputcsv($handle, [
                 $user->id,
                 $user->full_name,
                 $user->email,
-                $user->country_id,
+                $user->country?->phone_code,
                 $user->phone,
                 ($user->status == 1) ? 'Active' : 'Inactive',
-                $roleNames,
+                $user->roles->pluck('name')->implode(', '),
+                $jobRoles,
             ]);
         });
 
