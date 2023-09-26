@@ -83,6 +83,7 @@ class BootcampBookMasterCSVDownload implements ShouldQueue
         // $this->user->notifyNow(
         //     new RolesCSVCompletedNotification($this->user, $s3FileUrl)
         // );
+
         Mail::to($this->user->email)->send(
             new BootcampBookMasterCSVCompleteMail(data: $data)
         );
