@@ -356,7 +356,7 @@
 
 
 
-                            <tr>
+                              <tr>
                                 <td>
                                     <table bgcolor="#070707" width="100%" border="0" cellspacing="0"
                                            cellpadding="0">
@@ -371,17 +371,20 @@
                                                     <tr>
                                                         <td height="30"
                                                             style="line-height:1px;font-size:1px;">
-                                                            &nbsp;</td>
+                                                            &nbsp;
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td class="em_dark_grey_txt"
                                                             style="font-family:'Poppins', Avenir, Arial, sans-serif;font-size:25px;text-align:center;color:#ffffff;line-height:23px;text-transform:none;font-weight:700;">
-                                                            Get in touch</td>
+                                                            Get in touch
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td height="10"
                                                             style="line-height:1px;font-size:1px;">
-                                                            &nbsp;</td>
+                                                            &nbsp;
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td class="em_grey_txt"
@@ -391,17 +394,16 @@
                                                             feedback.
                                                             <br>
                                                             <a target="_blank"
-                                                               style="text-decoration:none;color:#3d7afc;"
-                                                               href="https://skillarbitra.ge/">skillarbitra.ge</a>
+                                                               style="text-decoration:none;color:#EC1C24;"
+                                                               href="https://lawsikho.com/">lawsikho.com</a>
                                                             |
                                                             <a target="_blank"
-                                                               style="text-decoration:none;color:#3d7afc;"
-                                                               href="mailto:queries@skillarbitra.ge
-    ">queries@skillarbitra.ge
+                                                               style="text-decoration:none;color:#EC1C24;"
+                                                               href="mailto:support@lawsikho.in
+    ">support@lawsikho.in
                                                             </a> | <a target="_blank"
-                                                                      style="text-decoration:none;color:#3d7afc;"
-                                                                      href="tel:+91 96672 88524">+91
-                                                                96672 88524
+                                                                      style="text-decoration:none;color:#EC1C24;"
+                                                                      href="tel:+91 98186 78383">+91 98186 78383
                                                             </a>
 
 
@@ -410,18 +412,16 @@
                                                     <tr>
                                                         <td height="20"
                                                             style="line-height:1px;font-size:1px;">
-                                                            &nbsp;</td>
+                                                            &nbsp;
+                                                        </td>
                                                     </tr>
-
-
-
-
 
 
                                                     <tr>
                                                         <td height="25"
                                                             style="line-height:1px;font-size:1px;">
-                                                            &nbsp;</td>
+                                                            &nbsp;
+                                                        </td>
                                                     </tr>
 
                                                     </tbody>
@@ -436,7 +436,7 @@
 
 
                             <tr>
-                                <td bgcolor="#3d7afc" style="border-radius:0px 0px 5px 5px;">
+                                <td bgcolor="#EC1C24" style="border-radius:0px 0px 5px 5px;">
                                     <table width="100%" border="0" cellspacing="0" cellpadding="0">
                                         <tbody>
                                         <tr>
@@ -449,15 +449,15 @@
                                                     <tr>
                                                         <td height="10"
                                                             style="line-height:1px;font-size:1px;">
-                                                            &nbsp;</td>
+                                                            &nbsp;
+                                                        </td>
                                                     </tr>
 
                                                     <tr>
                                                         <td class="em_grey_txt"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:14px;text-align:center;color:#ffffff;line-height:24px;">
 
-                                                            © 2023 Addictive Learning
-                                                            Technologies Private Limited.
+                                                            © 2011 - 2023 ADDICTIVE LEARNING TECHNOLOGY PRIVATE LIMITED.
                                                             All rights reserved.
 
                                                         </td>
@@ -465,7 +465,8 @@
                                                     <tr>
                                                         <td height="10"
                                                             style="line-height:1px;font-size:1px;">
-                                                            &nbsp;</td>
+                                                            &nbsp;
+                                                        </td>
                                                     </tr>
 
                                                     </tbody>
@@ -477,8 +478,6 @@
                                     </table>
                                 </td>
                             </tr>
-
-
 
 
                             </tbody>
