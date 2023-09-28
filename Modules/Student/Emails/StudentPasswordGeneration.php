@@ -37,6 +37,6 @@ class StudentPasswordGeneration extends Mailable implements ShouldQueue
             'full_name' => $this->data['full_name'],
             'email' => $this->data['email'],
             'password' => $this->data['password']
-        ])->subject('Student Password Generation v1');
+        ])->subject('Student Password Generation');
     }
 }
