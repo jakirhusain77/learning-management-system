@@ -1,273 +1,485 @@
 <!DOCTYPE html>
-<html>
-
+<html lang='en'>
 <head>
-    <meta http-equiv="Content-type" content="text/html; charset=utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+
+    <title></title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0 ">
     <!--[if !mso]><!-->
-    <link
-        href="https://fonts.googleapis.com/css?family=Kreon:400,700|Playfair+Display:400,400i,700,700i|Raleway:400,400i,700,700i|Roboto:400,400i,700,700i"
-        rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Roboto:wght@400;700&display=swap"
-          rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Poppins:300,400,600,700,800" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet">
     <!--<![endif]-->
-    <title>LawSikho</title>
+    <meta name="format-detection" content="telephone=no">
+    <style type="text/css">
+        .ReadMsgBody {
+            width: 100%;
+            background-color: #ffffff;
+        }
 
+        .ExternalClass {
+            width: 100%;
+            background-color: #ffffff;
+        }
 
-    <style type="text/css" media="screen">
-        /* Linked Styles */
+        .ExternalClass,
+        .ExternalClass p,
+        .ExternalClass span,
+        .ExternalClass font,
+        .ExternalClass td,
+        .ExternalClass div {
+            line-height: 100%;
+        }
+
+        html {
+            width: 100%;
+        }
+
+        table {
+            border-spacing: 0;
+            border-collapse: collapse;
+            mso-table-lspace: 0px;
+            mso-table-rspace: 0px;
+            margin: 0 auto;
+        }
+
+        table table table {
+            table-layout: auto;
+        }
+
+        img {
+            display: block !important;
+            overflow: hidden !important;
+            border: 0 !important;
+            outline: none !important;
+        }
+
         body {
-            /* font-family: 'Raleway', Arial, sans-serif; */
-            font-family: 'Open Sans', sans-serif;
-            font-family: 'Roboto', sans-serif;
+            -ms-text-size-adjust: none;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            -webkit-text-size-adjust: 100% !important;
+            -ms-text-size-adjust: 100% !important;
+            -webkit-font-smoothing: antialiased !important;
+        }
+
+        #MessageViewBody,
+        #MessageWebViewDiv {
+            width: 100% !important;
+            min-width: 100vw;
+            margin: 0 !important;
+            zoom: 1 !important;
+        }
+
+
+        span.preheader {
+            display: none !important;
+        }
+
+        p {
+            margin: 0px !important;
+            padding: 0px !important;
+        }
+
+        td,
+        a,
+        span {
+            border-collapse: collapse;
+            mso-line-height-rule: exactly;
+        }
+
+        .ExternalClass * {
+            line-height: 100%;
+        }
+
+
+        @media only screen and (max-width: 650px) {
+            .em_main_table {
+                width: 100% !important;
+            }
+
+            .em_wrapper {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            .em_hide {
+                display: none !important;
+            }
+
+            .em_align_center {
+                text-align: center !important;
+            }
+
+            .em_pad_top {
+                padding-top: 30px !important;
+            }
+
+            .em_side_space {
+                padding-left: 20px !important;
+                padding-right: 20px !important;
+            }
+
+            .em_bg_center {
+                background-position: center !important;
+            }
+
+            .nopad {
+                padding: 0 !important;
+            }
+
+            .em_full_width {
+                width: 100% !important;
+                height: auto !important;
+                max-width: 100% !important;
+            }
+
+            .em_pad_btm {
+                padding-bottom: 28px !important;
+            }
+
+            .showphone {
+                display: block !important;
+                mso-hide: none !important;
+            }
+
+            u + .em_body .em_full_wrap {
+                width: 100% !important;
+                width: 100vw !important;
+            }
+
+
         }
     </style>
+
+    <style type="text/css">
+        @media only screen and (min-device-width: 375px) and (max-device-width: 413px) {
+            .em_main_table {
+                min-width: 375px !important;
+            }
+        }
+    </style>
+
 </head>
 
-<body class="body"
-      style="padding:0 !important; margin:0 !important; display:block !important; min-width:100% !important; width:100% !important; background:#efefef; -webkit-text-size-adjust:none;">
-<!--2nd form-->
-<table width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#efefef">
+<body class="em_body" style="min-width: 100%;  background-color:#fbfbfb;margin:0 auto !important;padding:0;">
+<span class="preheader" style="font-size:1px;color:#f9f9f9;"> &nbsp;&zwnj;</span>
+
+<table class="em_full_wrap" width="100%" border="0" cellspacing="0" cellpadding="0" align="center"
+       style="background-color:#fbfbfb;">
+    <tbody>
     <tr>
         <td align="center" valign="top">
-            <!-- Main -->
-            <table width="650" border="0" cellspacing="0" cellpadding="0" class="mobile-shell">
+            <table align="center" class="em_main_table" width="650" border="0" cellspacing="0" cellpadding="0"
+                   style="table-layout:fixed;">
+                <tbody>
+
                 <tr>
-                    <td class="td"
-                        style="width:750px; min-width:750px; font-size:0pt; line-height:17pt; padding:0 0 50px; margin:0; font-weight:normal;">
-                        <!-- Header -->
+                    <td height="15" style="line-height:1px;font-size:1px;">&nbsp;</td>
+                </tr>
+
+
+                <tr>
+                    <td bgcolor="#ffffff"
+                        style="background-color:#ffffff;border-radius:5px;box-shadow:1px 1px 10px 1px #f1f1f1;">
                         <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                            <tbody>
                             <tr>
-                                <td class="p30-15" style="padding: 40px 0px 20px 0px;">
-
-                                </td>
-                            </tr>
-                            <!-- END Top bar -->
-                            <!-- Logo -->
-                            <tr>
-                                <td bgcolor="#ffffff" class="p30-15 img-center"
-                                    style="padding:15px 30px; border-radius: 20px 20px 0px 0px; font-size:0pt; line-height:0pt; text-align:center;">
-                                    <a</td>
-                            </tr>
-                            <!-- END Logo -->
-
-                        </table>
-                        <!-- END Header -->
-
-                        <!-- Section 1 -->
-                        <table width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#ebebeb">
-                            <tr>
-                                <td class="fluid-img" bgcolor="#ffffff"
-                                    style="font-size:10pt; text-align:left;padding:15px 30px; color:#000;">
-                                    <table border="0" style="width: 100%;">
+                                <td bgcolor="#ffffff"
+                                    style="background: linear-gradient(270deg, #ffffff 0%, #ffffff 50%, #ffffff 100%); border-radius:5px 5px 0px 0px;">
+                                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                        <tbody>
                                         <tr>
-                                            <td style="padding: 15px ;font-size: 12pt;">
-                                                Dear {{ $full_name }},
+                                            <td width="35" class="em_hide">&nbsp;</td>
+                                            <td class="em_side_space">
+                                                <table width="100%" border="0" cellspacing="0"
+                                                       cellpadding="0">
+                                                    <tbody>
+                                                    <tr>
+                                                        <td height="20"
+                                                            style="line-height:1px;font-size:1px;">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr>
+                                                    
+                                                    <tr>
+                                                        <td height="20"
+                                                            style="line-height:1px;font-size:1px;">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
                                             </td>
-
+                                            <td width="35" class="em_hide">&nbsp;</td>
                                         </tr>
-                                        <tr>
-                                            <td style="padding: 15px ;font-size: 12pt;padding-bottom:0pt">
-
-                                                <p>
-                                                    Congratulations for providing us your contact and address details!
-                                                    <br><br>
-
-                                                    You will now be able to access your study materials on our Learning
-                                                    Management System and your assignments and feedback on our
-                                                    Assignment Portal. We will also start the process to dispatch hard
-                                                    copy of your reading material.
-
-                                                    <br><br>
-
-                                                    Please save the contents of this email in a separate folder for
-                                                    future reference.
-
-                                                    <br><br>
-
-                                                    <b>Login details to our portals</b>
-                                                    <br><br>
-
-                                                    <b>Assignment portal: </b>
-
-                                                    <br><br>
-
-                                                    The assignment portal provides access to weekly assignments and
-                                                    feedback from evaluators, article-writing topics, class
-                                                    notifications and tasks from mentors.
-
-                                                    <br><br>
-
-                                                    We are bringing periodic innovations to the assignment portal, and
-                                                    this is likely to be your one-stop shop in the future.
-
-                                                    <br><br>
-                                                    Your access details to the assignment portal are as follows:<br>
-
-                                                    URL: <a href="https://myassignments.lawsikho.in/" target="_blank">https://myassignments.lawsikho.in/</a><br>
-                                                    Username: {{ $email }}<br>
-                                                    Password: {{ $password }}
-
-
-                                                    <br><br>
-                                                    <!-- You may watch a <a href="http://delivery.hello.lawsikho.com/ZLWVGHESMIQJ?id=127232=dhlRCFMPBAoBTFBVAVENVAVTVQJWBAVRWwdYVg4AVgcAAVcJAgkDXQRUB1NVBwwBCFNLElxGVEVZDQgkWlBERlwOCVZPUVhFAgZSAVYAClABAgdQBAwDAQ4fCRBCQQkaGgEEVQhOU0tKHg5UD1hWSlxTQBJdX11cFgAOCRlrf2JjIil8MnV/aHkPD1UfQgo=&fl=XREVSRICGRZXQg9HBhpeC19VWwQaV1peFwUICFMeVxoELFB6O0ADCF8GBHJRZ3dWZ35GC1JdbHJQDAZdcHRRQmJKF1AETw==">short video on how to use the assignment portal.</a> -->
-                                                </p>
-
-                                                <h4>Learning Management System:</h4>
-
-                                                <p>All our study materials and class recordings are available on our
-                                                    Learning Management System (LMS).
-
-                                                    <br><br>
-
-                                                    Your access details to the LMS are as follows: <br>
-
-                                                    URL: <a href="http://login.lawsikho.com/learn">http://login.lawsikho.com/learn</a><br>
-                                                    Login ID: {{$email}}<br>
-                                                    Password: {{ $password }} <br />
-                                                    In case you do not remember the password then please click <br />
-                                                    <a href="https://login.lawsikho.com/passwords/new">https://login.lawsikho.com/passwords/new</a>
-                                                    to reset.
-                                                    <br><br>
-
-                                                    The LMS can also be accessed from the Android Play Store or the
-                                                    Apple iOS Store under the app name “LawSikho”.
-                                                    <br><br>
-
-                                                    <!-- You may watch a short video on how to browse through the LMS <a href="https://www.youtube.com/watch?v=pJN_0FhjIWI&feature=youtu.be"> here</a>.
-                                                    <br><br>
-
-                                                    For your convenience, we have attached videos above as well: -->
-                                                </p>
-
-                                                <h4>Next steps: </h4>
-
-                                                <ol>
-                                                    <li> Login to your LMS and start going through the study
-                                                        materials.
-                                                    </li>
-                                                    <br>
-
-                                                    <li> If you have not already, please take out 15 minutes to fill the
-                                                        Enrolment Form - you can access this form from the Assignment
-                                                        Portal once you login. Once you login, a blinking message
-                                                        visible on the top will direct you to the enrolment form.
-
-                                                        <br>
-                                                        <br>
-                                                        This is very important for us to provide you mentorship and
-                                                        placement services.
-                                                    </li>
-                                                    <br>
-
-                                                    <li> Download Discord on your phone and laptop (<a
-                                                            href="https://discord.com/download">Click Here</a>)
-                                                        <br><br>
-                                                        Class notifications, placement opportunities and discussions
-                                                        with your batchmates are conducted on “Discord”, this is the
-                                                        world's leading app for organised conversations. Intially, it
-                                                        may take some time to get used to it but it’s totally worth the
-                                                        effort and we request you to trust us on making the process
-                                                        smooth for you.
-                                                    </li>
-                                                    <br>
-
-                                                    <li>
-                                                        Once you download Discord, please join our Discord group to
-                                                        receive all notifications for class announcements, class
-                                                        discussions and other information relating to your course, which
-                                                        is on the following link: <a
-                                                            href="https://discord.gg/knPGg6DWR4">https://discord.gg/knPGg6DWR4</a>
-                                                        <br><br>
-                                                        Also, please name yourself in a way that clearly indicates your
-                                                        first name and last name so that we can verify your account,
-                                                        otherwise you will not have access to the Discord groups.
-                                                        <br><br>
-                                                        Once you click on the above link, we will admit you in the
-                                                        Discord group so that you have access. This will take 24 hours.
-                                                    </li>
-                                                </ol>
-
-                                                <h4>Important tutorials </h4>
-
-                                                <p>We strongly encourage you to go through the following tutorials,
-                                                    which will explain how to use the portals very easily.
-                                                    <br><br>
-                                                    <a href="https://www.youtube.com/watch?v=pJN_0FhjIWI&feature=youtu.be"
-                                                       target="_blank">How to use our Learning Management System</a>
-                                                    <br>
-                                                    <a href="https://drive.google.com/file/d/1I1CZx51l6bC2SN2WLqjfiYAhog9FEbwW/view"
-                                                       target="_blank">How to use our Assignment Portal</a>
-                                                    <br>
-                                                    <a href="https://www.youtube.com/watch?v=Iww0gLq1AnM"
-                                                       target="_blank">How to use Discord</a>
-
-                                                    <br><br>
-                                                    If you face any inconvenience, you can attend our live “Systems and
-                                                    Logistics” session where you will be guided on how to use these
-                                                    portals.
-
-                                                    <br><br>
-                                                    This session happens on every Monday or Thursday at 8 pm IST on the
-                                                    link below:
-                                                    <a href="https://zoom.us/j/3054883135?pwd=dnV6V1VhKzY0WERaU01mc0N3bkRZUT09">https://zoom.us/j/3054883135?pwd=dnV6V1VhKzY0WERaU01mc0N3bkRZUT09</a>
-                                                    <br>
-                                                    Passcode: 0000
-                                                </p>
-
-                                                <br>
-
-                                                <h4>How to reach out to us</h4>
-
-                                                <p>
-                                                    Support team for general queries, technical troubleshooting, hard
-                                                    copies, etc.
-
-                                                    <br><br>
-                                                    Email for our support team: <a href="mailto:support@lawsikho.in">support@lawsikho.in </a>
-                                                    <br>
-                                                    Call: +91 9818678383
-
-                                                </p>
-
-                                                <br>
-
-                                                <h4>Office of Career Services</h4>
-
-                                                <p>To directly reach out to our office of career services (including
-                                                    mentorship, portfolio, placement and internship support), write to
-                                                    <a href="mailto:mentorships@lawsikho.in">mentorships@lawsikho.in</a>
-
-                                                    <br><br>
-
-                                                    In case you want to reach out to our freelance support team, write
-                                                    to <a href="mailto:nlfreelancing@lawsikho.in">nlfreelancing@lawsikho.in</a>
-                                                </p>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td style="padding: 15px ;font-size: 12pt;padding-top:0pt;padding-bottom:0pt">
-                                                <p>
-                                                    <br /> <br />
-                                                    Regards,<br />
-                                                    Yash Vijayvargiya<br />
-                                                    Content Head, LawSikho<br />
-                                                    <a href="mailto:yash@lawsikho.in">yash@lawsikho.in</a>
-                                                </p>
-                                            </td>
-                                        </tr>
+                                        </tbody>
                                     </table>
                                 </td>
                             </tr>
+
+
+                            <tr>
+                                <td>
+                                    <table width="100%" bgcolor="#F8F8F8" border="0" cellspacing="0"
+                                        cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td width="50" class="em_hide">&nbsp;</td>
+                                                <td valign="top" class="em_side_space">
+                                                    <table width="100%" border="0" cellspacing="0"
+                                                        cellpadding="0">
+
+                                                        <tbody>
+                                                            <tr>
+                                                                <td height="45"
+                                                                    style="line-height:1px;font-size:1px;">
+                                                                    &nbsp;</td>
+                                                            </tr>
+
+
+
+                                                            <tr>
+                                                                <td class="nopad"
+                                                                    style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:left;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+
+                                                                    Dear <span style="font-weight:700; color: red;">
+                                                                        @if(isset($full_name))
+                                                                            {{ $full_name }}
+                                                                        @endif,</span><br><br>
+                                                                    We are thrilled to have you join us at LawSikho. A hearty congratulations on your successful registration! 🎉<br><br>
+
+                                                                    📞👥 We are committed to ensuring your smooth transition into our system. Our representative will contact you shortly on 8035358038 for a personalised onboarding experience. If you're outside India, no worries! We will schedule a G-Meet/Zoom meeting for your convenience. This call or meeting is essential to tailor our services for your success.
+                                                                    <br><br>
+                                                                    💼📚 Once onboarded, you will gain access to a treasure trove of study materials, assignments, and feedback through Student Portal. 
+                                                                    Now, let's get you started on your educational journey:
+                                                                    <br><br>
+                                                                    🖥️ Your LawSikho Student Portal:<br>
+                                                                    <span style="font-weight: 700;">URL:</span> <a href="https://myassignments.lawsikho.in/">https://myassignments.lawsikho.in/</a><br>
+                                                                    <span style="font-weight: 700;">Username:</span>
+                                                                     {{$email}}<br>
+                                                                     {{-- <?php if($password === 'Y') {?> --}}
+                                                                      {{-- <span style="font-weight: 700;">Password:</span> Please use old password to login!<br /> --}}
+                                                                    {{-- <?php }else{ ?> --}}
+                                                                      <span style="font-weight: 700;">Password:</span> {{ $password }}<br />
+                                                                    {{-- <?php } ?> --}}
+                                                                    
+                                                                    <br><br>
+                                                                    From live classes to placement opportunities, all information resides under one roof - your student portal. We advise saving this email for future reference.
+                                                                    <br><br>
+                                                                    <span style="font-weight: 700;">🔍 What's Next?</span><br>
+                                                                    Step 1: Familiarise yourself with the portal. This will be your go-to place for course-related matters.
+                                                                    Step 2: Fill out the Enrollment Form (15 mins approx.). This helps us customise our services to your needs.
+                                                                    Step 3: Download the LawSikho App on Android & App Store or bookmark our homepage on your browser.
+                                                                    <br><br>
+                                                                    ⏰ Keep an eye on your portal daily, even though we will send you reminders through email, WhatsApp, and push notifications.
+                                                                    <br><br>
+                                                                    🎬 For a visual guide to navigating your student portal, watch this <a href="https://www.youtube.com/playlist?list=PLj3Gxy-r4yBW31nMQa9I_65qLSUu_uhX9" target="_blank">https://www.youtube.com/playlist?list=PLj3Gxy-r4yBW31nMQa9I_65qLSUu_uhX9</a>.
+                                                                    <br><br>
+                                                                    In case of any hiccups, email us with the subject line "Help me navigate the portal", and we'll arrange a call to guide you.
+                                                                    <br><br>
+                                                                    📞📩 For any general queries, technical troubleshooting, or issues related to hard copies, reach out to our support team at support@lawsikho.in or call +91 9818678383. We aim to get back to you within 24 hours.
+                                                                    <br><br>
+                                                                    We are excited to be part of your academic journey. Here's to a fruitful and exciting learning experience! 🥂
+                                                                    <br><br>
+                                                                    Best Regards,<br>
+                                                                    Yash Vijayvargiya<br>
+                                                                    Director of Upskilling & Foreign Bar Prep, LawSikho 🎩<br>                                                                 
+                                                                    yash@lawsikho.in<br>
+                                                                    
+
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td height="12"
+                                                                    style="line-height:1px;font-size:1px;">
+                                                                    &nbsp;</td>
+                                                            </tr>
+                                                            
+
+
+                                                            <tr>
+                                                                <td height="20"
+                                                                    style="line-height:1px;font-size:1px;">
+                                                                    &nbsp;</td>
+                                                            </tr>
+
+                                                            
+
+
+
+                                                            
+
+
+
+
+
+
+                                                            <tr>
+                                                                <td height="50"
+                                                                    style="line-height:1px;font-size:1px;">
+                                                                    &nbsp;</td>
+                                                            </tr>
+
+
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                                
+                                                <td width="50" class="em_hide">&nbsp;</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+
+
+                            <tr>
+                                <td>
+                                    <table bgcolor="#070707" width="100%" border="0" cellspacing="0"
+                                           cellpadding="0">
+                                        <tbody>
+                                        <tr>
+                                            <td width="50" class="em_hide">&nbsp;</td>
+                                            <td valign="top" class="em_side_space">
+                                                <table width="100%" border="0" cellspacing="0"
+                                                       cellpadding="0">
+
+                                                    <tbody>
+                                                    <tr>
+                                                        <td height="30"
+                                                            style="line-height:1px;font-size:1px;">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="em_dark_grey_txt"
+                                                            style="font-family:'Poppins', Avenir, Arial, sans-serif;font-size:25px;text-align:center;color:#ffffff;line-height:23px;text-transform:none;font-weight:700;">
+                                                            Get in touch
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td height="10"
+                                                            style="line-height:1px;font-size:1px;">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="em_grey_txt"
+                                                            style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:14px;text-align:center;color:#B8B8B8;line-height:24px;">
+                                                            We are always happy to hear from you
+                                                            – a set of questions, or
+                                                            feedback.
+                                                            <br>
+                                                            <a target="_blank"
+                                                               style="text-decoration:none;color:#EC1C24;"
+                                                               href="https://lawsikho.com/">lawsikho.com</a>
+                                                            |
+                                                            <a target="_blank"
+                                                               style="text-decoration:none;color:#EC1C24;"
+                                                               href="mailto:support@lawsikho.in
+    ">support@lawsikho.in
+                                                            </a> | <a target="_blank"
+                                                                      style="text-decoration:none;color:#EC1C24;"
+                                                                      href="tel:+91 98186 78383">+91 98186 78383
+                                                            </a>
+
+
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td height="20"
+                                                            style="line-height:1px;font-size:1px;">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr>
+
+
+                                                    <tr>
+                                                        <td height="25"
+                                                            style="line-height:1px;font-size:1px;">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr>
+
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td width="50" class="em_hide">&nbsp;</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+
+
+                            <tr>
+                                <td bgcolor="#EC1C24" style="border-radius:0px 0px 5px 5px;">
+                                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                        <tr>
+                                            <td width="30" class="em_hide">&nbsp;</td>
+                                            <td valign="top" class="em_side_space">
+                                                <table width="100%" border="0" cellspacing="0"
+                                                       cellpadding="0">
+
+                                                    <tbody>
+                                                    <tr>
+                                                        <td height="10"
+                                                            style="line-height:1px;font-size:1px;">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr>
+
+                                                    <tr>
+                                                        <td class="em_grey_txt"
+                                                            style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:14px;text-align:center;color:#ffffff;line-height:24px;">
+
+                                                            © 2011 - 2023 ADDICTIVE LEARNING TECHNOLOGY PRIVATE LIMITED.
+                                                            All rights reserved.
+
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td height="10"
+                                                            style="line-height:1px;font-size:1px;">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr>
+
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                            <td width="30" class="em_hide">&nbsp;</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+
+
+                            </tbody>
                         </table>
-                        <!-- END Footer -->
                     </td>
                 </tr>
+
+
+                <tr>
+                    <td height="10" style="line-height:1px;font-size:1px;">&nbsp;</td>
+                </tr>
+                </tbody>
             </table>
-            <!-- END Main -->
         </td>
     </tr>
+    </tbody>
 </table>
+
+<div style="display:none; white-space:nowrap; font:20px courier; color:#ffffff; background-color:#ffffff;">- - - - -
+    - - - - - - - - - - - - - - - - - -
+</div>
+
+
 </body>
 
 </html>
