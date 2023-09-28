@@ -30,6 +30,6 @@ class StudentPasswordGeneration extends Mailable
             'full_name' => $this->data['full_name'],
             'email' => $this->data['email'],
             'password' => $this->data['password']
-        ])->subject('Student Password Generation');
+        ])->subject(' Student Password Generation. ');
     }
 }
