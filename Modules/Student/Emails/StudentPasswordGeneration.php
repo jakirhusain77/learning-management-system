@@ -20,6 +20,7 @@ class StudentPasswordGeneration extends Mailable implements ShouldQueue
     public function __construct($data)
     {
         \Log::info("Message From Constructor.");
+        \Log::info(json_encode($data));
         $this->data = $data;
     }
 
