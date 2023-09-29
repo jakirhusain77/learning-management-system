@@ -14,7 +14,7 @@ return [
     |
     */
 
-    'paths' => ['*'],
+    'paths' => ['*', 'horizon/*'],
 
     'allowed_methods' => ['*'],
 
