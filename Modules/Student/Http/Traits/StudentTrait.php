@@ -1230,7 +1230,7 @@ trait StudentTrait
             );
         }
 
-        vanillaForumAuthentication($student, uniqid('oas', true));
+        // vanillaForumAuthentication($student, uniqid('oas', true));
 
         $addressRequired = (
             empty($student->country)||
@@ -1310,7 +1310,7 @@ trait StudentTrait
             return apiResponse('', 'Invalid Token', 'error', 401);
         }
 
-        vanillaForumAuthentication($student, uniqid('oas', true));
+        // vanillaForumAuthentication($student, uniqid('oas', true));
 
         $student->update(['last_login' => now()]);
 
