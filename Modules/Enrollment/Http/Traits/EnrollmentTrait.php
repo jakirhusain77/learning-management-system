@@ -1442,7 +1442,7 @@ trait EnrollmentTrait
                     'description' => 'Batch has been Migrated to ' . $batch_date . ' batch',
                     'subject_type' => Enrollment::class,
                     'event' => 'Batch is migrated to other Batch',
-                    'subject_id' => null,
+                    'subject_id' => $secondLatestEnrollment->id,
                     'causer_id' => $enrollment->created_by,
                 ]);
 
