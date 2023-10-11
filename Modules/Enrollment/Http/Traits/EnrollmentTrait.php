@@ -1434,18 +1434,31 @@ trait EnrollmentTrait
             
             if ($secondLatestEnrollment) {
                 // Retrieve the batch date
-                $batch_date = CourseBatch::where('id', $secondLatestEnrollment->batch_id)->value('batch_date');
+                $old_batch_date = CourseBatch::where('id', $secondLatestEnrollment->batch_id)->value('batch_date');
+               
+                $new_batch_date = CourseBatch::where('id', $newEnrollment->batch_id)->value('batch_date');
 
+               
                 // Create the activity log
                 Activity::create([
-                    'log_name' => 'Batch Migrated to ' . $batch_date,
-                    'description' => 'Batch has been Migrated to ' . $batch_date . ' batch',
+                    'log_name' => 'Batch Migrated to ' . $new_batch_date,
+                    'description' => 'Batch has been Migrated to ' . $new_batch_date . ' batch',
                     'subject_type' => Enrollment::class,
                     'event' => 'Batch is migrated to other Batch',
                     'subject_id' => $secondLatestEnrollment->id,
                     'causer_id' => $enrollment->created_by,
                 ]);
 
+                $activity_changes = Activity::create([
+                'log_name'=> 'Batch Migration',
+                'description' => 'Batch Migration Successfully from ' . $old_batch_date .' batch',
+                'subject_type' => Enrollment::class,
+                'event' =>  'Batch is migrated' ,
+                'subject_id' => $newEnrollment->id,
+                'causer_type' => null,
+                'causer_id' =>  $enrollment->created_by,
+                'properties' => null  ,
+            ]);
                 
             } 
 
