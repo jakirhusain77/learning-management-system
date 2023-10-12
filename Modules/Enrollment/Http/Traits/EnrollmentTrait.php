@@ -1449,6 +1449,7 @@ trait EnrollmentTrait
                     'causer_id' => $enrollment->created_by,
                 ]);
 
+                
                 $activity_changes = Activity::create([
                 'log_name'=> 'Batch Migration',
                 'description' => 'Batch Migration Successfully from ' . $old_batch_date .' batch',
