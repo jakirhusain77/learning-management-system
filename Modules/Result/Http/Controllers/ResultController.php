@@ -21,6 +21,8 @@ use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Throwable;
+use Spatie\Activitylog\Models\Activity;
+
 
 class ResultController extends Controller
 {
@@ -174,10 +176,10 @@ class ResultController extends Controller
         }
 
         $this->resultRepo->update($result->id, [
-            'feedback_file' => $path ?? null,
-            'feedback_file_original_name' => $originalFileName ?? null,
+            'feedback_file' => $path ?? $result->feedback_file,
+            'feedback_file_original_name' => $originalFileName ?? $result->feedback_file_original_name,
             'waive_marks' => $request['waive_marks'] ? 3 : null,
-            'feedback_link' => $request['feedback_link'] ?? null
+            'feedback_link' => $request['feedback_link'] ?? $result->feedback_link,
         ]);
 
         if ($request->has('scores') && !is_null($request['scores'][0])) {
@@ -222,6 +224,18 @@ class ResultController extends Controller
                 }
             }
         }
+
+        // add activity log for result add
+        $activity_changes = Activity::create([
+            'log_name'=> 'Result is  Updated',
+            'description' => 'Result Updated Successfully',
+            'subject_type' => Result::class,
+            'event' =>  'Result is Updated' ,
+            'subject_id' => $result->id,
+            'causer_type' => null,
+            'causer_id' =>  auth()->user()->id,
+            'properties' => null  ,
+        ]);
         return apiResponse(
             [
                 'result' => ResultResource::make($result->fresh())

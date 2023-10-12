@@ -23,6 +23,7 @@ use Modules\Result\Jobs\ResultZipDownloadJob;
 use Modules\Result\Notifications\ResultEvaluated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Response;
+use Spatie\Activitylog\Models\Activity;
 
 trait ResultTrait
 {
@@ -208,6 +209,17 @@ trait ResultTrait
                     'status' => StudentAssignment::STATUS_RESUBMITTED
                 ]);
             }
+            // add activity log for result add
+            $activity_changes = Activity::create([
+                'log_name'=> 'Result is  Added',
+                'description' => 'Result Added Successfully',
+                'subject_type' => Result::class,
+                'event' =>  'Result is Added' ,
+                'subject_id' => $result->id,
+                'causer_type' => null,
+                'causer_id' =>  auth()->user()->id,
+                'properties' => null  ,
+            ]);
             return $result;
         });
     }
