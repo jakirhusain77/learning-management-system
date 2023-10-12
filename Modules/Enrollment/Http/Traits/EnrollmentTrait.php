@@ -21,6 +21,7 @@ use Illuminate\Validation\Rule;
 use League\Csv\Reader;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Bootcamp\Entities\Bootcamp;
+use Spatie\Activitylog\Models\Activity;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
@@ -1347,6 +1348,7 @@ trait EnrollmentTrait
             ->where('student_id', $enrollment->student_id)
             ->where('status', '!=', Enrollment::PENDING)
             ->first();
+           
         if ($check) {
             return apiResponse(
                 '',
@@ -1419,7 +1421,53 @@ trait EnrollmentTrait
                 'is_batch_migrated' => Enrollment::BATCH_MIGRATED
             ]);
 
+            /**
+             * code to store the btach migration in Activity log
+             */
+        
+                // Find the second latest enrollment record
+            $secondLatestEnrollment = Enrollment::where('course_id', $enrollment->course_id)
+                ->where('student_id', $enrollment->student_id)
+                ->latest('created_at')
+                ->skip(1)
+                ->first();
+            
+            if ($secondLatestEnrollment) {
+                // Retrieve the batch date
+                $old_batch_date = CourseBatch::where('id', $secondLatestEnrollment->batch_id)->value('batch_date');
+               
+                $new_batch_date = CourseBatch::where('id', $newEnrollment->batch_id)->value('batch_date');
+
+               
+                // Create the activity log
+                Activity::create([
+                    'log_name' => 'Batch Migrated to ' . $new_batch_date,
+                    'description' => 'Batch has been Migrated to ' . $new_batch_date . ' batch',
+                    'subject_type' => Enrollment::class,
+                    'event' => 'Batch is migrated to other Batch',
+                    'subject_id' => $secondLatestEnrollment->id,
+                    'causer_id' => $enrollment->created_by,
+                ]);
+
+                $activity_changes = Activity::create([
+                'log_name'=> 'Batch Migration',
+                'description' => 'Batch Migration Successfully from ' . $old_batch_date .' batch',
+                'subject_type' => Enrollment::class,
+                'event' =>  'Batch is migrated' ,
+                'subject_id' => $newEnrollment->id,
+                'causer_type' => null,
+                'causer_id' =>  $enrollment->created_by,
+                'properties' => null  ,
+            ]);
+                
+            } 
+
+            /**
+             * End of the Activity Log code
+             */
+
                     
+             
             // Attach the batch migrated tag
             $tag = Tag::query()->firstOrCreate([
                 'name' => 'Batch Migrated',
