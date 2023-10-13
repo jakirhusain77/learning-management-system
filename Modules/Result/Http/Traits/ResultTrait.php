@@ -210,16 +210,13 @@ trait ResultTrait
                 ]);
             }
             // add activity log for result add
-            $activity_changes = Activity::create([
-                'log_name'=> 'Result is  Added',
-                'description' => 'Result Added Successfully',
-                'subject_type' => Result::class,
-                'event' =>  'Result is Added' ,
-                'subject_id' => $result->id,
-                'causer_type' => null,
-                'causer_id' =>  auth()->user()->id,
-                'properties' => null  ,
-            ]);
+            $actionBy = auth()->user();
+            $description = 'Result is added';
+            activity()
+                ->on($result)
+                ->by($actionBy)
+                ->event('Result is added')
+                ->log($description);
             return $result;
         });
     }

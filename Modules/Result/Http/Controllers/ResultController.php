@@ -225,17 +225,15 @@ class ResultController extends Controller
             }
         }
 
-        // add activity log for result add
-        $activity_changes = Activity::create([
-            'log_name'=> 'Result is  Updated',
-            'description' => 'Result Updated Successfully',
-            'subject_type' => Result::class,
-            'event' =>  'Result is Updated' ,
-            'subject_id' => $result->id,
-            'causer_type' => null,
-            'causer_id' =>  auth()->user()->id,
-            'properties' => null  ,
-        ]);
+         // add activity log for result update
+        $actionBy = auth()->user();
+        $description = 'Result is updated';
+        activity()
+            ->on($result)
+            ->by($actionBy)
+            ->event('Result is updated')
+            ->log($description);
+
         return apiResponse(
             [
                 'result' => ResultResource::make($result->fresh())
