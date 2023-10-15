@@ -17,7 +17,10 @@ use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 use Modules\Package\Jobs\PackageCSVDownload;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
+use Modules\Package\Jobs\PackageUpdateStudent;
 use Throwable;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+
 
 class PackageController extends Controller
 {
@@ -25,13 +28,18 @@ class PackageController extends Controller
 
     private PackageRepositoryInterface $packageRepo;
     private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo;
+    protected EnrollmentRepositoryInterface $enrollmentRepo;
 
     public function __construct(
         PackageRepositoryInterface $packageRepo,
-        PackageCourseMappingRepositoryInterface $packageCourseMappingRepo
+        PackageCourseMappingRepositoryInterface $packageCourseMappingRepo,
+        EnrollmentRepositoryInterface $enrollmentRepo
+
     ) {
         $this->packageRepo = $packageRepo;
         $this->packageCourseMappingRepo = $packageCourseMappingRepo;
+        $this->enrollmentRepo = $enrollmentRepo;
+
     }
 
     /**
@@ -53,7 +61,7 @@ class PackageController extends Controller
                             ->groupBy('student_id');
                     }
                 ],
-                
+
                 withCount: ['courses'],
                 count: $rows
             )
@@ -138,6 +146,8 @@ class PackageController extends Controller
                 }
             }
         });
+
+        PackageUpdateStudent::dispatch($request->all(), $id, $this->enrollmentRepo, $this->packageCourseMappingRepo);
         return $this->apiResponse(
             [
                 'package' => PackageResource::make(
