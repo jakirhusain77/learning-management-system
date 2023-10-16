@@ -13,6 +13,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Mail;
+use Modules\Auth\Emails\ChangePasswordMail;
+
 
 
 
