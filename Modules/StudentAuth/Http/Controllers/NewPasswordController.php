@@ -108,6 +108,8 @@ class NewPasswordController extends Controller
             'user_name' => $student['email'],
             'password' => $input['password']
         ];
+
+        // send mail to student for password changed
         Mail::to($student['email'])->send(new StudentChangePasswordMail());
 
 
