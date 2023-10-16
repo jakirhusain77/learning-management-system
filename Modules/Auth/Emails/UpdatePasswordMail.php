@@ -28,7 +28,7 @@ class UpdatePasswordMail extends Mailable
     public function build()
     {
         return $this->view(
-            'emails.admin.reset-password'
+            'emails.admin.password-change'
         )->subject('Your password changed');
     }
 }
