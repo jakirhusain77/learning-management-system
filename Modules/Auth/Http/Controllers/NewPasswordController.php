@@ -198,7 +198,7 @@ class NewPasswordController extends Controller
                 $users = User::find(auth()->user()->id);
 
                  // Send password changed email to student
-                 Mail::to($users->email)->queue(new UpdatePasswordMail());
+                 Mail::to($users->email)->queue(new ChangePasswordMail());
             } else {
                 $message = 'Password Same as Before';
                 return apiResponse(
