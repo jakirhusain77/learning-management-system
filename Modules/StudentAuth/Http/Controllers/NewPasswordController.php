@@ -16,6 +16,8 @@ use Modules\Auth\Http\Controllers\AuthController;
 use Modules\Student\Entities\Student;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentAuth\Http\Requests\ChangePasswordRequest;
+use Modules\StudentAuth\Emails\StudentPasswordChange;
+
 
 class NewPasswordController extends Controller
 {
@@ -103,7 +105,7 @@ class NewPasswordController extends Controller
             'user_name' => $student['email'],
             'password' => $input['password']
         ];
-        Mail::to($student['email'])->queue(new StudentPasswordChange());
+        Mail::to($student['email'])->send(new StudentPasswordChange());
 
 
         return [
