@@ -195,8 +195,10 @@ class NewPasswordController extends Controller
                     'password' => Hash::make($new_password)
                 ]);
                 $message = 'Password Updated successfully';
+                $users = User::find(auth()->user()->id);
+
                  // Send password changed email to student
-                 Mail::to($user->email)->queue(new UpdatePasswordMail());
+                 Mail::to($users->email)->queue(new UpdatePasswordMail());
             } else {
                 $message = 'Password Same as Before';
                 return apiResponse(
