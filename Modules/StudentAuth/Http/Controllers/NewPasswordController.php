@@ -103,7 +103,7 @@ class NewPasswordController extends Controller
             'user_name' => $student['email'],
             'password' => $input['password']
         ];
-        Mail::to($student->email)->queue(new StudentPasswordChange());
+        Mail::to($student['email'])->queue(new StudentPasswordChange());
 
 
         return [
