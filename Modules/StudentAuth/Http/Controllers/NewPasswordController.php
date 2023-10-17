@@ -11,13 +11,14 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
-use Mail;
 use Modules\Auth\Http\Controllers\AuthController;
 use Modules\Student\Entities\Student;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentAuth\Http\Requests\ChangePasswordRequest;
 use Modules\StudentAuth\Emails\StudentPasswordChange;
 use Modules\StudentAuth\Emails\StudentChangePasswordMail;
+use Illuminate\Support\Facades\Mail;
+
 
 
 
@@ -81,7 +82,7 @@ class NewPasswordController extends Controller
     //         ? [
     //             "status" => 1,
     //             "message" => "Your password has been reset!"
-    //         ] 
+    //         ]
     //         : [
     //             "status" => 1,
     //             "message" => "Email Not Found!"
@@ -99,7 +100,7 @@ class NewPasswordController extends Controller
     {
         $input = json_decode(file_get_contents('php://input'), true);
         $student = $this->studentRepo->findById(auth()->user()->id);
-        
+
         $hash_password = Hash::make($input['password']);
 
         $this->studentRepo->update($student['id'],['password' => $hash_password]);
@@ -159,10 +160,12 @@ class NewPasswordController extends Controller
                 'message' => 'Password change unsuccessful! Please try again',
             ], 422);
         }
-        
+
         $hash_password = Hash::make(app(AuthController::class)->decrypt($input['password'],env('APP_PASS_PHRASE')));
 
         $this->studentRepo->update($student['id'],['password' => $hash_password]);
+        Mail::to($student['email'])->send(new StudentChangePasswordMail());
+
 
         return [
             "status" => 'success',
