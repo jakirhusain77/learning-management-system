@@ -59,7 +59,7 @@ class StudentDashboardRepository extends BaseRepository implements
             ::query()
             ->whereHas(
                 'enrollment',
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'student_id',
                     $student_id
                 )
@@ -92,9 +92,9 @@ class StudentDashboardRepository extends BaseRepository implements
             ::query()
             ->whereRelation(
                 'classes',
-                fn(Builder $builder) => $builder->whereRelation(
+                fn (Builder $builder) => $builder->whereRelation(
                     'classParticipants',
-                    fn(Builder $builder) => $builder->where(
+                    fn (Builder $builder) => $builder->where(
                         'student_id',
                         $student_id
                     )
@@ -159,9 +159,9 @@ class StudentDashboardRepository extends BaseRepository implements
         return Result::query()
             ->whereRelation(
                 'student_assignment',
-                fn(Builder $builder) => $builder->whereRelation(
+                fn (Builder $builder) => $builder->whereRelation(
                     'enrollment',
-                    fn(Builder $builder) => $builder
+                    fn (Builder $builder) => $builder
                         // ->where(
                         //     'id',
                         //     $enrollment_id
@@ -193,33 +193,52 @@ class StudentDashboardRepository extends BaseRepository implements
             ->select(['id', 'student_id'])
             ->whereRelation(
                 'student_assignment',
-                fn(Builder $builder) => $builder->whereRelation(
+                fn (Builder $builder) => $builder->whereRelation(
                     'enrollment',
-                    fn(Builder $builder) => $builder
+                    fn (Builder $builder) => $builder
                         ->where('course_id', $course_id)
                         ->where('batch_id', $batch_id)
                 )
             )
+            ->whereRelation(
+                'student_assignment',
+                fn (Builder $builder) => $builder->whereRelation(
+                    'assignment',
+                    fn (Builder $builder) => $builder
+                        ->where('assignment_type', 0)
+                )
+            )
             ->where('evaluation_date', '!=', null)
             ->with([
-                'student' => fn($builder) => $builder
+                'student' => fn ($builder) => $builder
                     ->select(['id', 'full_name'])
                     ->withCount([
-                        'resultExercisesScores as exercise_score_count' => fn(
+                        'resultExercisesScores as exercise_score_count' => fn (
                             Builder $builder
                         ) => $builder
                             ->whereNotNull('obtain_marks')
                             ->whereRelation(
                                 'result',
-                                fn($builder) => $builder->whereRelation(
+                                fn ($builder) => $builder->whereRelation(
                                     'student_assignment',
-                                    fn(
+                                    fn (
                                         Builder $builder
                                     ) => $builder->whereRelation(
                                         'enrollment',
-                                        fn(Builder $builder) => $builder
+                                        fn (Builder $builder) => $builder
                                             ->where('course_id', $course_id)
                                             ->where('batch_id', $batch_id)
+                                    )
+                                )
+                            )
+                            ->whereRelation(
+                                'result',
+                                fn ($builder) => $builder->whereRelation(
+                                    'student_assignment',
+                                    fn (Builder $builder) => $builder->whereRelation(
+                                        'assignment',
+                                        fn (Builder $builder) => $builder
+                                            ->where('assignment_type', 0)
                                     )
                                 )
                             )
