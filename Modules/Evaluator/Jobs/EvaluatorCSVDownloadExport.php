@@ -206,7 +206,8 @@ class EvaluatorCSVDownloadExport implements ShouldQueue
             )
             ->with('roles')
             ->whereHas('roles', function ($q) {
-                $q->where('name', 'evaluator');
+                $q->where('name', 'evaluator')->orWhere('name', 'admin');
+                
             })
             ->latest('id')
             ->lazy();
