@@ -1681,26 +1681,6 @@ trait EnrollmentTrait
                 ])
             );
 
-             // Attach the batch migrated tag
-            $tag = Tag::query()->firstOrCreate([
-                'name' => 'Course Migrated',
-                'type' => Tag::ENROLLMENT_TAG,
-                'status' => Tag::ACTIVE,
-                'created_by' => auth()->user()->id
-            ]);
-            $bootcampEnrollment->tags()->attach($tag->id, []);
-
-            // Comment on the previous enrollment
-            $enrollment->comments()->save(
-                DeactivatingComment::query()->create([
-                    'comment' =>
-                    'Migrated to ' .
-                        $bootcampEnrollment->course->course_name .
-                        ' course.',
-                    'status' => DeactivatingComment::DEACTIVE,
-                    'created_by' => auth()->user()->id
-                ])
-            );
             //Deactivate the previous enrollment
             $enrollment->update(['status' => Enrollment::PENDING]);
         });
