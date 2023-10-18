@@ -227,7 +227,8 @@ class NewPasswordController extends Controller
         return $this->apiResponse(
             data: [
                 'message' => $message
-            ]
+            ],
+            message: $message,
         );
     }
 }
