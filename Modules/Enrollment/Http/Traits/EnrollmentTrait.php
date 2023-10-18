@@ -1508,7 +1508,7 @@ trait EnrollmentTrait
         Enrollment $enrollment
     ): mixed {
         $enrollment->load('student');
-
+        
         $validated = $request->validate([
             'course_id' => 'required|exists:courses,id|integer',
             'batch_id' => 'nullable|exists:course_batches,id|integer'
@@ -1548,6 +1548,7 @@ trait EnrollmentTrait
             );
         }
 
+        
         $pass_criteria = $this->make_passing_criteria($enrollment->course_id);
 
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
@@ -1556,7 +1557,7 @@ trait EnrollmentTrait
         $course = Course::query()
             ->where('id', $enrollment->course_id)
             ->first();
-
+      
         $expiry_date = Carbon::now()->addDays($course?->duration_days);
 
         DB::transaction(function () use (
@@ -1567,6 +1568,36 @@ trait EnrollmentTrait
             $enrollment
         ) {
             $newEnrollment = $this->enrollmentRepo->create([
+                'course_id' => $validated['course_id'],
+                'reference_package' => $enrollment->reference_package,
+                'bootcamp_id' => $enrollment->bootcamp_id,
+                'bootcamp_name' => $enrollment->bootcamp_name,
+                'type' => $enrollment->type,
+                'batch_assigned_by' => array_key_exists('batch_id', $validated)
+                    ? auth()->user()->id
+                    : null,
+                'batch_id' => array_key_exists('batch_id', $validated)
+                    ? $validated['batch_id']
+                    : null,
+                'passing_criteria' => $pass_criteria,
+                'is_passing_condition_added' => $is_passing_condition_added,
+                'student_id' => $enrollment->student_id,
+                'status' => $enrollment->status,
+                'is_certified' => $enrollment->is_certified,
+                'course_expiry_date' => $expiry_date,
+                'enrollment_code_created_at' => array_key_exists(
+                    'batch_id',
+                    $validated
+                )
+                    ? now()
+                    : null,
+                'enrollment_expire_at' => $expiry_date,
+                'ls_order_id' => $enrollment->ls_order_id,
+                'created_by' => $enrollment->created_by
+            ]);
+
+            
+            $bootcampEnrollment = $this->enrollmentRepo->create([
                 'course_id' => $validated['course_id'],
                 'reference_package' => $enrollment->reference_package,
                 'bootcamp_id' => $enrollment->bootcamp_id,
@@ -1611,6 +1642,24 @@ trait EnrollmentTrait
                 ]);
             }
 
+            if (array_key_exists('batch_id', $validated)) {
+                $enrollmentCode = $this->generateEnrollmentCodeForCourse(
+                    $bootcampEnrollment->id,
+                    $enrollment->course_id,
+                    array_key_exists('batch_id', $validated)
+                        ? $validated['batch_id']
+                        : $enrollment->batch_id
+                );
+                $this->enrollmentRepo->update($newEnrollment->id, [
+                    'batch_id' => array_key_exists('batch_id', $validated)
+                        ? $validated['batch_id']
+                        : $enrollment->batch_id,
+                    'enrollment_code' => $enrollmentCode
+                ]);
+            }
+            
+           
+
             // Attach the batch migrated tag
             $tag = Tag::query()->firstOrCreate([
                 'name' => 'Course Migrated',
@@ -1632,6 +1681,26 @@ trait EnrollmentTrait
                 ])
             );
 
+             // Attach the batch migrated tag
+            $tag = Tag::query()->firstOrCreate([
+                'name' => 'Course Migrated',
+                'type' => Tag::ENROLLMENT_TAG,
+                'status' => Tag::ACTIVE,
+                'created_by' => auth()->user()->id
+            ]);
+            $bootcampEnrollment->tags()->attach($tag->id, []);
+
+            // Comment on the previous enrollment
+            $enrollment->comments()->save(
+                DeactivatingComment::query()->create([
+                    'comment' =>
+                    'Migrated to ' .
+                        $bootcampEnrollment->course->course_name .
+                        ' course.',
+                    'status' => DeactivatingComment::DEACTIVE,
+                    'created_by' => auth()->user()->id
+                ])
+            );
             //Deactivate the previous enrollment
             $enrollment->update(['status' => Enrollment::PENDING]);
         });
