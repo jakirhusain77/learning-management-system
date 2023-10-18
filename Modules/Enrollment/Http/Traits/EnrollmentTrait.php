@@ -1631,7 +1631,6 @@ trait EnrollmentTrait
                     'created_by' => auth()->user()->id
                 ])
             );
-
              /**
              * code to store the btach migration in Activity log
              */
@@ -1670,6 +1669,7 @@ trait EnrollmentTrait
                 'causer_type' => null,
                 'causer_id' =>  $enrollment->created_by,
                 'properties' => null,
+                
             ]);
                 
             } 
