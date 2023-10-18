@@ -1636,8 +1636,7 @@ trait EnrollmentTrait
              */
         
                 // Find the second latest enrollment record
-            $secondLatestEnrollment = Enrollment::where('course_id', $enrollment->course_id)
-                ->where('student_id', $enrollment->student_id)
+            $secondLatestEnrollment = Enrollment::where('student_id', $enrollment->student_id)
                 ->latest('created_at')
                 ->skip(1)
                 ->first();
