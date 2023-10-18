@@ -1599,44 +1599,13 @@ trait EnrollmentTrait
             ]);
 
             
-            $bootcampEnrollment = $this->enrollmentRepo->create([
-                'course_id' => $validated['course_id'],
-                'reference_package' => $enrollment->reference_package,
-                'bootcamp_id' => $enrollment->bootcamp_id,
-                'bootcamp_name' => $enrollment->bootcamp_name,
-                'type' => $enrollment->type,
-                'batch_assigned_by' => array_key_exists('batch_id', $validated)
-                    ? auth()->user()->id
-                    : null,
-                'batch_id' => array_key_exists('batch_id', $validated)
-                    ? $validated['batch_id']
-                    : null,
-                'passing_criteria' => $pass_criteria,
-                'is_passing_condition_added' => $is_passing_condition_added,
-                'student_id' => $enrollment->student_id,
-                'status' => $enrollment->status,
-                'is_certified' => $enrollment->is_certified,
-                'course_expiry_date' => $expiry_date,
-                'enrollment_code_created_at' => array_key_exists(
-                    'batch_id',
-                    $validated
-                )
-                    ? now()
-                    : null,
-                'enrollment_expire_at' => $expiry_date,
-                'ls_order_id' => $enrollment->ls_order_id,
-                'created_by' => $enrollment->created_by
-            ]);
+             $bootcampEnrollmentId = $newEnrollment->id;
 
-            
-             $bootcampEnrollmentId = $bootcampEnrollment->id;
-
-             $enrollmentIds = Enrollment::where('student_id', $enrollment->student_id)->pluck('id')->all();
             
              if($bootcampEnrollmentId){
                 if($request->shift_assignment == 1)
                 {
-                    StudentAssignment::whereIn('enrollment_id',$enrollmentIds)->update([
+                    StudentAssignment::where('enrollment_id',$enrollment->id)->update([
                         'enrollment_id' => $bootcampEnrollmentId
                     ]);
                 }
@@ -1661,7 +1630,7 @@ trait EnrollmentTrait
 
             if (array_key_exists('batch_id', $validated)) {
                 $enrollmentCode = $this->generateEnrollmentCodeForCourse(
-                    $bootcampEnrollment->id,
+                    $newEnrollment->id,
                     $enrollment->course_id,
                     array_key_exists('batch_id', $validated)
                         ? $validated['batch_id']
