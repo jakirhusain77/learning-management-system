@@ -1600,8 +1600,7 @@ trait EnrollmentTrait
 
             
              $bootcampEnrollmentId = $newEnrollment->id;
-
-            
+            // dd($bootcampEnrollmentId);
              if($bootcampEnrollmentId){
                 if($request->shift_assignment == 1)
                 {
