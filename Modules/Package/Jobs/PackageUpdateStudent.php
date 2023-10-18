@@ -56,34 +56,29 @@ class PackageUpdateStudent implements ShouldQueue
             $students = Enrollment::select('id', 'course_id', 'package_id', 'student_id')
                 ->where('package_id', $this->packageId)
                 ->groupBy('student_id')
-                ->get();
-
-            $chunkSize = 50;
-
-            // loop students in chunks
-            $students->chunk($chunkSize, function ($chunk) {
-                foreach ($chunk as $student) {
-
-                    foreach ($this->request['courses'] as $course) {
+                ->chunk(50 , function($records){
+                    foreach ($records as $student) {
+                        foreach ($this->request['courses'] as $course) {
                         // Check Same Course is already added or not
                        if (!Enrollment::where([
-                            'course_id' => $course->course_id,
+                            'course_id' => $course,
                             'package_id' => $this->packageId,
                             'type' => 2,
                             'student_id' => $student->student_id,
                         ])->exists()) {
                             $this->createPackageEnrollments(
                                 $this->request,
-                                $course->course_id,
+                                $course,
                                 $this->packageId,
                                 $student->student_id
                             );
                         }
 
                     }
-                }
 
-            });
+                    }
+
+                });
 
             // sleep  for memory size
             usleep(1000000);
@@ -119,9 +114,7 @@ class PackageUpdateStudent implements ShouldQueue
             'is_certified' => Enrollment::NOT_CERTIFIED,
             'created_by' => $request['updated_by'],
         ];
-
         $enrollment = $this->enrollmentRepo->create($enrollmentData);
-
 
         // Generate Enrollment Code
         $this->enrollmentRepo->update($enrollment->id, [
@@ -132,10 +125,10 @@ class PackageUpdateStudent implements ShouldQueue
             'enrollment_code_created_at' => now()
         ]);
 
-        // PackageEnrollmentStudentAssignments::dispatch(
-        //     $enrollment,
-        //     $request['updated_by']
-        // );
+        PackageEnrollmentStudentAssignments::dispatch(
+            $enrollment,
+            $request['updated_by']
+        );
     }
 
     /**
