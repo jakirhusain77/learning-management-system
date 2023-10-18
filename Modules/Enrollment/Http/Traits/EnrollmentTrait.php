@@ -45,6 +45,7 @@ use Modules\Package\Entities\Package;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 trait EnrollmentTrait
 {
@@ -1565,7 +1566,8 @@ trait EnrollmentTrait
             $is_passing_condition_added,
             $pass_criteria,
             $validated,
-            $enrollment
+            $enrollment,
+            $request
         ) {
             $newEnrollment = $this->enrollmentRepo->create([
                 'course_id' => $validated['course_id'],
@@ -1626,6 +1628,21 @@ trait EnrollmentTrait
                 'created_by' => $enrollment->created_by
             ]);
 
+            
+             $bootcampEnrollmentId = $bootcampEnrollment->id;
+
+             $enrollmentIds = Enrollment::where('student_id', $enrollment->student_id)->pluck('id')->all();
+            
+             if($bootcampEnrollmentId){
+                if($request->shift_assignment == 1)
+                {
+                    StudentAssignment::whereIn('enrollment_id',$enrollmentIds)->update([
+                        'enrollment_id' => $bootcampEnrollmentId
+                    ]);
+                }
+            }
+             
+            
             if (array_key_exists('batch_id', $validated)) {
                 $enrollmentCode = $this->generateEnrollmentCodeForCourse(
                     $newEnrollment->id,
@@ -1684,6 +1701,8 @@ trait EnrollmentTrait
             //Deactivate the previous enrollment
             $enrollment->update(['status' => Enrollment::PENDING]);
         });
+
+        
 
         return apiResponse('', 'Course migrated successfully');
     }
