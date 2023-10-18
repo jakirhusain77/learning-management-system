@@ -1646,15 +1646,15 @@ trait EnrollmentTrait
             
             if ($secondLatestEnrollment) {
                 // Retrieve the batch date
-                $old_batch_date = Course::where('id', $secondLatestEnrollment->course_id)->value('course_name');
+                $old_course_date = Course::where('id', $secondLatestEnrollment->course_id)->value('course_name');
                
-                $new_batch_date = Course::where('id', $newEnrollment->course_id)->value('course_name');
+                $new_course_name = Course::where('id', $newEnrollment->course_id)->value('course_name');
 
                
                 // Create the activity log
                 Activity::create([
-                    'log_name' => 'Course Migrated to ' . $new_batch_date,
-                    'description' => 'Course has been Migrated to ' . $new_batch_date . ' batch',
+                    'log_name' => 'Course Migrated to ' . $new_course_name,
+                    'description' => 'Course has been Migrated to ' . $new_course_name . ' course',
                     'subject_type' => Enrollment::class,
                     'event' => 'Course is migrated to other Batch',
                     'subject_id' => $secondLatestEnrollment->id,
@@ -1663,13 +1663,13 @@ trait EnrollmentTrait
 
                 $activity_changes = Activity::create([
                 'log_name'=> 'Course Migration',
-                'description' => 'Course Migration Successfully from ' . $old_batch_date .' batch',
+                'description' => 'Course Migration Successfully from ' . $old_course_date .' course',
                 'subject_type' => Enrollment::class,
                 'event' =>  'Course is migrated' ,
                 'subject_id' => $newEnrollment->id,
                 'causer_type' => null,
                 'causer_id' =>  $enrollment->created_by,
-                'properties' => null  ,
+                'properties' => null,
             ]);
                 
             } 
