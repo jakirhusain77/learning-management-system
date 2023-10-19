@@ -146,8 +146,8 @@ class PackageController extends Controller
                 }
             }
         });
-
-        PackageUpdateStudent::dispatch($request->all(), $id, $this->enrollmentRepo, $this->packageCourseMappingRepo);
+        $userEmail = auth()->user()->email;
+        PackageUpdateStudent::dispatch($request->all(), $id, $this->enrollmentRepo, $this->packageCourseMappingRepo,$userEmail);
         return $this->apiResponse(
             [
                 'package' => PackageResource::make(

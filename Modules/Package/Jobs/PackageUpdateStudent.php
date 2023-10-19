@@ -14,6 +14,7 @@ use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
 use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
 use Modules\Package\Entities\Package;
+use Modules\Package\Events\PackageUpdateStudentCompleted;
 use Illuminate\Support\Facades\Log;
 use PhpCsFixer\Fixer\ClassNotation\ProtectedToPrivateFixer;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
@@ -27,6 +28,7 @@ class PackageUpdateStudent implements ShouldQueue
     protected $packageId;
     protected $enrollmentRepo;
     protected  $packageCourseMappingRepo;
+    protected $userEmail;
 
 
     /**
@@ -34,12 +36,13 @@ class PackageUpdateStudent implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(array $request, $packageId, $enrollmentRepo,$packageCourseMappingRepo)
+    public function __construct(array $request, $packageId, $enrollmentRepo,$packageCourseMappingRepo, $userEmail)
     {
         $this->request = $request;
         $this->packageId = $packageId;
         $this->enrollmentRepo = $enrollmentRepo;
         $this->packageCourseMappingRepo = $packageCourseMappingRepo;
+        $this->userEmail = $userEmail;
 
     }
 
@@ -82,6 +85,7 @@ class PackageUpdateStudent implements ShouldQueue
 
             // sleep  for memory size
             usleep(1000000);
+            event(new PackageUpdateStudentCompleted($this->userEmail));
 
         } catch (\Exception $e) {
             // Handle the exception here, for example, log the error message
