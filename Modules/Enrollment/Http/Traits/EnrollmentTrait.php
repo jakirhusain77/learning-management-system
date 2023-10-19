@@ -815,17 +815,17 @@ trait EnrollmentTrait
                 }
             }
             
-              $batchDate = CourseBatch::where('id',$request->batch_id)->first();   
-             $apiUrl = config('app.REVENUE_API_GATEWAY').'/student/batch/assign';   
-                $params = [
-                            'order_id' => $dbEnrollment->ls_order_id,
-                            'batch_id' =>  (int)$request->batch_id,
-                            'batch_name' => $batchDate->batch_date,
-                            'student_email' => $dbEnrollment->student->email,
-                            'brand_id' => 1,
-                        ];
+            //   $batchDate = CourseBatch::where('id',$request->batch_id)->first();   
+            //  $apiUrl = config('app.REVENUE_API_GATEWAY').'/student/batch/assign';   
+            //     $params = [
+            //                 'order_id' => $dbEnrollment->ls_order_id,
+            //                 'batch_id' =>  (int)$request->batch_id,
+            //                 'batch_name' => $batchDate->batch_date,
+            //                 'student_email' => $dbEnrollment->student->email,
+            //                 'brand_id' => 1,
+            //             ];
 
-                             Http::post($apiUrl, $params);
+            //                  Http::post($apiUrl, $params);
         }
         $batchDate = CourseBatch::where('id', $request->batch_id)->first();
         $batch_name=$batchDate->batch_date;
