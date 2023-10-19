@@ -154,7 +154,7 @@ class PackageController extends Controller
                     $this->packageRepo->findById($id)
                 )
             ],
-            'Package updated successfully'
+            'Package updated successfully, Now the students of this package will be enrolled with these new courses are in queue.you will get a mail when this is completed'
         );
     }
 

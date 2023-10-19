@@ -29,7 +29,7 @@ class CourseAndAssignmentsToStudentForPackageUpdate extends Mailable
     public function build()
     {
         return $this->view(
-            'emails.student-assignments.created'
-        )->subject('Course is added to Student and assignments are created');
+            'emails.enrollment.package.student-courese-enrollment'
+        )->subject('Students are Enrolled with these Courses');
     }
 }
