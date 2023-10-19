@@ -44,6 +44,7 @@ use Modules\Enrollment\Jobs\RegularEnrollmentBookCSVDownload;
 use Modules\Package\Entities\Package;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
+use Modules\Enrollment\Emails\BatchAdded;
 use Modules\Student\Entities\Student;
 
 trait EnrollmentTrait
@@ -826,7 +827,11 @@ trait EnrollmentTrait
 
                              Http::post($apiUrl, $params);
         }
-
+        $batchDate = CourseBatch::where('id', $request->batch_id)->first();
+        $batch_name=$batchDate->batch_date;
+        Mail::to($dbEnrollment->student->email)->queue(
+            new BatchAdded($batch_name)//we might nee to add course and enrollment code here
+        );
         return $this->apiResponse(
             [],
             'Batch id added to enrollments successfully'
