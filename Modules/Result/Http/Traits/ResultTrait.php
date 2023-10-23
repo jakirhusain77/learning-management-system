@@ -221,6 +221,8 @@ trait ResultTrait
                 'causer_id' =>  $userId,
                 'properties' => null  ,
             ]);
+
+            return $result;
         });
     }
 
