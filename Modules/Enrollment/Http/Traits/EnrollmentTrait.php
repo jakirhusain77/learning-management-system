@@ -45,6 +45,8 @@ use Modules\Package\Entities\Package;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Student\Entities\Student;
+use Modules\Enrollment\Jobs\BatchsAssignmentsJob;
+
 
 trait EnrollmentTrait
 {
@@ -147,6 +149,10 @@ trait EnrollmentTrait
                 ),
                 'batch_assigned_by' => auth()->user()->id ?? 2 // 2 refers to self from revenue
             ]);
+
+            // dispatch job for late batch assignments
+            $userId = auth()->user()->id ?? 1;
+            BatchsAssignmentsJob::dispatch($request?->all(), $enrollment->id, $userId, $student->email);
             return $enrollment;
         }
 
@@ -696,16 +702,16 @@ trait EnrollmentTrait
      */
     public function addBatch(StoreBatchRequest $request): mixed
     {
-       
+
         // return $request['batch_id'];
       $count_enrollment = count($request->enrollment_ids);
-     
+
         foreach ($request->enrollment_ids as $enrollment) {
             $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
-            
-                     
+
+
             if ($dbEnrollment !== null) {
-                
+
                 // get course_expiry_date
                 $duration_days_count = Course::query()
                     ->where('id', $dbEnrollment->course_id)
@@ -759,7 +765,7 @@ trait EnrollmentTrait
                             'enrollment_code_created_at' => now(),
                             'created_by' => auth()->user()->id
                         ]);
-                    
+
                         //updating New enrollment's enrollment_code
                         $this->enrollmentRepo->update($newEnrollment->id, [
                             'enrollment_code' => $this->generateEnrollmentCodeForPackageBatch(
@@ -775,9 +781,9 @@ trait EnrollmentTrait
                             'batch_assigning_eligibility' =>
                             Enrollment::NOT_ELIGIBLE
                         ]);
-            
-                       
-                                
+
+
+
                         return $newEnrollment;
                     });
                 } else {
@@ -808,14 +814,14 @@ trait EnrollmentTrait
                             ),
                             'enrollment_code_created_at' => now()
                         ]);
-                        
-                          
+
+
                     }
                 }
             }
-            
-              $batchDate = CourseBatch::where('id',$request->batch_id)->first();   
-             $apiUrl = config('app.REVENUE_API_GATEWAY').'/student/batch/assign';   
+
+              $batchDate = CourseBatch::where('id',$request->batch_id)->first();
+             $apiUrl = config('app.REVENUE_API_GATEWAY').'/student/batch/assign';
                 $params = [
                             'order_id' => $dbEnrollment->ls_order_id,
                             'batch_id' =>  (int)$request->batch_id,
@@ -825,6 +831,13 @@ trait EnrollmentTrait
                         ];
 
                              Http::post($apiUrl, $params);
+
+                // dispatch job for late batch assignments
+                $userId = auth()->user()->id ?? 1;
+                $request->request->add(['course_id' => $dbEnrollment->course_id]);
+                $student = Student::find($dbEnrollment->student_id);
+                $studentEmail = $student ? $student->email : null;
+                BatchsAssignmentsJob::dispatch($request?->all(), $dbEnrollment->id, $userId, $studentEmail)->onQueue('default_medium');
         }
 
         return $this->apiResponse(
@@ -1333,10 +1346,10 @@ trait EnrollmentTrait
         Request $request,
         Enrollment $enrollment
     ): JsonResponse {
-     
-      
+
+
         $enrollment->load('student');
-        
+
         $validated = $request->validate([
             'batch_id' => 'required|exists:course_batches,id|integer'
         ]);
@@ -1348,7 +1361,7 @@ trait EnrollmentTrait
             ->where('student_id', $enrollment->student_id)
             ->where('status', '!=', Enrollment::PENDING)
             ->first();
-           
+
         if ($check) {
             return apiResponse(
                 '',
@@ -1397,11 +1410,11 @@ trait EnrollmentTrait
                 'created_by' => $enrollment->created_by,
                 'package_id' => $enrollment->package_id,
             ]);
-         
+
         $apiData = Enrollment::where('batch_id',$validated['batch_id'])
         ->with(['student','batch'])->first();
-     
-                     $apiUrl = config('app.REVENUE_API_GATEWAY').'/student/batch/assign';   
+
+                     $apiUrl = config('app.REVENUE_API_GATEWAY').'/student/batch/assign';
                 $params = [
                             'order_id' => $enrollment->ls_order_id,
                             'batch_id' =>  $apiData->batch_id,
@@ -1424,21 +1437,21 @@ trait EnrollmentTrait
             /**
              * code to store the btach migration in Activity log
              */
-        
+
                 // Find the second latest enrollment record
             $secondLatestEnrollment = Enrollment::where('course_id', $enrollment->course_id)
                 ->where('student_id', $enrollment->student_id)
                 ->latest('created_at')
                 ->skip(1)
                 ->first();
-            
+
             if ($secondLatestEnrollment) {
                 // Retrieve the batch date
                 $old_batch_date = CourseBatch::where('id', $secondLatestEnrollment->batch_id)->value('batch_date');
-               
+
                 $new_batch_date = CourseBatch::where('id', $newEnrollment->batch_id)->value('batch_date');
 
-               
+
                 // Create the activity log
                 Activity::create([
                     'log_name' => 'Batch Migrated to ' . $new_batch_date,
@@ -1459,15 +1472,15 @@ trait EnrollmentTrait
                 'causer_id' =>  $enrollment->created_by,
                 'properties' => null  ,
             ]);
-                
-            } 
+
+            }
 
             /**
              * End of the Activity Log code
              */
 
-                    
-             
+
+
             // Attach the batch migrated tag
             $tag = Tag::query()->firstOrCreate([
                 'name' => 'Batch Migrated',
@@ -1492,9 +1505,16 @@ trait EnrollmentTrait
 
             //Deactivate the previous enrollment
             $enrollment->update(['status' => Enrollment::PENDING]);
+
+            // dispatch job for late batch assignments
+            $userId = auth()->user()->id ?? 1;
+            $request->request->add(['course_id' => $newEnrollment->course_id]);
+            $student = Student::find($newEnrollment->student_id);
+            $studentEmail = $student ? $student->email : null;
+            BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollment->id, $userId, $studentEmail);
         });
 
-        
+
         return apiResponse('', 'Batch migrated successfully');
     }
 
