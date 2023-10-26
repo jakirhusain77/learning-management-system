@@ -24,13 +24,11 @@ class StudentEnrollmentAssignmentResource extends JsonResource
     public function toArray($request)
     {
         return [
-            $this->merge(
-                Arr::only(parent::toArray($request), [
-                    'id',
-                    'submission_last_date',
-                    'submit_counter'
-                ])
-            ),
+            $this->merge([
+                'id' => $this->id,
+                'submission_last_date' => $this->submission_last_date . ' 23:59:59',
+                'submit_counter' => $this->submit_counter,
+            ]),
             'status' => $this->checkTheStatus(
                 $this->status,
                 $this->submit_counter,
