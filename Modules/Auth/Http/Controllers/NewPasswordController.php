@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Mail;
+use Modules\Auth\Emails\ChangePasswordMail;
+
+
+
 
 class NewPasswordController extends Controller
 {
@@ -192,6 +197,10 @@ class NewPasswordController extends Controller
                     'password' => Hash::make($new_password)
                 ]);
                 $message = 'Password Updated successfully';
+                $users = User::find(auth()->user()->id);
+
+                 // Send password changed email to student
+                 Mail::to($users->email)->send(new ChangePasswordMail($users));
             } else {
                 $message = 'Password Same as Before';
                 return apiResponse(
@@ -218,7 +227,8 @@ class NewPasswordController extends Controller
         return $this->apiResponse(
             data: [
                 'message' => $message
-            ]
+            ],
+            message: $message,
         );
     }
 }
