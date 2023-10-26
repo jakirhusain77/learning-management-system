@@ -7,6 +7,9 @@ use App\Listeners\AddBootcampAdditionalEnrollmentToBookDelivery;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
+use Modules\Package\Events\PackageUpdateStudentCompleted;
+use Modules\Package\Listeners\SendPackageUpdateEmailNotification;
+
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -19,7 +22,10 @@ class EventServiceProvider extends ServiceProvider
         Registered::class => [SendEmailVerificationNotification::class],
         BootcampAdditionalEnrollmentAdded::class => [
             AddBootcampAdditionalEnrollmentToBookDelivery::class
-        ]
+        ],
+        PackageUpdateStudentCompleted::class => [
+            SendPackageUpdateEmailNotification::class,
+        ],
     ];
 
     /**

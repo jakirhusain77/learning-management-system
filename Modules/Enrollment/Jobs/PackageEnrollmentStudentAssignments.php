@@ -11,6 +11,7 @@ use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentSendingLog\Entities\AssignmentLog;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\Package\Events\PackageEnrollmentStudentAssignmentsCompleted;
 
 class PackageEnrollmentStudentAssignments implements ShouldQueue
 {
@@ -81,5 +82,7 @@ class PackageEnrollmentStudentAssignments implements ShouldQueue
                 'sent_status' => AssignmentLog::SENT
             ]);
         }
+        // event(new PackageEnrollmentStudentAssignmentsCompleted());
+
     }
 }
