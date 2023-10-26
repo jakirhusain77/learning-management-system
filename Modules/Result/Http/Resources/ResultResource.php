@@ -28,18 +28,17 @@ class ResultResource extends JsonResource
     public function toArray($request)
     {
         return [
-            $this->merge(
-                Arr::only(parent::toArray($request), [
-                    'id',
-                    'waive_marks',
-                    'feedback_file',
-                    'feedback_link',
-                    'submitted_file',
-                    'feature_assignment',
-                    'plagiarism_result',
-                    'plagiarism_result_file'
-                ])
-            ),
+            $this->merge([
+                'id' => $this->id,
+                'waive_marks' => $this->waive_marks,
+                'feedback_file' => $this->feedback_file,
+                'feedback_link' => $this->feedback_link,
+                'feedback_file_name' => $this->feedback_file_original_name,
+                'submitted_file' => $this->submitted_file,
+                'feature_assignment' => $this->feature_assignment,
+                'plagiarism_result' => $this->plagiarism_result,
+                'plagiarism_result_file' => $this->plagiarism_result_file,
+            ]),
             'submitted_date' => Carbon::make($this->submitted_date)?->format(
                 'Y-m-d G:i:s'
             ),
