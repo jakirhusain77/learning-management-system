@@ -20,6 +20,8 @@ use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
 use Modules\Result\Entities\Result;
+use Modules\Student\Entities\student;
+use Modules\StudentAssignment\Emails\AssignmentResubmit;
 use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
 use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -744,7 +746,7 @@ trait StudentAssignmentTrait
                     'reason' => $reason,
                     'resubmission_feedback' => $request['feedback'] ?? null
                 ]);
-
+                
                 $updateArr['status'] = StudentAssignment::STATUS_ACTIVE;
 
                 if ($studentAssignment->submit_counter <= 3) {
@@ -754,7 +756,12 @@ trait StudentAssignmentTrait
 
                 return $studentAssignment->update($updateArr);
             });
-
+        //    $studentId=Result::pluck('student_id','id');
+        //    $email = Student::where('id',  $studentId)->value('email');
+        $assignmentCode=$studentAssignment->assignment->assignment_code;
+            Mail::to($studentAssignment->enrollment->student->email)->queue(
+                new AssignmentResubmit($assignmentCode)
+            );
             return $resubmitData
                 ? apiResponse(
                     $resubmitData,

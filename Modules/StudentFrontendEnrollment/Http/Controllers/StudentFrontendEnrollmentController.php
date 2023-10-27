@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Mail;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
@@ -13,6 +14,7 @@ use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\StudentFrontendEnrollment\Emails\CertificateGenerate;
 use Modules\StudentFrontendEnrollment\Http\Resources\BootcampEnrollmentsResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
@@ -413,9 +415,26 @@ class StudentFrontendEnrollmentController extends Controller
                 422
             );
         }
+        // $user = auth()->user();
+        $student=$enrollment->student;
+         $enrollment->update(['request_for_certificate' => 1]);
+        
+        activity()
+        ->causedBy($student)
+        ->performedOn($student)
+        ->withProperties([
+            'student_email' => $student->email,
+            'student_id' => $student->id,
+            // 'user_email' => $user->email,
+            // 'user_id' => $user->id
+        ])
+        ->event('Student Requested for Certificate!')
+        ->log(" Student Requested for Certificate {$student->email}");
 
-        $enrollment->update(['request_for_certificate' => 1]);
-
+        $course_name=$enrollment->course->course_name;
+        Mail::to($enrollment->student->email)->queue(
+            new CertificateGenerate($course_name)
+        );
         return response()->json([
             'status' => 'success',
             'message' => 'Requested for certificate successfully'
