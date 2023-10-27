@@ -463,14 +463,16 @@ trait ResultTrait
     public function addToFeatureList(Result $result): mixed
     {
         $course = $result->student_assignment->enrollment->course->only('id');
+        $batch = $result->student_assignment->enrollment->batch->only('id');
         $assignment_id = $result->assignment_id;
         $topic = $result->student_assignment->assignment->topic->only('id');
 
-        $getCount = $this->courseFeaturedAssignmentMappingRepo->checkFeatureAlreadyDone(
-            $topic['id']
-        );
+        // $getCount = $this->courseFeaturedAssignmentMappingRepo->checkFeatureAlreadyDone(
+        //     $topic['id'],$course['id'], $batch['id']
+        // );
+        
         $fetchFeaturedResult = $this->courseFeaturedAssignmentMappingRepo->getDuplicatFeatureResultId(
-            $topic['id']
+            $topic['id'],$course['id'], $batch['id']
         );
         if ($fetchFeaturedResult != '[]') {
             $this->resultRepo->update($fetchFeaturedResult[0]->result_id, [
@@ -498,6 +500,7 @@ trait ResultTrait
 
         $add = $this->courseFeaturedAssignmentMappingRepo->create([
             'course_id' => $course['id'],
+            'batch_id' => $batch['id'],
             'result_id' => $result->id,
             'assignment_id' => $assignment_id,
             'status' => 1,
