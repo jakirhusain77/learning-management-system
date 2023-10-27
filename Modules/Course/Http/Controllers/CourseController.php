@@ -102,6 +102,21 @@ class CourseController extends Controller
     public function update(Update $request, Course $course): JsonResponse
     {
         $this->updateCourse($request, $course);
+        $actionBy = auth()->user();
+        activity()
+            ->on($course)
+            ->by($actionBy)
+            ->withProperties([
+                'course_name' => $course->course_name,
+                'category_name'=> $course->category->category_name,
+                'default_subjective_evaluator'=> $course->defaultEvaluator?->first_name,
+                'default_written_evaluator_id' => $course->defaultWritingEvaluator?->first_name,
+                'duration_days' => $course->duration_days,
+                'evaluator' => $course->user?->first_name
+            ])
+            ->event('Course Updated')
+            ->log("The course has been updated by: {$actionBy->full_name}, course details was [ Course Name: {$course->course_name}, Course Category: {$course->category->category_name}, Duration Days: {$course->duration_days}, Default Subjective Evaluator: {$course->defaultEvaluator?->first_name}, Default Written Evaluator: {$course->defaultWritingEvaluator?->first_name}, Evaluator:{$course->user?->first_name}]");
+            dd($course->user);
         return apiResponse(
             [
                 'course' => CourseResource::make($course->fresh())
