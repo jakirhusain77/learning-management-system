@@ -1653,6 +1653,53 @@ trait EnrollmentTrait
                     'created_by' => auth()->user()->id
                 ])
             );
+             /**
+             * code to store the btach migration in Activity log
+             */
+        
+                // Find the second latest enrollment record
+            $secondLatestEnrollment = Enrollment::where('student_id', $enrollment->student_id)
+                ->latest('created_at')
+                ->skip(1)
+                ->first();
+
+            
+            if ($secondLatestEnrollment) {
+                // Retrieve the batch date
+                $old_course_date = Course::where('id', $secondLatestEnrollment->course_id)->value('course_name');
+               
+                $new_course_name = Course::where('id', $newEnrollment->course_id)->value('course_name');
+
+               
+                // Create the activity log
+                Activity::create([
+                    'log_name' => 'Course Migrated to ' . $new_course_name,
+                    'description' => 'Course has been Migrated to ' . $new_course_name . ' course',
+                    'subject_type' => Enrollment::class,
+                    'event' => 'Course is migrated to other Batch',
+                    'subject_id' => $secondLatestEnrollment->id,
+                    'causer_id' => $enrollment->created_by,
+                ]);
+
+                $activity_changes = Activity::create([
+                'log_name'=> 'Course Migration',
+                'description' => 'Course Migration Successfully from ' . $old_course_date .' course',
+                'subject_type' => Enrollment::class,
+                'event' =>  'Course is migrated' ,
+                'subject_id' => $newEnrollment->id,
+                'causer_type' => null,
+                'causer_id' =>  $enrollment->created_by,
+                'properties' => null,
+                
+            ]);
+                
+            } 
+
+            /**
+             * End of the Activity Log code
+             */
+
+
 
             //Deactivate the previous enrollment
             $enrollment->update(['status' => Enrollment::PENDING]);
