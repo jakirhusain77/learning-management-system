@@ -116,7 +116,7 @@ class CourseController extends Controller
             ])
             ->event('Course Updated')
             ->log("The course has been updated by: {$actionBy->full_name}, course details was [ Course Name: {$course->course_name}, Course Category: {$course->category->category_name}, Duration Days: {$course->duration_days}, Default Subjective Evaluator: {$course->defaultEvaluator?->first_name}, Default Written Evaluator: {$course->defaultWritingEvaluator?->first_name}, Evaluator:{$course->user?->first_name}]");
-            dd($course->user);
+            
         return apiResponse(
             [
                 'course' => CourseResource::make($course->fresh())
