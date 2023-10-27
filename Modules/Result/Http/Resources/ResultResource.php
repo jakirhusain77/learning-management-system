@@ -78,10 +78,10 @@ class ResultResource extends JsonResource
                 'first_name',
                 'last_name'
             ),
-            'student_assignment' => $this->student_assignment->only(
-                'submission_last_date',
-                'id'
-            ),
+            'student_assignment' => [
+                'id' => $this->student_assignment->id,
+                'submission_last_date' => $this->student_assignment->submission_last_date . ' 23:59:59',
+            ],
             'enrollment_type' => $this->get_enrollment_type(
                 $this->student_assignment->enrollment
             ),
@@ -95,7 +95,7 @@ class ResultResource extends JsonResource
             'result_scores' => ResultExerciseScoresResource::collection(
                 $this->resultExerciseScores
             ),
-            
+
         ];
     }
 

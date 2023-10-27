@@ -50,7 +50,7 @@ class NewStudentResultResource extends JsonResource
                     $this->student_assignment->assignment
                         ->assignment_download_file,
                 'SubmissionLastDate' =>
-                    $this->student_assignment->submission_last_date
+                    $this->student_assignment->submission_last_date . ' 23:59:59'
             ],
             'resultScore' => $this->getResultScore($this->resultExerciseScores),
             'evaluator' => [
