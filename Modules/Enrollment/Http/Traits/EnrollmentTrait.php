@@ -47,7 +47,7 @@ use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Enrollment\Emails\BatchAdded;
 use Modules\Student\Entities\Student;
 use Modules\Enrollment\Jobs\BatchsAssignmentsJob;
-
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 trait EnrollmentTrait
 {
@@ -1570,6 +1570,7 @@ trait EnrollmentTrait
             );
         }
 
+
         $pass_criteria = $this->make_passing_criteria($enrollment->course_id);
 
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
@@ -1586,7 +1587,8 @@ trait EnrollmentTrait
             $is_passing_condition_added,
             $pass_criteria,
             $validated,
-            $enrollment
+            $enrollment,
+            $request
         ) {
             $newEnrollment = $this->enrollmentRepo->create([
                 'course_id' => $validated['course_id'],
@@ -1617,6 +1619,18 @@ trait EnrollmentTrait
                 'created_by' => $enrollment->created_by
             ]);
 
+
+            $bootcampEnrollmentId = $newEnrollment->id;
+            // dd($bootcampEnrollmentId);
+            if ($bootcampEnrollmentId) {
+                if ($request->shift_assignment == 1) {
+                    StudentAssignment::where('enrollment_id', $enrollment->id)->update([
+                        'enrollment_id' => $bootcampEnrollmentId
+                    ]);
+                }
+            }
+
+
             if (array_key_exists('batch_id', $validated)) {
                 $enrollmentCode = $this->generateEnrollmentCodeForCourse(
                     $newEnrollment->id,
@@ -1632,6 +1646,24 @@ trait EnrollmentTrait
                     'enrollment_code' => $enrollmentCode
                 ]);
             }
+
+            if (array_key_exists('batch_id', $validated)) {
+                $enrollmentCode = $this->generateEnrollmentCodeForCourse(
+                    $newEnrollment->id,
+                    $enrollment->course_id,
+                    array_key_exists('batch_id', $validated)
+                        ? $validated['batch_id']
+                        : $enrollment->batch_id
+                );
+                $this->enrollmentRepo->update($newEnrollment->id, [
+                    'batch_id' => array_key_exists('batch_id', $validated)
+                        ? $validated['batch_id']
+                        : $enrollment->batch_id,
+                    'enrollment_code' => $enrollmentCode
+                ]);
+            }
+
+
 
             // Attach the batch migrated tag
             $tag = Tag::query()->firstOrCreate([
@@ -1653,24 +1685,24 @@ trait EnrollmentTrait
                     'created_by' => auth()->user()->id
                 ])
             );
-             /**
+            /**
              * code to store the btach migration in Activity log
              */
-        
-                // Find the second latest enrollment record
+
+            // Find the second latest enrollment record
             $secondLatestEnrollment = Enrollment::where('student_id', $enrollment->student_id)
                 ->latest('created_at')
                 ->skip(1)
                 ->first();
 
-            
+
             if ($secondLatestEnrollment) {
                 // Retrieve the batch date
                 $old_course_date = Course::where('id', $secondLatestEnrollment->course_id)->value('course_name');
-               
+
                 $new_course_name = Course::where('id', $newEnrollment->course_id)->value('course_name');
 
-               
+
                 // Create the activity log
                 Activity::create([
                     'log_name' => 'Course Migrated to ' . $new_course_name,
@@ -1682,18 +1714,17 @@ trait EnrollmentTrait
                 ]);
 
                 $activity_changes = Activity::create([
-                'log_name'=> 'Course Migration',
-                'description' => 'Course Migration Successfully from ' . $old_course_date .' course',
-                'subject_type' => Enrollment::class,
-                'event' =>  'Course is migrated' ,
-                'subject_id' => $newEnrollment->id,
-                'causer_type' => null,
-                'causer_id' =>  $enrollment->created_by,
-                'properties' => null,
-                
-            ]);
-                
-            } 
+                    'log_name' => 'Course Migration',
+                    'description' => 'Course Migration Successfully from ' . $old_course_date . ' course',
+                    'subject_type' => Enrollment::class,
+                    'event' =>  'Course is migrated',
+                    'subject_id' => $newEnrollment->id,
+                    'causer_type' => null,
+                    'causer_id' =>  $enrollment->created_by,
+                    'properties' => null,
+
+                ]);
+            }
 
             /**
              * End of the Activity Log code
@@ -1704,6 +1735,8 @@ trait EnrollmentTrait
             //Deactivate the previous enrollment
             $enrollment->update(['status' => Enrollment::PENDING]);
         });
+
+
 
         return apiResponse('', 'Course migrated successfully');
     }
