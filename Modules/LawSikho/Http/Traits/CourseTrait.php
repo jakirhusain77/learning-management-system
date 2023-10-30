@@ -2,6 +2,7 @@
 
 namespace Modules\LawSikho\Http\Traits;
 
+use App\Models\User;
 use DB;
 use Illuminate\Http\JsonResponse;
 use Modules\Bootcamp\Entities\Bootcamp;
@@ -64,6 +65,22 @@ trait CourseTrait
                 )
             );
         });
+        $causer_id=User::find(3); // For Lawsikho we are using the user id value to 3
+        activity()
+            ->on($course)
+            ->by($causer_id)
+            ->withProperties([
+                'course_name' => $course->course_name,
+                'category_name'=> $course->category->category_name,
+                'default_subjective_evaluator'=> $course->defaultEvaluator?->first_name,
+                'default_written_evaluator' => $course->defaultWritingEvaluator?->first_name,
+                'duration_days' => $course->duration_days,
+                'evaluator' => $course->user?->first_name
+
+            ])
+            ->event('Course Updated')
+            ->log("The course has been updated by Lawsikho, course details was [ Course Name: {$course->course_name}, Course Category: {$course->category->category_name}, Duration Days: {$course->duration_days}, Default Subjective Evaluator: {$course->defaultEvaluator?->first_name}, Default Written Evaluator: {$course->defaultWritingEvaluator?->first_name}, Evaluator:{$course->user?->first_name}]");
+           
         return apiResponse(
             [
                 'course' => CourseResource::make($course->fresh())

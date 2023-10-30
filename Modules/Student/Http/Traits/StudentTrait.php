@@ -28,6 +28,9 @@ use Modules\Package\Entities\Package;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Result\Entities\Result;
 use Modules\Student\Emails\StudentPasswordGeneration;
+use Modules\Student\Emails\StatusActivated;
+use Modules\Student\Emails\StatusDeactivated;
+
 use Modules\Student\Entities\Student;
 use Modules\Student\Exports\StudentExportWithEnrollmentForm;
 use Modules\Student\Http\Resources\SearchStudentResource;
@@ -1109,6 +1112,11 @@ trait StudentTrait
             'student activated',
             1
         );
+        $email = Student::where('id',  $studentIds)->value('email');
+        // dd($email);
+        Mail::to($email)->queue(
+            new StatusActivated($request->get('status'))
+        );
 
         return apiResponse($data, 'Activated Successfully', statusCode: 200);
     }
@@ -1142,7 +1150,11 @@ trait StudentTrait
 
         // Deactivate Enrollments of the student
         $data2 = $this->enrollmentRepo->deactivate($studentIds);
+        $email = Student::where('id',  $studentIds)->value('email');
 
+        Mail::to($email)->queue(
+            new StatusDeactivated($request->get('status'))
+        );
         return apiResponse(
             [$data, $data2],
             'Deactivated Successfully',
