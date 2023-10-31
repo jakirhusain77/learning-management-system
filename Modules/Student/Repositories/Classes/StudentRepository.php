@@ -306,7 +306,7 @@ class StudentRepository extends BaseRepository implements
             ::query()
             ->when(
                 request('search') && request('search') !== '',
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->where('id', 'LIKE', '%' . request('search') . '%')
                     ->orWhere(
                         'full_name',
@@ -333,7 +333,7 @@ class StudentRepository extends BaseRepository implements
             ::query()
             ->when(
                 request('search') && request('search') !== '',
-                fn(Builder $builder) => $builder->where(function (
+                fn (Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
                     $query
@@ -361,7 +361,7 @@ class StudentRepository extends BaseRepository implements
             ::query()
             ->when(
                 request('search') && request('search') !== '',
-                fn(Builder $builder) => $builder->where(function (
+                fn (Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
                     $query
@@ -387,7 +387,7 @@ class StudentRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'id',
                     request('search')
                 )
@@ -413,6 +413,13 @@ class StudentRepository extends BaseRepository implements
      */
     public function deactivate(array $ids): int
     {
+        // Remove all token
+        $students = Student::whereIn('id', $ids)->get();
+        foreach ($students as $student) {
+            $student->tokens()->delete();
+        }
+
+        // Update Student Table
         return $this->model
             ::query()
             ->whereIn('id', $ids)
