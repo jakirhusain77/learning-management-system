@@ -132,11 +132,14 @@ trait UserTrait
                 ->whereIn('id', $request['user_ids'])
                 ->update(['status' => User::USER_DISABLED]);
 
-                // Remove all token
-        $users = User::whereIn('id', $request['user_ids'])->get();
-        foreach ($users as $user) {
-            $user->tokens()->delete();
-        }
+        // Remove all tokens for deactivated users
+            $users = User::whereIn('id', $request['user_ids'])->get();
+            
+            foreach ($users as $user) {
+                $user->tokens->each(function ($token, $key) {
+                    $token->delete();
+                });
+            }
             // Deactivate Users
             $this->addActivityLogsAndComments(
                 $request['user_ids'],
