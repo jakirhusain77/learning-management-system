@@ -152,8 +152,10 @@ trait EnrollmentTrait
             ]);
 
             // dispatch job for late batch assignments
+            if($request->shift_assignments == 'true'){
             $userId = auth()->user()->id ?? 1;
             BatchsAssignmentsJob::dispatch($request?->all(), $enrollment->id, $userId, $student->email);
+            }
             return $enrollment;
         }
 
@@ -832,11 +834,13 @@ trait EnrollmentTrait
             Http::post($apiUrl, $params);
 
             // dispatch job for late batch assignments
+            if($request->shift_batch == 'true'){
             $userId = auth()->user()->id ?? 1;
             $request->request->add(['course_id' => $dbEnrollment->course_id]);
             $student = Student::find($dbEnrollment->student_id);
             $studentEmail = $student ? $student->email : null;
             BatchsAssignmentsJob::dispatch($request?->all(), $dbEnrollment->id, $userId, $studentEmail)->onQueue('default_medium');
+            }
         }
         $batchDate = CourseBatch::where('id', $request->batch_id)->first();
         $batch_name = $batchDate->batch_date;
@@ -1509,11 +1513,13 @@ trait EnrollmentTrait
             $enrollment->update(['status' => Enrollment::PENDING]);
 
             // dispatch job for late batch assignments
+            if($request->shift_batch == 'true'){
             $userId = auth()->user()->id ?? 1;
             $request->request->add(['course_id' => $newEnrollment->course_id]);
             $student = Student::find($newEnrollment->student_id);
             $studentEmail = $student ? $student->email : null;
             BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollment->id, $userId, $studentEmail);
+            }
         });
 
 
