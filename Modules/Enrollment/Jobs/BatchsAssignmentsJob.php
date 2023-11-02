@@ -59,12 +59,11 @@ class BatchsAssignmentsJob implements ShouldQueue
                         ->get();
 
                 $assignmentIds = StudentAssignment::whereIn('enrollment_id', $enrollments->pluck('id'))
-                         ->groupBy('assignment_id')
                          ->pluck('assignment_id');
 
                 $assignments = Assignment::whereIn('id', $assignmentIds)
                         ->select('topic_id', 'id', 'number_of_exercises')
-                        // ->groupBy('topic_id')
+                        ->groupBy('topic_id')
                         ->get();
 
 
