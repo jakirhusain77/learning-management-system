@@ -30,7 +30,6 @@ use Modules\Result\Entities\Result;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Emails\StatusActivated;
 use Modules\Student\Emails\StatusDeactivated;
-
 use Modules\Student\Entities\Student;
 use Modules\Student\Exports\StudentExportWithEnrollmentForm;
 use Modules\Student\Http\Resources\SearchStudentResource;
@@ -40,6 +39,7 @@ use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Jobs\EnrollmentFormCSVDownload;
 use Modules\Student\Jobs\InternationalStudentsBookCsvJob;
 use Modules\Student\Jobs\StudentCSVDownloadStart;
+use Modules\Student\Jobs\DeactivateStudentEdmingleBatches;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
@@ -179,14 +179,14 @@ trait StudentTrait
 
         $question_answer = [];
 
-       /********************************************************************** */    
+       /********************************************************************** */
        /**********************   Get and Set Know About Lawsikho  **************/
         $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where(
             'student_id',
             $student->id
         )->get();
         $know_about_lawsikho = [];
-        
+
         foreach ($kno_abt_ls as $kal) {
             $question = KnowAboutLawsikhoQuestion::where(
                 'id',
@@ -205,8 +205,8 @@ trait StudentTrait
             ]
         ];
         array_push($question_answer, $qstn);
-    /************************************************************************ */     
-        
+    /************************************************************************ */
+
 
         // check if logged in user has data
         if (count($data) > 0) {
@@ -1150,6 +1150,9 @@ trait StudentTrait
 
         // Deactivate Enrollments of the student
         $data2 = $this->enrollmentRepo->deactivate($studentIds);
+
+         // remove students from edmingle side mapped with enrollement batches
+         DeactivateStudentEdmingleBatches::dispatch($request?->all())->onQueue('default_medium');
         $email = Student::where('id',  $studentIds)->value('email');
 
         Mail::to($email)->queue(
@@ -1552,7 +1555,7 @@ trait StudentTrait
                         'error',
                         422
                     );
-                }    
+                }
         }
 
          // Activity Log
@@ -1569,7 +1572,7 @@ trait StudentTrait
              ->event('Student Record Upated!')
              ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
 
-        // Student Record Update     
+        // Student Record Update
         $student->update([
             'email' => $validatedData['email'],
             'full_name' => $validatedData['full_name'],

@@ -26,6 +26,10 @@ use Modules\Student\Entities\Student;
 use Modules\Student\Http\Controllers\StudentController;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Throwable;
+use Modules\CourseBatch\Entities\EdmingleBatch;
+use Modules\CourseBatch\Entities\CourseBatch;
+
+
 
 class EnrollmentController extends Controller
 {
@@ -199,6 +203,19 @@ class EnrollmentController extends Controller
             $request->request->add(['created_by' => null]);
         }
 
+        if ($request['batch_status'] && $request['batch_status'] == 3) {
+            $newBatch = CourseBatch::create([
+                'batch_date' => $request['batch_title'],
+                'status' => CourseBatch::STATUS_ACTIVE,
+                'start_date' => $request['start_date'] ?? null,
+                'date_of_compilation' => $request['date_of_compilation'] ?? null,
+                'added_by' => $request['created_by']
+            ]);
+            $request->request->add(['batch_id' => $newBatch->id]);
+        } else {
+            $batchId = CourseBatch::where('batch_date', $request['batch_title'])->first();
+            $request->request->add(['batch_id' => $batchId->id]);
+        }
         // checking if the email exists in students table
         if (
             $student = $this->studentRepository->find(
@@ -1496,9 +1513,9 @@ class EnrollmentController extends Controller
         UpdateEnrollmentRequest $request,
         Enrollment $enrollment
     ): JsonResponse {
-       
+
         $request->request->add(['updated_by' => auth()->user()->id]);
-        
+
         $this->enrollmentRepo->update(
             $enrollment->id,
             $request->only('status', 'updated_by')
@@ -1541,6 +1558,27 @@ class EnrollmentController extends Controller
         Mail::to($enrollment->student->email)->queue(
             new EnrollmentUpdated($request->get('status'))
         );
+
+         // if enrollnment has student and batch then check if batch exsit at edmingle then add student to batch at edmingle on activationa and remove student on deactivation
+         if($enrollment->student_id && $enrollment->batch_id){
+            $student = Student::find($enrollment->student_id);
+            $studentLmsId = $student->lms_id;
+            if($studentLmsId){
+            $edmingleBatchId = EdmingleBatch::where('batch_id', $enrollment->batch_id)->first();
+            if($edmingleBatchId){
+               // if doing enrollment active then addStuden else remove student
+                $response =  ($request->status == Enrollment::ACTIVE && $student->status == Student::ACTIVE) ? $this->assignStudentToEdmingleBatch($request, $edmingleBatchId->edmingle_batch_id, $enrollment, studentId: $studentLmsId) : $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
+                //return $response;
+                if ($response && $response['status'] === 'error') {
+                    return $this->apiResponse(
+                        ['error' => 'studnet is not added or removed at edmingle'],
+                        400
+                    );
+                }
+            }
+            }
+        }
+
 
         return $this->apiResponse(
             [
