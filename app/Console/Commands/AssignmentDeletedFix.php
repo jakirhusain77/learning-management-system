@@ -46,12 +46,15 @@ class AssignmentDeletedFix extends Command
 
         $assignments = Assignment::on('staging')
             //->where('id', '>', 3545)
-            ->where('id', '>', 3545)
+            ->where('id', '>', 1)
             ->lazy(250);
 
         foreach ($assignments as $assignment) {
-            echo $assignment->id;
-            \Log::info("\n" . "Assignment ::" . $assignment->id . "-");
+            echo $assignment->id . "\n";
+
+
+            \Log::info("");
+            File::append(storage_path('logs/laravel.log'), "Assignment ::" . $assignment->id . "-");
 
             // Check assignment id is present or not if not then add
             $isAssignmentPresent = Assignment::find($assignment->id);
@@ -59,17 +62,21 @@ class AssignmentDeletedFix extends Command
                 $newAssignment = new Assignment();
                 $newAssignment->fill($assignment->getAttributes());
                 $newAssignment->save();
+            } else {
+                continue;
             }
 
             // Check how many student assignment is there
             $studentAssignments = StudentAssignment::on('staging')
                 ->where(['assignment_id' => $assignment->id])
                 ->get();
+
+            File::append(storage_path('logs/laravel.log'), "Student Assignments Count:: " . count($studentAssignments)) . "--";
+
+
             if (count($studentAssignments)) {
                 foreach ($studentAssignments as $studentAssignment) {
 
-
-                    File::append(storage_path('logs/laravel.log'), "Student Assignments ::");
                     // Check already exits or not
                     $isStudentAssignmentPresent = StudentAssignment::find($studentAssignment->id);
                     if (!$isStudentAssignmentPresent) {
@@ -78,7 +85,7 @@ class AssignmentDeletedFix extends Command
                         $newStudentAssignment->fill($studentAssignment->getAttributes());
                         $newStudentAssignment->save();
 
-                        File::append(storage_path('logs/laravel.log'), $studentAssignment->id . ",");
+                        //File::append(storage_path('logs/laravel.log'), "Add:" . $studentAssignment->id . ",");
                     }
 
 
@@ -87,7 +94,7 @@ class AssignmentDeletedFix extends Command
                         ->where(['assignment_id' => $studentAssignment->id])
                         ->get();
 
-                    File::append(storage_path('logs/laravel.log'), "Student Result-");
+                    //File::append(storage_path('logs/laravel.log'), "Student Result Count:" . count($results) . " --");
                     foreach ($results as $result) {
 
 
@@ -99,15 +106,16 @@ class AssignmentDeletedFix extends Command
                             $newResult->fill($result->getAttributes());
                             $newResult->save();
 
-                            File::append(storage_path('logs/laravel.log'),  $result->id . ",");
+                            //File::append(storage_path('logs/laravel.log'),  $result->id . ",");
                         }
 
 
-                        File::append(storage_path('logs/laravel.log'), "Student Score-");
+                        //File::append(storage_path('logs/laravel.log'), "Student Score-");
                         //check is there any score added
                         $resultScores = ResultExerciseScore::on('staging')
                             ->where(['result_id' => $result->id])
                             ->get();
+
                         foreach ($resultScores as $score) {
                             $isScorePresent = Result::find($result->id);
 
@@ -117,13 +125,13 @@ class AssignmentDeletedFix extends Command
                                 $newResultScore->fill($score->getAttributes());
                                 $newResultScore->save();
 
-                                File::append(storage_path('logs/laravel.log'),  $score->id . ",");
+                                //File::append(storage_path('logs/laravel.log'),  $score->id . ",");
                             }
                         }
                     }
                 }
             }
-
+            File::append(storage_path('logs/laravel.log'), '', PHP_EOL);
             echo "\n";
         }
 
