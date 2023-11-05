@@ -78,7 +78,7 @@ class BatchsAssignmentsJob implements ShouldQueue
                     foreach ($stduentAssignment as $item) {
                         $submissionLastDates[$item->assignment_id] = $item->submission_last_date;
                     }
-
+                     $time = now();
                     foreach ($assignments as $assignment) {
                         $submissionLastDate = $submissionLastDates[$assignment->id] ?? null;
 
@@ -88,7 +88,9 @@ class BatchsAssignmentsJob implements ShouldQueue
                             'submit_counter' => 4,
                             'submission_last_date' => $submissionLastDate,
                             'number_of_exercises' => $assignment->number_of_exercises,
-                            'created_by' =>$this->userId,
+                            'created_by' => $this->userId,
+                            'created_at' => $time,
+                            'updated_at' => $time,
                         ];
                     }
 
