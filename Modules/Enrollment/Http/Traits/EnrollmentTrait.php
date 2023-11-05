@@ -2256,11 +2256,13 @@ trait EnrollmentTrait
                 'tutor_id' => $request['tutor_id'],
                 'tutor_name' => $request['tutor_name'],
                 'created_by' => $request['added_by'],
+                'edmingle_batch_name' => $request['edmingle_batch_name']
             ]);
 
             if($migrate){
                 Enrollment::where('id', $enrollment->id)->update([
-                    'edmingle_batch_id' => $edmingleBatchTableId->id                ]);
+                    'edmingle_batch_id' => $edmingleBatchTableId->id
+                ]);
             }else{
 
             foreach ($request['enrollment_ids'] as $enrollmentid) {
@@ -2271,22 +2273,6 @@ trait EnrollmentTrait
                 }
             }
             }
-
-         // save mapping data in edmingle batch table in assignment portal
-
-         // update enrollment table with edmingleBatchId for all enrollments
-         // log::info($edmingleBatchTableId->id);
-        //  if($migrate){
-        //     Enrollment::where('id', $enrollment->id)->update([
-        //         'edmingle_batch_id' => $edmingleBatchTableId->id
-        //     ]);
-
-        //  }else{
-        //  $enrollmentIdsArray = $request['enrollment_ids'];
-        //  Enrollment::whereIn('id', $enrollmentIdsArray)->update([
-        //      'edmingle_batch_id' => $edmingleBatchTableId->id
-        //  ]);
-        // }
 
          $this->assignStudentToEdmingleBatch($request,$edmingleBatchId, $enrollment, $migrate);
         } catch(Exception $e){
@@ -2305,6 +2291,7 @@ trait EnrollmentTrait
                 'tutor_id' => $request['tutor_id'],
                 'tutor_name' => $request['tutor_name'],
                 'created_by' => $request['created_by'],
+                'edmingle_batch_name' => $request['edmingle_batch_name']
             ]);
 
 

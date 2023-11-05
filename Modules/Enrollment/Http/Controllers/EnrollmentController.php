@@ -1514,6 +1514,15 @@ class EnrollmentController extends Controller
         Enrollment $enrollment
     ): JsonResponse {
 
+        $student = Student::find($enrollment->student_id);
+        if ($request->status == Enrollment::ACTIVE && $student->status != Student::ACTIVE) {
+            return $this->apiResponse(
+                [],
+                'enrollment cannot be activate when student is deactivate',
+                'error',
+                422
+            );
+        }
         $request->request->add(['updated_by' => auth()->user()->id]);
 
         $this->enrollmentRepo->update(
