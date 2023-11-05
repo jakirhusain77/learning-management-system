@@ -53,6 +53,7 @@ use Illuminate\Support\Facades\Log;
 use Modules\Enrollment\Jobs\CreateEdmingleBatch;
 use Illuminate\Database\QueryException;
 use Modules\Enrollment\Jobs\StudentAddJob;
+use Exception;
 
 trait EnrollmentTrait
 {
