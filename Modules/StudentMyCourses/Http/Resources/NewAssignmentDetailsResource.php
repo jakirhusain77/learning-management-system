@@ -20,7 +20,7 @@ class NewAssignmentDetailsResource extends JsonResource
         return [
             'assignmentId' => $this->id,
             'assignmentCode' => $this->assignment->assignment_code,
-            'SubmissionLastDate' => $this->submission_last_date . ' 23:59:59',
+            'SubmissionLastDate' => $this->submission_last_date ? $this->submission_last_date . ' 23:59:59' : null,
             'createdAt' => $this->created_at
                 ? Carbon::make($this->created_at)?->format('Y-m-d h:i:s a')
                 : null,
