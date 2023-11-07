@@ -20,10 +20,6 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class StudentAssignment extends Model implements HasMedia
 {
-    protected $fillable = [
-        'created_at',
-        'updated_at',
-    ];
 
     use HasFactory, InteractsWithMedia;
 
