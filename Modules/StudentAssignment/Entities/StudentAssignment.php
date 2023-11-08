@@ -20,6 +20,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class StudentAssignment extends Model implements HasMedia
 {
+
     use HasFactory, InteractsWithMedia;
 
     public const STATUS_DEACTIVE = 0;

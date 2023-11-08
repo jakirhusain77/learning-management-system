@@ -760,7 +760,7 @@ trait EnrollmentTrait
         foreach ($request->enrollment_ids as $enrollment) {
             $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
 
-
+            $newEnrollment = null;
             if ($dbEnrollment !== null) {
 
                 // get course_expiry_date
@@ -791,11 +791,11 @@ trait EnrollmentTrait
                     if ($check) {
                         continue;
                     }
-                    $packageBatchEnrollment = DB::transaction(function () use (
-                        $request,
-                        $dbEnrollment,
-                        $expiry_date
-                    ) {
+                    // $packageBatchEnrollment = DB::transaction(function () use (
+                    //     $request,
+                    //     $dbEnrollment,
+                    //     $expiry_date
+                    // ) {
                         $newEnrollment = $this->enrollmentRepo->create([
                             'course_id' => $dbEnrollment->course_id,
                             'batch_id' => $request->batch_id,
@@ -835,8 +835,8 @@ trait EnrollmentTrait
 
 
 
-                        return $newEnrollment;
-                    });
+                        // return $newEnrollment;
+                    // });
                 } else {
                     // check if same course, batch exist
                     $enrollment_data = Enrollment::where(
@@ -887,7 +887,11 @@ trait EnrollmentTrait
             $request->request->add(['course_id' => $dbEnrollment->course_id]);
             $student = Student::find($dbEnrollment->student_id);
             $studentEmail = $student ? $student->email : null;
+            if($dbEnrollment->package_id){
+                BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollment->id, $userId, $studentEmail)->onQueue('default_medium');
+            }else{
             BatchsAssignmentsJob::dispatch($request?->all(), $dbEnrollment->id, $userId, $studentEmail)->onQueue('default_medium');
+            }
             }
             // if status == 1 then update enrollment edmingle batch id
             if ($request['status'] == 1) {
@@ -912,7 +916,6 @@ trait EnrollmentTrait
                 ]);
 
                 $this->assignStudentToEdmingleBatch($request?->all(), $edmingleBatch_id->edmingle_batch_id, $dbEnrollment);
-
             }
         }
         $batchDate = CourseBatch::where('id', $request->batch_id)->first();

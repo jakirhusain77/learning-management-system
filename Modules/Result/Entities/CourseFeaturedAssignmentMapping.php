@@ -5,6 +5,7 @@ namespace Modules\Result\Entities;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Result\Database\factories\CourseFeaturedAssignmentMappingFactory;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Topic\Entities\Topic;
@@ -53,5 +54,13 @@ class CourseFeaturedAssignmentMapping extends Model
     public function topic(): BelongsTo
     {
         return $this->belongsTo(Topic::class,'topic_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function courseBatch(): BelongsTo
+    {
+        return $this->belongsTo(CourseBatch::class,'batch_id');
     }
 }
