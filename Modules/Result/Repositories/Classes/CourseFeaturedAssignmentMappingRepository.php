@@ -21,25 +21,33 @@ CourseFeaturedAssignmentMappingRepositoryInterface
 
     /**
      * @param $topic_id
+     * @param $course_id
+     * @param $batch_id
      * @return mixed
      */
-    public function checkFeatureAlreadyDone($topic_id): mixed{
+    public function checkFeatureAlreadyDone($topic_id,$course_id,$batch_id): mixed{
         return $this->model
             ::query()
             ->where('status',1)
             ->where('topic_id',$topic_id)
+            ->where('course_id',$course_id)
+            ->where('batch_id',$batch_id)
             ->count();
     }
 
     /**
      * @param $topic_id
+     * @param $course_id
+     * @param $batch_id
      * @return mixed
      */
-    public function getDuplicatFeatureResultId($topic_id): mixed{
+    public function getDuplicatFeatureResultId($topic_id,$course_id,$batch_id): mixed{
         return $this->model
             ::query()
             ->where('status',1)
             ->where('topic_id',$topic_id)
+            ->where('course_id',$course_id)
+            ->where('batch_id',$batch_id)
             ->get();
     }
 }

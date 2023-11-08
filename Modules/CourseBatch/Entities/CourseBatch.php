@@ -17,6 +17,7 @@ use Modules\Notification\Entities\BatchNotification;
 use Modules\NPS\Entities\NPSForm;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Illuminate\Database\Eloquent\Builder;
+use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 
 class CourseBatch extends Model
 {
@@ -101,6 +102,18 @@ class CourseBatch extends Model
     {
         return $this->hasMany(BatchNotification::class, 'batch_id');
     }
+
+    /**
+     * @return HasMany
+     */
+    public function courseFeaturedAssignmentMapping(): HasMany
+    {
+        return $this->hasMany(
+            CourseFeaturedAssignmentMapping::class,
+            'batch_id'
+        );
+    }
+
     public function scopeWithSearchAndFilters(
         Builder $query,
         array $filters,

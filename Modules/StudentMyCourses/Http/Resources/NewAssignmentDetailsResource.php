@@ -34,7 +34,8 @@ class NewAssignmentDetailsResource extends JsonResource
                 $this->results->where('latest', Result::DEACTIVE)->first()
                     ?->submission_file,
                 $this->assignment->topic,
-                $this->assignment->course_id
+                $this->assignment->course_id,
+                $this->enrollment->batch_id
             ),
             'assignmentType' =>
             $this->assignment->assignment_type ===
@@ -87,7 +88,8 @@ class NewAssignmentDetailsResource extends JsonResource
         $courseFeaturedAssignment,
         $currentStudentAssignmentSubmittedFileLink,
         $topic,
-        $courseId
+        $courseId,
+        $batchId
     ) {
         if ($courseFeaturedAssignment) {
             return $currentStudentAssignmentSubmittedFileLink;
@@ -95,6 +97,7 @@ class NewAssignmentDetailsResource extends JsonResource
 
         return $topic?->courseFeaturedAssignmentMapping
             ->where('course_id', $courseId)
+            ->where('batch_id', $batchId)
             ->first()?->result->submitted_file;
     }
 
