@@ -15,6 +15,7 @@ use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentFrontendEnrollment\Emails\CertificateGenerate;
+use Modules\StudentFrontendEnrollment\Emails\CertificateGenerateAdmin;
 use Modules\StudentFrontendEnrollment\Http\Resources\BootcampEnrollmentsResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
@@ -432,9 +433,17 @@ class StudentFrontendEnrollmentController extends Controller
         ->log(" Student Requested for Certificate {$student->email}");
 
         $course_name=$enrollment->course->course_name;
+        $batch=$enrollment->batch?->batch_date;
+        $email=$student->email;
+        $phone=$student->phone;
+        $country_code=$student->countryRelation?->phone_code;
+        $phone_no=$country_code.$phone;
+        $name=$student->full_name;
         Mail::to($enrollment->student->email)->queue(
             new CertificateGenerate($course_name)
         );
+        Mail::to("nimisha@lawsikho.in")->queue(new CertificateGenerateAdmin($course_name,$batch,$email,$phone_no,$name));
+        
         return response()->json([
             'status' => 'success',
             'message' => 'Requested for certificate successfully'
