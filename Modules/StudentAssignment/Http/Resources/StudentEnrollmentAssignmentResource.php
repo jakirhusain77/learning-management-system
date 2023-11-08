@@ -26,7 +26,7 @@ class StudentEnrollmentAssignmentResource extends JsonResource
         return [
             $this->merge([
                 'id' => $this->id,
-                'submission_last_date' => $this->submission_last_date . ' 23:59:59',
+                'submission_last_date' => $this->submission_last_date ? $this->submission_last_date . ' 23:59:59' : null,
                 'submit_counter' => $this->submit_counter,
             ]),
             'status' => $this->checkTheStatus(
