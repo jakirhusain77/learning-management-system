@@ -415,16 +415,14 @@ trait ForumTrait
      */
     public function destroyDiscussion($discussionId): mixed
     {
-        try {
-            $response = $this->deleteDiscussion(
-                $discussionId,
-                auth()->user()->forum_access_token
-            );
-        } catch (RequestException $e) {
-            return $e->getMessage();
-        }
-
-        return studentApiResponse($response, null, 1);
+        
+        return response()->json(
+            [
+                'status' => 'error',
+                'message' => 'This function has been deprecated'
+            ],
+            422
+        );
     }
 
     /**
@@ -451,38 +449,15 @@ trait ForumTrait
      */
     public function draft_remove($draftId): mixed
     {
-        $student = auth('student')->user();
-
-        try {
-            $response = $this->deleteDrafts(
-                $draftId,
-                $student?->forum_access_token
-            );
-        } catch (RequestException $e) {
+       
             return response()->json(
                 [
                     'status' => 'error',
-                    'message' =>
-                        'Removing Draft unsuccessful! Please try again'
+                    'message' => 'This function has been deprecated'
                 ],
                 422
             );
-        }
-
-        if (is_null($response)) {
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Draft Removed'
-            ]);
-        } else {
-            return response()->json(
-                [
-                    'status' => 'error',
-                    'message' => 'Removing draft unsuccessful! Please try again'
-                ],
-                422
-            );
-        }
+        
     }
 
     /**
@@ -1172,43 +1147,16 @@ trait ForumTrait
      */
     public function commentDelete($commentID): mixed
     {
-        $comment = $this->getComment(
-            $commentID,
-            auth()->user()->forum_access_token
-        );
-        if (count($comment) > 4) {
-            if ($comment['insertUser']['userID'] != auth()->user()->forum_id) {
+        
                 return response(
                     [
                         'status' => 'error',
                         'message' =>
-                            'Delete comment unsuccessful! Please try again'
+                            'This function has been deprecated'
                     ],
                     422
                 );
-            }
-        } else {
-            return response(
-                [
-                    'status' => 'error',
-                    'message' => 'Comment Not Found'
-                ],
-                422
-            );
-        }
-        try {
-            $response = $this->deleteComment(
-                $commentID,
-                auth()->user()->forum_access_token
-            );
-        } catch (RequestException $e) {
-            return $e->getMessage();
-        }
-
-        return [
-            'status' => 'success',
-            'message' => 'Comment Deleted'
-        ];
+           
     }
 
     /**
