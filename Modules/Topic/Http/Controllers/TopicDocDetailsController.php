@@ -3,10 +3,12 @@
 namespace Modules\Topic\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Modules\Topic\Entities\TopicDocDetail;
 use Modules\Topic\Http\Requests\StoreTopicDocDetail;
 use Modules\Topic\Http\Requests\UpdateTopicDocDetail;
 use Modules\Topic\Http\Resources\TopicDocDetailsResource;
@@ -105,7 +107,7 @@ class TopicDocDetailsController extends Controller
                     'log_name' => 'Topic doc detail deleted',
                     'description' => 'Topic doc detail deleted by ' . auth()->user()->first_name .' '.auth()->user()->last_name,
                     'subject_type' => TopicDocDetail::class,
-                    'event' => 'Topic doc detail deleted',
+                    'event' => 'Topic doc detail deleted successfully',
                     'causer_type' => User::class,
                     'subject_id' => $subject_id,
                     'causer_id' => auth()->user()->id,
