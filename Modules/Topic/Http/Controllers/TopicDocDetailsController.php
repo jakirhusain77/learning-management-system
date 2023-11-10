@@ -11,6 +11,7 @@ use Modules\Topic\Http\Requests\StoreTopicDocDetail;
 use Modules\Topic\Http\Requests\UpdateTopicDocDetail;
 use Modules\Topic\Http\Resources\TopicDocDetailsResource;
 use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
+use Spatie\Activitylog\Models\Activity;
 
 class TopicDocDetailsController extends Controller
 {
@@ -85,7 +86,9 @@ class TopicDocDetailsController extends Controller
      */
     public function destroy($id): JsonResponse
     {
-        if (!$this->topicDocDetailRepo->findById($id)) {
+        $topicDocDetail = $this->topicDocDetailRepo->findById($id);
+        $subject_id = $topicDocDetail->id;
+        if (!$topicDocDetail) {
             return $this->apiResponse(
                 [],
                 'Topic doc detail Not Found',
@@ -95,6 +98,20 @@ class TopicDocDetailsController extends Controller
         }
 
         $this->topicDocDetailRepo->delete($id);
+        
+
+         // Create the activity log
+                Activity::create([
+                    'log_name' => 'Topic doc detail deleted',
+                    'description' => 'Topic doc detail deleted by ' . auth()->user()->first_name .' '.auth()->user()->last_name,
+                    'subject_type' => TopicDocDetail::class,
+                    'event' => 'Topic doc detail deleted',
+                    'causer_type' => User::class,
+                    'subject_id' => $subject_id,
+                    'causer_id' => auth()->user()->id,
+                ]);
+        //end Add logs 
         return $this->apiResponse([], 'Topic doc detail deleted successfully');
     }
 }
+
