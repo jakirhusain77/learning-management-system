@@ -17,11 +17,13 @@ use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\StudentAssignment\Database\factories\StudentAssignmentFactory;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
 
 class StudentAssignment extends Model implements HasMedia
 {
 
-    use HasFactory, InteractsWithMedia;
+    use HasFactory, InteractsWithMedia,SoftDeletes;
 
     public const STATUS_DEACTIVE = 0;
     public const STATUS_ACTIVE = 1;
