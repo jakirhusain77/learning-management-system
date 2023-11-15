@@ -179,14 +179,14 @@ trait StudentTrait
 
         $question_answer = [];
 
-       /********************************************************************** */    
+       /********************************************************************** */
        /**********************   Get and Set Know About Lawsikho  **************/
         $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where(
             'student_id',
             $student->id
         )->get();
         $know_about_lawsikho = [];
-        
+
         foreach ($kno_abt_ls as $kal) {
             $question = KnowAboutLawsikhoQuestion::where(
                 'id',
@@ -205,8 +205,8 @@ trait StudentTrait
             ]
         ];
         array_push($question_answer, $qstn);
-    /************************************************************************ */     
-        
+    /************************************************************************ */
+
 
         // check if logged in user has data
         if (count($data) > 0) {
@@ -1552,7 +1552,7 @@ trait StudentTrait
                         'error',
                         422
                     );
-                }    
+                }
         }
 
          // Activity Log
@@ -1569,13 +1569,43 @@ trait StudentTrait
              ->event('Student Record Upated!')
              ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
 
-        // Student Record Update     
+        // Student Record Update
         $student->update([
             'email' => $validatedData['email'],
             'full_name' => $validatedData['full_name'],
             'phone' => $validatedData['phone'],
             'country_id' => $validatedData['country_id'],
         ]);
+
+        // update student profile at lawsikho side
+        try {
+            $client = new Client();
+            $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/', [
+                'headers' => [
+                    'Content-Type' => 'application/x-www-form-urlencoded',
+                ],
+                'form_params' => [
+                    'JSONString' => json_encode([
+                        "email" => $validatedData['email'],
+                        "name" =>$validatedData['full_name'],
+                        "phone_number" => $validatedData['phone'],
+                        "country_id" =>$validatedData['country_id']
+                    ]),
+                ],
+            ]);
+            $responseBody = $response->getBody()->getContents();
+
+        } catch (Exception $e) {
+            if (app()->bound('sentry')) {
+                app('sentry')->captureException($e);
+            }
+            return apiResponse(
+                [],
+                'Please try after sometime. We are faceing problem to update in Lawsikho',
+                'error',
+                422
+            );
+        }
 
 
         // Return Resonse

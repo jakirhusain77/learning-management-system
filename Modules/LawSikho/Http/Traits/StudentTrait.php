@@ -777,4 +777,35 @@ trait StudentTrait
             ->values()
             ->all();
     }
+
+     // function to get all courses,bootcamps,packages names by email id
+    public function getAllEnrollmentNames()
+    {
+        $student = Student::where('email', request('email'))->first();
+
+        if (!$student) {
+            return response(
+                [
+                    'status' => 'error',
+                    'error' => null,
+                    'message' => 'Student not found with this email'
+                ],
+                422
+            );
+        }
+
+        $packages = $this->studentPackageEnrollmentPackageNames($student);
+        $bootcamps = $this->studentBootcampsEnrollmentBootcampNames($student);
+        $enrollments = $this->studentSimpleEnrollment($student);
+        $allEnrollments = array_merge($enrollments, $bootcamps, $packages);
+
+        return response()->json(
+            [
+                'status' => 'success',
+                'message' => 'Successful',
+                'data' => $allEnrollments
+            ],
+            200
+        );
+    }
 }
