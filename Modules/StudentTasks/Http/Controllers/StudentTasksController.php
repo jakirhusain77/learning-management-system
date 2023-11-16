@@ -40,73 +40,73 @@ class StudentTasksController extends Controller
      */
     public function index(Course $course, $projectId)
     {
-        $project = Project::query()
-            ->where('id', $projectId)
-            ->where('course_id', $course->id)
-            ->with(['batch'])
-            ->firstOrFail();
+        // $project = Project::query()
+        //     ->where('id', $projectId)
+        //     ->where('course_id', $course->id)
+        //     ->with(['batch'])
+        //     ->firstOrFail();
 
-        if ($project) {
-            try {
-                $getAllTasksResponse = collect(
-                    $this->getAllTasks(
-                        $project->kan_project_id,
-                        'assignee:' .
-                            auth('student')->user()->kanboard_id .
-                            ' ' .
-                            request('search') ??
-                            ''
-                    )->json('result')
-                );
-            } catch (RequestException $e) {
-                return apiResponse(
-                    '',
-                    'kanboard getAllTasks api is not working',
-                    'error',
-                    500
-                );
-            }
-            try {
-                $getColumnsResponse = collect(
-                    $this->getColumns($project->kan_project_id)->json('result')
-                );
-            } catch (RequestException $e) {
-                return apiResponse(
-                    '',
-                    'kanboard getColumns api is not working',
-                    'error',
-                    500
-                );
-            }
-            $tasks = collect();
-            $getColumnsResponse->map(function ($column) use (
-                $getAllTasksResponse,
-                $tasks
-            ) {
-                $filteredTasks = $getAllTasksResponse
-                    ->where('column_id', '=', $column['id'])
-                    ->values()
-                    ->all();
-                $tasks->push([
-                    $column['title'] => [
-                        'id' => $column['id'],
-                        'tasks' => $filteredTasks
-                    ]
-                ]);
-            });
+        // if ($project) {
+        //     try {
+        //         $getAllTasksResponse = collect(
+        //             $this->getAllTasks(
+        //                 $project->kan_project_id,
+        //                 'assignee:' .
+        //                     auth('student')->user()->kanboard_id .
+        //                     ' ' .
+        //                     request('search') ??
+        //                     ''
+        //             )->json('result')
+        //         );
+        //     } catch (RequestException $e) {
+        //         return apiResponse(
+        //             '',
+        //             'kanboard getAllTasks api is not working',
+        //             'error',
+        //             500
+        //         );
+        //     }
+        //     try {
+        //         $getColumnsResponse = collect(
+        //             $this->getColumns($project->kan_project_id)->json('result')
+        //         );
+        //     } catch (RequestException $e) {
+        //         return apiResponse(
+        //             '',
+        //             'kanboard getColumns api is not working',
+        //             'error',
+        //             500
+        //         );
+        //     }
+        //     $tasks = collect();
+        //     $getColumnsResponse->map(function ($column) use (
+        //         $getAllTasksResponse,
+        //         $tasks
+        //     ) {
+        //         $filteredTasks = $getAllTasksResponse
+        //             ->where('column_id', '=', $column['id'])
+        //             ->values()
+        //             ->all();
+        //         $tasks->push([
+        //             $column['title'] => [
+        //                 'id' => $column['id'],
+        //                 'tasks' => $filteredTasks
+        //             ]
+        //         ]);
+        //     });
 
-            return response()->json([
-                'status' => 'success',
-                'data' => $tasks->all(),
-                'meta' => [
-                    'course' => $course->course_name,
-                    'batch' => $project->batch?->batch_date,
-                    'project' => $project->name,
-                    'package' => null,
-                    'bootcamp' => null
-                ]
-            ]);
-        }
+        //     return response()->json([
+        //         'status' => 'success',
+        //         'data' => $tasks->all(),
+        //         'meta' => [
+        //             'course' => $course->course_name,
+        //             'batch' => $project->batch?->batch_date,
+        //             'project' => $project->name,
+        //             'package' => null,
+        //             'bootcamp' => null
+        //         ]
+        //     ]);
+        // }
     }
 
     /**

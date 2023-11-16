@@ -16,7 +16,6 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentCSVReport;
 use Modules\Enrollment\Http\Traits\EnrollmentTrait;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
-use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Student\Entities\Student;
 use Modules\Student\Http\Controllers\StudentController;
