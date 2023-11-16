@@ -1498,22 +1498,22 @@ trait StudentTrait
         ]);
 
         // check if the student has a kanboard id
-        if (!is_null($student->kanboard_id)) {
-            $kanboardRequest = $this->updateUser([
-                'id' => $student->kanboard_id,
-                'username' => $validatedData['email'],
-                'email' => $validatedData['email']
-            ]);
+        // if (!is_null($student->kanboard_id)) {
+        //     $kanboardRequest = $this->updateUser([
+        //         'id' => $student->kanboard_id,
+        //         'username' => $validatedData['email'],
+        //         'email' => $validatedData['email']
+        //     ]);
 
-            // check if the request was not successful
-            if ($kanboardRequest->json()['result'] === false) {
-                return apiResponse(
-                    [],
-                    'project management user email update unsuccessful',
-                    'error'
-                );
-            }
-        }
+        //     // check if the request was not successful
+        //     if ($kanboardRequest->json()['result'] === false) {
+        //         return apiResponse(
+        //             [],
+        //             'project management user email update unsuccessful',
+        //             'error'
+        //         );
+        //     }
+        // }
 
         // LMS id
         if (!is_null($student->lms_id)) {
