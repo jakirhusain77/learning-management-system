@@ -594,13 +594,13 @@ trait StudentProfileTrait
           // update student profile at lawsikho side
           try {
             $client = new Client();
-            $response = $client->request('POST', env('API_BASE_URL').'', [
+            $response = $client->request('POST', 'https://lawsikho-frontend-development.lawsikho.dev/myprofile/update_user', [
                 'headers' => [
                     'Content-Type' => 'application/x-www-form-urlencoded',
                 ],
                 'form_params' => [
                     'JSONString' => json_encode([
-                        // "email" => $request->'email',
+                        "email" => $request->email,
                         "name" => $request->name,
                         "phone_number" => $request->phone,
                         "country_id" => $request->country_id
