@@ -202,10 +202,35 @@ trait StudentAssignmentTrait
      */
     public function destroyMultiple(
         DestroyMultipleRequest $request
-    ): JsonResponse {
-        $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
+    ) {
+        $deletedRows =  $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
             $request->ids
         );
+
+        $deletedStudentAssignments = StudentAssignment::withTrashed()
+        ->where('status', '!=', StudentAssignment::STATUS_SUBMITTED)
+        ->whereIn('id', $request->ids)->get();
+
+        $assignmentDetails = [];
+
+       foreach ($deletedStudentAssignments as $deletedStudentAssignment) {
+           $assignmentDetails[] = [
+               'student_assignment_id' => $deletedStudentAssignment->id,
+               'assignment_id' => $deletedStudentAssignment->assignment_id,
+           ];
+       }
+
+       $user =  auth()->user();
+       // Log the activity with accumulated data
+       activity()
+        //    ->on($studentAssignmentIds) 
+           ->by(auth()->user())
+           ->withProperties([
+               'assignment_details' => $assignmentDetails,
+           ])
+           ->event('Multiple Student Assignments Are Deleted')
+           ->log('Multiple Student Assignments Are Deleted');
+
 
         return apiResponse([], 'Student Assignments deleted successfully');
     }
