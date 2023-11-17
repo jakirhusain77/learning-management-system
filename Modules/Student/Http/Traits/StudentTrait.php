@@ -1578,34 +1578,34 @@ trait StudentTrait
         ]);
 
         // update student profile at lawsikho side
-        // try {
-        //     $client = new Client();
-        //     $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/', [
-        //         'headers' => [
-        //             'Content-Type' => 'application/x-www-form-urlencoded',
-        //         ],
-        //         'form_params' => [
-        //             'JSONString' => json_encode([
-        //                 "email" => $validatedData['email'],
-        //                 "name" =>$validatedData['full_name'],
-        //                 "phone_number" => $validatedData['phone'],
-        //                 "country_id" =>$validatedData['country_id']
-        //             ]),
-        //         ],
-        //     ]);
-        //     $responseBody = $response->getBody()->getContents();
+        try {
+            $client = new Client();
+            $response = $client->request('POST', 'https://lawsikho-frontend-development.lawsikho.dev/myprofile/update_user', [
+                'headers' => [
+                    'Content-Type' => 'application/x-www-form-urlencoded',
+                ],
+                'form_params' => [
+                    'JSONString' => json_encode([
+                        "email" => $validatedData['email'],
+                        "name" =>$validatedData['full_name'],
+                        "phone_number" => $validatedData['phone'],
+                        "country_id" =>$validatedData['country_id']
+                    ]),
+                ],
+            ]);
+            $responseBody = $response->getBody()->getContents();
 
-        // } catch (Exception $e) {
-        //     if (app()->bound('sentry')) {
-        //         app('sentry')->captureException($e);
-        //     }
-        //     return apiResponse(
-        //         [],
-        //         'Please try after sometime. We are faceing problem to update in Lawsikho',
-        //         'error',
-        //         422
-        //     );
-        // }
+        } catch (Exception $e) {
+            if (app()->bound('sentry')) {
+                app('sentry')->captureException($e);
+            }
+            return apiResponse(
+                [],
+                'Please try after sometime. We are faceing problem to update in Lawsikho',
+                'error',
+                422
+            );
+        }
 
 
         // Return Resonse
