@@ -86,8 +86,8 @@ class BootcampCourseCriteriaController extends Controller
             ->withProperties([
                 'course_criteria_id' => $courseCrit->id
             ])
-            ->event('Course Criteria Deleted')
-            ->log('Course Criteria');
+            ->event('Bootcamp Course Criteria Deleted')
+            ->log('Bootcamp Course Criteria Deleted');
 
 
         $this->courseCriteriaRepo->delete($id);
