@@ -77,6 +77,19 @@ class BootcampCourseCriteriaController extends Controller
                 404
             );
         }
+
+        $actionBy = auth()->user();
+        $courseCrit = $this->courseCriteriaRepo->findById($id);
+        activity()
+            ->on($courseCrit)
+            ->by($actionBy)
+            ->withProperties([
+                'course_criteria_id' => $courseCrit->id
+            ])
+            ->event('Course Criteria Deleted')
+            ->log('Course Criteria');
+
+
         $this->courseCriteriaRepo->delete($id);
         return apiResponse([], 'Bootcamp Course Criteria deleted successfully');
     }

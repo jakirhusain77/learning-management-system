@@ -11,7 +11,7 @@ use Modules\CourseCriteria\Database\factories\CourseCriteriaFactory;
 
 class CourseCriteria extends Model
 {
-    use HasFactory,SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $guarded = [];
 
