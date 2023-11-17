@@ -3,13 +3,17 @@
 namespace Modules\CourseFaq\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\Course\Entities\Course;
+use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\CourseFaq\Http\Traits\CourseFaqTrait;
 use Modules\CourseFaq\Http\Requests\Store;
 use Modules\CourseFaq\Http\Requests\UpdateRequest;
 use Modules\CourseFaq\Http\Resources\CourseFaqResource;
 use Modules\CourseFaq\Repositories\Interfaces\CourseFaqRepositoryInterface;
+use Spatie\Activitylog\Models\Activity;
 
 class CourseFaqController extends Controller
 {
@@ -136,7 +140,21 @@ class CourseFaqController extends Controller
         if (!$this->courseFaqRepo->findById($id)) {
             return $this->apiResponse([], 'Course Faq Not Found', 'error', 404);
         }
+         
+        $subject_id = $this->courseFaqRepo->findById($id);
+        
         $this->courseFaqRepo->delete($id);
+          // Create the activity log
+                Activity::create([
+                    'log_name' => 'Course Faq deleted',
+                    'description' => 'Course Faq  deleted by ' . auth()->user()->first_name .' '.auth()->user()->last_name,
+                    'subject_type' => CourseFaq::class,
+                    'event' => 'Course Faq deleted successfully',
+                    'causer_type' => User::class,
+                    'subject_id' => $subject_id->id,
+                    'causer_id' => auth()->user()->id,
+                ]);
+        //end Add logs 
         return $this->apiResponse([], 'Course Faq deleted successfully');
     }
 }
