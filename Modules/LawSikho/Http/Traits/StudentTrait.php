@@ -824,7 +824,10 @@ trait StudentTrait
             ->whereNull('batch_id')
             ->get(['package_id'])
             ->map(function ($enrollment) {
-                return $enrollment->package->name;
+                return [
+                    'package_name' => $enrollment->package->name,
+                    'image_path' => $enrollment->package->image_path,
+                    ];
             })
             ->unique()
             ->values()
@@ -842,7 +845,7 @@ trait StudentTrait
             ->map(function ($enrollment) {
                 return [
                     'bootcamp_name' => $enrollment->bootcamp_name,
-                    'image_patch' => null,
+                    'image_path' => null,
                     ];
             })
             ->unique()
