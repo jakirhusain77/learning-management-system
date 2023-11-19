@@ -43,10 +43,10 @@ class AssignmentDeletedFixNPS extends Command
             echo $firstAssignment->id . ":-";
 
             $isexits = FirstAssignmentSendLog::query()
-                ->where('enrollment_id')
-                ->where('assignment_id')
-                ->where('course_id')
-                ->where('batch_id')
+                ->where('enrollment_id', $firstAssignment->enrollment_id)
+                ->where('assignment_id', $firstAssignment->assignment_id)
+                ->where('course_id', $firstAssignment->course_id)
+                ->where('batch_id', $firstAssignment->batch_id)
                 ->get();
 
             if (!$isexits) {
