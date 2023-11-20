@@ -587,13 +587,13 @@ trait StudentProfileTrait
                     'Content-Type' => 'application/x-www-form-urlencoded',
                 ],
                 'form_params' => [
-                   json_encode([
+                    'param' => [
                         "email" => $student->email,
                         "new_email" => '',
                         "name" => $request->name,
                         "phone_number" => $request->phone,
                         "country_id" => $request->country_id
-                    ]),
+                    ],
                 ],
             ]);
             $responseBody = $response->getBody()->getContents();

@@ -1577,17 +1577,17 @@ trait StudentTrait
                     'Content-Type' => 'application/x-www-form-urlencoded',
                 ],
                 'form_params' => [
-                     json_encode([
+                    'param' => [
                         "email" => $student->email,
                         "new_email" => $validatedData['email'],
                         "name" =>$validatedData['full_name'],
                         "phone_number" => $validatedData['phone'],
                         "country_id" =>$validatedData['country_id']
-                    ]),
+                    ],
                 ],
             ]);
-            $responseBody = $response->getBody()->getContents();
 
+            $responseBody = $response->getBody()->getContents();
         } catch (Exception $e) {
             if (app()->bound('sentry')) {
                 app('sentry')->captureException($e);
