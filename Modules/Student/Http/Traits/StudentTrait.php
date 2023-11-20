@@ -1569,14 +1569,7 @@ trait StudentTrait
              ])
              ->event('Student Record Upated!')
              ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
-         // Log the parameters before making the API request
-        // Log::info('API Request Params: ' . json_encode([
-        //     "email" => $student->email,
-        //     "new_email" => $validatedData['email'],
-        //     "name" => $validatedData['full_name'],
-        //     "phone_number" => $validatedData['phone'],
-        //     "country_id" => $validatedData['country_id']
-        // ]));
+
          // update student profile at lawsikho side
          try {
             $client = new Client();
