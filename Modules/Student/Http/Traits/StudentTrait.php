@@ -1569,24 +1569,17 @@ trait StudentTrait
              ->event('Student Record Upated!')
              ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
 
-        // Student Record Update
-        $student->update([
-            'email' => $validatedData['email'],
-            'full_name' => $validatedData['full_name'],
-            'phone' => $validatedData['phone'],
-            'country_id' => $validatedData['country_id'],
-        ]);
-
-        // update student profile at lawsikho side
-        try {
+         // update student profile at lawsikho side
+         try {
             $client = new Client();
             $response = $client->request('POST', 'https://lawsikho-frontend-development.lawsikho.dev/myprofile/update_user', [
                 'headers' => [
                     'Content-Type' => 'application/x-www-form-urlencoded',
                 ],
                 'form_params' => [
-                    'JSONString' => json_encode([
-                        "email" => $validatedData['email'],
+                     json_encode([
+                        "email" => $student->email,
+                        "new_email" => $validatedData['email'],
                         "name" =>$validatedData['full_name'],
                         "phone_number" => $validatedData['phone'],
                         "country_id" =>$validatedData['country_id']
@@ -1607,6 +1600,13 @@ trait StudentTrait
             );
         }
 
+        // Student Record Update
+        $student->update([
+            'email' => $validatedData['email'],
+            'full_name' => $validatedData['full_name'],
+            'phone' => $validatedData['phone'],
+            'country_id' => $validatedData['country_id'],
+        ]);
 
         // Return Resonse
         return apiResponse([], 'Student email updated successfully');

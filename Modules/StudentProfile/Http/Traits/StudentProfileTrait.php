@@ -579,28 +579,17 @@ trait StudentProfileTrait
             ->event('Student profile updated')
             ->log('Student Profile updated by student himself.');
 
-        // Student Record Update
-
-        $student->update([
-            'full_name' => $request->name,
-            'phone' => $request->phone,
-            'address' => $request->address,
-            'country' => $request->country,
-            'country_id' => $request->country_id,
-            'city' => $request->city,
-            'pin_code' => $request->pincode
-        ]);
-
-          // update student profile at lawsikho side
-          try {
+         // update student profile at lawsikho side
+         try {
             $client = new Client();
             $response = $client->request('POST', 'https://lawsikho-frontend-development.lawsikho.dev/myprofile/update_user', [
                 'headers' => [
                     'Content-Type' => 'application/x-www-form-urlencoded',
                 ],
                 'form_params' => [
-                    'JSONString' => json_encode([
-                        "email" => $request->email,
+                   json_encode([
+                        "email" => $student->email,
+                        "new_email" => '',
                         "name" => $request->name,
                         "phone_number" => $request->phone,
                         "country_id" => $request->country_id
@@ -619,6 +608,17 @@ trait StudentProfileTrait
                 422
             );
         }
+        // Student Record Update
+        $student->update([
+            'full_name' => $request->name,
+            'phone' => $request->phone,
+            'address' => $request->address,
+            'country' => $request->country,
+            'country_id' => $request->country_id,
+            'city' => $request->city,
+            'pin_code' => $request->pincode
+        ]);
+
 
         /**** Update LMS */
         return response()->json([
