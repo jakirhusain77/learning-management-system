@@ -69,10 +69,14 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
         if (app()->environment('staging')) {
             Gate::define('viewTelescope', static function ($user) {
                 // Check if the request is coming from the allowed VPN IP address
-                $allowedVPNIP = '192.46.212.76';
-                $requestIP = request()->ip();
+                // $allowedVPNIP = '192.46.212.76';
+                // $requestIP = request()->ip();
 
-                return $requestIP === $allowedVPNIP;
+                // return $requestIP === $allowedVPNIP;
+
+                if (request()->ip() == '192.46.212.76') {
+                    return true;
+                }
             });
         } else {
             // Allow access in other environments
@@ -80,19 +84,19 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
                 return true;
             });
         }
-        if (app()->environment('production')) {
-            Gate::define('viewTelescope', static function ($user) {
-                return in_array($user->email, [
-                    'dipanjan@lawikho.in',
-                    'umair@lawsikho.in',
-                    'sultanul@lawsikho.in',
-                    'admin@ipleaders.in'
-                ]);
-            });
-        } else {
-            Gate::define('viewTelescope', static function ($user = null) {
-                return true;
-            });
-        }
+        // if (app()->environment('production')) {
+        //     Gate::define('viewTelescope', static function ($user) {
+        //         return in_array($user->email, [
+        //             'dipanjan@lawikho.in',
+        //             'umair@lawsikho.in',
+        //             'sultanul@lawsikho.in',
+        //             'admin@ipleaders.in'
+        //         ]);
+        //     });
+        // } else {
+        //     Gate::define('viewTelescope', static function ($user = null) {
+        //         return true;
+        //     });
+        // }
     }
 }
