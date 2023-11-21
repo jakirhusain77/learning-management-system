@@ -70,8 +70,7 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
         log::info(request()->ip());
 
         Gate::define('viewTelescope', function ($user = null) {
-            // Check if the VPN is active and the IP address is allowed
-            // $isVpnActive = // Implement logic to check if the VPN is active;
+
             $allowedIp = '192.46.212.76';
             $currentIp = request()->ip();
 
