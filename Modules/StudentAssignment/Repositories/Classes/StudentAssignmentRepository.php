@@ -253,6 +253,7 @@ class StudentAssignmentRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('status', '!=', StudentAssignment::STATUS_SUBMITTED)
+            ->where('status', '!=', StudentAssignment::STATUS_EVALUATED)
             ->whereIn('id', $ids)
             ->delete();
     }
