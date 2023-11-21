@@ -19,8 +19,8 @@ class AppServiceProvider extends ServiceProvider
             $allowedIp = '192.46.212.76';
             $currentIp = request()->ip();
         if (
-            $currentIp === $allowedIp
-            // $this->app->environment('local') ||
+             $currentIp == $allowedIp
+            // $this->app->environment('local')
             // $this->app->environment('staging') ||
             // $this->app->environment('uat') ||
             // $this->app->environment('production')

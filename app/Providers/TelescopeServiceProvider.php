@@ -67,18 +67,6 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
      */
     protected function gate(): void
     {
-
-        // Gate::define('viewTelescope', function ($user = null) {
-        //     $allowedIp = '192.46.212.76';
-        //     $currentIp = request()->ip();
-
-        //     if ($currentIp === $allowedIp) {
-        //         return true;
-        //     }
-
-        //     return false;
-        // });
-
         Gate::define('viewTelescope', static function ($user = null) {
             return true;
         });

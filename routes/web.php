@@ -2,8 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use Rap2hpoutre\LaravelLogViewer\LogViewerController;
+use Illuminate\Support\Facades\Log;
 
-if(request()->ip() === '192.46.212.76'){
+
+if(request()->ip() == '192.46.212.76'){
 Route::get('logs', [LogViewerController::class, 'index']);
 }
 
