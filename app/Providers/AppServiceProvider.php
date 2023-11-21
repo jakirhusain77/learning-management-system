@@ -20,10 +20,6 @@ class AppServiceProvider extends ServiceProvider
             $currentIp = request()->ip();
         if (
              $currentIp == $allowedIp
-            // $this->app->environment('local')
-            // $this->app->environment('staging') ||
-            // $this->app->environment('uat') ||
-            // $this->app->environment('production')
         ) {
             $this->app->register(
                 \Laravel\Telescope\TelescopeServiceProvider::class

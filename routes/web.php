@@ -4,10 +4,11 @@ use Illuminate\Support\Facades\Route;
 use Rap2hpoutre\LaravelLogViewer\LogViewerController;
 use Illuminate\Support\Facades\Log;
 
+$allowedIp = '192.46.212.76';
 
-if(request()->ip() == '192.46.212.76'){
-Route::get('logs', [LogViewerController::class, 'index']);
-}
+Route::middleware(['check_ip'])->group(function () use ($allowedIp) {
+    Route::get('logs', [LogViewerController::class, 'index']);
+});
 
 Route::get(
     'class/zoom',
