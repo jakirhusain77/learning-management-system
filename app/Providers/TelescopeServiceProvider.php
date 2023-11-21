@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Gate;
 use Laravel\Telescope\IncomingEntry;
 use Laravel\Telescope\Telescope;
 use Laravel\Telescope\TelescopeApplicationServiceProvider;
+use Illuminate\Support\Facades\Log;
+
 
 class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
 {
@@ -67,7 +69,7 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
     {
          if (app()->environment('staging')) {
             Gate::define('viewTelescope', static function ($user) {
-
+            log::info(request()->ip());
                 if (request()->ip() == '192.46.212.76') {
                     return true;
                 }
