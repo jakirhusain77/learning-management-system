@@ -19,7 +19,7 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
     public function register(): void
     {
         Telescope::night();
-        log::info('Current environment: ' . $this->app->environment());
+
         $this->hideSensitiveRequestDetails();
 
         Telescope::filter(function (IncomingEntry $entry) {
@@ -67,18 +67,20 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
      */
     protected function gate(): void
     {
-        log::info(request()->ip());
 
-        Gate::define('viewTelescope', function ($user = null) {
+        // Gate::define('viewTelescope', function ($user = null) {
+        //     $allowedIp = '192.46.212.76';
+        //     $currentIp = request()->ip();
 
-            $allowedIp = '192.46.212.76';
-            $currentIp = request()->ip();
+        //     if ($currentIp === $allowedIp) {
+        //         return true;
+        //     }
 
-            if ($currentIp === $allowedIp) {
-                return true;
-            }
+        //     return false;
+        // });
 
-            return false;
+        Gate::define('viewTelescope', static function ($user = null) {
+            return true;
         });
 
     }
