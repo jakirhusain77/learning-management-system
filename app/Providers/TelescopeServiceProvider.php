@@ -65,6 +65,20 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
      */
     protected function gate(): void
     {
+
+        if (app()->environment('staging')) {
+            Gate::define('viewTelescope', static function ($user) {
+                $allowedVPNIP = '192.46.212.76';
+                $requestIP = request()->ip();
+
+                return $requestIP === $allowedVPNIP;
+            });
+        } else {
+            Gate::define('viewTelescope', static function ($user = null) {
+                return true;
+            });
+        }
+
         if (app()->environment('production')) {
             Gate::define('viewTelescope', static function ($user) {
                 return in_array($user->email, [
