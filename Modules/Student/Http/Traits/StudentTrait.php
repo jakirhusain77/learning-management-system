@@ -1116,7 +1116,7 @@ trait StudentTrait
         // dd($email);
         foreach($email as $emails){
 
-        Mail::bcc($emails)->send(
+        Mail::bcc($emails)->queue(
             new StatusActivated($request->get('status'))
         );
     }
@@ -1156,7 +1156,7 @@ trait StudentTrait
 
         // dd($emails);
         foreach($email as $emails){
-        Mail::bcc($emails)->send(
+        Mail::bcc($emails)->queue(
             new StatusDeactivated($request->get('status'))
         );
     }
