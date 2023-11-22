@@ -1572,6 +1572,8 @@ trait StudentTrait
 
          // update student profile at lawsikho side
          try {
+            $countryCode = Country::whereId($validatedData['country_id'])->value('phone_code');
+
             $client = new Client();
             $response = $client->request('POST', 'https://lawsikho-frontend-development.lawsikho.dev/myprofile/update_user', [
                 'headers' => [
@@ -1582,8 +1584,8 @@ trait StudentTrait
                         "new_email" => $validatedData['email'],
                         "name" =>$validatedData['full_name'],
                         "phone_number" => $validatedData['phone'],
-                        "country_id" =>$validatedData['country_id']
-                ],
+                        "country_code" => $countryCode ? $countryCode : ''
+                 ],
             ]);
 
             $responseBody = $response->getBody()->getContents();
