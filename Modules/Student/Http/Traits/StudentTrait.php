@@ -1690,7 +1690,7 @@ trait StudentTrait
                 'form_params' => [
                         "email" => $student->email,
                         "new_email" => $validatedData['email'],
-                        "name" =>$validatedData['full_name'],
+                        "name" => $validatedData['full_name'],
                         "phone_number" => $validatedData['phone'],
                         "country_code" => $countryCode ? $countryCode : ''
                  ],
