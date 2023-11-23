@@ -179,9 +179,9 @@ class RolesController extends Controller
      */
     public function destroy($id): JsonResponse
     {
-        // if (!($role = $this->roleRepository->findById($id))) {
-        //     return $this->apiResponse([], 'Role Not Found', 'error', 404);
-        // }
+        if (!($role = $this->roleRepository->findById($id))) {
+            return $this->apiResponse([], 'Role Not Found', 'error', 404);
+        }
         if ($role->users()->count() > 0) {
             return $this->apiResponse(
                 [],
