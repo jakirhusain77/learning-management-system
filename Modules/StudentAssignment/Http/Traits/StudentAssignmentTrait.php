@@ -203,41 +203,13 @@ trait StudentAssignmentTrait
     public function destroyMultiple(
         DestroyMultipleRequest $request
     ) {
-
-        $notDeletedStatus = [
-            StudentAssignment::STATUS_SUBMITTED,
-            StudentAssignment::STATUS_EVALUATED
-        ];
-        // if selected assignmets are submiited or evaluted then cannot delete them
-        $submitedAssignments = 0;
-        foreach($request->ids as $id){
-        // $assignment_codes = [];
-        $assignment = StudentAssignment::where('id', $id)
-            ->whereIn('status', $notDeletedStatus)
-            ->with(['assignment' => function ($query) {
-                $query->select('id', 'assignment_code'); // Assuming 'id' is the primary key of the 'assignment' table
-            }])
-            ->first();
-        // $assignment_codes[$submitedAssignments] = [$assignment->assignment->assignment_code];
-        if($assignment){
-            $submitedAssignments++;
-        }
-        }
-        if($submitedAssignments > 0){
-            return apiResponse(
-                [],
-                'You cannnot delete submitted or evaluated assignments, Please remove submitted or evaluated assignments',
-                'error',
-                422
-            );
-        }
-
         $deletedRows =  $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
             $request->ids
         );
 
         $deletedStudentAssignments = StudentAssignment::withTrashed()
         ->where('status', '!=', StudentAssignment::STATUS_SUBMITTED)
+        ->where('status', '!=', StudentAssignment::STATUS_EVALUATED)
         ->whereIn('id', $request->ids)->get();
 
         $assignmentDetails = [];
