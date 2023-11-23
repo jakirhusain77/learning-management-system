@@ -1112,12 +1112,14 @@ trait StudentTrait
             'student activated',
             1
         );
-        $email = Student::where('id',  $studentIds)->value('email');
+        $email = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
         // dd($email);
-        Mail::to($email)->queue(
+        
+
+        Mail::bcc($emails)->queue(
             new StatusActivated($request->get('status'))
         );
-
+    
         return apiResponse($data, 'Activated Successfully', statusCode: 200);
     }
 
@@ -1150,11 +1152,14 @@ trait StudentTrait
 
         // Deactivate Enrollments of the student
         $data2 = $this->enrollmentRepo->deactivate($studentIds);
-        $email = Student::where('id',  $studentIds)->value('email');
+        $email = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
 
-        Mail::to($email)->queue(
+        // dd($emails);
+        
+        Mail::bcc($emails)->queue(
             new StatusDeactivated($request->get('status'))
         );
+    
         return apiResponse(
             [$data, $data2],
             'Deactivated Successfully',
