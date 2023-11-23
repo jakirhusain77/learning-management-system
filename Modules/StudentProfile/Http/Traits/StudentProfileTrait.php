@@ -583,36 +583,36 @@ trait StudentProfileTrait
             ->log('Student Profile updated by student himself.');
 
             // update student profile at lawsikho side
-            $this->updateLawsikhoProfile($student, $request);
+            // $this->updateLawsikhoProfile($student, $request);
 
-        //  try {
-        //     $countryCode = Country::whereId($request->country_id)->value('phone_code');
+         try {
+            $countryCode = Country::whereId($request->country_id)->value('phone_code');
 
-        //     $client = new Client();
-        //     $response = $client->request('POST', env('MAIN_APP_URL').'/myprofile/update_user', [
-        //         'headers' => [
-        //             'Content-Type' => 'application/x-www-form-urlencoded',
-        //         ],
-        //         'form_params' => [
-        //                 "email" => $student->email,
-        //                 "new_email" => '',
-        //                 "name" => $request->name,
-        //                 "phone_number" => $request->phone,
-        //                 "country_code" => $countryCode ? $countryCode : ''
-        //         ],
-        //     ]);
-        //     $responseBody = $response->getBody()->getContents();
-        // } catch (\Exception $e) {
-        //     if (app()->bound('sentry')) {
-        //         app('sentry')->captureException($e);
-        //     }
-        //     return apiResponse(
-        //         [],
-        //         'Please try after sometime. We are faceing problem to update in Lawsikho',
-        //         'error',
-        //         422
-        //     );
-        // }
+            $client = new Client();
+            $response = $client->request('POST', env('MAIN_APP_URL').'/myprofile/update_user', [
+                'headers' => [
+                    'Content-Type' => 'application/x-www-form-urlencoded',
+                ],
+                'form_params' => [
+                        "email" =>  $student->email,
+                        "new_email" => '',
+                        "name" => $request->name,
+                        "phone_number" => $request->phone,
+                        "country_code" => $countryCode ? $countryCode : ''
+                ],
+            ]);
+            $responseBody = $response->getBody()->getContents();
+        } catch (\Exception $e) {
+            if (app()->bound('sentry')) {
+                app('sentry')->captureException($e);
+            }
+            return apiResponse(
+                [],
+                'Please try after sometime. We are faceing problem to update in Lawsikho',
+                'error',
+                422
+            );
+        }
         // Student Record Update
         $student->update([
             'full_name' => $request->name,
