@@ -1570,36 +1570,39 @@ trait StudentTrait
              ->event('Student Record Upated!')
              ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
 
+
+        $this->updateLawsikhoProfile($student, $validatedData);
+        // return $response;
          // update student profile at lawsikho side
-         try {
-            $countryCode = Country::whereId($validatedData['country_id'])->value('phone_code');
+        //  try {
+        //     $countryCode = Country::whereId($validatedData['country_id'])->value('phone_code');
 
-            $client = new Client();
-            $response = $client->request('POST', 'https://lawsikho-frontend-development.lawsikho.dev/myprofile/update_user', [
-                'headers' => [
-                    'Content-Type' => 'application/x-www-form-urlencoded',
-                ],
-                'form_params' => [
-                        "email" => $student->email,
-                        "new_email" => $validatedData['email'],
-                        "name" =>$validatedData['full_name'],
-                        "phone_number" => $validatedData['phone'],
-                        "country_code" => $countryCode ? $countryCode : ''
-                 ],
-            ]);
+        //     $client = new Client();
+        //     $response = $client->request('POST', env('MAIN_APP_URL').'/myprofile/update_user', [
+        //         'headers' => [
+        //             'Content-Type' => 'application/x-www-form-urlencoded',
+        //         ],
+        //         'form_params' => [
+        //                 "email" => $student->email,
+        //                 "new_email" => $validatedData['email'],
+        //                 "name" =>$validatedData['full_name'],
+        //                 "phone_number" => $validatedData['phone'],
+        //                 "country_code" => $countryCode ? $countryCode : ''
+        //          ],
+        //     ]);
 
-            $responseBody = $response->getBody()->getContents();
-        } catch (Exception $e) {
-            if (app()->bound('sentry')) {
-                app('sentry')->captureException($e);
-            }
-            return apiResponse(
-                [],
-                'Please try after sometime. We are faceing problem to update in Lawsikho',
-                'error',
-                422
-            );
-        }
+        //     $responseBody = $response->getBody()->getContents();
+        // } catch (Exception $e) {
+        //     if (app()->bound('sentry')) {
+        //         app('sentry')->captureException($e);
+        //     }
+        //     return apiResponse(
+        //         [],
+        //         'Please try after sometime. We are faceing problem to update in Lawsikho',
+        //         'error',
+        //         422
+        //     );
+        // }
 
         // Student Record Update
         $student->update([
@@ -1672,5 +1675,32 @@ trait StudentTrait
             ]
         ];
         return $res;
+    }
+
+    public function updateLawsikhoProfile($student, $requestData)
+    {
+        try{
+        $countryCode = Country::whereId($requestData['country_id'])->value('phone_code');
+
+        $client = Http::post(env('MAIN_APP_URL').'/myprofile/update_user', [
+            "email" => $student->email,
+            "new_email" => $requestData['email'],
+            "name" => $requestData['full_name'],
+            "phone_number" => $requestData['phone'],
+            "country_code" => $countryCode ?: '',
+        ]);
+
+        $responseBody = $client->getBody()->getContents();
+        } catch (Exception $e) {
+            if (app()->bound('sentry')) {
+                app('sentry')->captureException($e);
+            }
+            return apiResponse(
+                [],
+                'Please try after sometime. We are faceing problem to update in Lawsikho',
+                'error',
+                422
+            );
+        }
     }
 }
