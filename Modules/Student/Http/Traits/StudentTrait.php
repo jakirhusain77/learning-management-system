@@ -88,9 +88,9 @@ trait StudentTrait
             );
             return [
                 'from' =>
-                    $totalRecordsCount - ($rows + $totalAfterCursor - 1) > 0
-                        ? $totalRecordsCount - ($rows + $totalAfterCursor - 1)
-                        : 1,
+                $totalRecordsCount - ($rows + $totalAfterCursor - 1) > 0
+                    ? $totalRecordsCount - ($rows + $totalAfterCursor - 1)
+                    : 1,
                 'to' => $totalRecordsCount - $totalAfterCursor,
                 'total' => $totalRecordsCount
             ];
@@ -179,8 +179,8 @@ trait StudentTrait
 
         $question_answer = [];
 
-       /********************************************************************** */
-       /**********************   Get and Set Know About Lawsikho  **************/
+        /********************************************************************** */
+        /**********************   Get and Set Know About Lawsikho  **************/
         $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where(
             'student_id',
             $student->id
@@ -192,7 +192,7 @@ trait StudentTrait
                 'id',
                 $kal->answer_id
             )->first();
-            if($question->question == 'Other'){
+            if ($question->question == 'Other') {
                 array_push($know_about_lawsikho, $kal->is_other);
             } else {
                 array_push($know_about_lawsikho, $question->question);
@@ -201,11 +201,11 @@ trait StudentTrait
         $qstn = [
             'question' => 'How did you come to know about Lawsikho?',
             'answer' => [
-                ['answer'=> $know_about_lawsikho]
+                ['answer' => $know_about_lawsikho]
             ]
         ];
         array_push($question_answer, $qstn);
-    /************************************************************************ */
+        /************************************************************************ */
 
 
         // check if logged in user has data
@@ -384,10 +384,10 @@ trait StudentTrait
                     $student->id
                 ),
                 'total' =>
-                    $this->enrollmentRepo->withBatchPackageCount(
-                        $package->id,
-                        $student->id
-                    ) +
+                $this->enrollmentRepo->withBatchPackageCount(
+                    $package->id,
+                    $student->id
+                ) +
                     $this->enrollmentRepo->withOutBatchPackageCount(
                         $package->id,
                         $student->id
@@ -429,11 +429,11 @@ trait StudentTrait
             ->whereNull('bootcamp_name')
             ->when(
                 !is_null(request('with_batch')) && request('with_batch') == 1,
-                fn(Builder $builder) => $builder->whereNotNull('batch_id')
+                fn (Builder $builder) => $builder->whereNotNull('batch_id')
             )
             ->when(
                 is_null(request('with_batch')) || request('with_batch') == 0,
-                fn(Builder $builder) => $builder->whereNull('batch_id')
+                fn (Builder $builder) => $builder->whereNull('batch_id')
             )
             // ->whereNull('batch_id')
             ->latest('id');
@@ -737,7 +737,7 @@ trait StudentTrait
             ->studentAssignments()
             ->when(!is_null(request('search')), function (Builder $query) {
                 $query->where(
-                    fn(Builder $builder) => $builder
+                    fn (Builder $builder) => $builder
                         ->whereRelation(
                             'assignment',
                             'assignment_code',
@@ -746,7 +746,7 @@ trait StudentTrait
                         )
                         ->orWhereHas(
                             'assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
+                            fn (Builder $builder) => $builder->whereRelation(
                                 'topic',
                                 'title',
                                 'LIKE',
@@ -821,7 +821,7 @@ trait StudentTrait
             ->studentAssignments()
             ->when(!is_null(request('search')), function (Builder $query) {
                 $query->where(
-                    fn(Builder $builder) => $builder
+                    fn (Builder $builder) => $builder
                         ->whereRelation(
                             'assignment',
                             'assignment_code',
@@ -830,7 +830,7 @@ trait StudentTrait
                         )
                         ->orWhereHas(
                             'assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
+                            fn (Builder $builder) => $builder->whereRelation(
                                 'topic',
                                 'title',
                                 'LIKE',
@@ -855,7 +855,7 @@ trait StudentTrait
             })
             ->when(!is_null(request('search')), function (Builder $query) {
                 $query->where(
-                    fn(Builder $builder) => $builder
+                    fn (Builder $builder) => $builder
                         ->whereRelation(
                             'assignment',
                             'assignment_code',
@@ -864,7 +864,7 @@ trait StudentTrait
                         )
                         ->orWhereHas(
                             'assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
+                            fn (Builder $builder) => $builder->whereRelation(
                                 'topic',
                                 'title',
                                 'LIKE',
@@ -884,8 +884,8 @@ trait StudentTrait
             ->when(!is_null(request('search')), function (Builder $query) {
                 $query->whereRelation(
                     'student_assignment',
-                    fn(Builder $query) => $query->where(
-                        fn(Builder $builder) => $builder
+                    fn (Builder $query) => $query->where(
+                        fn (Builder $builder) => $builder
                             ->whereRelation(
                                 'assignment',
                                 'assignment_code',
@@ -894,7 +894,7 @@ trait StudentTrait
                             )
                             ->orWhereHas(
                                 'assignment',
-                                fn(Builder $builder) => $builder->whereRelation(
+                                fn (Builder $builder) => $builder->whereRelation(
                                     'topic',
                                     'title',
                                     'LIKE',
@@ -906,9 +906,9 @@ trait StudentTrait
             })
             ->whereRelation(
                 'student_assignment',
-                fn(Builder $builder) => $builder->whereRelation(
+                fn (Builder $builder) => $builder->whereRelation(
                     'enrollment',
-                    fn(Builder $builder) => $builder->where(
+                    fn (Builder $builder) => $builder->where(
                         'id',
                         $enrollment->id
                     )
@@ -1112,9 +1112,8 @@ trait StudentTrait
             'student activated',
             1
         );
-        $email = Student::where('id',  $studentIds)->value('email');
-        // dd($email);
-        Mail::to($email)->queue(
+        $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
+        Mail::bcc($emails)->queue(
             new StatusActivated($request->get('status'))
         );
 
@@ -1153,11 +1152,12 @@ trait StudentTrait
 
          // remove students from edmingle side mapped with enrollement batches
          DeactivateStudentEdmingleBatches::dispatch($request?->all())->onQueue('default_medium');
-        $email = Student::where('id',  $studentIds)->value('email');
 
-        Mail::to($email)->queue(
+        $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
+        Mail::bcc($emails)->queue(
             new StatusDeactivated($request->get('status'))
         );
+
         return apiResponse(
             [$data, $data2],
             'Deactivated Successfully',
@@ -1248,14 +1248,14 @@ trait StudentTrait
         // vanillaForumAuthentication($student, uniqid('oas', true));
 
         $addressRequired = (
-            empty($student->country)||
-            empty($student->country_id)||
-            empty($student->phone)||
-            empty($student->address)||
-            empty($student->city)||
+            empty($student->country) ||
+            empty($student->country_id) ||
+            empty($student->phone) ||
+            empty($student->address) ||
+            empty($student->city) ||
             (empty($student->state) && strtolower($student->country) == 'india') ||
             empty($student->pin_code)
-            ) ? 'Y' : 'N';
+        ) ? 'Y' : 'N';
 
         return response()->json([
             'status' => 'success',
@@ -1269,7 +1269,7 @@ trait StudentTrait
                     ? 'N'
                     : 'Y',
                 'profileImage' =>
-                    $student?->image ??
+                $student?->image ??
                     'https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/system/student/profile/profile.png',
                 'userInfo' => [
                     'name' => $student->full_name,
@@ -1341,7 +1341,7 @@ trait StudentTrait
                     ? 'N'
                     : 'Y',
                 'profileImage' =>
-                    $student?->image ??
+                $student?->image ??
                     'https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/system/student/profile/profile.png',
                 'userInfo' => [
                     'name' => $student->full_name,
@@ -1419,7 +1419,7 @@ trait StudentTrait
                 ->select(['bootcamp_id', 'bootcamp_name'])
                 ->when(
                     \request()?->has('except') && \request()?->input('except'),
-                    fn(Builder $builder) => $builder->where(
+                    fn (Builder $builder) => $builder->where(
                         'bootcamp_id',
                         '!=',
                         \request()?->input('except')
@@ -1495,82 +1495,82 @@ trait StudentTrait
         $validatedData = $request->validate([
             'email' => ['required', 'email', 'max:255', "unique:students,email,{$student->id}"],
             'full_name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string','max:20'],
-            'country_id'=>['required', "exists:countries,id"],
-            'comment'=>['string']
+            'phone' => ['required', 'string', 'max:20'],
+            'country_id' => ['required', "exists:countries,id"],
+            'comment' => ['string']
         ]);
 
         // check if the student has a kanboard id
-        if (!is_null($student->kanboard_id)) {
-            $kanboardRequest = $this->updateUser([
-                'id' => $student->kanboard_id,
-                'username' => $validatedData['email'],
-                'email' => $validatedData['email']
-            ]);
+        // if (!is_null($student->kanboard_id)) {
+        //     $kanboardRequest = $this->updateUser([
+        //         'id' => $student->kanboard_id,
+        //         'username' => $validatedData['email'],
+        //         'email' => $validatedData['email']
+        //     ]);
 
-            // check if the request was not successful
-            if ($kanboardRequest->json()['result'] === false) {
+        //     // check if the request was not successful
+        //     if ($kanboardRequest->json()['result'] === false) {
+        //         return apiResponse(
+        //             [],
+        //             'project management user email update unsuccessful',
+        //             'error'
+        //         );
+        //     }
+        // }
+
+        // LMS id
+        if (!is_null($student->lms_id)) {
+            $country = Country::find($validatedData['country_id']);
+            if ($country) {
+                $edmingleCountry = EdmingleCountry::where('dial_code', '+' . $country->phone_code)->first();
+            } else {
+                $edmingleCountry = EdmingleCountry::where('dial_code', '+91')->first();
+            }
+            try {
+                $client = new Client();
+                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT') . 'organization/students/' . $student->lms_id, [
+                    'headers' => [
+                        'apikey' => env('EDMINGLE_API_KEY'),
+                        'ORGID' => env('EDMINGLE_API_ORGID'),
+                        'Content-Type' => 'application/x-www-form-urlencoded',
+                    ],
+                    'form_params' => [
+                        'JSONString' => json_encode([
+                            "email" => $validatedData['email'],
+                            "name" => $validatedData['full_name'],
+                            "contact_number" => $validatedData['phone'],
+                            "contact_number_country_id" => $edmingleCountry->country_code_id
+                        ]),
+                    ],
+                ]);
+                $responseBody = $response->getBody()->getContents();
+                \Log::info($responseBody);
+            } catch (Exception $e) {
+                if (app()->bound('sentry')) {
+                    app('sentry')->captureException($e);
+                }
                 return apiResponse(
                     [],
-                    'project management user email update unsuccessful',
-                    'error'
+                    'Please try after sometime. We are faceing problem to update in Edmingle: ' . getEdmingleMessasge($e->getMessage()),
+                    'error',
+                    422
                 );
             }
         }
 
-        // LMS id
-        if (!is_null($student->lms_id)) {
-                $country = Country::find($validatedData['country_id']);
-                if($country){
-                    $edmingleCountry = EdmingleCountry::where('dial_code' , '+'.$country->phone_code)->first();
-                } else {
-                    $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
-                }
-                try {
-                    $client = new Client();
-                    $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
-                        'headers' => [
-                            'apikey' => env('EDMINGLE_API_KEY'),
-                            'ORGID' => env('EDMINGLE_API_ORGID'),
-                            'Content-Type' => 'application/x-www-form-urlencoded',
-                        ],
-                        'form_params' => [
-                            'JSONString' => json_encode([
-                                "email" => $validatedData['email'],
-                                "name" =>$validatedData['full_name'],
-                                "contact_number" => $validatedData['phone'],
-                                "contact_number_country_id" => $edmingleCountry->country_code_id
-                            ]),
-                        ],
-                    ]);
-                    $responseBody = $response->getBody()->getContents();
-                    \Log::info($responseBody);
-                } catch (Exception $e) {
-                    if (app()->bound('sentry')) {
-                        app('sentry')->captureException($e);
-                    }
-                    return apiResponse(
-                        [],
-                        'Please try after sometime. We are faceing problem to update in Edmingle: ' . getEdmingleMessasge($e->getMessage()),
-                        'error',
-                        422
-                    );
-                }
-        }
-
-         // Activity Log
-         $user = auth()->user();
-         activity()
-             ->causedBy($user)
-             ->performedOn($student)
-             ->withProperties([
-                 'student_email' => $student->email,
-                 'full_name' => $student->full_name,
-                 'phone'  => $student->phone,
-                 'country_id'  => $student->country_id,
-             ])
-             ->event('Student Record Upated!')
-             ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
+        // Activity Log
+        $user = auth()->user();
+        activity()
+            ->causedBy($user)
+            ->performedOn($student)
+            ->withProperties([
+                'student_email' => $student->email,
+                'full_name' => $student->full_name,
+                'phone'  => $student->phone,
+                'country_id'  => $student->country_id,
+            ])
+            ->event('Student Record Upated!')
+            ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
 
         // Student Record Update
         $student->update([

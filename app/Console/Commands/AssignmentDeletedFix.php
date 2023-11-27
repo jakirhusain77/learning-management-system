@@ -46,7 +46,14 @@ class AssignmentDeletedFix extends Command
 
         $assignments = Assignment::on('staging')
             //->where('id', '>', 3545)
-            ->where('id', '>', 1)
+            ->whereIn('id', [
+                7518294,
+                8333654,
+                7535491,
+                7518290,
+                7508055,
+                7387376
+            ])
             ->lazy(250);
 
         foreach ($assignments as $assignment) {
@@ -63,7 +70,7 @@ class AssignmentDeletedFix extends Command
                 $newAssignment->fill($assignment->getAttributes());
                 $newAssignment->save();
             } else {
-                continue;
+                //continue;
             }
 
             // Check how many student assignment is there
