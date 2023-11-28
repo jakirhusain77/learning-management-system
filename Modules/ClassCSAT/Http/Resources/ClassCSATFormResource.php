@@ -55,7 +55,8 @@ class ClassCSATFormResource extends JsonResource
             'question'      => app(ClassCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
             // 'reasons'       => ClassCSATFormReasonMapingReasource::collection($this->classCSATFormReasonMaping),
             'reasons'       => $this->getReason($this->classCSATFormReasonMaping),
-            'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at))
+            'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
+            'edmingle_batch_name' => $this->student->enrollments->isEmpty() ? [] : $this->student?->enrollments?->pluck('edmingleBatch.edmingle_batch_name')->filter()->toArray(),
         ];
     }
 

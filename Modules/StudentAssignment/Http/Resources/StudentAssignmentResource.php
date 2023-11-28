@@ -61,7 +61,8 @@ class StudentAssignmentResource extends JsonResource
             'assignment' => $this->getAssignmentInfo($this->assignment),
             'enrollment_type' => $this->get_enrollment_type($this->enrollment),
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+            'updater' => $this->updater?->only('id', 'first_name', 'last_name'),
+            'edmingle_batch_name' => $this->enrollment?->edmingleBatch?->edmingle_batch_name
         ];
     }
 

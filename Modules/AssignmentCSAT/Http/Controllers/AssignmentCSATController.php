@@ -27,7 +27,9 @@ class AssignmentCSATController extends Controller
         return AssignmentCSATFormResources::collection(
             $this->assignmentCSATFormRepo->allWithSearch(
                 columns: ['*'],
-                relations: [],
+                relations: ['enrollment.edmingleBatch' => function ($query) {
+                    $query->select(['id', 'edmingle_batch_name']);
+                }],
                 count: $rows
             )
         )->additional([
@@ -64,9 +66,9 @@ class AssignmentCSATController extends Controller
             $countPackage = $this->assignmentCSATFormRepo->checkIfDuplicate(
                 $request->student_id,
                 $request->assignment_id,null,
-                $request->package_id 
+                $request->package_id
             );
-           
+
             if($countPackage){
                 return $this->apiResponse([],'Already Submitted',statusCode: 200);
             }
@@ -81,8 +83,8 @@ class AssignmentCSATController extends Controller
                     'course_id' => $request->course_id ,
                     'batch_id' => $request->batch_id ,
                     'rating' => $request->rating,
-                    'comment' => $request->desc ?? null 
-                    
+                    'comment' => $request->desc ?? null
+
                 ]);
 
             foreach($request->selectedOrderIds as $val){
@@ -94,7 +96,7 @@ class AssignmentCSATController extends Controller
 
             return $csat;
         });
-        return $this->apiResponse($csatData,'Assignment CSAT Submitted Successfully',statusCode: 201);    
+        return $this->apiResponse($csatData,'Assignment CSAT Submitted Successfully',statusCode: 201);
 
     }
 

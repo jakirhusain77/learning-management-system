@@ -53,7 +53,8 @@ class EvaluatorCSATFormResource extends JsonResource
             ),
             'assignment_id' => $this->getAssignment($this->result),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
-            'bootcamp' => $this->getBootcamp($this->result->student_assignment->enrollment)
+            'bootcamp' => $this->getBootcamp($this->result->student_assignment->enrollment),
+            'edmingle_batch_name' => $this->result?->student_assignment?->enrollment?->edmingleBatch?->edmingle_batch_name
             // 'submitted_date' => $this->getDate($this->result),
         ];
     }

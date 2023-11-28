@@ -50,6 +50,7 @@ class AssignmentCSATFormResources extends JsonResource
             // 'submitted_date' => $this->getDate($this->student_assignment),
             'assignment_topic' => $this->getAssignment($this->student_assignment),
             'bootcamp' => $this->getBootcamp($this->enrollment),
+            'edmingle_batch_name' => $this->enrollment?->edmingleBatch?->edmingle_batch_name
         ];
     }
 

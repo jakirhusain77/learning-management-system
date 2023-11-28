@@ -138,7 +138,7 @@ class EnrollmentController extends Controller
                                 'number_of_exercises'
                             ]);
                     },
-
+                    'edmingleBatch' => fn ($query) => $query->select(['id','edmingle_batch_name']),
                 ],
                 $rows
             )

@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\CourseBatch\Entities\CourseBatch;
+
 
 class EdmingleBatch extends Model
 {
@@ -26,5 +28,14 @@ class EdmingleBatch extends Model
     {
         return $this->hasMany(Enrollment::class, 'edmingle_batch_id');
     }
+
+    /**
+     * @return BelongsTo
+     */
+
+     public function batches()
+     {
+        return $this->belongsTo(CourseBatch::class,'batch_id', 'id');
+     }
 
 }

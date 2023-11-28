@@ -95,7 +95,7 @@ class ResultResource extends JsonResource
             'result_scores' => ResultExerciseScoresResource::collection(
                 $this->resultExerciseScores
             ),
-
+            'edmingle_batch_name' => $this->student_assignment?->enrollment?->edmingleBatch?->edmingle_batch_name
         ];
     }
 

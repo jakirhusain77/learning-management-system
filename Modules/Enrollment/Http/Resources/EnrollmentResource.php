@@ -100,7 +100,8 @@ class EnrollmentResource extends JsonResource
                     ];
                 }),
 
-            'tags' => $this->tags->pluck('name')
+            'tags' => $this->tags->pluck('name'),
+            'edmingle_batch_name' => $this->edmingleBatch?->edmingle_batch_name
         ];
     }
 
