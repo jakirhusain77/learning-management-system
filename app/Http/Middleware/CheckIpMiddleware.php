@@ -16,10 +16,10 @@ class CheckIpMiddleware
      */
     public function handle(Request $request, Closure $next)
     {
-        $allowedIp = '192.46.212.76';
+        $allowedIps = explode(',', config('app.allowed_ips'));
         $currentIp = $request->ip();
 
-        if ($currentIp == $allowedIp) {
+        if (in_array($currentIp, $allowedIps)) {
             return $next($request);
         }
 

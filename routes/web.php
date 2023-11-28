@@ -4,9 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Rap2hpoutre\LaravelLogViewer\LogViewerController;
 use Illuminate\Support\Facades\Log;
 
-$allowedIp = '192.46.212.76';
 
-Route::middleware(['check_ip'])->group(function () use ($allowedIp) {
+Route::middleware(['check_ip'])->group(function () {
     Route::get('logs', [LogViewerController::class, 'index']);
 });
 
