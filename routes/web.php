@@ -2,10 +2,12 @@
 
 use Illuminate\Support\Facades\Route;
 use Rap2hpoutre\LaravelLogViewer\LogViewerController;
+use Illuminate\Support\Facades\Log;
 
-Route::get('logs', [LogViewerController::class, 'index'])->middleware([
-    'auth:sanctum'
-]);
+
+Route::middleware(['check_ip'])->group(function () {
+    Route::get('logs', [LogViewerController::class, 'index']);
+});
 
 Route::get(
     'class/zoom',
