@@ -1498,7 +1498,7 @@ class EnrollmentController extends Controller
     ): JsonResponse {
        
         // check if same course, batch exist for same student
-        if($enrollment->batch_id && $enrollment->course_id){
+        if($request->status == Enrollment::ACTIVE && $enrollment->batch_id && $enrollment->course_id){
         $existEnrollment = Enrollment::
         where('course_id', $enrollment->course_id)
         ->where('batch_id', $enrollment->batch_id)
