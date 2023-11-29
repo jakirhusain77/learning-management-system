@@ -804,8 +804,8 @@ trait EnrollmentTrait
                             return $this->apiResponse(
                                 [],
                                 'This Student Is Already Enrolled with same batch for this course, Please try with another batch',
-                                'error',
-                                422
+                                // 'error',
+                                // 422
                             );
                         }
                     } else {
