@@ -797,12 +797,15 @@ trait EnrollmentTrait
                     )
                         ->where('batch_id', $request['batch_id'])
                         ->where('student_id', $dbEnrollment->student_id)
+                        ->where('status', '!=', Enrollment::PENDING)
                         ->first();
                     if ($enrollment_data) {
                         if ($count_enrollment == 1) {
                             return $this->apiResponse(
                                 [],
-                                'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
+                                'This Student Is Already Enrolled with same batch for this course, Please try with another batch',
+                                'error',
+                                422
                             );
                         }
                     } else {

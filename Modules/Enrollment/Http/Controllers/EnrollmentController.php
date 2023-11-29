@@ -1497,6 +1497,24 @@ class EnrollmentController extends Controller
         Enrollment $enrollment
     ): JsonResponse {
        
+        // check if same course, batch exist for same student
+        if($enrollment->batch_id && $enrollment->course_id){
+        $existEnrollment = Enrollment::
+        where('course_id', $enrollment->course_id)
+        ->where('batch_id', $enrollment->batch_id)
+        ->where('student_id', $enrollment->student_id)
+        ->where('status', '!=', Enrollment::PENDING)
+        ->first();
+        if($existEnrollment){
+            return $this->apiResponse(
+                [],
+                'This Student Is Already Enrolled with same batch for this course, Please try with another batch',
+                'error',
+                422
+            );
+        }
+        }
+
         $request->request->add(['updated_by' => auth()->user()->id]);
         
         $this->enrollmentRepo->update(
