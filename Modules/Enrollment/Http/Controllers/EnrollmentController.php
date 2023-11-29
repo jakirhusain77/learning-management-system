@@ -1508,7 +1508,7 @@ class EnrollmentController extends Controller
         if($existEnrollment){
             return $this->apiResponse(
                 [],
-                'This Student Is Already Enrolled with same batch for this course, Please try with another batch',
+                'You Cannot Activate this Enrollment as This Student Is Already Enrolled with same batch for this course',
                 'error',
                 422
             );
