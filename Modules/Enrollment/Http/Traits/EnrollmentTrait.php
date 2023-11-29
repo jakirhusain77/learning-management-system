@@ -805,7 +805,7 @@ trait EnrollmentTrait
                                 '',
                                 'This Student Is Already Enrolled with same batch for this course, Please try with another batch',
                                 'error',
-                                // 422
+                                422
                             );
                         }
                     } else {
