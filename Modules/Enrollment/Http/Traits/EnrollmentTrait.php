@@ -708,7 +708,7 @@ trait EnrollmentTrait
 
         // return $request['batch_id'];
         $count_enrollment = count($request->enrollment_ids);
-
+        $batchNotAddedForFewEnrollment = false;
         foreach ($request->enrollment_ids as $enrollment) {
             $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
 
@@ -807,6 +807,8 @@ trait EnrollmentTrait
                                 'error',
                                 422
                             );
+                        }else{
+                            $batchNotAddedForFewEnrollment = true;
                         }
                     } else {
                         $this->enrollmentRepo->update($enrollment, [
@@ -854,10 +856,17 @@ trait EnrollmentTrait
         Mail::to($dbEnrollment->student->email)->queue(
             new BatchAdded($batch_name) //we might nee to add course and enrollment code here
         );
-        return $this->apiResponse(
-            [],
-            'Batch id added to enrollments successfully'
-        );
+        if($batchNotAddedForFewEnrollment == true){
+            return $this->apiResponse(
+                [],
+                'Batch id added to few enrollments successfully but for few enrollments batch is not added because that stduent is alreay enrolled with same batch for this course with active enrollment'
+            );
+        }else{
+            return $this->apiResponse(
+                [],
+                'Batch id added to enrollments successfully'
+            );
+        }
     }
 
     /**
