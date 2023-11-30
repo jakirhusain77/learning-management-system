@@ -943,7 +943,11 @@ trait EnrollmentTrait
                 }
                 CreateEdmingleBatch::dispatch($request?->all(),$this->enrollmentRepo)->onQueue('default_medium');
             }else{
-            $response = $this->createEdmingleBatch($request?->all(), $dbEnrollment);
+            if ($dbEnrollment->package_id) {
+                $response = $this->createEdmingleBatch($request?->all(), $newEnrollment);
+                }else{
+                $response = $this->createEdmingleBatch($request?->all(), $dbEnrollment);
+                }
             if ($response && $response['status'] == 'error') {
                 DB::rollBack();
                 return apiResponse(
