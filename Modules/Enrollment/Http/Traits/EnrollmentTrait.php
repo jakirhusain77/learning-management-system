@@ -803,7 +803,7 @@ trait EnrollmentTrait
                         if ($count_enrollment == 1) {
                             return $this->apiResponse(
                                 '',
-                                'This Student Is Already Enrolled with same batch for this course, Please try with another batch',
+                                'This Student Is Already Enrolled with same batch for this course which enrollment is active, Please try with another batch',
                                 'error',
                                 422
                             );
@@ -1388,7 +1388,7 @@ trait EnrollmentTrait
         if ($check) {
             return apiResponse(
                 '',
-                'This Student is already enrolled with same batch for this course, Please try with another batch',
+                'This Student is already enrolled with same batch for this course which enrollment is active, Please try with another batch',
                 'error',
                 422
             );
@@ -1586,7 +1586,7 @@ trait EnrollmentTrait
         if ($check) {
             return apiResponse(
                 '',
-                'This Student is already enrolled with same batch for this course, Please try with another batch',
+                'This Student is already enrolled with same batch for this course which enrollment is active, Please try with another batch',
                 'error',
                 422
             );
