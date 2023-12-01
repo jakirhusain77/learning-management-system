@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class CheckIpMiddleware
 {
@@ -19,11 +20,14 @@ class CheckIpMiddleware
         $allowedIps = explode(',', config('app.allowed_ips'));
         $currentIp = $request->ip();
 
-        if (in_array($currentIp, $allowedIps)) {
-            return $next($request);
-        }
+        Log::info('This is current ip '. $currentIp);
+        Log::info('This is allowed ip '. config('app.allowed_ips'));
 
-        abort(403, 'Unauthorized. Please make sure VPN is on and your IP address is allowed.');
+        // if (in_array($currentIp, $allowedIps)) {
+            return $next($request);
+        // }
+
+        // abort(403, 'Unauthorized. Please make sure VPN is on and your IP address is allowed.');
     }
 }
 

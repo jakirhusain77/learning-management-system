@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Log;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -18,6 +19,8 @@ class AppServiceProvider extends ServiceProvider
     {
             $currentIp = request()->ip();
             $allowedIps = explode(',', config('app.allowed_ips'));
+            Log::info('This is current ip '. $currentIp);
+            Log::info('This is allowed ip '. config('app.allowed_ips'));
 
         if (
              in_array($currentIp, $allowedIps)
