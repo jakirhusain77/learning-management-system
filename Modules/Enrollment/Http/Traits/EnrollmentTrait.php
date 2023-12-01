@@ -42,7 +42,6 @@ use Modules\Enrollment\Jobs\InternationalEnrollmentBookCSVDownload;
 use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
 use Modules\Enrollment\Jobs\RegularEnrollmentBookCSVDownload;
 use Modules\Package\Entities\Package;
-use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Enrollment\Emails\BatchAdded;
 use Modules\Student\Entities\Student;

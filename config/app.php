@@ -126,6 +126,12 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
+    /**
+     * This ips are used for access of logs, telescope, and horizon
+     */
+    'allowed_ips' => env('ALLOWED_IP'),
+
+
     /*
     |--------------------------------------------------------------------------
     | Autoloaded Service Providers

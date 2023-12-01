@@ -66,5 +66,6 @@ class Kernel extends HttpKernel
         'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
         'json.response' => \App\Http\Middleware\ForceJsonResponse::class,
         'last.login' => \App\Http\Middleware\StudentActivity::class,
+        'check_ip' => \App\Http\Middleware\CheckIpMiddleware::class,
     ];
 }

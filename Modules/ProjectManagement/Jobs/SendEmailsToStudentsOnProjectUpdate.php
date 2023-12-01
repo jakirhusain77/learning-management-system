@@ -8,8 +8,6 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Mail;
-use Modules\ProjectManagement\Emails\ProjectUpdated;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 
@@ -38,15 +36,15 @@ class SendEmailsToStudentsOnProjectUpdate implements ShouldQueue
      */
     public function handle()
     {
-        $students = collect(
-            $this->getGroupMembers($this->project->kan_group_id)->json('result')
-        );
-        if ($students->count() > 0) {
-            $students->map(function ($student) {
-                Mail::to($student['email'])->send(
-                    new ProjectUpdated($this->project)
-                );
-            });
-        }
+        // $students = collect(
+        //     $this->getGroupMembers($this->project->kan_group_id)->json('result')
+        // );
+        // if ($students->count() > 0) {
+        //     $students->map(function ($student) {
+        //         Mail::to($student['email'])->send(
+        //             new ProjectUpdated($this->project)
+        //         );
+        //     });
+        // }
     }
 }
