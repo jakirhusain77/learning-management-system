@@ -707,7 +707,7 @@ trait EnrollmentTrait
 
         // return $request['batch_id'];
         $count_enrollment = count($request->enrollment_ids);
-
+        $batchNotAddedForFewEnrollment = false;
         foreach ($request->enrollment_ids as $enrollment) {
             $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
 
@@ -796,13 +796,18 @@ trait EnrollmentTrait
                     )
                         ->where('batch_id', $request['batch_id'])
                         ->where('student_id', $dbEnrollment->student_id)
+                        ->where('status', '!=', Enrollment::PENDING)
                         ->first();
                     if ($enrollment_data) {
                         if ($count_enrollment == 1) {
                             return $this->apiResponse(
-                                [],
-                                'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
+                                '',
+                                'This Student Is Already Enrolled with same batch for this course which enrollment is active, Please try with another batch',
+                                'error',
+                                422
                             );
+                        }else{
+                            $batchNotAddedForFewEnrollment = true;
                         }
                     } else {
                         $this->enrollmentRepo->update($enrollment, [
@@ -850,10 +855,17 @@ trait EnrollmentTrait
         Mail::to($dbEnrollment->student->email)->queue(
             new BatchAdded($batch_name) //we might nee to add course and enrollment code here
         );
-        return $this->apiResponse(
-            [],
-            'Batch id added to enrollments successfully'
-        );
+        if($batchNotAddedForFewEnrollment == true){
+            return $this->apiResponse(
+                [],
+                'Batch id added to few enrollments successfully but for few enrollments batch is not added because that stduent is alreay enrolled with same batch for this course with active enrollment'
+            );
+        }else{
+            return $this->apiResponse(
+                [],
+                'Batch id added to enrollments successfully'
+            );
+        }
     }
 
     /**
@@ -1375,7 +1387,7 @@ trait EnrollmentTrait
         if ($check) {
             return apiResponse(
                 '',
-                'This Student is already enrolled with same batch for this course, Please try with another batch',
+                'This Student is already enrolled with same batch for this course which enrollment is active, Please try with another batch',
                 'error',
                 422
             );
@@ -1573,7 +1585,7 @@ trait EnrollmentTrait
         if ($check) {
             return apiResponse(
                 '',
-                'This Student is already enrolled with same batch for this course, Please try with another batch',
+                'This Student is already enrolled with same batch for this course which enrollment is active, Please try with another batch',
                 'error',
                 422
             );
