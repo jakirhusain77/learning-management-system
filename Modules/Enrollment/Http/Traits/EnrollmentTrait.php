@@ -36,6 +36,7 @@ use Modules\Enrollment\Http\Requests\StoreBootcampEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\SearchEnrollmentResource;
 use Modules\Enrollment\Jobs\EnrollmentActivatedJob;
+use Modules\Enrollment\Jobs\EnrollmentDeactivationJob;
 use Modules\Enrollment\Jobs\EnrollmentCsvDownload;
 use Modules\Enrollment\Jobs\EnrollmentCsvImport;
 use Modules\Enrollment\Jobs\InternationalEnrollmentBookCSVDownload;
@@ -588,7 +589,6 @@ trait EnrollmentTrait
             'ids.*' => ['required', 'exists:enrollments,id'],
             'comment' => ['required', 'max:100']
         ])->validate();
-
         $this->enrollmentRepo->activate($data['ids']);
 
         // STORE WHO IS ACTIVATING THE ENROLLMENT WITH COMMENT
@@ -618,6 +618,49 @@ trait EnrollmentTrait
 
         return $this->apiResponse([], 'Enrollment activated successfully');
     }
+
+    //Added By Rajdeep 
+
+      public function deactivate(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'ids' => ['required', 'array'],
+            'ids.*' => ['required', 'exists:enrollments,id'],
+            'comment' => ['required', 'max:100']
+        ])->validate();
+
+        $this->enrollmentRepo->enrolldeactivate($data['ids']);
+
+        // STORE WHO IS DEACTIVATING THE ENROLLMENT WITH COMMENT
+        foreach ($data['ids'] as $value) {
+                
+            DeactivatingComment::query()->create([
+                'comment' => $data['comment'],
+                'status' => DeactivatingComment::DEACTIVE,
+                'created_by' => auth()->user()->id,
+                'commentable_type' => Enrollment::class,
+                'commentable_id' => $value
+            ]);
+        }
+
+        // get all the enrollments with the ids
+        
+        $enrollments = Enrollment::query()
+            ->with([
+                'student' => function ($query) {
+                    $query->select('id', 'full_name', 'email');
+                }
+            ])
+            ->select(['id', 'student_id'])
+            ->whereIn('id', $data['ids'])
+            ->get();
+                  
+        EnrollmentDeactivationJob::dispatch($enrollments)->onQueue('default_high');
+
+        return $this->apiResponse([], 'Enrollment deactivated successfully');
+    }
+
+    //End By Rajdeep 
 
     public function deactivate_comment($enrollment_id, $data)
     {
