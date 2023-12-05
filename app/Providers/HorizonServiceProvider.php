@@ -34,6 +34,8 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
     protected function gate(): void
     {
         $allowedIps = explode(',', config('app.allowed_ips'));
+        \Log::info("Horizon Service Provider 1- " . json_encode($allowedIps));
+        \Log::info("Horizon Service Provider 2- " . request()->ip());
 
         Gate::define('viewHorizon', function ($user = null) use ($allowedIps) {
             if (in_array(request()->ip(), $allowedIps)) {
