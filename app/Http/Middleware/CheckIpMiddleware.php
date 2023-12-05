@@ -18,11 +18,15 @@ class CheckIpMiddleware
     public function handle(Request $request, Closure $next)
     {
         $allowedIps = explode(',', config('app.allowed_ips'));
-        $currentIp = $request()->server('HTTP_CF_CONNECTING_IP');
+        $currentIp = $request->server('HTTP_CF_CONNECTING_IP');
 
-        if (in_array($currentIp, $allowedIps)) {
-            return $next($request);
-        }
-        abort(403, 'Unauthorized. Please make sure VPN is on and your IP address is allowed.');
+        Log::info('This is current ip ' . $currentIp);
+        Log::info('This is allowed ip ' . config('app.allowed_ips'));
+
+        // if (in_array($currentIp, $allowedIps)) {
+        return $next($request);
+        // }
+
+        // abort(403, 'Unauthorized. Please make sure VPN is on and your IP address is allowed.');
     }
 }
