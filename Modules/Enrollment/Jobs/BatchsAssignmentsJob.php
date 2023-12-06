@@ -73,20 +73,20 @@ class BatchsAssignmentsJob implements ShouldQueue
                     $stduentAssignment = StudentAssignment::whereIn('assignment_id', $assignments->pluck('id')->all())->get();
 
                     // Create a map of assignment IDs to submission_last_date from stduentAssignment
-                    $submissionLastDates = [];
+                    $submit_counter = [];
 
                     foreach ($stduentAssignment as $item) {
-                        $submissionLastDates[$item->assignment_id] = $item->submission_last_date;
+                        $submit_counter[$item->assignment_id] = $item->submit_counter;
                     }
                      $time = now();
                     foreach ($assignments as $assignment) {
-                        $submissionLastDate = $submissionLastDates[$assignment->id] ?? null;
+                         $submissionCounter = $submit_counter[$assignment->id] ?? null;
 
                         $studentAssignments[] = [
                             'enrollment_id' => $this->id,
                             'assignment_id' => $assignment->id,
-                            'submit_counter' => 4,
-                            'submission_last_date' => $submissionLastDate,
+                            'submit_counter' => $submissionCounter,
+                            'submission_last_date' => $this->request['submission_last_date'],
                             'number_of_exercises' => $assignment->number_of_exercises,
                             'created_by' => $this->userId,
                             'created_at' => $time,
