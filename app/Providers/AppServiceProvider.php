@@ -17,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $currentIp = request()->server('HTTP_CF_CONNECTING_IP');
+        $currentIp = env('APP_ENV') != 'production' ? request()->ip() : request()->server('HTTP_CF_CONNECTING_IP');
         $allowedIps = explode(',', config('app.allowed_ips'));
         if (
             in_array($currentIp, $allowedIps)
