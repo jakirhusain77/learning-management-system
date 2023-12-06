@@ -619,7 +619,7 @@ trait EnrollmentTrait
         return $this->apiResponse([], 'Enrollment activated successfully');
     }
 
-    //Added By Rajdeep 
+    //Added By Rajdeep
 
       public function deactivate(Request $request): JsonResponse
     {
@@ -633,7 +633,7 @@ trait EnrollmentTrait
 
         // STORE WHO IS DEACTIVATING THE ENROLLMENT WITH COMMENT
         foreach ($data['ids'] as $value) {
-                
+
             DeactivatingComment::query()->create([
                 'comment' => $data['comment'],
                 'status' => DeactivatingComment::DEACTIVE,
@@ -644,7 +644,7 @@ trait EnrollmentTrait
         }
 
         // get all the enrollments with the ids
-        
+
         $enrollments = Enrollment::query()
             ->with([
                 'student' => function ($query) {
@@ -654,13 +654,13 @@ trait EnrollmentTrait
             ->select(['id', 'student_id'])
             ->whereIn('id', $data['ids'])
             ->get();
-                  
+
         EnrollmentDeactivationJob::dispatch($enrollments)->onQueue('default_high');
 
         return $this->apiResponse([], 'Enrollment deactivated successfully');
     }
 
-    //End By Rajdeep 
+    //End By Rajdeep
 
     public function deactivate_comment($enrollment_id, $data)
     {
@@ -1577,6 +1577,16 @@ trait EnrollmentTrait
             $student = Student::find($newEnrollment->student_id);
             $studentEmail = $student ? $student->email : null;
             BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollment->id, $userId, $studentEmail);
+            }
+
+            $bootcampEnrollmentId = $newEnrollment->id;
+            // dd($bootcampEnrollmentId);
+            if ($bootcampEnrollmentId) {
+                if ($request->shift_assignment == 1) {
+                    StudentAssignment::where('enrollment_id', $enrollment->id)->update([
+                        'enrollment_id' => $bootcampEnrollmentId
+                    ]);
+                }
             }
         });
 
