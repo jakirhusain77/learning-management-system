@@ -35,7 +35,8 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
     {
         $allowedIps = explode(',', config('app.allowed_ips'));
         Gate::define('viewHorizon', function ($user = null) use ($allowedIps) {
-            if (in_array(request()->server('HTTP_CF_CONNECTING_IP'), $allowedIps)) {
+            $currentIp = env('APP_ENV') != 'production' ? request()->ip() : request()->server('HTTP_CF_CONNECTING_IP');
+            if (in_array($currentIp, $allowedIps)) {
                 return true;
             }
         });
