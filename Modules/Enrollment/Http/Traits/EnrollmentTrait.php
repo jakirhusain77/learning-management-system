@@ -48,6 +48,8 @@ use Modules\Enrollment\Emails\BatchAdded;
 use Modules\Student\Entities\Student;
 use Modules\Enrollment\Jobs\BatchsAssignmentsJob;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\Assignment\Entities\Assignment;
+
 
 trait EnrollmentTrait
 {
@@ -1582,9 +1584,49 @@ trait EnrollmentTrait
             $bootcampEnrollmentId = $newEnrollment->id;
             if ($bootcampEnrollmentId) {
                 if ($request->shift_assignment == 1) {
-                    StudentAssignment::where('enrollment_id', $enrollment->id)->update([
-                        'enrollment_id' => $bootcampEnrollmentId
-                    ]);
+                    if($request->shift_batch == 'true'){
+                        $status = [
+                            Enrollment::NORMAL_ENROLLMENT,
+                            Enrollment::BOOTCAMP_ENROLLMENT
+                        ];
+
+                        $enrollments = Enrollment::where('course_id', $enrollment->course_id)
+                        ->where('batch_id', $validated['batch_id'])
+                        ->where('status', Enrollment::ACTIVE)
+                        ->whereIn('type', $status)
+                        ->get();
+
+                        $assignmentIds = StudentAssignment::whereIn('enrollment_id', $enrollments->pluck('id'))
+                                ->pluck('assignment_id');
+
+                        $assignments = Assignment::whereIn('id', $assignmentIds)
+                                ->select('topic_id')
+                                ->groupBy('topic_id')
+                                ->get();
+
+                        $studentAssignmentIds = StudentAssignment::with(['assignment' => function($query) use($assignments) {
+                            $query->whereIn('topic_id', $assignments);
+                        }])->where('enrollment_id', $enrollment->id)->get();
+
+
+                        $bootcampEnrollmentId = $newEnrollment->id;
+                        if ($bootcampEnrollmentId) {
+                            if ($request->shift_assignment == 1) {
+                                StudentAssignment::where('enrollment_id', $enrollment->id)
+                                ->whereNotIn('id', $studentAssignmentIds)
+                                ->update([
+                                    'enrollment_id' => $bootcampEnrollmentId
+                                ]);
+                            }
+                        }
+                    }
+                    else{
+                        StudentAssignment::where('enrollment_id', $enrollment->id)
+                                ->update([
+                                    'enrollment_id' => $bootcampEnrollmentId
+                                ]);
+                    }
+
                 }
             }
         });
