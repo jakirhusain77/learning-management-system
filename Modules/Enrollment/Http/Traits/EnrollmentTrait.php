@@ -1606,7 +1606,9 @@ trait EnrollmentTrait
 
                         $studentAssignmentIds = StudentAssignment::with(['assignment' => function($query) use($assignments) {
                             $query->whereIn('topic_id', $assignments);
-                        }])->where('enrollment_id', $enrollment->id)->get();
+                        }])->where('enrollment_id', $enrollment->id)
+                        ->select('id')
+                        ->get();
 
 
                                 StudentAssignment::where('enrollment_id', $enrollment->id)
