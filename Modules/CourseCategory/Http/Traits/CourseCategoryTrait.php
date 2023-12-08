@@ -205,8 +205,7 @@ trait CourseCategoryTrait
             return apiResponse([], 'Course Category Not Found', 'error', 404);
         }
         return $this->logOfCourseCategory(
-            $id,
-            ['id', 'description', 'causer_id', 'event', 'created_at']
+            $id,['id', 'description', 'causer_id', 'event', 'created_at']
         );
     }
 }
