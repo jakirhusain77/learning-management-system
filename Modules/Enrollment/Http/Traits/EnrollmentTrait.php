@@ -1609,16 +1609,11 @@ trait EnrollmentTrait
                         }])->where('enrollment_id', $enrollment->id)->get();
 
 
-                        $bootcampEnrollmentId = $newEnrollment->id;
-                        if ($bootcampEnrollmentId) {
-                            if ($request->shift_assignment == 1) {
                                 StudentAssignment::where('enrollment_id', $enrollment->id)
                                 ->whereNotIn('id', $studentAssignmentIds)
                                 ->update([
                                     'enrollment_id' => $bootcampEnrollmentId
                                 ]);
-                            }
-                        }
                     }
                     else{
                         StudentAssignment::where('enrollment_id', $enrollment->id)
