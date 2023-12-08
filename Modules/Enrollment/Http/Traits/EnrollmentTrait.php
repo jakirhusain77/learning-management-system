@@ -1604,18 +1604,18 @@ trait EnrollmentTrait
                                 ->groupBy('topic_id')
                                 ->get();
 
-                        $studentAssignmentIds = StudentAssignment::with(['assignment' => function($query) use($assignments) {
-                            $query->whereIn('topic_id', $assignments);
-                        }])->where('enrollment_id', $enrollment->id)
-                        ->select('id')
-                        ->get();
+                        $studentAssignmentIds = StudentAssignment::where('enrollment_id', $enrollment->id)
+                        ->whereHas('assignment', function ($query) use ($assignments) {
+                            $query->whereIn('topic_id', $assignments->pluck('topic_id'));
+                        })
+                        ->pluck('id');
 
-
-                                StudentAssignment::where('enrollment_id', $enrollment->id)
-                                ->whereNotIn('id', $studentAssignmentIds)
-                                ->update([
-                                    'enrollment_id' => $bootcampEnrollmentId
-                                ]);
+                        $assignmentIds = $studentAssignmentIds->toArray();
+                        StudentAssignment::where('enrollment_id', $enrollment->id)
+                            ->whereNotIn('id', $assignmentIds)
+                            ->update([
+                                'enrollment_id' => $bootcampEnrollmentId
+                            ]);
                     }
                     else{
                         StudentAssignment::where('enrollment_id', $enrollment->id)
