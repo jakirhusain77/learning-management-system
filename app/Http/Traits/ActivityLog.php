@@ -103,7 +103,7 @@ trait ActivityLog
         ]);
     }
 
-    public function logOfStudent($columns = ['*'], $id)
+    public function logOfStudent($id,$columns = ['*'])
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -146,7 +146,7 @@ trait ActivityLog
         ]);
     }
 
-    public function logOfRole($columns = ['*'], $id)
+    public function logOfRole($id,$columns = ['*'] )
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -181,7 +181,7 @@ trait ActivityLog
         ]);
     }
 
-    public function logOfCourseCategory($columns = ['*'], $id)
+    public function logOfCourseCategory($id,$columns = ['*'])
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -216,7 +216,7 @@ trait ActivityLog
         ]);
     }
 
-    public function logOfEnrollment($columns=['*'], $id)
+    public function logOfEnrollment($id,$columns=['*'])
     {
         $rows = 15;
         if (request()?->has('rows')) {

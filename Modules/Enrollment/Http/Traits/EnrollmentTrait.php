@@ -2003,8 +2003,8 @@ trait EnrollmentTrait
             return apiResponse([], 'Enrollment Not Found', 'error', 404);
         }
         return $this->logOfEnrollment(
-            ['id', 'description', 'causer_id', 'event', 'created_at'],
-            $id
+            $id,
+            ['id', 'description', 'causer_id', 'event', 'created_at']
         );
     }
 }
