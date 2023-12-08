@@ -18,7 +18,7 @@ class CheckIpMiddleware
     public function handle(Request $request, Closure $next)
     {
         $allowedIps = explode(',', config('app.allowed_ips'));
-        $currentIp = $request->server('HTTP_CF_CONNECTING_IP');
+        $currentIp = env('APP_ENV') != 'production' ? $request->ip() : $request->server('HTTP_CF_CONNECTING_IP');
 
         if (in_array($currentIp, $allowedIps)) {
             return $next($request);
