@@ -49,6 +49,8 @@ use Modules\Student\Entities\Student;
 use Modules\Enrollment\Jobs\BatchsAssignmentsJob;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Assignment\Entities\Assignment;
+use Modules\Enrollment\Jobs\AssignOldAssignments;
+
 
 
 trait EnrollmentTrait
@@ -1572,50 +1574,18 @@ trait EnrollmentTrait
             //Deactivate the previous enrollment
             $enrollment->update(['status' => Enrollment::PENDING]);
 
-            // dispatch job for late batch assignments
-            if($request->shift_batch == 'true'){
-            $userId = auth()->user()->id ?? 1;
-            $request->request->add(['course_id' => $newEnrollment->course_id]);
-            $student = Student::find($newEnrollment->student_id);
-            $studentEmail = $student ? $student->email : null;
-            BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollment->id, $userId, $studentEmail);
-            }
-
+            // assign old assignments to new enrollment or assign new assignments
             $bootcampEnrollmentId = $newEnrollment->id;
             if ($bootcampEnrollmentId) {
                 if ($request->shift_assignment == 1) {
                     if($request->shift_batch == 'true'){
-                        $status = [
-                            Enrollment::NORMAL_ENROLLMENT,
-                            Enrollment::BOOTCAMP_ENROLLMENT
-                        ];
 
-                        $enrollments = Enrollment::where('course_id', $enrollment->course_id)
-                        ->where('batch_id', $validated['batch_id'])
-                        ->where('status', Enrollment::ACTIVE)
-                        ->whereIn('type', $status)
-                        ->get();
-
-                        $assignmentIds = StudentAssignment::whereIn('enrollment_id', $enrollments->pluck('id'))
-                                ->pluck('assignment_id');
-
-                        $assignments = Assignment::whereIn('id', $assignmentIds)
-                                ->select('topic_id')
-                                ->groupBy('topic_id')
-                                ->get();
-
-                        $studentAssignmentIds = StudentAssignment::where('enrollment_id', $enrollment->id)
-                        ->whereHas('assignment', function ($query) use ($assignments) {
-                            $query->whereIn('topic_id', $assignments->pluck('topic_id'));
-                        })
-                        ->pluck('id');
-
-                        $assignmentIds = $studentAssignmentIds->toArray();
-                        StudentAssignment::where('enrollment_id', $enrollment->id)
-                            ->whereNotIn('id', $assignmentIds)
-                            ->update([
-                                'enrollment_id' => $bootcampEnrollmentId
-                            ]);
+                        $userId = auth()->user()->id ?? 1;
+                        $request->request->add(['course_id' => $newEnrollment->course_id]);
+                        $student = Student::find($newEnrollment->student_id);
+                        $studentEmail = $student ? $student->email : null;
+                        // job for assign old assignment with new assignments with unique topic
+                        AssignOldAssignments::dispatch($request?->all(),$newEnrollment->id, $userId,$studentEmail, $enrollment->id);
                     }
                     else{
                         StudentAssignment::where('enrollment_id', $enrollment->id)
@@ -1624,6 +1594,15 @@ trait EnrollmentTrait
                                 ]);
                     }
 
+                }else{
+                    // dispatch job for late batch assignments to new enrollment if admin want
+                    if($request->shift_batch == 'true'){
+                        $userId = auth()->user()->id ?? 1;
+                        $request->request->add(['course_id' => $newEnrollment->course_id]);
+                        $student = Student::find($newEnrollment->student_id);
+                        $studentEmail = $student ? $student->email : null;
+                        BatchsAssignmentsJob::dispatch($request?->all(),$newEnrollment->id, $userId,$studentEmail);
+                    }
                 }
             }
         });
