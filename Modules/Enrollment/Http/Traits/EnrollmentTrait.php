@@ -49,7 +49,6 @@ use Modules\Student\Entities\Student;
 use Modules\Enrollment\Jobs\BatchsAssignmentsJob;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Assignment\Entities\Assignment;
-use Modules\Enrollment\Jobs\AssignOldAssignments;
 
 
 
@@ -1574,37 +1573,28 @@ trait EnrollmentTrait
             //Deactivate the previous enrollment
             $enrollment->update(['status' => Enrollment::PENDING]);
 
-            // assign old assignments to new enrollment or assign new assignments
-            $bootcampEnrollmentId = $newEnrollment->id;
-            if ($bootcampEnrollmentId) {
-                if ($request->shift_assignment == 1) {
-                    if($request->shift_batch == 'true'){
-
-                        $userId = auth()->user()->id ?? 1;
-                        $request->request->add(['course_id' => $newEnrollment->course_id]);
-                        $student = Student::find($newEnrollment->student_id);
-                        $studentEmail = $student ? $student->email : null;
-                        // job for assign old assignment with new assignments with unique topic
-                        AssignOldAssignments::dispatch($request?->all(),$newEnrollment->id, $userId,$studentEmail, $enrollment->id);
-                    }
-                    else{
-                        StudentAssignment::where('enrollment_id', $enrollment->id)
-                                ->update([
-                                    'enrollment_id' => $bootcampEnrollmentId
-                                ]);
-                    }
-
-                }else{
-                    // dispatch job for late batch assignments to new enrollment if admin want
-                    if($request->shift_batch == 'true'){
-                        $userId = auth()->user()->id ?? 1;
-                        $request->request->add(['course_id' => $newEnrollment->course_id]);
-                        $student = Student::find($newEnrollment->student_id);
-                        $studentEmail = $student ? $student->email : null;
-                        BatchsAssignmentsJob::dispatch($request?->all(),$newEnrollment->id, $userId,$studentEmail);
-                    }
-                }
+        // dispatch job for late batch assignments
+            if($request->shift_batch == 'true'){
+            $userId = auth()->user()->id ?? 1;
+            $request->request->add(['course_id' => $newEnrollment->course_id]);
+            $student = Student::find($newEnrollment->student_id);
+            $studentEmail = $student ? $student->email : null;
+            BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollment->id, $userId, $studentEmail);
             }
+
+        // assign old assignments to new enrollment or assign new assignments
+            $bootcampEnrollmentId = $newEnrollment->id;
+            if ($request->shift_assignment == 1) {
+                $updateData = ['enrollment_id' => $bootcampEnrollmentId];
+
+                if ($request->has('change_submission_last_date')) {
+                    $updateData['submission_last_date'] = $request->change_submission_last_date;
+                }
+
+                StudentAssignment::where('enrollment_id', $enrollment->id)
+                    ->update($updateData);
+            }
+
         });
 
 
