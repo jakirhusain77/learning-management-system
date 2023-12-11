@@ -56,9 +56,6 @@ class AssignOldAssignments implements ShouldQueue
         ];
 
         try {
-                // $enrollment = $this->enrollmentRepo->findById($this->id);
-                // log::info($enrollment);
-                // log::info($enrollment->student->email);
 
                 $enrollments = Enrollment::where('course_id', $this->request['course_id'])
                         ->where('batch_id', $this->request['batch_id'])
