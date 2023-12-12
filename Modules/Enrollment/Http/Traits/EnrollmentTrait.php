@@ -1574,7 +1574,7 @@ trait EnrollmentTrait
             $enrollment->update(['status' => Enrollment::PENDING]);
 
         // dispatch job for late batch assignments
-            if($request->shift_batch == 'true'){
+            if($request->shift_batch == 1){
             $userId = auth()->user()->id ?? 1;
             $request->request->add(['course_id' => $newEnrollment->course_id]);
             $student = Student::find($newEnrollment->student_id);
