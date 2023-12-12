@@ -1587,8 +1587,8 @@ trait EnrollmentTrait
             if ($request->shift_assignment == 1) {
                 $updateData = ['enrollment_id' => $bootcampEnrollmentId];
 
-                if ($request->has('change_submission_last_date')) {
-                    $updateData['submission_last_date'] = $request->change_submission_last_date;
+                if ($request->has('submission_last_date')) {
+                    $updateData['submission_last_date'] = $request->submission_last_date;
                 }
 
                 StudentAssignment::where('enrollment_id', $enrollment->id)
@@ -1699,18 +1699,6 @@ trait EnrollmentTrait
                 'ls_order_id' => $enrollment->ls_order_id,
                 'created_by' => $enrollment->created_by
             ]);
-
-
-            $bootcampEnrollmentId = $newEnrollment->id;
-            // dd($bootcampEnrollmentId);
-            if ($bootcampEnrollmentId) {
-                if ($request->shift_assignment == 1) {
-                    StudentAssignment::where('enrollment_id', $enrollment->id)->update([
-                        'enrollment_id' => $bootcampEnrollmentId
-                    ]);
-                }
-            }
-
 
             if (array_key_exists('batch_id', $validated)) {
                 $enrollmentCode = $this->generateEnrollmentCodeForCourse(
