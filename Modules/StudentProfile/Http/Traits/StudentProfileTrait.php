@@ -20,9 +20,13 @@ use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInter
 use App\Models\EdmingleCountry;
 use GuzzleHttp\Client;
 use Illuminate\Validation\ValidationException;
+use Modules\Student\Http\Traits\StudentTrait;
+
+
 
 trait StudentProfileTrait
 {
+    use StudentTrait;
     private StudentProfileRepositoryInterface $studentProfileRepo;
 
     public function __construct(
@@ -86,7 +90,7 @@ trait StudentProfileTrait
             ->where('student_id', auth('student')->user()->id)
             ->with(['question'])
             ->get();
-        
+
         $question_answer = [];
         // check if logged in user has data
         foreach ($data as $value) {
@@ -158,7 +162,7 @@ trait StudentProfileTrait
         )->with('question')->get();
 
         $question_answer = [];
-        /******************************************************** */    
+        /******************************************************** */
         /**********************   Get and Set Know About Lawsikho  ****/
         $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where(
             'student_id',
@@ -379,7 +383,7 @@ trait StudentProfileTrait
             } else {
                 $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
             }
-    
+
             $client = new Client();
             try{
                 $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
@@ -408,7 +412,7 @@ trait StudentProfileTrait
                 );
             }
         }
-        
+
         // Activity Store
         activity()
             ->on($student)
@@ -424,7 +428,7 @@ trait StudentProfileTrait
             ])
             ->event('Student profile updated')
             ->log('Student information edited by student himself.');
-        
+
         // Update Student Record in AP
         $student->address = $request->address;
         $student->country = $request->country;
@@ -433,7 +437,7 @@ trait StudentProfileTrait
         $student->city = $request->city;
         $student->state = $request->state ? $request->state : null;
         $student->pin_code = $request->pincode;
-        $student->save();        
+        $student->save();
 
         $res = [
             'message' => 'Address submit successful',
@@ -526,7 +530,7 @@ trait StudentProfileTrait
             } else {
                 $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
             }
-    
+
             $client = new Client();
             $responseBody = null;
             try{
@@ -546,7 +550,7 @@ trait StudentProfileTrait
                     ],
                 ]);
                 $responseBody = $response->getBody()->getContents();
-                
+
             } catch (\Exception $e) {
                 if (app()->bound('sentry')) {
                     app('sentry')->captureException($e);
@@ -562,7 +566,7 @@ trait StudentProfileTrait
         if ($request->has('state')) {
             $student->update(['state' => $request->state]);
         }
-        
+
         activity()
             ->on($student)
             ->by($student)
@@ -577,9 +581,11 @@ trait StudentProfileTrait
             ])
             ->event('Student profile updated')
             ->log('Student Profile updated by student himself.');
-        
+
+        // update student profile at lawsikho side
+            $this->updateLawsikhoProfile($student, $request, 1);
+
         // Student Record Update
-        
         $student->update([
             'full_name' => $request->name,
             'phone' => $request->phone,
@@ -589,6 +595,7 @@ trait StudentProfileTrait
             'city' => $request->city,
             'pin_code' => $request->pincode
         ]);
+
 
         /**** Update LMS */
         return response()->json([
@@ -724,5 +731,5 @@ trait StudentProfileTrait
         return $res;
     }
 
-    
+
 }

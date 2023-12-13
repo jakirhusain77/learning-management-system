@@ -777,4 +777,100 @@ trait StudentTrait
             ->values()
             ->all();
     }
+
+     // function to get all courses,bootcamps,packages names by email id
+    public function getAllEnrollmentNames()
+    {
+        $student = Student::where('email', request('email'))->first();
+
+        if (!$student) {
+            return response(
+                [
+                    'status' => 'error',
+                    'error' => null,
+                    'message' => 'Student not found with this email'
+                ],
+                422
+            );
+        }
+
+        $packages = $this->studentAllPackageEnrollmentPackageNames($student);
+        $bootcamps = $this->studentAllBootcampsEnrollmentBootcampNames($student);
+        $enrollments = $this->studentAllSimpleEnrollment($student);
+        // $allEnrollments = array_merge($enrollments, $bootcamps, $packages);
+        $data = [
+            'courses' => $enrollments,
+            'bootcamps' => $bootcamps,
+            'packages' => $packages
+        ];
+        return response()->json(
+            [
+                'status' => 'success',
+                'message' => 'Successful',
+                'data' => $data,
+            ],
+            200
+        );
+    }
+
+    protected function studentAllPackageEnrollmentPackageNames(
+        Student $student
+    ): array {
+        return $student
+            ->enrollments()
+            ->whereNotNull('package_id')
+            ->whereNull('bootcamp_id')
+            ->whereNull('bootcamp_name')
+            ->whereNull('batch_id')
+            ->get(['package_id'])
+            ->map(function ($enrollment) {
+                return [
+                    'package_name' => $enrollment->package->name,
+                    'image_path' => $enrollment->package->image_path,
+                    ];
+            })
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    protected function studentAllBootcampsEnrollmentBootcampNames(
+        Student $student
+    ): array {
+        return $student
+            ->enrollments()
+            ->whereNotNull('bootcamp_id')
+            ->whereNull('package_id')
+            ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
+            ->map(function ($enrollment) {
+                return [
+                    'bootcamp_name' => $enrollment->bootcamp_name,
+                    'image_path' => null,
+                    ];
+            })
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    protected function studentAllSimpleEnrollment(Student $student): array
+    {
+        return $student
+        ->enrollments()
+        ->whereNull('package_id')
+        ->whereNull('bootcamp_id')
+        ->whereNull('bootcamp_name')
+        ->where('status', Enrollment::ACTIVE)
+        ->with(['course'])
+        ->get()
+        ->map(function ($enrollment) {
+            return [
+                'course_name' => $enrollment->course->course_name,
+                'image_path' => $enrollment->course->image_path,
+            ];
+        })
+        ->unique()
+        ->values()
+        ->all();
+    }
 }
