@@ -81,7 +81,8 @@ class EnrollmentResource extends JsonResource
             'witten_exercises_completed' => $this->totalWittenExercisesCompleted(),
 
             'subjective_exercises_completed' => $this->completedSubjectiveExercisesCount(),
-            'country_id' => $this->student?->countryRelation?->only('id', 'name'),
+            'country_id' => optional($this->student->countryRelation)->only('id', 'name'),
+
 
             'comments' => $this->comments
                 ->sortByDesc('id')
@@ -100,7 +101,11 @@ class EnrollmentResource extends JsonResource
                     ];
                 }),
 
-            'tags' => $this->tags->pluck('name')
+
+            'tags' => $this->whenLoaded('tags', function () {
+                return $this->tags->pluck('name');
+            }),
+
         ];
     }
 
