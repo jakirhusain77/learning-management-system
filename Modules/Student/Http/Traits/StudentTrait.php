@@ -1574,36 +1574,6 @@ trait StudentTrait
          // update student profile at lawsikho side
           $this->updateLawsikhoProfile($student, $validatedData);
 
-        //  try {
-        //     $countryCode = Country::whereId($validatedData['country_id'])->value('phone_code');
-
-        //     $client = new Client();
-        //     $response = $client->request('POST', env('MAIN_APP_URL').'/myprofile/update_user', [
-        //         'headers' => [
-        //             'Content-Type' => 'application/x-www-form-urlencoded',
-        //         ],
-        //         'form_params' => [
-        //                 "email" => $student->email,
-        //                 "new_email" => $validatedData['email'],
-        //                 "name" =>$validatedData['full_name'],
-        //                 "phone_number" => $validatedData['phone'],
-        //                 "country_code" => $countryCode ? $countryCode : ''
-        //          ],
-        //     ]);
-
-        //     $responseBody = $response->getBody()->getContents();
-        // } catch (Exception $e) {
-        //     if (app()->bound('sentry')) {
-        //         app('sentry')->captureException($e);
-        //     }
-        //     return apiResponse(
-        //         [],
-        //         'Please try after sometime. We are faceing problem to update in Lawsikho',
-        //         'error',
-        //         422
-        //     );
-        // }
-
         // Student Record Update
         $student->update([
             'email' => $validatedData['email'],
@@ -1677,26 +1647,46 @@ trait StudentTrait
         return $res;
     }
 
-    public function updateLawsikhoProfile($student, $validatedData)
+    /**
+     * This function will update stduent data at lawsikho side for both dashboard
+     */
+    public function updateLawsikhoProfile($student, $validatedData, $studentDashboard = null)
     {
         try {
             $countryCode = Country::whereId($validatedData['country_id'])->value('phone_code');
 
             $client = new Client();
-            $response = $client->request('POST', env('MAIN_APP_URL').'/myprofile/update_user', [
-                'headers' => [
-                    'Content-Type' => 'application/x-www-form-urlencoded',
-                ],
-                'form_params' => [
-                        "email" => $student->email,
-                        "new_email" => $validatedData['email'],
-                        "name" => $validatedData['full_name'],
-                        "phone_number" => $validatedData['phone'],
-                        "country_code" => $countryCode ? $countryCode : ''
-                 ],
-            ]);
+            if($studentDashboard){
+                $response = $client->request('POST', env('MAIN_APP_URL').'/myprofile/update_user', [
+                    'headers' => [
+                        'Content-Type' => 'application/x-www-form-urlencoded',
+                    ],
+                    'form_params' => [
+                            "email" => $student->email,
+                            "new_email" => '',
+                            "name" => $validatedData['name'],
+                            "phone_number" => $validatedData['phone'],
+                            "country_code" => $countryCode ? $countryCode : ''
+                     ],
+                ]);
+                $responseBody = $response->getBody()->getContents();
 
-            $responseBody = $response->getBody()->getContents();
+            }else{
+                $response = $client->request('POST', env('MAIN_APP_URL').'/myprofile/update_user', [
+                    'headers' => [
+                        'Content-Type' => 'application/x-www-form-urlencoded',
+                    ],
+                    'form_params' => [
+                            "email" => $student->email,
+                            "new_email" => $validatedData['email'],
+                            "name" => $validatedData['full_name'],
+                            "phone_number" => $validatedData['phone'],
+                            "country_code" => $countryCode ? $countryCode : ''
+                    ],
+                ]);
+                $responseBody = $response->getBody()->getContents();
+            }
+
         } catch (Exception $e) {
             if (app()->bound('sentry')) {
                 app('sentry')->captureException($e);
