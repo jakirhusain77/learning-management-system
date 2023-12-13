@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Log;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,14 +17,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $currentIp = env('APP_ENV') != 'production' ? request()->ip() : request()->server('HTTP_CF_CONNECTING_IP');
+        $allowedIps = explode(',', config('app.allowed_ips'));
         if (
-            $this->app->environment('local') ||
-            $this->app->environment('staging') ||
-            $this->app->environment('uat') ||
-            $this->app->environment('production')
+            in_array($currentIp, $allowedIps)
         ) {
             $this->app->register(
                 \Laravel\Telescope\TelescopeServiceProvider::class
+
             );
             $this->app->register(TelescopeServiceProvider::class);
         }

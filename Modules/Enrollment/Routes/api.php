@@ -81,6 +81,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'activate'
         ])->name('enrollments.make.active');
+
+         Route::post('/enrollments/make/deactive', [
+            EnrollmentController::class,
+            'deactivate'
+        ])->name('enrollments.make.deactive');
+
         Route::get('/enrollments/{enrollment_id}/activity', [
             EnrollmentController::class,
             'activity'

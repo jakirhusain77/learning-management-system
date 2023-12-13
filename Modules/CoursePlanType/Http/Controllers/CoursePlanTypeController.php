@@ -95,6 +95,18 @@ class CoursePlanTypeController extends Controller
                 404
             );
         }
+
+        $actionBy = auth()->user();
+        $coursePlanT = $this->coursePlanTypeRepo->findById($id);
+        activity()
+            ->on($coursePlanT)
+            ->by($actionBy)
+            ->withProperties([
+                'course_criteria_id' => $coursePlanT->id
+            ])
+            ->event('Course plan type Deleted')
+            ->log('Course Plan Type');
+
         $this->coursePlanTypeRepo->delete($id);
         return $this->apiResponse([], 'Course plan type deleted successfully');
     }

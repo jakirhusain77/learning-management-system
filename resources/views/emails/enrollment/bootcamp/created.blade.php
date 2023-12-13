@@ -216,7 +216,7 @@
                                                                            style="text-decoration: none;color: #425d74;"
                                                                            href="#">
                                                                             <img alt="logo"
-                                                                                 src="https://assignment-portal.s3.ap-south-1.amazonaws.com/logo/logo-red.png"
+                                                                                 src="https://assignment-portal.s3.ap-south-1.amazonaws.com/logo/LS_red.png"
                                                                                  width="180"
                                                                                  height="60"
                                                                                  style="max-width:180px;">
