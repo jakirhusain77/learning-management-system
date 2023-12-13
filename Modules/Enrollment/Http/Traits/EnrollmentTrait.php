@@ -48,6 +48,9 @@ use Modules\Enrollment\Emails\BatchAdded;
 use Modules\Student\Entities\Student;
 use Modules\Enrollment\Jobs\BatchsAssignmentsJob;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\Assignment\Entities\Assignment;
+
+
 
 trait EnrollmentTrait
 {
@@ -619,7 +622,7 @@ trait EnrollmentTrait
         return $this->apiResponse([], 'Enrollment activated successfully');
     }
 
-    //Added By Rajdeep 
+    //Added By Rajdeep
 
       public function deactivate(Request $request): JsonResponse
     {
@@ -633,7 +636,7 @@ trait EnrollmentTrait
 
         // STORE WHO IS DEACTIVATING THE ENROLLMENT WITH COMMENT
         foreach ($data['ids'] as $value) {
-                
+
             DeactivatingComment::query()->create([
                 'comment' => $data['comment'],
                 'status' => DeactivatingComment::DEACTIVE,
@@ -644,7 +647,7 @@ trait EnrollmentTrait
         }
 
         // get all the enrollments with the ids
-        
+
         $enrollments = Enrollment::query()
             ->with([
                 'student' => function ($query) {
@@ -654,13 +657,13 @@ trait EnrollmentTrait
             ->select(['id', 'student_id'])
             ->whereIn('id', $data['ids'])
             ->get();
-                  
+
         EnrollmentDeactivationJob::dispatch($enrollments)->onQueue('default_high');
 
         return $this->apiResponse([], 'Enrollment deactivated successfully');
     }
 
-    //End By Rajdeep 
+    //End By Rajdeep
 
     public function deactivate_comment($enrollment_id, $data)
     {
@@ -1570,14 +1573,28 @@ trait EnrollmentTrait
             //Deactivate the previous enrollment
             $enrollment->update(['status' => Enrollment::PENDING]);
 
-            // dispatch job for late batch assignments
-            if($request->shift_batch == 'true'){
+        // dispatch job for late batch assignments
+            if($request->shift_batch == 1){
             $userId = auth()->user()->id ?? 1;
             $request->request->add(['course_id' => $newEnrollment->course_id]);
             $student = Student::find($newEnrollment->student_id);
             $studentEmail = $student ? $student->email : null;
             BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollment->id, $userId, $studentEmail);
             }
+
+        // assign old assignments to new enrollment or assign new assignments
+            $bootcampEnrollmentId = $newEnrollment->id;
+            if ($request->shift_assignment == 1) {
+                $updateData = ['enrollment_id' => $bootcampEnrollmentId];
+
+                if ($request->has('submission_last_date')) {
+                    $updateData['submission_last_date'] = $request->submission_last_date;
+                }
+
+                StudentAssignment::where('enrollment_id', $enrollment->id)
+                    ->update($updateData);
+            }
+
         });
 
 
@@ -1682,18 +1699,6 @@ trait EnrollmentTrait
                 'ls_order_id' => $enrollment->ls_order_id,
                 'created_by' => $enrollment->created_by
             ]);
-
-
-            $bootcampEnrollmentId = $newEnrollment->id;
-            // dd($bootcampEnrollmentId);
-            if ($bootcampEnrollmentId) {
-                if ($request->shift_assignment == 1) {
-                    StudentAssignment::where('enrollment_id', $enrollment->id)->update([
-                        'enrollment_id' => $bootcampEnrollmentId
-                    ]);
-                }
-            }
-
 
             if (array_key_exists('batch_id', $validated)) {
                 $enrollmentCode = $this->generateEnrollmentCodeForCourse(
