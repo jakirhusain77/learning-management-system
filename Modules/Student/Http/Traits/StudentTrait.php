@@ -1399,8 +1399,8 @@ trait StudentTrait
             return apiResponse([], 'Student Not Found', 'error', 404);
         }
         return $this->logOfStudent(
-            ['id', 'description', 'causer_id', 'event', 'created_at'],
-            $id
+            $id,['id', 'description', 'causer_id', 'event', 'created_at']
+            
         );
     }
 

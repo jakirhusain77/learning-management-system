@@ -342,8 +342,8 @@ class RolesController extends Controller
             return apiResponse([], 'Role Not Found', 'error', 404);
         }
         return $this->logOfRole(
-            ['id', 'description', 'causer_id', 'event', 'created_at'],
-            $id
+            $id,['id', 'description', 'causer_id', 'event', 'created_at']
+            
         );
     }
 
