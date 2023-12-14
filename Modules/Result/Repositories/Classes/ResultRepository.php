@@ -243,51 +243,53 @@ class ResultRepository extends BaseRepository implements
     }
 
     protected function searchQueryForRoundRobin()
-    {
-        return $this->model::query()
-            ->where('status', '!=', Result::RESUBMIT)
-            ->where('status', '!=', Result::DEACTIVE)
-            ->where('is_review_done', 0)
-            ->whereHas('student_assignment.enrollment.course', function ($query) {
-                $query->where('id', '=', request('course_id'));
-            })
-            ->when(!is_null(request('evaluator')), function ($builder) {
-                $builder->where('evaluator_id', request('evaluator'));
-            })
-            ->when(
-                !is_null(request('evaluation_status')) && $this->checkEvaluationStatus(request('evaluation_status')),
-                function ($builder) {
-                    $evaluationStatus = request('evaluation_status');
-                    if ($evaluationStatus === 'Evaluation OverDue') {
-                        $builder->where('status', '=', Result::ACTIVE)
-                                ->whereDate('evaluation_due_date', '<', now()->format('Y-m-d'));
-                    } elseif ($evaluationStatus === 'Evaluation Due') {
-                        $builder->where('status', '=', Result::ACTIVE)
-                                ->where('evaluation_due_date', '>', now()->format('Y-m-d'));
-                    } elseif ($evaluationStatus === 'Evaluation Completed') {
-                        $builder->where('status', '=', Result::EVALUATED);
-                    }
+{
+    return $this->model::query()
+        ->whereNotIn('status', [Result::RESUBMIT, Result::DEACTIVE])
+        ->where('is_review_done', 0)
+        ->when(!is_null(request('evaluator')), function ($builder) {
+            $builder->where('evaluator_id', request('evaluator'));
+        })
+        ->when(
+            !is_null(request('evaluation_status')) && $this->checkEvaluationStatus(request('evaluation_status')),
+            function ($builder) {
+                $evaluationStatus = request('evaluation_status');
+                if ($evaluationStatus === 'Evaluation OverDue') {
+                    $builder->where('status', Result::ACTIVE)
+                            ->whereDate('evaluation_due_date', '<', now()->format('Y-m-d'));
+                } elseif ($evaluationStatus === 'Evaluation Due') {
+                    $builder->where('status', Result::ACTIVE)
+                            ->where('evaluation_due_date', '>', now()->format('Y-m-d'));
+                } elseif ($evaluationStatus === 'Evaluation Completed') {
+                    $builder->where('status', Result::EVALUATED);
                 }
-            )
-            // ... continue with other conditions ...
-            ->when(request('search') && request('search') !== '', function ($builder) {
-                $builder->where(function ($query) {
-                    $searchTerm = '%' . request('search') . '%';
-
-                    $query->whereRelation('student', 'full_name', 'LIKE', $searchTerm)
-                        ->orWhereRelation('student', 'email', 'LIKE', $searchTerm)
-                        ->orWhereHas('student_assignment.assignment.topic', function ($query) use ($searchTerm) {
-                            $query->where('title', 'LIKE', $searchTerm);
-                        })
-                        ->orWhereHas('student_assignment.assignment', function ($query) use ($searchTerm) {
-                            $query->where('topic_id', 'LIKE', $searchTerm);
-                        })
-                        ->orWhereHas('student_assignment.enrollment', function ($query) use ($searchTerm) {
-                            $query->where('enrollment_code', 'LIKE', $searchTerm);
-                        });
-                });
+            }
+        )
+        ->when(request('course_id'), function ($builder) {
+            $builder->whereHas('student_assignment.enrollment.course', function ($query) {
+                $query->where('id', request('course_id'));
             });
-    }
+        })
+        ->when(request('search') && request('search') !== '', function ($builder) {
+            $searchTerm = '%' . request('search') . '%';
+
+            $builder->where(function ($query) use ($searchTerm) {
+                $query->whereRelation('student', 'full_name', 'LIKE', $searchTerm)
+                    ->orWhereRelation('student', 'email', 'LIKE', $searchTerm)
+                    ->orWhereHas('student_assignment.assignment.topic', function ($query) use ($searchTerm) {
+                        $query->where('title', 'LIKE', $searchTerm);
+                    })
+                    ->orWhereHas('student_assignment.assignment', function ($query) use ($searchTerm) {
+                        $query->where('topic_id', 'LIKE', $searchTerm);
+                    })
+                    ->orWhereHas('student_assignment.enrollment', function ($query) use ($searchTerm) {
+                        $query->where('enrollment_code', 'LIKE', $searchTerm);
+                    });
+            });
+        })
+        ->get();
+}
+
 
 
     /**
