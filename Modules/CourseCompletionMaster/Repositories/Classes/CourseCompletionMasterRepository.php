@@ -302,18 +302,10 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                 });
             })
             ->whereHas('result', function ($query) use ($enrollment_id) {
-                $query->whereHas('student_assignment', function ($query) {
-                    $query->whereHas('enrollment', function ($query) {
-                        $query->whereHas('course', function ($query) {
-                            $query->where(
-                                'course_type',
-                                Course::BOOTCAMP_COURSE
-                            );
-                        });
-                    });
-                });
-            })
-            ->count();
+            $query->whereHas('student_assignment.enrollment.course', function ($query) {
+                $query->where('course_type', Course::BOOTCAMP_COURSE);
+            });
+        })->count();
     }
 
     /**
