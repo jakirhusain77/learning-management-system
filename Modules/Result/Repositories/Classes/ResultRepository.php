@@ -373,30 +373,34 @@ class ResultRepository extends BaseRepository implements
     /**
      * @return Collection
      */
-   public function resultsForZipDownload(): Collection
+  public function resultsForZipDownload(): Collection
     {
-        $submittedDateFrom = request('submitted_date_from');
-        $submittedDateTo = request('submitted_date_to');
-
-        if (!is_null($submittedDateFrom) && !is_null($submittedDateTo)) {
+        if (
+            !is_null(request('submitted_date_from')) &&
+            !is_null(request('submitted_date_to'))
+        ) {
             $data = $this->checkSubmittedDatesForZip([
-                'submitted_date_from' => $submittedDateFrom,
-                'submitted_date_to' => $submittedDateTo,
+                'submitted_date_from' => request('submitted_date_from'),
+                'submitted_date_to' => request('submitted_date_to')
             ]);
-
             return $this->model
                 ::query()
                 ->whereBetween('submitted_date', [
-                    $data['submitted_date_from'],
-                    $data['submitted_date_to'],
+                    'submitted_date_from' => $data['submitted_date_from'],
+                    'submitted_date_to' => $data['submitted_date_to']
                 ])
                 ->with(['student'])
                 ->get();
         }
-
         return $this->model
             ::query()
-            ->where('submitted_date', '>', now()->subDays(7)->format('Y-m-d'))
+            ->where(
+                'submitted_date',
+                '>',
+                today()
+                    ->subDays(7)
+                    ->format('Y-m-d')
+            )
             ->with(['student'])
             ->get();
     }
