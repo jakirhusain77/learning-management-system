@@ -16,6 +16,7 @@ use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
 use Modules\Enrollment\Emails\AssignPreviouseAssignments;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
+use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 
 class BatchsAssignmentsJob implements ShouldQueue
 {
@@ -51,7 +52,6 @@ class BatchsAssignmentsJob implements ShouldQueue
         ];
 
         try {
-
                 $enrollments = Enrollment::where('course_id', $this->request['course_id'])
                         ->where('batch_id', $this->request['batch_id'])
                         ->where('status', Enrollment::ACTIVE)
@@ -62,7 +62,7 @@ class BatchsAssignmentsJob implements ShouldQueue
                          ->pluck('assignment_id');
 
                 $assignments = Assignment::whereIn('id', $assignmentIds)
-                        ->select('topic_id', 'id', 'number_of_exercises')
+                        ->select('topic_id', 'id', 'number_of_exercises','assignment_type')
                         ->groupBy('topic_id')
                         ->get();
 
@@ -78,9 +78,17 @@ class BatchsAssignmentsJob implements ShouldQueue
                     foreach ($stduentAssignment as $item) {
                         $submit_counter[$item->assignment_id] = $item->submit_counter;
                     }
-                     $time = now();
+                    $time = now();
+                    $assignmentId = null;
+                    $conditionMet = false;
                     foreach ($assignments as $assignment) {
-                         $submissionCounter = $submit_counter[$assignment->id] ?? null;
+                        if(!$conditionMet && $assignment->assignment_type == Assignment::TYPE_SUBJECTIVE)
+                        {
+                            $assignmentId = $assignment->id;
+                            $conditionMet = true;
+                        }
+
+                        $submissionCounter = $submit_counter[$assignment->id] ?? null;
 
                         $studentAssignments[] = [
                             'enrollment_id' => $this->id,
@@ -95,6 +103,24 @@ class BatchsAssignmentsJob implements ShouldQueue
                     }
 
                     StudentAssignment::insert($studentAssignments);
+
+                    $check_if_enrollment_exist = FirstAssignmentSendLog::where('enrollment_id', $this->id)
+                    ->where('course_id', $this->request['course_id'])
+                    ->where('batch_id', $this->request['batch_id'])
+                    ->first();
+
+                    if(!$check_if_enrollment_exist && $assignmentId){
+
+                    $fasl = new FirstAssignmentSendLog();
+                    $fasl->enrollment_id = $this->id;
+                    $fasl->assignment_id = $assignmentId;
+                    $fasl->course_id = $this->request['course_id'];
+                    $fasl->batch_id = $this->request['batch_id'];
+                    $fasl->first_assignment_send_at = date('Y-m-d');
+                    $fasl->status =
+                    FirstAssignmentSendLog::status_1;
+                    $fasl->save();
+                    }
 
                     Mail::to($this->studentEmail)->queue(
                         new AssignPreviouseAssignments()
