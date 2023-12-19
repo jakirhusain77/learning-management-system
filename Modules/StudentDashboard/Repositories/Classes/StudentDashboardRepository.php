@@ -191,58 +191,32 @@ class StudentDashboardRepository extends BaseRepository implements
     ): mixed {
         return Result::query()
             ->select(['id', 'student_id'])
-            ->whereRelation(
-                'student_assignment',
-                fn (Builder $builder) => $builder->whereRelation(
-                    'enrollment',
-                    fn (Builder $builder) => $builder
-                        ->where('course_id', $course_id)
-                        ->where('batch_id', $batch_id)
-                )
-            )
-            ->whereRelation(
-                'student_assignment',
-                fn (Builder $builder) => $builder->whereRelation(
-                    'assignment',
-                    fn (Builder $builder) => $builder
-                        ->where('assignment_type', 0)
-                )
-            )
+            ->whereHas('student_assignment.enrollment',
+             function ($builder) use ($course_id, $batch_id) {
+                $builder->where('course_id', $course_id)
+                ->where('batch_id', $batch_id);
+            })
+            ->whereHas('student_assignment.assignment',
+             function ($builder) {
+                $builder->where('assignment_type', 0);
+            })
             ->where('evaluation_date', '!=', null)
             ->with([
-                'student' => fn ($builder) => $builder
-                    ->select(['id', 'full_name'])
-                    ->withCount([
-                        'resultExercisesScores as exercise_score_count' => fn (
-                            Builder $builder
-                        ) => $builder
-                            ->whereNotNull('obtain_marks')
-                            ->whereRelation(
-                                'result',
-                                fn ($builder) => $builder->whereRelation(
-                                    'student_assignment',
-                                    fn (
-                                        Builder $builder
-                                    ) => $builder->whereRelation(
-                                        'enrollment',
-                                        fn (Builder $builder) => $builder
-                                            ->where('course_id', $course_id)
-                                            ->where('batch_id', $batch_id)
-                                    )
-                                )
-                            )
-                            ->whereRelation(
-                                'result',
-                                fn ($builder) => $builder->whereRelation(
-                                    'student_assignment',
-                                    fn (Builder $builder) => $builder->whereRelation(
-                                        'assignment',
-                                        fn (Builder $builder) => $builder
-                                            ->where('assignment_type', 0)
-                                    )
-                                )
-                            )
-                    ])
+                'student' => function ($builder) use ($course_id, $batch_id) {
+                    $builder->select(['id', 'full_name'])
+                        ->withCount([
+                            'resultExercisesScores as exercise_score_count' => function ($builder) use ($course_id, $batch_id) {
+                                $builder
+                                    ->whereNotNull('obtain_marks')
+                                    ->whereHas('result.student_assignment.enrollment', function ($builder) use ($course_id, $batch_id) {
+                                        $builder->where('course_id', $course_id)->where('batch_id', $batch_id);
+                                    })
+                                    ->whereHas('result.student_assignment.assignment', function ($builder) {
+                                        $builder->where('assignment_type', 0);
+                                    });
+                            },
+                        ]);
+                },
             ])
             ->get();
     }
