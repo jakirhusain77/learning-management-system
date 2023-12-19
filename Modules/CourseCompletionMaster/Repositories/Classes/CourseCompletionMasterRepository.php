@@ -302,18 +302,10 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                 });
             })
             ->whereHas('result', function ($query) use ($enrollment_id) {
-                $query->whereHas('student_assignment', function ($query) {
-                    $query->whereHas('enrollment', function ($query) {
-                        $query->whereHas('course', function ($query) {
-                            $query->where(
-                                'course_type',
-                                Course::BOOTCAMP_COURSE
-                            );
-                        });
-                    });
-                });
-            })
-            ->count();
+            $query->whereHas('student_assignment.enrollment.course', function ($query) {
+                $query->where('course_type', Course::BOOTCAMP_COURSE);
+            });
+        })->count();
     }
 
     /**
@@ -356,6 +348,11 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                     });
                 });
             })
+           ->whereHas('result', function ($query) use ($enrollment_id) {
+            $query->whereHas('student_assignment.enrollment.course', function ($query) {
+                $query->where('course_type', Course::BOOTCAMP_COURSE);
+            });
+            })
             ->count();
     }
 
@@ -364,46 +361,22 @@ class CourseCompletionMasterRepository extends BaseRepository implements
      * @param $student_id
      * @return int
      */
-    public function getEnrollmentSubjectiveCount(
-        $enrollment_id,
-        $student_id
-    ): int {
-        return $this->resultExerciseScore
-            ::query()
-            ->where(function ($builder) use ($enrollment_id, $student_id) {
-                $builder
-                    ->whereRelation('result', 'student_id', $student_id)
-                    ->whereRelation('result', 'latest', Result::ACTIVE)
-                    ->whereRelation('result', 'is_review_done', 1)
-                    ->whereHas('result', function ($query) {
-                        $query->whereHas('student_assignment', function (
-                            $query
-                        ) {
-                            $query->whereHas('assignment', function ($query) {
-                                $query->where(
-                                    'assignment_type',
-                                    Assignment::TYPE_SUBJECTIVE
-                                );
-                            });
-                        });
-                    })
-                    ->whereHas('result', function ($query) use (
-                        $enrollment_id
-                    ) {
-                        $query->whereHas('student_assignment', function (
-                            $query
-                        ) use ($enrollment_id) {
-                            $query->whereHas('enrollment', function (
-                                $query
-                            ) use ($enrollment_id) {
-                                $query->where('enrollment_id', $enrollment_id);
-                            });
-                        });
-                    })
-                    ->whereNotNull('obtain_marks');
-            })
-            ->count();
-    }
+    public function getEnrollmentSubjectiveCount($enrollment_id, $student_id): int {
+    return $this->resultExerciseScore
+        ::query()
+        ->whereRelation('result', 'student_id', $student_id)
+        ->whereRelation('result', 'latest', Result::ACTIVE)
+        ->whereRelation('result', 'is_review_done', 1)
+        ->whereHas('result.student_assignment.assignment', function ($query) {
+            $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
+        })
+        ->whereHas('result.student_assignment.enrollment', function ($query) use ($enrollment_id) {
+            $query->where('enrollment_id', $enrollment_id);
+        })
+        ->whereNotNull('obtain_marks')
+        ->count();
+}
+
 
     /**
      * @param array $assignment_ids
