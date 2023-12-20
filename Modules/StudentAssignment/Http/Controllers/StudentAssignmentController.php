@@ -459,6 +459,11 @@ class StudentAssignmentController extends Controller
                 404
             );
         }
+
+        // this function will delete or replace enrty in first assignment send log table for NPS
+        $this->deleteFirstAssignmentLog($studentAssignment);
+
+        // save activity log
         $user = auth()->user();
         activity()
             ->on($studentAssignment)
@@ -469,6 +474,7 @@ class StudentAssignmentController extends Controller
             ])
             ->event('Student Assignment Deleted')
             ->log('Student Assignment Deleted');
+
         $studentAssignment->delete();
         return apiResponse([], 'Student Assignment deleted successfully');
     }

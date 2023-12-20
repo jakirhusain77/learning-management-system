@@ -24,6 +24,7 @@ use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
+use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentAssignment\Notifications\StudentAssignmentCreated as StudentAssignmentCreatedNotification;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
@@ -73,7 +74,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                                 $query->whereRelation('course', 'course_category_id', 8);
                                 $query->orwhereNotNull('batch_id');
                             })->first();
-                            
+
             if ($enrollment) {
                 // check for deactive student
                 if (
@@ -83,7 +84,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 ) {
                     continue;
                 }
-               
+
                 // If we found a topic then
                 if ($topic = $this->topicRepo->find('title', $row['Topic'])) {
                     /** checking If same topic assignment Already exists for specific enrollment */
@@ -114,6 +115,15 @@ class StudentAssignmentCsvImport implements ShouldQueue
                     $assignment = $this->process($enrollment, $topic, $row);
                     $creationCount++;
 
+                    // save enrty in first assignmen log if enrollment is not exist and assignment type is subjective
+                    $check_if_enrollment_exist = $this->checkFirstAssignmentLog($enrollment);
+
+                    if($row['Type'] == Assignment::TYPE_SUBJECTIVE && !$check_if_enrollment_exist)
+                    {
+                        $firstAssignment = $this->addFirstAssignmentLog($enrollment, $assignment);
+
+                    }
+
                     $this->getAssignmentLogMapping(
                         $assignmentLog,
                         $enrollment,
@@ -137,6 +147,16 @@ class StudentAssignmentCsvImport implements ShouldQueue
 
                     $assignment = $this->process($enrollment, $topic, $row);
                     $creationCount++;
+
+                    // save enrty in first assignmen log if enrollment is not exist and assignment type is subjective
+                    $check_if_enrollment_exist = $this->checkFirstAssignmentLog($enrollment);
+
+                    if($row['Type'] == Assignment::TYPE_SUBJECTIVE && !$check_if_enrollment_exist)
+                    {
+                        $firstAssignment = $this->addFirstAssignmentLog($enrollment, $assignment);
+
+                    }
+
 
                     $this->getAssignmentLogMapping(
                         $assignmentLog,
@@ -244,6 +264,30 @@ class StudentAssignmentCsvImport implements ShouldQueue
         ]);
     }
 
+    // this function check if enrollment is exist in first assignment send log table
+    private function checkFirstAssignmentLog($enrollment)
+    {
+        return FirstAssignmentSendLog::where('enrollment_id', $enrollment->id)
+                        ->where('course_id', $enrollment->course_id)
+                        ->where('batch_id', $enrollment->course_id)
+                        ->first();
+
+    }
+    /**
+     * @param $enrollment
+     * @param $assignment
+     */
+    private function addFirstAssignmentLog($enrollment, $assignment)
+    {
+        $fasl = new FirstAssignmentSendLog();
+        $fasl->enrollment_id = $enrollment->id;
+        $fasl->assignment_id = $assignment['assignment_id'];
+        $fasl->course_id = $enrollment->course_id;
+        $fasl->batch_id = $enrollment->batch_id;
+        $fasl->first_assignment_send_at = date('Y-m-d');
+        $fasl->status = FirstAssignmentSendLog::status_1;
+        $fasl->save();
+    }
     /**
      * @return int
      */
