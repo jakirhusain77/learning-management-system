@@ -938,14 +938,19 @@ trait StudentAssignmentTrait
      */
     public function deleteFirstAssignmentLog($studentAssignment)
     {
-        $assignment = Assignment::find($studentAssignment->assignment_id);
+        if ($studentAssignment->assignment->assignment_type !== Assignment::TYPE_SUBJECTIVE) {
+            return; // No need to proceed further if not a subjective assignment
+        }
 
-        if($assignment && $assignment->type == Assignment::TYPE_SUBJECTIVE){
-            $firserAssignmentLog = FirstAssignmentSendLog::where('enrollment_id',$studentAssignment->enrollment_id)
-                            ->where('assignment_id',$studentAssignment->assignment_id)
-                            ->first();
+        $firserAssignmentLog = FirstAssignmentSendLog::where('enrollment_id', $studentAssignment->enrollment_id)
+            ->where('assignment_id', $studentAssignment->assignment_id)
+            ->first();
 
-            $alternativeSubjectiveAssignment = StudentAssignment::with(['assignment' => function ($query) {
+        if (!$firserAssignmentLog) {
+            return; // No need to proceed further if no first assignment log found
+        }
+
+        $alternativeSubjectiveAssignment = StudentAssignment::with(['assignment' => function ($query) {
                 $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
             }])
             ->whereHas('assignment', function ($query) {
@@ -953,23 +958,20 @@ trait StudentAssignmentTrait
             })
             ->where('enrollment_id', $studentAssignment->enrollment_id)
             ->orderBy('id', 'asc')
-            ->skip(1)
-            ->take(1)
+            ->offset(1)
+            ->limit(1)
             ->first();
 
-            // delete if alternative subjective sssignment is not for enrollment
-            $alternativeSubjectiveAssignment ? '' : $firserAssignmentLog->delete();
-
-            // replace if alternative subjective assignment is exist
-            if($firserAssignmentLog && $alternativeSubjectiveAssignment){
-                FirstAssignmentSendLog::where('id', $firserAssignmentLog->id)
-                ->update([
-                    'assignment_id' => $alternativeSubjectiveAssignment->assignment_id,
-                    'first_assignment_send_at' => date('Y-m-d', strtotime($alternativeSubjectiveAssignment->created_at))
-                ]);
-            }
-
+        if (!$alternativeSubjectiveAssignment) {
+            $firserAssignmentLog->delete();
+            return; // No alternative assignment, so delete the first assignment log and return
         }
 
+        // Replace with the alternative subjective assignment
+        FirstAssignmentSendLog::where('id', $firserAssignmentLog->id)
+            ->update([
+                'assignment_id' => $alternativeSubjectiveAssignment->assignment_id,
+                'first_assignment_send_at' => $alternativeSubjectiveAssignment->created_at->format('Y-m-d'),
+            ]);
     }
 }
