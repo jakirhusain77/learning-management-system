@@ -750,8 +750,6 @@ trait EnrollmentTrait
      */
     public function addBatch(StoreBatchRequest $request): mixed
     {
-
-        // return $request['batch_id'];
         $count_enrollment = count($request->enrollment_ids);
         $batchNotAddedForFewEnrollment = false;
         foreach ($request->enrollment_ids as $enrollment) {
@@ -784,15 +782,17 @@ trait EnrollmentTrait
                     )
                         ->where('batch_id', $request->batch_id)
                         ->where('student_id', $dbEnrollment->student_id)
+                        ->where('status', '!=', Enrollment::PENDING)
                         ->first();
                     if ($check) {
-                        continue;
+                         return $this->apiResponse(
+                                '',
+                                'This Student Is Already Enrolled with same batch for this course which enrollment is active, Please try with another batch',
+                                'error',
+                                422
+                            );
                     }
-                    // $packageBatchEnrollment = DB::transaction(function () use (
-                    //     $request,
-                    //     $dbEnrollment,
-                    //     $expiry_date
-                    // ) {
+                    
                         $newEnrollment = $this->enrollmentRepo->create([
                             'course_id' => $dbEnrollment->course_id,
                             'batch_id' => $request->batch_id,
