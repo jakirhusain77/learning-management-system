@@ -171,6 +171,7 @@ class StudentAssignmentController extends Controller
                         $assignmentLog->created_at = date('Y-m-d H:i:s');
                         $assignmentLog->save();
                         if ($checkEnrollmentTopic) {
+                            
                             $assignmentLogMapping = new AssignmentLogMapping();
                             $assignmentLogMapping->assignment_log_id =
                                 $assignmentLog->id;
@@ -187,16 +188,24 @@ class StudentAssignmentController extends Controller
                                 'Y-m-d H:i:s'
                             );
                             $assignmentLogMapping->save();
+                                                    
+                                return $this->apiResponse(
+                                    '',
+                                    'This Enrollment Already Has This Topic, Please try with another topic',
+                                    'error',
+                                    422
+                                );
+                            
 
-                            continue;
                         }
-
+                          
                         // create assignment
                         $assignment = $this->createAssignment(
                             $request,
                             $topic->id,
                             $enrollment
                         );
+                       
                         // Attach Tags to Assignment
                         $this->attachTags($request, $assignment);
 
@@ -206,7 +215,7 @@ class StudentAssignmentController extends Controller
                             $id,
                             $assignment->id
                         );
-
+                         
                         $assignmentLogMapping = new AssignmentLogMapping();
                         $assignmentLogMapping->assignment_log_id =
                             $assignmentLog->id;
@@ -263,6 +272,8 @@ class StudentAssignmentController extends Controller
                     }
                 }
             });
+                            
+
             return apiResponse(
                 [],
                 'Student Assignments created successfully',
