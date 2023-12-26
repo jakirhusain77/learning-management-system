@@ -215,11 +215,17 @@ trait StudentAssignmentTrait
         ->whereIn('id', $request->ids)->get();
 
         $assignmentDetails = [];
+        $studentAssignmetDetails = [];
 
        foreach ($deletedStudentAssignments as $deletedStudentAssignment) {
            $assignmentDetails[] = [
                'student_assignment_id' => $deletedStudentAssignment->id,
                'assignment_id' => $deletedStudentAssignment->assignment_id,
+           ];
+           $studentAssignmetDetails[] = [
+            'student_assignment_id' => $deletedStudentAssignment->id,
+            'assignment_id' => $deletedStudentAssignment->assignment_id,
+            'enrollment_id' => $deletedStudentAssignment->enrollment_id,
            ];
        }
 
@@ -234,6 +240,7 @@ trait StudentAssignmentTrait
            ->event('Multiple Student Assignments Are Deleted')
            ->log('Multiple Student Assignments Are Deleted');
 
+        $this->multipleDeleteFirstAssignmentLog($studentAssignmetDetails);
 
         return apiResponse([], 'Student Assignments deleted successfully');
     }
@@ -974,4 +981,48 @@ trait StudentAssignmentTrait
                 'first_assignment_send_at' => $alternativeSubjectiveAssignment->created_at->format('Y-m-d'),
             ]);
     }
+
+    public function multipleDeleteFirstAssignmentLog($studentAssignmetDetails)
+    {
+        $assignmentCollection = collect($studentAssignmetDetails);
+           $assignmentIds = $assignmentCollection->pluck('assignment_id')->toArray();
+           $enrollmentIds = $assignmentCollection->pluck('enrollment_id')->toArray();
+
+           $subjectiveAssignments = Assignment::where('assignment_type', Assignment::TYPE_SUBJECTIVE)
+                        ->whereIn('id',$assignmentIds)
+                        ->pluck('id');
+
+           $existEnrollmentIds = FirstAssignmentSendLog::whereIn('enrollment_id',$enrollmentIds)
+                            ->whereIn('assignment_id',$subjectiveAssignments)
+                            ->get();
+
+            if(count($existEnrollmentIds) > 0){
+            foreach($existEnrollmentIds as $existEnrollmentId){
+
+                $alternativeSubjectiveAssignment = StudentAssignment::with(['assignment' => function ($query) {
+                    $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
+                }])
+                ->whereHas('assignment', function ($query) {
+                    $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
+                })
+                ->where('enrollment_id', $existEnrollmentId->enrollment_id)
+                ->orderBy('id', 'asc')
+                ->offset(1)
+                ->limit(1)
+                ->first();
+
+                if ($alternativeSubjectiveAssignment) {
+                    FirstAssignmentSendLog::where('id', $existEnrollmentId->id)
+                    ->update([
+                        'assignment_id' => $alternativeSubjectiveAssignment->assignment_id,
+                        'first_assignment_send_at' => $alternativeSubjectiveAssignment->created_at->format('Y-m-d'),
+                    ]);
+                }else{
+                    $existEnrollmentId->delete();
+                }
+
+            }
+           }
+    }
+
 }
