@@ -495,4 +495,44 @@ class StudentRepository extends BaseRepository implements
             $query->orWhereJsonContains('answer', $item);
         }
     }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function activeStudentsWithSearch(
+        array $columns = [
+            'id',
+            'full_name',
+            'email',
+            'country_id',
+            'phone']
+    ): Collection {
+                $offset = request('offset') ?? 0;
+                $limit = request('limit') ?? 10;
+                return $this->model
+                    ::query()
+                    ->when(
+                        request('search') && request('search') !== '',
+                        fn (Builder $builder) => $builder->where(function (
+                            Builder $query
+                        ) {
+                            $query
+                                ->where('id', 'LIKE', '%' . request('search') . '%')
+                                ->orWhere(
+                                    'full_name',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhere('email', 'LIKE', '%' . request('search') . '%');
+                        })
+                    )
+                ->where('status', Student::ACTIVE)
+                ->latest('id')
+                ->offset($offset)
+                ->limit($limit)
+                ->get($columns);
+    }
+
+
 }

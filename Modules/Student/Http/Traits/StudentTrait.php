@@ -30,7 +30,6 @@ use Modules\Result\Entities\Result;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Emails\StatusActivated;
 use Modules\Student\Emails\StatusDeactivated;
-
 use Modules\Student\Entities\Student;
 use Modules\Student\Exports\StudentExportWithEnrollmentForm;
 use Modules\Student\Http\Resources\SearchStudentResource;
@@ -47,7 +46,8 @@ use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
-use Illuminate\Support\Facades\Log;
+use Modules\Student\Http\Resources\ActiveStudentResourse;
+
 
 
 trait StudentTrait
@@ -1402,7 +1402,7 @@ trait StudentTrait
         }
         return $this->logOfStudent(
             $id,['id', 'description', 'causer_id', 'event', 'created_at']
-            
+
         );
     }
 
@@ -1700,6 +1700,17 @@ trait StudentTrait
             );
         }
 
+    }
+
+    public function activeStudents()
+    {
+        return ActiveStudentResourse::collection(
+            $this->studentRepo->activeStudentsWithSearch()
+        )->additional([
+            'meta' => ['total' => $this->studentRepo->allWithSearchActiveCount(
+                $data['data'] ?? []
+            )]
+        ]);
     }
 
 }

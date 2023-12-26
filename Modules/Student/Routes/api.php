@@ -98,4 +98,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'activity'
         ])->name('students.activity');
+
+        Route::get('/students-listing', [
+            StudentController::class,
+            'activeStudents'
+        ])->name('students.Listing');
     });
