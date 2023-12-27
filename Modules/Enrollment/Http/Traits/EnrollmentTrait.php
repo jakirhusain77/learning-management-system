@@ -1596,7 +1596,7 @@ trait EnrollmentTrait
                     ->update($updateData);
 
                 //this function will add new entry in first assignment log if type is subjective
-                  $this->firstAssignmentLogForBatchMigration($bootcampEnrollmentId);
+                  $this->firstAssignmentLogForBatchMigration($enrollment->id,$bootcampEnrollmentId);
             }
 
         });
@@ -2016,32 +2016,45 @@ trait EnrollmentTrait
         );
     }
 
-    public function firstAssignmentLogForBatchMigration($enrollmentId)
+    public function firstAssignmentLogForBatchMigration($oldEnrollmentId,$newEnrollmentId)
     {
+
+        $oldEnrollmentExist = FirstAssignmentSendLog::where('enrollment_id',$oldEnrollmentId)->first();
+        if($oldEnrollmentExist){
+            FirstAssignmentSendLog::where('enrollment_id', $oldEnrollmentId)
+            ->update([
+                'enrollment_id' => $newEnrollmentId
+            ]);
+        }else{
+
         $alternativeSubjectiveAssignment = StudentAssignment::with(['assignment' => function ($query) {
             $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
         }])
         ->whereHas('assignment', function ($query) {
             $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
         })
-        ->where('enrollment_id', $enrollmentId)
+        ->where('enrollment_id', $newEnrollmentId)
         ->orderBy('id', 'asc')
         ->first();
 
 
         if($alternativeSubjectiveAssignment)
         {
-            $enrollment = Enrollment::find($enrollmentId);
+            $enrollment = Enrollment::find($newEnrollmentId);
 
             $fasl = new FirstAssignmentSendLog();
             $fasl->enrollment_id = $enrollment->id;
-            $fasl->assignment_id = $alternativeSubjectiveAssignment->assignment_id;
+            $fasl->assignment_id = $alternativeSubjectiveAssignment->id;
             $fasl->course_id = $enrollment->course_id;
             $fasl->batch_id = $enrollment->batch_id;
-            $fasl->first_assignment_send_at = date('Y-m-d');
+            $fasl->first_assignment_send_at = date(
+                'Y-m-d',
+                strtotime($alternativeSubjectiveAssignment->created_at)
+            );
             $fasl->status =
             FirstAssignmentSendLog::status_1;
             $fasl->save();
         }
+     }
     }
 }

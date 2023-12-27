@@ -950,7 +950,7 @@ trait StudentAssignmentTrait
         }
 
         $firserAssignmentLog = FirstAssignmentSendLog::where('enrollment_id', $studentAssignment->enrollment_id)
-            ->where('assignment_id', $studentAssignment->assignment_id)
+            ->where('assignment_id', $studentAssignment->id)
             ->first();
 
         if (!$firserAssignmentLog) {
@@ -977,7 +977,7 @@ trait StudentAssignmentTrait
         // Replace with the alternative subjective assignment
         FirstAssignmentSendLog::where('id', $firserAssignmentLog->id)
             ->update([
-                'assignment_id' => $alternativeSubjectiveAssignment->assignment_id,
+                'assignment_id' => $alternativeSubjectiveAssignment->id,
                 'first_assignment_send_at' => $alternativeSubjectiveAssignment->created_at->format('Y-m-d'),
             ]);
     }
@@ -987,13 +987,15 @@ trait StudentAssignmentTrait
         $assignmentCollection = collect($studentAssignmetDetails);
            $assignmentIds = $assignmentCollection->pluck('assignment_id')->toArray();
            $enrollmentIds = $assignmentCollection->pluck('enrollment_id')->toArray();
+           $studentAssignmentIds = $assignmentCollection->pluck('id')->toArray();
+
 
            $subjectiveAssignments = Assignment::where('assignment_type', Assignment::TYPE_SUBJECTIVE)
                         ->whereIn('id',$assignmentIds)
                         ->pluck('id');
 
            $existEnrollmentIds = FirstAssignmentSendLog::whereIn('enrollment_id',$enrollmentIds)
-                            ->whereIn('assignment_id',$subjectiveAssignments)
+                            ->whereIn('assignment_id',$studentAssignmentIds)
                             ->get();
 
             if(count($existEnrollmentIds) > 0){
@@ -1014,7 +1016,7 @@ trait StudentAssignmentTrait
                 if ($alternativeSubjectiveAssignment) {
                     FirstAssignmentSendLog::where('id', $existEnrollmentId->id)
                     ->update([
-                        'assignment_id' => $alternativeSubjectiveAssignment->assignment_id,
+                        'assignment_id' => $alternativeSubjectiveAssignment->id,
                         'first_assignment_send_at' => $alternativeSubjectiveAssignment->created_at->format('Y-m-d'),
                     ]);
                 }else{

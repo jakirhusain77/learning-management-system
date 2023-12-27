@@ -54,6 +54,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
 
     public function handle()
     {
+
         $reader = Reader::createFromString($this->importFileContent);
 
         $reader->setHeaderOffset(0);
@@ -76,6 +77,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                             })->first();
 
             if ($enrollment) {
+
                 // check for deactive student
                 if (
                     $this->check_for_deactive_student(
@@ -114,7 +116,6 @@ class StudentAssignmentCsvImport implements ShouldQueue
 
                     $assignment = $this->process($enrollment, $topic, $row);
                     $creationCount++;
-
                     // save enrty in first assignmen log if enrollment is not exist and assignment type is subjective
                     $check_if_enrollment_exist = $this->checkFirstAssignmentLog($enrollment);
 
@@ -184,6 +185,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
 
     private function process($enrollment, $topic, $row): array
     {
+
         return DB::transaction(function () use ($enrollment, $topic, $row) {
             $assignment = $this->assignmentRepo->create([
                 'course_id' => $enrollment->course_id,
@@ -193,7 +195,9 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 'assignment_download_file' => $row['Download'],
                 'plagiarism' => Assignment::PLAGIARISM_NO,
                 'word_count' => $row['Word Count'],
-                'created_by' => $this->user->id
+                'created_by' => $this->user->id,
+                'auto_assignment' => isset($row['Auto Assignment']) ? $row['Auto Assignment'] : 0,
+                'number_of_exercises' => $row['Exercises']
             ]);
 
             $assignment->update([
@@ -234,7 +238,8 @@ class StudentAssignmentCsvImport implements ShouldQueue
             return [
                 'assignment_id' => $assignment->id,
                 'assignment_code' => $assignment->assignment_code,
-                'assignment_type' => $row['Type']
+                'assignment_type' => $row['Type'],
+                'studentAssignment_id' => $studentAssignment->id
             ];
         });
     }
@@ -281,7 +286,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
     {
         $fasl = new FirstAssignmentSendLog();
         $fasl->enrollment_id = $enrollment->id;
-        $fasl->assignment_id = $assignment['assignment_id'];
+        $fasl->assignment_id = $assignment['studentAssignment_id'];
         $fasl->course_id = $enrollment->course_id;
         $fasl->batch_id = $enrollment->batch_id;
         $fasl->first_assignment_send_at = date('Y-m-d');

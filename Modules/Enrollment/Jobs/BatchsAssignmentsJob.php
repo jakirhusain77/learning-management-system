@@ -105,21 +105,11 @@ class BatchsAssignmentsJob implements ShouldQueue
                     StudentAssignment::insert($studentAssignments);
 
                     $check_if_enrollment_exist = FirstAssignmentSendLog::where('enrollment_id', $this->id)
-                    ->where('course_id', $this->request['course_id'])
-                    ->where('batch_id', $this->request['batch_id'])
-                    ->first();
-
+                        ->where('course_id', $this->request['course_id'])
+                        ->where('batch_id', $this->request['batch_id'])
+                        ->first();
                     if(!$check_if_enrollment_exist && $assignmentId){
-
-                    $fasl = new FirstAssignmentSendLog();
-                    $fasl->enrollment_id = $this->id;
-                    $fasl->assignment_id = $assignmentId;
-                    $fasl->course_id = $this->request['course_id'];
-                    $fasl->batch_id = $this->request['batch_id'];
-                    $fasl->first_assignment_send_at = date('Y-m-d');
-                    $fasl->status =
-                    FirstAssignmentSendLog::status_1;
-                    $fasl->save();
+                        $this->addFirstAssignmentLog($assignmentId);
                     }
 
                     Mail::to($this->studentEmail)->queue(
@@ -130,5 +120,23 @@ class BatchsAssignmentsJob implements ShouldQueue
         } catch (\Exception $e) {
             Log::error($e->getMessage());
         }
+    }
+
+    public function addFirstAssignmentLog($assignmentId)
+    {
+        $studentAssignmentId = StudentAssignment::where('assignment_id', $assignmentId)
+                    ->where('enrollment_id', $this->id)
+                    ->first();
+
+        $fasl = new FirstAssignmentSendLog();
+        $fasl->enrollment_id = $this->id;
+        $fasl->assignment_id = $studentAssignmentId->id;
+        $fasl->course_id = $this->request['course_id'];
+        $fasl->batch_id = $this->request['batch_id'];
+        $fasl->first_assignment_send_at = date('Y-m-d');
+        $fasl->status =
+        FirstAssignmentSendLog::status_1;
+        $fasl->save();
+
     }
 }
