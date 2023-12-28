@@ -28,15 +28,17 @@ class StudentIndexResource extends JsonResource
             ),
             'country_code' => $this->countryRelation?->phone_code,
             'last_login' => $this->getLastLogin($this->last_login),
-            'enrollment_form_filled' => $this->enrollment_form_filled(
-                $this->enrollment_form_filled_at
-            ),
+            // 'enrollment_form_filled' => $this->enrollment_form_filled(
+            //     $this->enrollment_form_filled_at
+            // ),
+            'enrollment_form_filled' => $this->enrollment_form_filled_at ? 'Y' : 'N',
+
             'courses' => $this->courses($this->enrollments),
             'bootcamp' => $this->bootcamp($this->enrollments),
             'packages' => $this->getPackages($this->enrollments),
             'batches' => $this->batch($this->enrollments),
-            'tags' => TagResource::collection($this->tags),
-            'country_id' => $this->countryRelation?->only('id', 'name', 'phone_code'),
+            // 'tags' => TagResource::collection($this->tags),
+            // 'country_id' => $this->countryRelation?->only('id', 'name', 'phone_code'),
             'father_name' => $this->father_name,
             'gender' => $this->gender,
             'lms_id' => $this->lms_id,
@@ -48,25 +50,17 @@ class StudentIndexResource extends JsonResource
 
     private function getLastLogin($last_login)
     {
-        if (!is_null($last_login)) {
-            return date('Y-m-d H:i:s', strtotime($last_login));
-        }
-
-        return null;
+        return $last_login ? date('Y-m-d H:i:s', strtotime($last_login)) : null;
     }
 
-    /**
-     * @param $enrollment_form_filled
-     * @return string
-     */
-    protected function enrollment_form_filled($enrollment_form_filled): string
-    {
-        if (!is_null($enrollment_form_filled)) {
-            return 'Y';
-        }
-
-        return 'N';
-    }
+    // /**
+    //  * @param $enrollment_form_filled
+    //  * @return string
+    //  */
+    // protected function enrollment_form_filled($enrollment_form_filled): string
+    // {
+    //     return !is_null($enrollment_form_filled) ? 'Y' : 'N';
+    // }
 
     /**
      * @param $list

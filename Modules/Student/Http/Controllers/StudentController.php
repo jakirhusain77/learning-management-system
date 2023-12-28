@@ -70,14 +70,46 @@ class StudentController extends Controller
                 $data['data'] ?? [],
                 ['*'],
                 [
-                    'enrollments.batch',
-                    'enrollments.course',
-                    'enrollments.package.courses',
-                    'enrollments.creator',
-                    'enrollments.batchAssigner',
-                    'tags',
-                    'tags.creator',
-                    'tags.updater'
+                    'enrollments' => function ($query) {
+                        $query
+                            ->with(['batch' => function ($query) {
+                                $query->select(['id', 'batch_date']);
+                            },
+                            'course' => function ($query) {
+                                $query->select(['id', 'course_name']);
+                            },
+                            'creator' => function ($query) {
+                                $query->select(['id', 'first_name', 'last_name', 'full_name']);
+                            },
+                            'batchAssigner' => function ($query) {
+                                $query->select(['id', 'first_name', 'last_name', 'full_name']);
+                            },
+                            'package' => function ($query) {
+                                $query
+                                    ->with(['courses' => function ($query) {
+                                        $query->select(['id', 'package_id','course_id']);
+                                    }]);
+                            }]);
+                    },
+                    'tags' => function ($query) {
+                        $query
+                            ->with([
+                                'creator' => function ($query) {
+                                    $query->select(['id', 'full_name']);
+                                },
+                                'updater' => function ($query) {
+                                    $query->select(['id', 'full_name']);
+                                }
+                            ]);
+                    },
+                    // 'enrollments.batch',
+                    // 'enrollments.course',
+                    // 'enrollments.package.courses',
+                    // 'enrollments.creator',
+                    // 'enrollments.batchAssigner',
+                    // 'tags',
+                    // 'tags.creator',
+                    // 'tags.updater'
                 ],
                 $rows
             )
@@ -182,7 +214,7 @@ class StudentController extends Controller
 
         $request->request->add(['updated_by' => auth()->user()->id]);
         DB::transaction(function () use ($student, $request, $id) {
-            
+
             $dob = Carbon::parse($student->date_of_birth)->format('d-m-Y');
             // Store Activity Log
             activity()
@@ -197,7 +229,7 @@ class StudentController extends Controller
                 ])
                 ->event('Student Record Upated!')
                 ->log("Updated record from LinkedIn:{$student->linked_in_link}, DOB: {$dob}, Father Name: {$student->father_name}, Gender:{$student->gender}, LMS ID: {$student->lms_id}, Comment: {$request->comment}");
-            
+
             // Build Updatable Array
             $studentupdate = [
                 'linked_in_link' => $request->linked_in_link ?? null,
@@ -206,7 +238,7 @@ class StudentController extends Controller
                 'gender' => $request->gender ?? null,
                 'lms_id' => $request->lms_id ?? null,
             ];
-            
+
             // Update Record
             $this->studentRepo->update(
                 $id,
