@@ -95,10 +95,10 @@ class StudentController extends Controller
                         $query
                             ->with([
                                 'creator' => function ($query) {
-                                    $query->select('*');
+                                    $query->select(['id', 'first_name', 'last_name', 'full_name']);
                                 },
                                 'updater' => function ($query) {
-                                    $query->select('*');
+                                    $query->select(['id', 'first_name', 'last_name', 'full_name']);
                                 }
                             ]);
                     },
