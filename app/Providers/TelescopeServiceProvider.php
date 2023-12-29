@@ -67,9 +67,17 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
      */
     protected function gate(): void
     {
-        Gate::define('viewTelescope', static function ($user = null) {
-            return true;
-        });
 
+        if (app()->environment('production')) {
+            if (request()->ip() == '192.46.212.76') {
+                Gate::define('viewTelescope', static function ($user = null) {
+                    return true;
+                });
+            }
+        } else {
+            Gate::define('viewTelescope', static function ($user = null) {
+                return true;
+            });
+        }
     }
 }

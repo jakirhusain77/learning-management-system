@@ -17,17 +17,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $currentIp = env('APP_ENV') != 'production' ? request()->ip() : request()->server('HTTP_CF_CONNECTING_IP');
-        $allowedIps = explode(',', config('app.allowed_ips'));
-        if (
-            in_array($currentIp, $allowedIps)
-        ) {
-            $this->app->register(
-                \Laravel\Telescope\TelescopeServiceProvider::class
 
-            );
-            $this->app->register(TelescopeServiceProvider::class);
-        }
+        $this->app->register(
+            \Laravel\Telescope\TelescopeServiceProvider::class
+        );
+        $this->app->register(TelescopeServiceProvider::class);
     }
 
     /**
