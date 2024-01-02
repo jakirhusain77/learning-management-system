@@ -145,10 +145,11 @@ class StudentAssignmentController extends Controller
                 $request['assignment_topic']
             )
         ) {
-            $studentAssignment = DB::transaction(function () use (
-                $topic,
-                $request
-            ) {
+            try {
+                $studentAssignment = DB::transaction(function () use (
+                    $topic,
+                    $request
+                ) {
                 foreach ($request['enrollment_ids'] as $id) {
                     $enrollment = Enrollment::query()
                         ->where(function ($query) use ($id) {
@@ -171,6 +172,7 @@ class StudentAssignmentController extends Controller
                         $assignmentLog->created_at = date('Y-m-d H:i:s');
                         $assignmentLog->save();
                         if ($checkEnrollmentTopic) {
+                            
                             $assignmentLogMapping = new AssignmentLogMapping();
                             $assignmentLogMapping->assignment_log_id =
                                 $assignmentLog->id;
@@ -187,16 +189,16 @@ class StudentAssignmentController extends Controller
                                 'Y-m-d H:i:s'
                             );
                             $assignmentLogMapping->save();
-
-                            continue;
+                              throw new \Exception('This Enrollment Already Has This Topic, Please try with another topic');
                         }
-
+                          
                         // create assignment
                         $assignment = $this->createAssignment(
                             $request,
                             $topic->id,
                             $enrollment
                         );
+                       
                         // Attach Tags to Assignment
                         $this->attachTags($request, $assignment);
 
@@ -206,7 +208,7 @@ class StudentAssignmentController extends Controller
                             $id,
                             $assignment->id
                         );
-
+                         
                         $assignmentLogMapping = new AssignmentLogMapping();
                         $assignmentLogMapping->assignment_log_id =
                             $assignmentLog->id;
@@ -263,12 +265,19 @@ class StudentAssignmentController extends Controller
                     }
                 }
             });
+                            
+
             return apiResponse(
                 [],
                 'Student Assignments created successfully',
                 statusCode: 201
             );
-        }
+        
+        } catch (\Exception $e) {
+        // Catch the exception and return the error response
+        return apiResponse([], $e->getMessage(), 'error', 422);
+    }
+}
 
         // If we didn't find a topic then
         $studentAssignment = DB::transaction(function () use ($request) {
