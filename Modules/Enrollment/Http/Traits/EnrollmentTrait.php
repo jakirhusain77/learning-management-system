@@ -1621,17 +1621,6 @@ trait EnrollmentTrait
             'batch_id' => 'nullable|exists:course_batches,id|integer'
         ]);
 
-        // if (
-        //     $enrollment->batch_id === null &&
-        //     array_key_exists('batch_id', $validated) === false
-        // ) {
-        //     return apiResponse(
-        //         '',
-        //         'Selected enrollment does not have a batch associated',
-        //         'error',
-        //         422
-        //     );
-        // }
 
         // check if same course, batch exist for same student
         $check = Enrollment::query()
