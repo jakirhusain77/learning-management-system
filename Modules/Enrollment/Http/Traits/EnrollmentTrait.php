@@ -49,6 +49,7 @@ use Modules\Student\Entities\Student;
 use Modules\Enrollment\Jobs\BatchsAssignmentsJob;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Assignment\Entities\Assignment;
+use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 
 
 
@@ -1593,6 +1594,9 @@ trait EnrollmentTrait
 
                 StudentAssignment::where('enrollment_id', $enrollment->id)
                     ->update($updateData);
+
+                //this function will add new entry in first assignment log if type is subjective
+                  $this->firstAssignmentLogForBatchMigration($enrollment->id,$bootcampEnrollmentId);
             }
 
         });
@@ -1617,17 +1621,6 @@ trait EnrollmentTrait
             'batch_id' => 'nullable|exists:course_batches,id|integer'
         ]);
 
-        if (
-            $enrollment->batch_id === null &&
-            array_key_exists('batch_id', $validated) === false
-        ) {
-            return apiResponse(
-                '',
-                'Selected enrollment does not have a batch associated',
-                'error',
-                422
-            );
-        }
 
         // check if same course, batch exist for same student
         $check = Enrollment::query()
@@ -2010,5 +2003,47 @@ trait EnrollmentTrait
         return $this->logOfEnrollment(
             $id,['id', 'description', 'causer_id', 'event', 'created_at']
         );
+    }
+
+    public function firstAssignmentLogForBatchMigration($oldEnrollmentId,$newEnrollmentId)
+    {
+
+        $oldEnrollmentExist = FirstAssignmentSendLog::where('enrollment_id',$oldEnrollmentId)->first();
+        if($oldEnrollmentExist){
+            FirstAssignmentSendLog::where('enrollment_id', $oldEnrollmentId)
+            ->update([
+                'enrollment_id' => $newEnrollmentId
+            ]);
+        }else{
+
+        $alternativeSubjectiveAssignment = StudentAssignment::with(['assignment' => function ($query) {
+            $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
+        }])
+        ->whereHas('assignment', function ($query) {
+            $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
+        })
+        ->where('enrollment_id', $newEnrollmentId)
+        ->orderBy('id', 'asc')
+        ->first();
+
+
+        if($alternativeSubjectiveAssignment)
+        {
+            $enrollment = Enrollment::find($newEnrollmentId);
+
+            $fasl = new FirstAssignmentSendLog();
+            $fasl->enrollment_id = $enrollment->id;
+            $fasl->assignment_id = $alternativeSubjectiveAssignment->id;
+            $fasl->course_id = $enrollment->course_id;
+            $fasl->batch_id = $enrollment->batch_id;
+            $fasl->first_assignment_send_at = date(
+                'Y-m-d',
+                strtotime($alternativeSubjectiveAssignment->created_at)
+            );
+            $fasl->status =
+            FirstAssignmentSendLog::status_1;
+            $fasl->save();
+        }
+     }
     }
 }
