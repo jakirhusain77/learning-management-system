@@ -36,13 +36,13 @@ use Modules\Enrollment\Http\Requests\StoreBootcampEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\SearchEnrollmentResource;
 use Modules\Enrollment\Jobs\EnrollmentActivatedJob;
+use Modules\Enrollment\Jobs\EnrollmentDeactivationJob;
 use Modules\Enrollment\Jobs\EnrollmentCsvDownload;
 use Modules\Enrollment\Jobs\EnrollmentCsvImport;
 use Modules\Enrollment\Jobs\InternationalEnrollmentBookCSVDownload;
 use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
 use Modules\Enrollment\Jobs\RegularEnrollmentBookCSVDownload;
 use Modules\Package\Entities\Package;
-use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Enrollment\Emails\BatchAdded;
 use Modules\Student\Entities\Student;
@@ -54,6 +54,10 @@ use Modules\Enrollment\Jobs\CreateEdmingleBatch;
 use Illuminate\Database\QueryException;
 use Modules\Enrollment\Jobs\StudentAddJob;
 use Exception;
+use Modules\Assignment\Entities\Assignment;
+use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
+
+
 
 trait EnrollmentTrait
 {
@@ -614,7 +618,6 @@ trait EnrollmentTrait
             'ids.*' => ['required', 'exists:enrollments,id'],
             'comment' => ['required', 'max:100']
         ])->validate();
-
         $this->enrollmentRepo->activate($data['ids']);
 
         // STORE WHO IS ACTIVATING THE ENROLLMENT WITH COMMENT
@@ -648,6 +651,49 @@ trait EnrollmentTrait
 
         return $this->apiResponse([], 'Enrollment activated successfully');
     }
+
+    //Added By Rajdeep
+
+      public function deactivate(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'ids' => ['required', 'array'],
+            'ids.*' => ['required', 'exists:enrollments,id'],
+            'comment' => ['required', 'max:100']
+        ])->validate();
+
+        $this->enrollmentRepo->enrolldeactivate($data['ids']);
+
+        // STORE WHO IS DEACTIVATING THE ENROLLMENT WITH COMMENT
+        foreach ($data['ids'] as $value) {
+
+            DeactivatingComment::query()->create([
+                'comment' => $data['comment'],
+                'status' => DeactivatingComment::DEACTIVE,
+                'created_by' => auth()->user()->id,
+                'commentable_type' => Enrollment::class,
+                'commentable_id' => $value
+            ]);
+        }
+
+        // get all the enrollments with the ids
+
+        $enrollments = Enrollment::query()
+            ->with([
+                'student' => function ($query) {
+                    $query->select('id', 'full_name', 'email');
+                }
+            ])
+            ->select(['id', 'student_id'])
+            ->whereIn('id', $data['ids'])
+            ->get();
+
+        EnrollmentDeactivationJob::dispatch($enrollments)->onQueue('default_high');
+
+        return $this->apiResponse([], 'Enrollment deactivated successfully');
+    }
+
+    //End By Rajdeep
 
     public function deactivate_comment($enrollment_id, $data)
     {
@@ -756,7 +802,7 @@ trait EnrollmentTrait
             }
         // return $request['batch_id'];
         $count_enrollment = count($request->enrollment_ids);
-
+        $batchNotAddedForFewEnrollment = false;
         foreach ($request->enrollment_ids as $enrollment) {
             $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
 
@@ -787,15 +833,17 @@ trait EnrollmentTrait
                     )
                         ->where('batch_id', $request->batch_id)
                         ->where('student_id', $dbEnrollment->student_id)
+                        ->where('status', '!=', Enrollment::PENDING)
                         ->first();
                     if ($check) {
-                        continue;
+                         return $this->apiResponse(
+                                '',
+                                'This Student Is Already Enrolled with same batch for this course which enrollment is active, Please try with another batch',
+                                'error',
+                                422
+                            );
                     }
-                    // $packageBatchEnrollment = DB::transaction(function () use (
-                    //     $request,
-                    //     $dbEnrollment,
-                    //     $expiry_date
-                    // ) {
+
                         $newEnrollment = $this->enrollmentRepo->create([
                             'course_id' => $dbEnrollment->course_id,
                             'batch_id' => $request->batch_id,
@@ -845,13 +893,18 @@ trait EnrollmentTrait
                     )
                         ->where('batch_id', $request['batch_id'])
                         ->where('student_id', $dbEnrollment->student_id)
+                        ->where('status', '!=', Enrollment::PENDING)
                         ->first();
                     if ($enrollment_data) {
                         if ($count_enrollment == 1) {
                             return $this->apiResponse(
-                                [],
-                                'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
+                                '',
+                                'This Student Is Already Enrolled with same batch for this course which enrollment is active, Please try with another batch',
+                                'error',
+                                422
                             );
+                        }else{
+                            $batchNotAddedForFewEnrollment = true;
                         }
                     } else {
                         $this->enrollmentRepo->update($enrollment, [
@@ -962,10 +1015,17 @@ trait EnrollmentTrait
 
         }
         DB::commit();
-        return $this->apiResponse(
-            [],
-            'Batch id added to enrollments successfully'
-        );
+        if($batchNotAddedForFewEnrollment == true){
+            return $this->apiResponse(
+                [],
+                'Batch id added to few enrollments successfully but for few enrollments batch is not added because that stduent is alreay enrolled with same batch for this course with active enrollment'
+            );
+        }else{
+            return $this->apiResponse(
+                [],
+                'Batch id added to enrollments successfully'
+            );
+        }
     } catch (QueryException $e) {
         if ($e->errorInfo[1] === 1062) {
             DB::rollBack();
@@ -1517,7 +1577,7 @@ trait EnrollmentTrait
         if ($check) {
             return apiResponse(
                 '',
-                'This Student is already enrolled with same batch for this course, Please try with another batch',
+                'This Student is already enrolled with same batch for this course which enrollment is active, Please try with another batch',
                 'error',
                 422
             );
@@ -1657,14 +1717,31 @@ trait EnrollmentTrait
             //Deactivate the previous enrollment
             $enrollment->update(['status' => Enrollment::PENDING]);
 
-            // dispatch job for late batch assignments
-            if($request->shift_batch == 'true'){
+        // dispatch job for late batch assignments
+            if($request->shift_batch == 1){
             $userId = auth()->user()->id ?? 1;
             $request->request->add(['course_id' => $newEnrollment->course_id]);
             $student = Student::find($newEnrollment->student_id);
             $studentEmail = $student ? $student->email : null;
             BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollment->id, $userId, $studentEmail);
             }
+
+            // assign old assignments to new enrollment or assign new assignments
+            $bootcampEnrollmentId = $newEnrollment->id;
+            if ($request->shift_assignment == 1) {
+                $updateData = ['enrollment_id' => $bootcampEnrollmentId];
+
+                if ($request->has('submission_last_date')) {
+                    $updateData['submission_last_date'] = $request->submission_last_date;
+                }
+
+                StudentAssignment::where('enrollment_id', $enrollment->id)
+                    ->update($updateData);
+
+                //this function will add new entry in first assignment log if type is subjective
+                  $this->firstAssignmentLogForBatchMigration($enrollment->id,$bootcampEnrollmentId);
+            }
+
 
             // if batch is exist at edmingle then remove student from old batch
             if($enrollment->edmingle_batch_id  && $enrollment->student_id){
@@ -1703,7 +1780,7 @@ trait EnrollmentTrait
         });
         return apiResponse('', 'Batch migrated successfully');
 
-         } catch(QueryException $e){
+        } catch(QueryException $e){
         if($e->errorInfo[1] === 1062){
             return $this->apiResponse(
                 [],
@@ -1730,17 +1807,6 @@ trait EnrollmentTrait
             'batch_id' => 'nullable|exists:course_batches,id|integer'
         ]);
 
-        // if (
-        //     $enrollment->batch_id === null &&
-        //     array_key_exists('batch_id', $validated) === false
-        // ) {
-        //     return apiResponse(
-        //         '',
-        //         'Selected enrollment does not have a batch associated',
-        //         'error',
-        //         422
-        //     );
-        // }
 
         // check if same course, batch exist for same student
         $check = Enrollment::query()
@@ -1758,7 +1824,7 @@ trait EnrollmentTrait
         if ($check) {
             return apiResponse(
                 '',
-                'This Student is already enrolled with same batch for this course, Please try with another batch',
+                'This Student is already enrolled with same batch for this course which enrollment is active, Please try with another batch',
                 'error',
                 422
             );
@@ -1812,18 +1878,6 @@ trait EnrollmentTrait
                 'ls_order_id' => $enrollment->ls_order_id,
                 'created_by' => $enrollment->created_by
             ]);
-
-
-            $bootcampEnrollmentId = $newEnrollment->id;
-            // dd($bootcampEnrollmentId);
-            if ($bootcampEnrollmentId) {
-                if ($request->shift_assignment == 1) {
-                    StudentAssignment::where('enrollment_id', $enrollment->id)->update([
-                        'enrollment_id' => $bootcampEnrollmentId
-                    ]);
-                }
-            }
-
 
             if (array_key_exists('batch_id', $validated)) {
                 $enrollmentCode = $this->generateEnrollmentCodeForCourse(
@@ -2141,8 +2195,7 @@ trait EnrollmentTrait
             return apiResponse([], 'Enrollment Not Found', 'error', 404);
         }
         return $this->logOfEnrollment(
-            ['id', 'description', 'causer_id', 'event', 'created_at'],
-            $id
+            $id,['id', 'description', 'causer_id', 'event', 'created_at']
         );
     }
 
@@ -2410,7 +2463,6 @@ trait EnrollmentTrait
     }
 
     public function studentToEdmingleBatch($request, $edmingleBatchId, $enrollment)
-
     {
 
         $url = 'https://mycourses.lawsikho.in/nuSource/api/v1/students/batches/add';
@@ -2626,5 +2678,47 @@ trait EnrollmentTrait
         }else{
             return response()->json(['status' => 3], 200);
         }
+    }
+
+    public function firstAssignmentLogForBatchMigration($oldEnrollmentId,$newEnrollmentId)
+    {
+
+        $oldEnrollmentExist = FirstAssignmentSendLog::where('enrollment_id',$oldEnrollmentId)->first();
+        if($oldEnrollmentExist){
+            FirstAssignmentSendLog::where('enrollment_id', $oldEnrollmentId)
+            ->update([
+                'enrollment_id' => $newEnrollmentId
+            ]);
+        }else{
+
+        $alternativeSubjectiveAssignment = StudentAssignment::with(['assignment' => function ($query) {
+            $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
+        }])
+        ->whereHas('assignment', function ($query) {
+            $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
+        })
+        ->where('enrollment_id', $newEnrollmentId)
+        ->orderBy('id', 'asc')
+        ->first();
+
+
+        if($alternativeSubjectiveAssignment)
+        {
+            $enrollment = Enrollment::find($newEnrollmentId);
+
+            $fasl = new FirstAssignmentSendLog();
+            $fasl->enrollment_id = $enrollment->id;
+            $fasl->assignment_id = $alternativeSubjectiveAssignment->id;
+            $fasl->course_id = $enrollment->course_id;
+            $fasl->batch_id = $enrollment->batch_id;
+            $fasl->first_assignment_send_at = date(
+                'Y-m-d',
+                strtotime($alternativeSubjectiveAssignment->created_at)
+            );
+            $fasl->status =
+            FirstAssignmentSendLog::status_1;
+            $fasl->save();
+        }
+     }
     }
 }

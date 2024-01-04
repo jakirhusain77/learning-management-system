@@ -4,20 +4,11 @@ namespace Modules\Result\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Modules\Assignment\Entities\Assignment;
-use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 use Modules\Enrollment\Entities\Enrollment;
-use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Result\Entities\Result;
-use Modules\Result\Http\Controllers\ResultController;
-use Modules\Student\Http\Resources\StudentResource;
-use Modules\StudentAssignment\Entities\StudentAssignment;
-use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
-use Modules\User\Http\Resources\UserResource;
-use Tests\Feature\students;
 
 class ResultResource extends JsonResource
 {
@@ -105,44 +96,30 @@ class ResultResource extends JsonResource
      */
     private function getEvaluator($evaluator): ?array
     {
-        if (!is_null($evaluator)) {
-            // assignment those are not evaluated for this evaluator
-            return [
-                'first_name' => $evaluator->first_name,
-                'last_name' => $evaluator->last_name,
-                'pending_count' =>
-                    $evaluator->pending_assignments +
-                    $evaluator->backlog_assignments
-            ];
-        }
-
-        return null;
+         return $evaluator ? [
+        'first_name' => $evaluator->first_name,
+        'last_name' => $evaluator->last_name,
+        'pending_count' => $evaluator->pending_assignments + $evaluator->backlog_assignments
+        ] : null;
     }
 
     /**
      * @param $enrollment
      * @return string
      */
-    private function get_enrollment_type($enrollment): string
+   private function get_enrollment_type($enrollment): string
     {
         if ($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
             return 'Package With Batch';
         }
-        if (
-            $enrollment->bootcamp_id == null &&
-            $enrollment->bootcamp_name == null &&
-            $enrollment->package_id == null
-        ) {
-            return 'Standard';
+
+        if ($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null) {
+            return $enrollment->package_id == null ? 'Standard' : 'Package';
         }
-        if (
-            $enrollment->bootcamp_id == null &&
-            $enrollment->bootcamp_name == null
-        ) {
-            return 'Package';
-        }
+
         return 'Bootcamp';
     }
+
 
     private function getAssignmentInfo($assignment)
     {
@@ -159,11 +136,8 @@ class ResultResource extends JsonResource
 
     private function getEnrollmentInfo($enrollment)
     {
-        if ($enrollment->batch) {
-            $batch_date = ['batch_date' => $enrollment->batch->batch_date];
-        } else {
-            $batch_date = null;
-        }
+        
+         $batch_date = $enrollment->batch ? ['batch_date' => $enrollment->batch->batch_date] : null;
         return [
             'enrollment_code' => $enrollment->enrollment_code,
             'total_exercises' => $enrollment->total_exercises,
@@ -187,37 +161,24 @@ class ResultResource extends JsonResource
         ];
     }
 
-    private function getIfDueDateBackLog(
-        $evaluation_due_date,
-        $evaluation_date
-    ): ?float {
-        if (is_null($evaluation_date) && !is_null($evaluation_due_date)) {
-            if ($evaluation_due_date->lt(now())) {
-                $startEvaluationDueDate = $evaluation_due_date->startOfDay();
-                $now = Carbon::now()->startOfDay();
-                return floor($now->diffInDays($startEvaluationDueDate));
-            }
+    private function getIfDueDateBackLog($evaluation_due_date, $evaluation_date): ?float
+    {
+        if (is_null($evaluation_date) && $evaluation_due_date && $evaluation_due_date->lt(now())) {
+            return floor($evaluation_due_date->startOfDay()->diffInDays(now()->startOfDay()));
         }
 
         return null;
     }
 
-    private function getIfEvaluatedDateDelay(
-        $evaluation_due_date,
-        $evaluation_date
-    ): ?float {
-        if (!is_null($evaluation_date) && !is_null($evaluation_due_date)) {
-            if ($evaluation_due_date->lt($evaluation_date)) {
-                $startEvaluatationDay = $evaluation_date->startOfDay();
-                $startEvaluationDueDate = $evaluation_due_date->startOfDay();
-                return floor(
-                    $startEvaluatationDay->diffInDays($startEvaluationDueDate)
-                );
-            }
-        }
-
-        return null;
+    private function getIfEvaluatedDateDelay($evaluation_due_date, $evaluation_date): ?float
+{
+    if ($evaluation_date && $evaluation_due_date && $evaluation_due_date->lt($evaluation_date)) {
+        return floor($evaluation_due_date->startOfDay()->diffInDays($evaluation_date->startOfDay()));
     }
+
+    return null;
+}
+
 
     private function checkTheStatus(
         mixed $status,
@@ -268,36 +229,26 @@ class ResultResource extends JsonResource
      * @param $submittedDate
      * @return float|int
      */
-    private function calculateMarksDeduction(
-        $lastSubmissionDate,
-        $submittedDate
-    ): float|int {
+    private function calculateMarksDeduction($lastSubmissionDate, $submittedDate): float|int
+    {
         $lastSubmissionDate = Carbon::make($lastSubmissionDate);
         $submittedDate = Carbon::make($submittedDate);
-        if (!is_null($lastSubmissionDate) && !is_null($submittedDate)) {
-            if ($submittedDate->gt($lastSubmissionDate)) {
-                if ($submittedDate->diffInDays($lastSubmissionDate) === 1) {
-                    return 0.5;
-                }
-                if ($submittedDate->diffInDays($lastSubmissionDate) === 2) {
-                    return 1;
-                }
-                if ($submittedDate->diffInDays($lastSubmissionDate) === 3) {
-                    return 1.5;
-                }
-                if ($submittedDate->diffInDays($lastSubmissionDate) === 4) {
-                    return 2;
-                }
-                if ($submittedDate->diffInDays($lastSubmissionDate) === 5) {
-                    return 2.5;
-                }
-                if ($submittedDate->diffInDays($lastSubmissionDate) > 5) {
-                    return 3;
-                }
+
+        if ($lastSubmissionDate && $submittedDate && $submittedDate->gt($lastSubmissionDate)) {
+            $daysDifference = $submittedDate->diffInDays($lastSubmissionDate);
+
+            if ($daysDifference >= 1 && $daysDifference <= 5) {
+                return $daysDifference * 0.5;
+            }
+
+            if ($daysDifference > 5) {
+                return 3;
             }
         }
+
         return 0;
     }
+
     public function getStudentData($student){
         return [
             'full_name'=> $student->full_name,

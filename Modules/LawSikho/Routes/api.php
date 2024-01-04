@@ -143,4 +143,9 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'showEnrollmentNames'
         ])->name('lawsikho.check-lawsikho-student');
+
+        Route::get('all-enrollments', [
+            LawSikhoController::class,
+            'getAllEnrollmentNames'
+        ])->name('lawsikho.all-enrollments');
     });

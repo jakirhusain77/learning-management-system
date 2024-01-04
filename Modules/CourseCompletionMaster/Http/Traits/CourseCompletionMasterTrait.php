@@ -80,26 +80,15 @@ trait CourseCompletionMasterTrait
         ];
     }
 
-    public function getWrittenDoneByStudent(
-        $student_id,
-        $enrollment_id = null,
-        $bootcamp_id = null
-    ) {
-        if ($bootcamp_id) {
-            return $this->courseCompletionMasterRepo->getBootcampWrittenCount(
-                $bootcamp_id,
-                $enrollment_id,
-                $student_id
-            );
-        }
-        if ($enrollment_id) {
-            return $this->courseCompletionMasterRepo->getEnrollmentWrittenCount(
-                $enrollment_id,
-                $student_id
-            );
-        }
-        return 0;
+   public function getWrittenDoneByStudent($student_id, $enrollment_id = null, $bootcamp_id = null)
+    {
+        return $bootcamp_id
+            ? $this->courseCompletionMasterRepo->getBootcampWrittenCount($bootcamp_id, $enrollment_id, $student_id)
+            : ($enrollment_id
+                ? $this->courseCompletionMasterRepo->getEnrollmentWrittenCount($enrollment_id, $student_id)
+                : 0);
     }
+
 
     public function getSubjectiDoneByStudent($student_id, $enrollment_id = null)
     {

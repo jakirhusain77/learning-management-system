@@ -136,7 +136,7 @@ class AuthController extends Controller
                 }
             } catch (Exception $e) {
                 if (app()->bound('sentry')) {
-                    app('sentry')->captureException($e, ['message' => 'In admin Login. Edmingle API is Down Now']);
+                    app('sentry')->captureException($e);
                 }
             }
         }

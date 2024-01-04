@@ -54,46 +54,21 @@ class ResultController extends Controller
             [
                 'evaluator' => function ($query) {
                     $query->withCount([
-                        'evaluator_results as pending_assignments' => function (
-                            $query
-                        ) {
-                            $query
-                                ->where(function ($query) {
-                                    $query
-                                        ->where('status', '=', Result::ACTIVE)
-                                        ->orWhere(
-                                            'status',
-                                            '=',
-                                            Result::RESUBMIT
-                                        );
-                                })
-                                ->where(
-                                    'evaluation_due_date',
-                                    '>',
-                                    now()->format('Y-m-d')
-                                );
+                        'evaluator_results as pending_assignments' => function ($query) {
+                            $query->where(function ($query) {
+                                $query->whereIn('status', [Result::ACTIVE, Result::RESUBMIT])
+                                    ->where('evaluation_due_date', '>', now()->format('Y-m-d'));
+                            });
                         },
-                        'evaluator_results as backlog_assignments' => function (
-                            $query
-                        ) {
-                            $query
-                                ->where(function ($query) {
-                                    $query
-                                        ->where('status', '=', Result::ACTIVE)
-                                        ->orWhere(
-                                            'status',
-                                            '=',
-                                            Result::RESUBMIT
-                                        );
-                                })
-                                ->whereDate(
-                                    'evaluation_due_date',
-                                    '<',
-                                    now()->format('Y-m-d')
-                                );
+                        'evaluator_results as backlog_assignments' => function ($query) {
+                            $query->where(function ($query) {
+                                $query->whereIn('status', [Result::ACTIVE, Result::RESUBMIT])
+                                    ->whereDate('evaluation_due_date', '<', now()->format('Y-m-d'));
+                            });
                         }
                     ]);
                 },
+
                 'resultExerciseScores',
                 'student_assignment.assignment.topic',
                 'student_assignment.enrollment.course.defaultEvaluator',

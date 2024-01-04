@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Log;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,17 +17,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        if (
-            $this->app->environment('local') ||
-            $this->app->environment('staging') ||
-            $this->app->environment('uat') ||
-            $this->app->environment('production')
-        ) {
-            $this->app->register(
-                \Laravel\Telescope\TelescopeServiceProvider::class
-            );
-            $this->app->register(TelescopeServiceProvider::class);
-        }
+
+        $this->app->register(
+            \Laravel\Telescope\TelescopeServiceProvider::class
+        );
+        $this->app->register(TelescopeServiceProvider::class);
     }
 
     /**

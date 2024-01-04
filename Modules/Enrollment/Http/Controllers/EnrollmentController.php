@@ -232,7 +232,9 @@ class EnrollmentController extends Controller
             if ($check) {
                 return apiResponse(
                     '',
-                    'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
+                    'This Student Is Already Enrolled with same batch for this course with active enrollment, Please try with another batch',
+                    'error',
+                    422
                 );
             }
 
@@ -1519,9 +1521,25 @@ class EnrollmentController extends Controller
             return $this->apiResponse(
                 [],
                 'enrollment cannot be activate when student is deactivate',
-                'error',
-                422
             );
+        }
+        // check if same course, batch exist for same student
+        if($request->status == Enrollment::ACTIVE && $enrollment->batch_id && $enrollment->course_id){
+        $existEnrollment = Enrollment::
+        where('course_id', $enrollment->course_id)
+        ->where('batch_id', $enrollment->batch_id)
+        ->where('student_id', $enrollment->student_id)
+        ->where('status', '!=', Enrollment::PENDING)
+        ->first();
+            if($existEnrollment){
+                return $this->apiResponse(
+                    [],
+                    'You cannot activate this enrollment as this student is already Enrolled with same batch for this course with active enrollment',
+                    'error',
+                    422
+                );
+            }
+
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
 

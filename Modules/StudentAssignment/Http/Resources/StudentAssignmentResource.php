@@ -112,6 +112,7 @@ class StudentAssignmentResource extends JsonResource
 
     private function getDataFromResultsTable($results, $string)
     {
+        
         $datas = null;
         $data = $results;
         if ($string == 'is_email_sent') {

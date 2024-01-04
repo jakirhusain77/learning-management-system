@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Gate;
 use Laravel\Telescope\IncomingEntry;
 use Laravel\Telescope\Telescope;
 use Laravel\Telescope\TelescopeApplicationServiceProvider;
+use Illuminate\Support\Facades\Log;
+
 
 class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
 {
@@ -65,15 +67,13 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
      */
     protected function gate(): void
     {
+
         if (app()->environment('production')) {
-            Gate::define('viewTelescope', static function ($user) {
-                return in_array($user->email, [
-                    'dipanjan@lawikho.in',
-                    'umair@lawsikho.in',
-                    'sultanul@lawsikho.in',
-                    'admin@ipleaders.in'
-                ]);
-            });
+            if (request()->ip() == '192.46.212.76') {
+                Gate::define('viewTelescope', static function ($user = null) {
+                    return true;
+                });
+            }
         } else {
             Gate::define('viewTelescope', static function ($user = null) {
                 return true;
