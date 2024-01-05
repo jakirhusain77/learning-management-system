@@ -201,6 +201,7 @@ class StudentDashboardRepository extends BaseRepository implements
                 $builder->where('assignment_type', 0);
             })
             ->where('evaluation_date', '!=', null)
+            ->where('status', '=', Result::EVALUATED)
             ->with([
                 'student' => function ($builder) use ($course_id, $batch_id) {
                     $builder->select(['id', 'full_name'])
