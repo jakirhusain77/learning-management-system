@@ -209,6 +209,9 @@ class StudentDashboardRepository extends BaseRepository implements
                             'resultExercisesScores as exercise_score_count' => function ($builder) use ($course_id, $batch_id) {
                                 $builder
                                     ->whereNotNull('obtain_marks')
+                                    ->whereHas('result', function ($builder) {
+                                        $builder->where('status', Result::EVALUATED);
+                                    })
                                     ->whereHas('result.student_assignment.enrollment', function ($builder) use ($course_id, $batch_id) {
                                         $builder->where('course_id', $course_id)->where('batch_id', $batch_id);
                                     })
