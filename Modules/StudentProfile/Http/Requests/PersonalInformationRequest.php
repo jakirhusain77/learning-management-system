@@ -18,16 +18,6 @@ class PersonalInformationRequest extends FormRequest
             'pincode' => ['required'],
             'status' => ['nullable', 'string'],
             'profileImage' => ['nullable', 'mimes:png,jpg,jpeg', 'max:10240'],
-            // 'cv' => [
-            //     Rule::requiredIf($this->user()->cv_title == null),
-            //     'mimes:pdf,doc,docx',
-            //     'max:10240'
-            // ],
-            // 'id_proof' => [
-            //     Rule::requiredIf($this->user()->id_image == null),
-            //     'mimes:png,jpg,jpeg',
-            //     'max:10240'
-            // ],
             'country_id' => ['required', 'exists:countries,id'],
         ];
     }
