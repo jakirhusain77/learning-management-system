@@ -14,8 +14,6 @@ use Modules\StudentProfile\Http\Controllers\StudentProfileController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-
-
 Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
