@@ -38,10 +38,9 @@ class ReferralSystemController extends Controller
      * Show the form for creating a new resource.
      * @return Renderable
      */
-    public function general(Request $request,Student $student)
+    public function general()
     {
-        $data =  Student::query()
-        ->where('id',$student->id)->get();
+        $data =  Student::all();
         return  GeneralResource::collection($data);
     }
 
@@ -49,11 +48,9 @@ class ReferralSystemController extends Controller
      * Show the form for creating a new resource.
      * @return Renderable
      */
-    public function courseSpecific(Request $request,Student $student)
+    public function courseSpecific()
     {
-        $data =  Student::query()
-        ->where('id',$student->id)
-        ->get();
+        $data =  Student::all();
         return  CourseSpecificResource::collection($data);
     }
 
