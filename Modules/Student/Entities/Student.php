@@ -929,6 +929,42 @@ class Student extends Authenticatable
         );
     }
 
+     public function scopeSearchForReferral(
+        Builder $query,
+        array $filters
+    ): Builder {
+        return $query->when(
+            !is_null($filters['search'] ?? null),
+            fn (Builder $builder) => $builder->where(function ($query) use (
+                $filters
+            ) {
+                $query
+                    ->Where(
+                        'full_name',
+                        'LIKE',
+                        '%' . $filters['search'] . '%'
+                    )
+                    ->orWhere('email', 'LIKE', '%' . $filters['search'] . '%')
+                    ->orWhere('phone', 'LIKE', '%' . $filters['search'] . '%');
+            })
+        );
+    }
+
+    public function scopeSearchAndFilterForReferral(Builder $query, array $filterData): Builder
+    {
+        return
+            $query
+            ->when(
+                !is_null($filterData['name'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use (
+                    $filterData
+                ) {
+                    $query->where('full_name', $filterData['name']);
+                })
+            )
+           ->searchForReferral($filterData);
+    }
+  
     /**
      * @return BelongsTo
      */

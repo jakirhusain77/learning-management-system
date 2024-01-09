@@ -53,5 +53,6 @@
     "PerformanceCoach": true,
     "StudentPerformanceCoach": true,
     "PerformanceCoachCSAT": true,
-    "RevenueAPI": true
+    "RevenueAPI": true,
+    "ReferralSystem": true
 }
