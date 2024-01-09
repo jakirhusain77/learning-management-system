@@ -127,13 +127,13 @@ class EnrollmentsBooksDispatch extends Command
 
         Mail::to([
             'dipanjan@lawsikho.in',
-            'umair@lawsikho.in',
             'sudeep@ipleaders.in',
             'mudit.tandon@omnivio.io',
             'amit.kumar@omnivio.io',
             'operations@omnivio.io',
             'bipul@lawsikho.in',
-            'lawsikho14@gmail.com'
+            'lawsikho14@gmail.com',
+            'nancy.mehta@omnivio.io'
         ])->send(
             new EnrollmentNationalBooksDispatchAtNightEmail(
                 $fileS3Path . '/' . $filename
