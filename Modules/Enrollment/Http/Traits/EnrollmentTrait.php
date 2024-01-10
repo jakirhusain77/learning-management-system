@@ -2203,7 +2203,7 @@ trait EnrollmentTrait
     public function createEdmingleBatch($request, $enrollment, $edminglId = null, $migrate = null, $newEnrollment = null)
     {
         try {
-            $url = 'https://mycourses.lawsikho.in/nuSource/api/v1/masterbatch';
+            $url = env('EDMINGLE_API_ENDPOINT').'masterbatch';
 
             $course = Course::find($enrollment->course_id);
             $courseEdmingleId = $course->edmingle_id;
@@ -2372,7 +2372,7 @@ trait EnrollmentTrait
     public function assignStudentToEdmingleBatch($request, $edmingleBatchId, $enrollment, $migrate = null, $studentId = null)
     {
 
-        $url = 'https://mycourses.lawsikho.in/nuSource/api/v1/students/batches/add';
+        $url = env('EDMINGLE_API_ENDPOINT').'students/batches/add';
 
         // get students ids from enrollments
         $studentIds = [];
@@ -2465,7 +2465,7 @@ trait EnrollmentTrait
     public function studentToEdmingleBatch($request, $edmingleBatchId, $enrollment)
     {
 
-        $url = 'https://mycourses.lawsikho.in/nuSource/api/v1/students/batches/add';
+        $url = env('EDMINGLE_API_ENDPOINT').'students/batches/add';
 
         // get students ids from enrollments
 
@@ -2544,7 +2544,7 @@ trait EnrollmentTrait
     public function removeStudentToEdmingleBatch($edmingleBatchId, $studentId)
     {
 
-        $url = 'https://mycourses.lawsikho.in/nuSource/api/v1/masterbatch/classstudents/'.$studentId.'/remove';
+        $url = env('EDMINGLE_API_ENDPOINT').'masterbatch/classstudents/'.$studentId.'/remove';
         $apiKey = config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19';
         $orgId = config('app.EDMINGLE_ORGID') ?? 792;
         $classId = $edmingleBatchId;
@@ -2618,7 +2618,7 @@ trait EnrollmentTrait
             $response = Http::withHeaders([
                 'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
                 'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
-            ])->get('https://mycourses.lawsikho.in/nuSource/api/v1/organization/tutors', [
+            ])->get(env('EDMINGLE_API_ENDPOINT').'organization/tutors', [
                 'organization_id' => config('app.EDMINGLE_ORGID') ?? 792,
                 'search' => $search,
                 'is_archived' => '0',
@@ -2627,7 +2627,7 @@ trait EnrollmentTrait
             $response = Http::withHeaders([
                 'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
                 'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
-            ])->get('https://mycourses.lawsikho.in/nuSource/api/v1/organization/tutors', [
+            ])->get(env('EDMINGLE_API_ENDPOINT').'organization/tutors', [
                 'organization_id' => config('app.EDMINGLE_ORGID') ?? 792,
                 // 'search' => $a,
                 'is_archived' => '0',
