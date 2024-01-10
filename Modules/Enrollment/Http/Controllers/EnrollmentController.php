@@ -1521,6 +1521,8 @@ class EnrollmentController extends Controller
             return $this->apiResponse(
                 [],
                 'enrollment cannot be activate when student is deactivate',
+                'error',
+                422
             );
         }
         // check if same course, batch exist for same student
