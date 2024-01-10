@@ -4,8 +4,8 @@ namespace Modules\ReferralSystem\Http\Controllers;
 
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Routing\Controller;
-use Modules\ReferralSystem\Http\Resources\CourseSpecificResouce;
 use Modules\ReferralSystem\Http\Resources\CourseSpecificResource;
 use Modules\ReferralSystem\Http\Resources\GeneralResource;
 use Modules\ReferralSystem\Http\Resources\ReferralSystemResource;
@@ -38,11 +38,26 @@ class ReferralSystemController extends Controller
      * Show the form for creating a new resource.
      * @return Renderable
      */
-    public function general()
+    public function generalCode()
     {
-        $data =  Student::all();
-        return  GeneralResource::collection($data);
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+      
+      return GeneralResource::collection(
+            $this->referralRepo->allWithSearch(
+                ['*'],
+                [],
+                request()?->has('rows') ? request('rows') : 15
+            )
+        )->additional([
+            'meta' => [
+                'total' => $this->referralRepo->allWithSearchTotalCount(),
+            
+            ]
+        ]);
     }
+
 
     /**
      * Show the form for creating a new resource.
@@ -50,8 +65,22 @@ class ReferralSystemController extends Controller
      */
     public function courseSpecific()
     {
-        $data =  Student::all();
-        return  CourseSpecificResource::collection($data);
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        
+        
+        return CourseSpecificResource::collection(
+            $this->referralRepo->allWithSearch(
+                ['*'],
+                [],
+                request()?->has('rows') ? request('rows') : 15
+            )
+        )->additional([
+            'meta' => [
+                'total' => $this->referralRepo->allWithSearchTotalCount(),
+            ]
+        ]);
     }
 
     

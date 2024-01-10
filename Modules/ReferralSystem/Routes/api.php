@@ -22,9 +22,9 @@ Route::middleware(['auth:student', 'json.response','last.login'])
             'referralSystem'
         ])->name('student.referral');
 
-         Route::get('general', [
+         Route::get('generalCode', [
             ReferralSystemController::class,
-            'general'
+            'generalCode'
         ])->name('student.generalCode');
 
         Route::get('courseSpecific', [
