@@ -3,11 +3,8 @@
 namespace Modules\StudentFrontendEnrollment\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
-use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Validator;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
@@ -204,30 +201,22 @@ StudentFrontendEnrollmentRepositoryInterface
      * @param array $relations
      * @return mixed
      */
-    public function getEnrollmentResult(
-        $enrollment_id,
-        $limit,
-        $offset,
-        array $columns = ['*'],
-        array $relations = [],
-        $count = 15
-    ): mixed{
+   public function getEnrollmentResult(
+    $enrollmentId,
+    $limit,
+    $offset,
+    array $columns = ['*'],
+    array $relations = [],
+    $count = 15
+    ): mixed {
         return $this->ResultModel::query()
-                ->whereRelation(
-                    'student_assignment',
-                    fn(Builder $builder) => $builder->whereRelation(
-                        'enrollment',
-                        fn(Builder $builder) => $builder
-                        ->where(
-                            'id',
-                            $enrollment_id
-                        )
-                    )
-                )
-                ->where('status', Result::EVALUATED)
-                ->offset($offset)
-                ->limit($limit)
-                ->get();
+            ->whereHas('student_assignment.enrollment', function (Builder $builder) use ($enrollmentId) {
+                $builder->where('id', $enrollmentId);
+            })
+            ->where('status', Result::EVALUATED)
+            ->offset($offset)
+            ->limit($limit)
+            ->get($columns);
     }
 
     /**
