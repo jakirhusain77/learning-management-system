@@ -72,22 +72,23 @@ class NewStudentResultResource extends JsonResource
         return null;
     }
 
- 
     private function getResultScore($resultExerciseScores)
     {
         $result = [];
-
-        foreach ($resultExerciseScores as $value) {
-            $result[] = [
-                'id' => $value->id,
-                'serialNumber' => $value->serial_number,
-                'obtainMarks' => $value->obtain_marks,
-                'totalMarks' => $value->full_marks,
-            ];
+        if (count($resultExerciseScores) > 0) {
+            foreach ($resultExerciseScores as $value) {
+                array_push($result, [
+                    'id' => $value->id,
+                    'serialNumber' => $value->serial_number,
+                    'obtainMarks' => $value->obtain_marks,
+                    'totalMarks' => $value->full_marks
+                ]);
+            }
+            return $result;
         }
-
-        return $result;
     }
+
+  
 
     private function checkCsat($student_id, $evaluator_id, $result_id)
     {
