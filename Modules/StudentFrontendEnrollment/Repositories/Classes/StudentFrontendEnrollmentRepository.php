@@ -253,21 +253,13 @@ StudentFrontendEnrollmentRepositoryInterface
      * @param $enrollment_id
      * @return mixed
      */
-    public function get_course_related_to_enrollment(
-        $enrollment_id
-    ): mixed {
+   public function getCourseRelatedToEnrollment($enrollmentId): mixed
+    {
         return Course::query()
-            ->whereRelation(
-                'enrollments',
-                fn (Builder $builder) => $builder->where(
-                    'id',
-                    $enrollment_id
-                )
-            )
-            ->whereRelation(
-                'enrollments',
-                fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
-            )
+            ->whereHas('enrollments', function (Builder $builder) use ($enrollmentId) {
+                $builder->where('id', $enrollmentId)
+                        ->where('status', Enrollment::ACTIVE);
+            })
             ->first();
     }
 
@@ -275,21 +267,13 @@ StudentFrontendEnrollmentRepositoryInterface
      * @param $enrollment_id
      * @return mixed
      */
-    public function get_batch_related_to_enrollment(
-        $enrollment_id,
-    ): mixed {
+    public function getBatchRelatedToEnrollment($enrollmentId): mixed
+    {
         return CourseBatch::query()
-            ->whereRelation(
-                'enrollments',
-                fn (Builder $builder) => $builder->where(
-                    'id',
-                    $enrollment_id
-                )
-            )
-            ->whereRelation(
-                'enrollments',
-                fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
-            )
+            ->whereHas('enrollments', function (Builder $builder) use ($enrollmentId) {
+                $builder->where('id', $enrollmentId)
+                        ->where('status', Enrollment::ACTIVE);
+            })
             ->first();
     }
 
