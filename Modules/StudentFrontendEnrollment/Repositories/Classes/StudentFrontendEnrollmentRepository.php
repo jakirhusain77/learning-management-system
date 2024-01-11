@@ -209,14 +209,14 @@ StudentFrontendEnrollmentRepositoryInterface
     array $relations = [],
     $count = 15
     ): mixed {
-        return $this->ResultModel::query()
-            ->whereHas('student_assignment.enrollment', function (Builder $builder) use ($enrollmentId) {
-                $builder->where('id', $enrollmentId);
-            })
-            ->where('status', Result::EVALUATED)
-            ->offset($offset)
-            ->limit($limit)
-            ->get($columns);
+         return $this->ResultModel::query()
+        ->whereHas('student_assignment.enrollment', function (Builder $builder) use ($enrollmentId) {
+            $builder->where('id', $enrollmentId);
+        })
+        ->where('status', Result::EVALUATED)
+        ->offset($offset)
+        ->limit($limit)
+        ->get($columns);
     }
 
     /**
@@ -233,20 +233,12 @@ StudentFrontendEnrollmentRepositoryInterface
         array $relations = [],
         $count = 15
     ): mixed{
-        return $this->ResultModel::query()
-                ->whereRelation(
-                    'student_assignment',
-                    fn(Builder $builder) => $builder->whereRelation(
-                        'enrollment',
-                        fn(Builder $builder) => $builder
-                        ->where(
-                            'id',
-                            $enrollment_id
-                        )
-                    )
-                )
-                ->where('status', Result::EVALUATED)
-                ->count();
+         return $this->ResultModel::query()
+        ->whereHas('student_assignment.enrollment', function (Builder $builder) use ($enrollment_id) {
+            $builder->where('id', $enrollment_id);
+        })
+        ->where('status', Result::EVALUATED)
+        ->count();
     }
 
     /**
