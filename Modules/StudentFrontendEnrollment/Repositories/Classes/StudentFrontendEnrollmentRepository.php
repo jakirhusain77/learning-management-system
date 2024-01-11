@@ -253,28 +253,30 @@ StudentFrontendEnrollmentRepositoryInterface
      * @param $enrollment_id
      * @return mixed
      */
-   public function getCourseRelatedToEnrollment($enrollmentId): mixed
-    {
+    public function get_course_related_to_enrollment(
+        $enrollment_id
+    ): mixed {
         return Course::query()
-            ->whereHas('enrollments', function (Builder $builder) use ($enrollmentId) {
-                $builder->where('id', $enrollmentId)
-                        ->where('status', Enrollment::ACTIVE);
-            })
-            ->first();
+        ->whereHas('enrollments', function (Builder $builder) use ($enrollment_id) {
+            $builder->where('id', $enrollment_id)
+                    ->where('status', Enrollment::ACTIVE);
+        })
+        ->first();
     }
 
     /**
      * @param $enrollment_id
      * @return mixed
      */
-    public function getBatchRelatedToEnrollment($enrollmentId): mixed
-    {
+    public function get_batch_related_to_enrollment(
+        $enrollment_id,
+    ): mixed {
         return CourseBatch::query()
-            ->whereHas('enrollments', function (Builder $builder) use ($enrollmentId) {
-                $builder->where('id', $enrollmentId)
-                        ->where('status', Enrollment::ACTIVE);
-            })
-            ->first();
+        ->whereHas('enrollments', function (Builder $builder) use ($enrollment_id) {
+            $builder->where('id', $enrollment_id)
+                    ->where('status', Enrollment::ACTIVE);
+        })
+        ->first();
     }
 
     /**
