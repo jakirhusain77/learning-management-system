@@ -717,7 +717,7 @@ trait CourseAssignmentTrait
                 $total_result_per_page,
                 $offset
             )
-        );
+        )->with('evaluatorcsatform'); 
 
         return [
             'status' => 'success',

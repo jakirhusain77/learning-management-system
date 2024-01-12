@@ -92,11 +92,13 @@ class NewStudentResultResource extends JsonResource
 
     private function checkCsat($student_id, $evaluator_id, $result_id)
     {
-        $data = EvaluatorCSATForm::query()
+        $evaluatorCSATForm = $this->evaluatorcsatform
             ->where('result_id', $result_id)
             ->where('evaluator_id', $evaluator_id)
             ->where('student_id', $student_id)
-            ->count();
-        return $data > 0 ? 'N' : 'Y';
+            ->first();
+
+        return $evaluatorCSATForm ? 'N' : 'Y';
     }
+     
 }
