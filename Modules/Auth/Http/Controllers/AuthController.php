@@ -90,11 +90,11 @@ class AuthController extends Controller
             ->where('email', $request->email)
             ->first();
 
-        // if (!$user || !Hash::check($userPassword, $user->password)) {
-        //     throw ValidationException::withMessages([
-        //         'email' => ['The provided credentials are incorrect.']
-        //     ]);
-        // }
+        if (!$user || !Hash::check($userPassword, $user->password)) {
+            throw ValidationException::withMessages([
+                'email' => ['The provided credentials are incorrect.']
+            ]);
+        }
 
         // check if user is active or not
 
