@@ -75,12 +75,16 @@ class ResultController extends Controller
                 'student_assignment.enrollment.course.defaultWritingEvaluator',
                 'student_assignment.enrollment' => function ($query) {
                     $query
-                        ->with(['batch'])
+                        ->with(['batch',
+                        'edmingleBatch' => function($query) {
+                            $query->select(['id', 'edmingle_batch_name']);
+                        }
+                        ])
                         ->withSum(
                             'studentAssignments as total_exercises',
                             'number_of_exercises'
                         );
-                }
+                },
             ],
             $rows
         );

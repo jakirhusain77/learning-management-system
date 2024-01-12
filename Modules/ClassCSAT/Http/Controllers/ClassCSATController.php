@@ -29,7 +29,11 @@ class ClassCSATController extends Controller
                 [
                     'class_occurance_date.classes.classCourse',
                     'class_occurance_date.classes.classPackage.package',
-                    'student'
+                    'student',
+                    'student.enrollments.edmingleBatch' => function($query)
+                    {
+                        $query->select(['id','edmingle_batch_name']);
+                    }
                 ],
                 $rows
             )

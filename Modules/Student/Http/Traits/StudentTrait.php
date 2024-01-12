@@ -30,7 +30,6 @@ use Modules\Result\Entities\Result;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Emails\StatusActivated;
 use Modules\Student\Emails\StatusDeactivated;
-
 use Modules\Student\Entities\Student;
 use Modules\Student\Exports\StudentExportWithEnrollmentForm;
 use Modules\Student\Http\Resources\SearchStudentResource;
@@ -40,6 +39,7 @@ use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Jobs\EnrollmentFormCSVDownload;
 use Modules\Student\Jobs\InternationalStudentsBookCsvJob;
 use Modules\Student\Jobs\StudentCSVDownloadStart;
+use Modules\Student\Jobs\DeactivateStudentEdmingleBatches;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
@@ -1152,6 +1152,10 @@ trait StudentTrait
 
         // Deactivate Enrollments of the student
         $data2 = $this->enrollmentRepo->deactivate($studentIds);
+
+         // remove students from edmingle side mapped with enrollement batches
+         DeactivateStudentEdmingleBatches::dispatch($request?->all())->onQueue('default_medium');
+
         $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
         foreach ($emails as $email) {
             Mail::to($email)->queue(
@@ -1402,7 +1406,7 @@ trait StudentTrait
         }
         return $this->logOfStudent(
             $id,['id', 'description', 'causer_id', 'event', 'created_at']
-            
+
         );
     }
 

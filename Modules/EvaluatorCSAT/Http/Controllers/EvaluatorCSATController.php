@@ -31,6 +31,9 @@ class EvaluatorCSATController extends Controller
                     'result.student_assignment.enrollment.batch',
                     'result.student_assignment.enrollment.course',
                     'result.student_assignment.enrollment.package',
+                    'result.student_assignment.enrollment.edmingleBatch' => function($query) {
+                        $query->select(['id', 'edmingle_batch_name']);
+                    },
                     'student',
                     'evaluator'
                 ],

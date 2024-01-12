@@ -71,6 +71,7 @@ class CourseCompletionMasterResource extends JsonResource
                 $this->course_id,
                 $this->batch_id
             ),
+            'edmingle_batch_name' => $this?->edmingleBatch?->edmingle_batch_name,
             'more_info' => $this->moreTips(
                 $this->id,
                 $this->student_id,

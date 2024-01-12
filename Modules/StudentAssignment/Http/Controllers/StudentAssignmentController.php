@@ -70,7 +70,8 @@ class StudentAssignmentController extends Controller
                                 'enrollment_code',
                                 'type',
                                 'bootcamp_id',
-                                'bootcamp_name'
+                                'bootcamp_name',
+                                'edmingle_batch_id'
                             ])
                             ->withSum(
                                 'studentAssignments as total_exercises',
@@ -85,6 +86,9 @@ class StudentAssignmentController extends Controller
                     },
                     'enrollment.course' => function ($query) {
                         $query->select(['id', 'course_name']);
+                    },
+                    'enrollment.edmingleBatch' => function ($query) {
+                        $query->select(['id','edmingle_batch_name']);
                     },
                     'assignment' => function ($query) {
                         $query->select([

@@ -23,7 +23,11 @@ class CourseCompletionMasterController extends Controller
         return CourseCompletionMasterResource::collection(
             $this->courseCompletionMasterRepo->allWithSearch(
                 ['*'],
-                ['student', 'course', 'batch'],
+                ['student', 'course', 'batch',
+                 'edmingleBatch' => function($query) {
+                    $query->select(['id', 'edmingle_batch_name']);
+                 }
+                ],
                 $rows
             )
         )->additional([
