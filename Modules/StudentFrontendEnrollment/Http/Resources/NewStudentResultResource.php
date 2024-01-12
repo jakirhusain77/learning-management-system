@@ -96,7 +96,6 @@ class NewStudentResultResource extends JsonResource
         ->where('result_id', $result_id)
         ->where('evaluator_id', $evaluator_id)
         ->where('student_id', $student_id)
-        ->with('evaluatorcsatform') // Eager load the evaluatorcsatform relation
         ->first();
 
     return $evaluatorCSATForm ? 'N' : 'Y';
