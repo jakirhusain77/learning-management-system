@@ -14,10 +14,10 @@ use Modules\StudentProfile\Http\Controllers\StudentProfileController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-Route::middleware(['auth:student', 'json.response','last.login'])
-    ->prefix('student/v1')
+Route::middleware(['json.response'])
+    ->prefix('v1/referral-system')
     ->group(function () {
-         Route::get('referral/{student}', [
+         Route::get('users', [
             ReferralSystemController::class,
             'referralSystem'
         ])->name('student.referral');

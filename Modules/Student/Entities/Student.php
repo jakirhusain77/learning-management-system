@@ -20,6 +20,7 @@ use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\BookDeliveryLog\Entities\BookDeliveryLog;
+use Illuminate\Support\Facades\Validator;
 use Modules\Class\Entities\ClassParticipants;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\Country\Entities\Country;
@@ -962,9 +963,29 @@ class Student extends Authenticatable
                     $query->where('full_name', $filterData['name']);
                 })
             )
+            ->when(
+                !is_null($filterData['addedDate'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use (
+                    $filterData
+                ) {
+                    $query->where('created_at', $filterData['addedDate']);
+                })
+            )
+           ->when(
+                array_key_exists('AddedDate', $filterData),
+                function (Builder $builder) use ($filterData) {
+                    $startDate = Carbon::make($filterData['AddedDate'])->startOfDay();
+                    $endDate = $startDate->copy()->endOfDay(); // Set end date to the end of the day
+                    return $builder->whereNotNull('created_at')->whereBetween('created_at', [$startDate, $endDate]);
+                }
+            )
+
+
            ->searchForReferral($filterData);
     }
   
+
+     
     /**
      * @return BelongsTo
      */
@@ -973,3 +994,4 @@ class Student extends Authenticatable
         return $this->belongsTo(Country::class, 'country_id');
     }
 }
+

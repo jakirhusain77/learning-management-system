@@ -24,11 +24,11 @@ class ReferralSystemController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    public function referralSystem(Request $request,Student $student)
+    public function referralSystem(Request $request)
     {
         $data =  Student::query()
         ->searchAndFilterForReferral($request->all())
-        ->where('id',$student->id)->get();
+        ->get();
         return  ReferralSystemResource::collection($data);
 
         
