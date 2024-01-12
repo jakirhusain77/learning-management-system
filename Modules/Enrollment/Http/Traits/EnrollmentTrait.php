@@ -168,11 +168,15 @@ trait EnrollmentTrait
             }
              // if status == 1 then update enrollment edmingle batch id
              if($request['batch_status'] == 1){
-                $edmingleBatch_id =  EdmingleBatch::where('batch_id', $request['batch_id'])->first();
+                $edmingleBatch_id =  EdmingleBatch::where('batch_id', $request['batch_id'])
+                ->where('course_id', $enrollment->course_id)
+                ->first();
+                if($edmingleBatch_id){
                 $this->enrollmentRepo->update($enrollment->id, [
                     'edmingle_batch_id' => $edmingleBatch_id->id,
                 ]);
                 $this->studentToEdmingleBatch($request?->all(), $edmingleBatch_id->edmingle_batch_id, $enrollment);
+                }
             }
 
 
@@ -963,12 +967,17 @@ trait EnrollmentTrait
 
                     }
                 }
-                $edmingleBatch_id =  EdmingleBatch::where('batch_id', $request['batch_id'])->first();
+                $edmingleBatch_id =  EdmingleBatch::where('batch_id', $request['batch_id'])
+                ->where('course_id' , $dbEnrollment->course_id)
+                ->first();
+                if($edmingleBatch_id)
+                {
                 $dbEnrollment->update([
                     'edmingle_batch_id' => $edmingleBatch_id->id
                 ]);
-
                 $this->assignStudentToEdmingleBatch($request?->all(), $edmingleBatch_id->edmingle_batch_id, $dbEnrollment);
+                }
+
             }
         }
         $batchDate = CourseBatch::where('id', $request->batch_id)->first();
@@ -1752,11 +1761,15 @@ trait EnrollmentTrait
             }
             // if status == 1 then update enrollment edmingle batch id
                 if($request['status'] == 1){
-                    $edmingleBatch_id =  EdmingleBatch::where('batch_id', $validated['batch_id'])->first();
+                    $edmingleBatch_id =  EdmingleBatch::where('batch_id', $validated['batch_id'])
+                    ->where('course_id', $newEnrollment->course_id)
+                    ->first();
+                    if($edmingleBatch_id){
                     $this->enrollmentRepo->update($newEnrollment->id, [
                         'edmingle_batch_id' => $edmingleBatch_id->id,
                     ]);
                     $this->assignStudentToEdmingleBatch($request?->all(), $edmingleBatch_id->edmingle_batch_id, $newEnrollment, 1);
+                    }
                 }
 
 
@@ -2657,9 +2670,11 @@ trait EnrollmentTrait
     public function compareBatch(Request $request)
     {
         $validated = $request->validate([
-            'batch_title' => 'required'
+            'batch_title' => 'required',
+            'course_id' => 'required|exists:courses,id|integer',
         ]);
         $batchName = $validated['batch_title'];
+        $courseId = $validated['course_id'];
         $batch = CourseBatch::where('batch_date', $batchName)->first();
         // return $batch;
 
@@ -2668,7 +2683,9 @@ trait EnrollmentTrait
             'start_date' => $batch?->start_date,
             'date_of_compilation' => $batch?->date_of_compilation
            ];
-            $emingleBatch = EdmingleBatch::where('batch_id', $batch->id)->first();
+            $emingleBatch = EdmingleBatch::where('batch_id', $batch->id)
+            ->where('course_id', $courseId)
+            ->first();
             // return $emingleBatch;
             if($emingleBatch){
                 return response()->json(['status' => 1, 'data' => $data ], 200);
