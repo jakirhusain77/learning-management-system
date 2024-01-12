@@ -964,26 +964,28 @@ class Student extends Authenticatable
                 })
             )
             ->when(
-                !is_null($filterData['addedDate'] ?? null),
-                fn (Builder $builder) => $builder->where(function ($query) use (
-                    $filterData
-                ) {
-                    $query->where('created_at', $filterData['addedDate']);
-                })
-            )
-           ->when(
-                array_key_exists('AddedDate', $filterData),
+                array_key_exists('addedStartDate', $filterData) &&
+                array_key_exists('addedEndDate', $filterData) &&
+                $this->checkDateFormat($filterData),
                 function (Builder $builder) use ($filterData) {
-                    $startDate = Carbon::make($filterData['AddedDate'])->startOfDay();
-                    $endDate = $startDate->copy()->endOfDay(); // Set end date to the end of the day
-                    return $builder->whereNotNull('created_at')->whereBetween('created_at', [$startDate, $endDate]);
+                    $startDate = Carbon::make($filterData['addedStartDate'])->startOfDay();
+                    $endDate = Carbon::make($filterData['addedEndDate'])->endOfDay();
+
+                    return $builder->whereNotNull('created_at')
+                        ->whereBetween('created_at', [$startDate, $endDate]);
                 }
             )
 
-
            ->searchForReferral($filterData);
     }
-  
+    
+      private function checkDateFormat($data): array
+    {
+        return Validator::make($data, [
+            'addedStartDate' => ['required', 'date_format:Y-m-d'],
+            'addedEndDate' => ['required', 'date_format:Y-m-d'],
+        ])->validate();
+    }
 
      
     /**
