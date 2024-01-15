@@ -96,7 +96,7 @@ interface StudentFrontendEnrollmentRepositoryInterface
      * @return mixed
      */
     public function getEnrollmentResult(
-        $enrollment_id,
+        $enrollmentId,
         $limit,
         $offset,
         array $columns = ['*'],
