@@ -20,24 +20,11 @@ class StudentResourceIdWise extends JsonResource
     public function toArray($request)
     {
         return [
-            $this->merge(
-                Arr::only(parent::toArray($request), [
-                    'id',
-                    'full_name',
-                    'email',
-                    'phone',
-                    'date_of_birth',
-                    'father_name',
-                    'address',
-                    'state',
-                    'country',
-                    'gender',
-                    'city',
-                    'pin_code',
-                    'lms_id',
-                    
-                ])
-            ),
+                    'id'=> $this->id,
+                    'full_name'=> $this->full_name,
+                    'email'=> $this->email,
+                    'phone'=> $this->phone,
         ];
+            
     }
 }
