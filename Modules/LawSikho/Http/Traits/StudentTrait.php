@@ -877,7 +877,14 @@ trait StudentTrait
     public function studentDetails($id)
     {
       $data = Student::where('id',$id)->get();
-        return StudentResourceIdWise::collection($data
+        $response= StudentResourceIdWise::collection($data
+        );
+        return response()->json(
+            [    'data' => $response,
+                'status' => 'success',
+                
+            ],
+            200
         );
     }
     
