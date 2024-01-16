@@ -17,18 +17,23 @@ use Modules\StudentProfile\Http\Controllers\StudentProfileController;
 Route::middleware(['json.response'])
     ->prefix('v1/referral-system')
     ->group(function () {
-         Route::get('users', [
+         Route::get('students', [
             ReferralSystemController::class,
             'referralSystem'
         ])->name('student.referral');
+    });
 
-         Route::get('generalCode', [
+    Route::middleware(['json.response','last.login'])
+    ->prefix('v1/student/referral-system')
+    ->group(function () {
+      Route::get('generalCode/{studentId}', [
             ReferralSystemController::class,
             'generalCode'
         ])->name('student.generalCode');
 
-        Route::get('courseSpecific', [
+        Route::get('courseSpecific/{studentId}', [
             ReferralSystemController::class,
             'courseSpecific'
         ])->name('student.courseSpecific');
+             
     });

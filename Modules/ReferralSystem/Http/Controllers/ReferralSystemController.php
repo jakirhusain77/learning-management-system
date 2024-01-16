@@ -4,14 +4,11 @@ namespace Modules\ReferralSystem\Http\Controllers;
 
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Routing\Controller;
-use Modules\ReferralSystem\Http\Resources\CourseSpecificResource;
-use Modules\ReferralSystem\Http\Resources\GeneralResource;
+use Illuminate\Support\Facades\Http;
 use Modules\ReferralSystem\Http\Resources\ReferralSystemResource;
 use Modules\ReferralSystem\Repositories\Interfaces\ReferralSystemInterfaceRepository;
 use Modules\Student\Entities\Student;
-
 
 class ReferralSystemController extends Controller
 {
@@ -24,38 +21,34 @@ class ReferralSystemController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    public function referralSystem(Request $request)
-    {
-        $data =  Student::query()
-        ->searchAndFilterForReferral($request->all())
-        ->get();
-        return  ReferralSystemResource::collection($data);
+        public function referralSystem(Request $request)
+        {
+            $data =  Student::query()
+            ->searchAndFilterForReferral($request->all())
+            ->get();
+            return  ReferralSystemResource::collection($data);
 
-        
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     * @return Renderable
-     */
-    public function generalCode()
-    {
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-      
-      return GeneralResource::collection(
-            $this->referralRepo->allWithSearch(
-                ['*'],
-                [],
-                request()?->has('rows') ? request('rows') : 15
-            )
-        )->additional([
-            'meta' => [
-                'total' => $this->referralRepo->allWithSearchTotalCount(),
             
-            ]
-        ]);
+        }
+
+    /**
+     * Show the form for creating a new resource.
+     * @return Renderable
+     */
+        public function generalCode($studentId)
+        {
+            // return $studentId;
+            try {
+            $baseUrl = env('REFERRAL_BASE_URL');
+            $response = Http::get($baseUrl.'/api/v1/plan/generalRefferalLink/USER_ID/1');
+            return $response; // or process the response as needed
+        } catch (\Illuminate\Http\Client\RequestException $exception) {
+            // Handle the exception
+            $errorCode = $exception->getCode(); // HTTP error code
+            $errorMessage = $exception->getMessage(); // Full error message
+            return response()->json(['error' => $errorMessage], $errorCode);
+        }
+
     }
 
 
@@ -63,24 +56,38 @@ class ReferralSystemController extends Controller
      * Show the form for creating a new resource.
      * @return Renderable
      */
-    public function courseSpecific()
+    public function courseSpecific($studentId)
     {
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
+        // return $studentId;
+         try {
+        $baseUrl = env('REFERRAL_BASE_URL');
+        $response = Http::get($baseUrl.'/api/v1/plan/getCourseBasedRefferallink?courseType=COURSE_TYPE&channelId=1&lsSaId=COURSE_ID&studentId=USER_ID');
+        return $response; // or process the response as needed
+    } catch (\Illuminate\Http\Client\RequestException $exception) {
+        // Handle the exception
+        $errorCode = $exception->getCode(); // HTTP error code
+        $errorMessage = $exception->getMessage(); // Full error message
+        return response()->json(['error' => $errorMessage], $errorCode);
+    }
+   
+
+
+        // if (request()?->has('rows')) {
+        //     $rows = (int) request('rows');
+        // }
         
         
-        return CourseSpecificResource::collection(
-            $this->referralRepo->allWithSearch(
-                ['*'],
-                [],
-                request()?->has('rows') ? request('rows') : 15
-            )
-        )->additional([
-            'meta' => [
-                'total' => $this->referralRepo->allWithSearchTotalCount(),
-            ]
-        ]);
+        // return CourseSpecificResource::collection(
+        //     $this->referralRepo->allWithSearch(
+        //         ['*'],
+        //         [],
+        //         request()?->has('rows') ? request('rows') : 15
+        //     )
+        // )->additional([
+        //     'meta' => [
+        //         'total' => $this->referralRepo->allWithSearchTotalCount(),
+        //     ]
+        // ]);
     }
 
     

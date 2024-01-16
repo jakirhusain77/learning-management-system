@@ -1,5 +1,6 @@
 <?php
 
 return [
-    'name' => 'ReferralSystem'
+    'name' => 'ReferralSystem',
+    'base_url' => env('REFERRAL_BASE_URL', 'http://referral-system-api-development.lawsikho.dev'),
 ];
