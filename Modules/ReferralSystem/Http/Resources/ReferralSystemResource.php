@@ -19,8 +19,8 @@ class ReferralSystemResource extends JsonResource
             'name' => $this->full_name,
             'email' => $this->email,
             'phone' => $this->phone,
-            'created_at'=> $this->created_at->format('Y-m-d H:i:s'),
-            'updated_at'=> $this->updated_at->format('Y-m-d H:i:s'),
+            'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
+            'updated_at' => $this->updated_at ? $this->updated_at->format('Y-m-d H:i:s') : null,
 
         
         ];

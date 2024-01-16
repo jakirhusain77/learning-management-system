@@ -30,5 +30,5 @@ Route::middleware(['json.response'])
         Route::get('courseSpecific', [
             ReferralSystemController::class,
             'courseSpecific'
-        ])->name('student.generalCode');
+        ])->name('student.courseSpecific');
     });
