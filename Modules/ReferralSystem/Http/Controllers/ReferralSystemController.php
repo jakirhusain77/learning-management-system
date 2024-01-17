@@ -67,9 +67,10 @@ class ReferralSystemController extends Controller
             $studentId = $student->id;
             $courseType = request('courseType');
             $lsSaId = request('lsSaId');
+            $channelId = 1;
 
             $baseUrl = env('REFERRAL_BASE_URL');
-            $response = Http::get($baseUrl."api/v1/plan/getCourseBasedRefferallink?courseType=$courseType&lsSaId=$lsSaId&studentId=$studentId");
+            $response = Http::get($baseUrl."getCourseBasedRefferallink?courseType=$courseType&channelId=$channelId&lsSaId=$lsSaId&studentId=$studentId");
             return $response;
             $data = json_decode($response->getBody(), true); // or process the response as needed
             return response()->json(['data' => $data]);
