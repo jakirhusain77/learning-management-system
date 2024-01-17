@@ -23,17 +23,27 @@ Route::middleware(['json.response'])
         ])->name('student.referral');
     });
 
-    Route::middleware(['json.response','last.login'])
+    Route::middleware(['json.response','last.login','auth:student'])
     ->prefix('v1/student/referral-system')
     ->group(function () {
-      Route::get('generalCode/{studentId}', [
+      Route::get('generalCode/', [
             ReferralSystemController::class,
             'generalCode'
         ])->name('student.generalCode');
 
-        Route::get('courseSpecific/{studentId}', [
+        Route::get('courseSpecific', [
             ReferralSystemController::class,
             'courseSpecific'
         ])->name('student.courseSpecific');
-             
+
+         Route::get('courseInfo', [
+            ReferralSystemController::class,
+            'courseInfo'
+        ])->name('student.courseInfo');
+
+         Route::get('studentEarningDetail', [
+            ReferralSystemController::class,
+            'studentEarningDetail'
+        ])->name('student.studentEarningDetail');
+
     });
