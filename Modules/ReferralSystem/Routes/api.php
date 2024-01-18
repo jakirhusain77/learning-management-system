@@ -24,7 +24,7 @@ Route::middleware(['json.response'])
     });
 
     Route::middleware(['json.response','last.login','auth:student'])
-    ->prefix('v1/student/referral-system')
+    ->prefix('student/v1/referral-system')
     ->group(function () {
       Route::get('generalCode/', [
             ReferralSystemController::class,
