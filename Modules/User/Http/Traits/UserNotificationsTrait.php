@@ -114,22 +114,20 @@ trait UserNotificationsTrait
      * @param
      * @return JsonResponse
      */
-    
-    public function unreadNotifications(): JsonResponse
+    public function undReadNotifications(): JsonResponse
     {
-        $user = Auth::user();
-
-        if (!$user) {
-            return apiResponse(['message' => 'User not authenticated.'], 401);
-        }
-
-        $notifications = $user->unreadNotifications();
-
+        $notifications = auth()
+            ->user()
+            ?->unreadNotifications();
         return apiResponse([
-            'notifications' => $notifications->limit(5)->get(['id', 'type', 'data', 'read_at', 'created_at']),
-            'notifications_count' => $notifications->count(),
+            'notifications' => $notifications
+                ->limit(5)
+                ->get(['id', 'type', 'data', 'read_at', 'created_at']),
+            'notifications_count' => $notifications->count()
         ]);
     }
+
+    
 
     /**
      * @param
