@@ -1,7 +1,10 @@
 <?php
 
-
+use Illuminate\Support\Facades\Route;
 use Modules\StudentDashboard\Http\Controllers\StudentDashboardController;
+use Modules\StudentDashboard\Http\Controllers\StudentLmsController;
+
+
 
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
@@ -55,4 +58,13 @@ Route::middleware(['auth:student', 'json.response'])
             'storeNPS'
         ])->name('storeNPS');
         Route::apiResource('student-dashboard', 'StudentDashboardController');
+    });
+
+    Route::middleware(['auth:student','json.response','last.login'])
+    ->prefix('student/v1')
+    ->group(function () {
+        Route::get('/calendar', [StudentLmsController::class, 'getStudentCalendar'])->name('studentCalendar');
+        Route::get('/today-classes', [StudentLmsController::class, 'getTodayClass'])->name('todayClass');
+        Route::get('/class-updates', [StudentLmsController::class, 'getClassUpdate'])->name('classUpdate');
+        Route::get('/announcements', [StudentLmsController::class, 'getStudentAnnouncements'])->name('studentAnnouncements');
     });
