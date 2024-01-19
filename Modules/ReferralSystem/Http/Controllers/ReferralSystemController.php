@@ -131,23 +131,41 @@ class ReferralSystemController extends Controller
         }
     }
 
-    public function studentMailSend()
-    {
-        try {
-            $referralId = request('referralId');
-            $baseUrl = env('REFERRAL_BASE_URL');
-            $response = Http::get($baseUrl . "api/v1/referral-link/$referralId/send/mail");
 
-            $data = json_decode($response->getBody(), true); // or process the response as needed
-            return response()->json(['data' => $data]);
-        } catch (\Illuminate\Http\Client\RequestException $exception) {
-            // Log the error
-            Log::error('RequestException: ' . $exception->getMessage(), ['code' => $exception->getCode()]);
+public function studentMailSend(Request $request)
+{
+    try {
+        $referralId = $request->input('referralId');
+        $baseUrl = env('REFERRAL_BASE_URL');
 
-            $errorCode = $exception->getCode(); // HTTP error code
-            $errorMessage = $exception->getMessage(); // Full error message
-            return response()->json(['error' => $errorMessage], $errorCode);
-        }
+        // Define the data to be sent in raw format
+        $rawData = [
+            'emails' => $request->emails,
+            // Add other key-value pairs as needed
+        ];
+
+        // Convert the data to JSON format
+        $jsonData = json_encode($rawData);
+
+        // Make the POST request with raw data
+        $response = Http::post($baseUrl . "api/v1/referral-link/$referralId/send/mail", [
+            'headers' => [
+                'Content-Type' => 'application/json',
+            ],
+            'body' => $jsonData,
+        ]);
+
+        $data = $response->json(); // This assumes the response is in JSON format
+        return response()->json(['data' => $data]);
+    } catch (\Illuminate\Http\Client\RequestException $exception) {
+        // Log the error
+        Log::error('RequestException: ' . $exception->getMessage(), ['code' => $exception->getCode()]);
+
+        $errorCode = $exception->getCode(); // HTTP error code
+        $errorMessage = $exception->getMessage(); // Full error message
+        return response()->json(['error' => $errorMessage], $errorCode);
     }
+}
+
 
 }
