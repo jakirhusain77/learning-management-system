@@ -131,5 +131,23 @@ class ReferralSystemController extends Controller
         }
     }
 
+    public function studentMailSend()
+    {
+        try {
+            $referralId = request('referralId');
+            $baseUrl = env('REFERRAL_BASE_URL');
+            $response = Http::get($baseUrl . "api/v1/referral-link/$referralId/send/mail");
+
+            $data = json_decode($response->getBody(), true); // or process the response as needed
+            return response()->json(['data' => $data]);
+        } catch (\Illuminate\Http\Client\RequestException $exception) {
+            // Log the error
+            Log::error('RequestException: ' . $exception->getMessage(), ['code' => $exception->getCode()]);
+
+            $errorCode = $exception->getCode(); // HTTP error code
+            $errorMessage = $exception->getMessage(); // Full error message
+            return response()->json(['error' => $errorMessage], $errorCode);
+        }
+    }
 
 }

@@ -46,4 +46,9 @@ Route::middleware(['json.response'])
             'studentEarningDetail'
         ])->name('student.studentEarningDetail');
 
+         Route::post('mailSend', [
+            ReferralSystemController::class,
+            'studentMailSend'
+        ])->name('student.SendMail');
+
     });
