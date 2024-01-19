@@ -459,6 +459,7 @@ trait StudentTrait
             'ls_order_id',
             $request->ls_order_id
         )->first();
+
         if ($getEnrollment) {
             // GET STUDENT INFO AGAINST THE ENROLLMENT
             $getStudent = Student::where(
@@ -472,8 +473,9 @@ trait StudentTrait
             ]);
 
             // ACTIVATE THE ENROLLMENT
-            Enrollment::where('student_id', $getStudent->id)
+           Enrollment::where('student_id', $getStudent->id)
                 ->where('ls_order_id', $request->ls_order_id)
+                ->where('is_batch_migrated', Enrollment::BATCH_NOT_MIGRATED)
                 ->update([
                     'status' => Enrollment::ACTIVE
                 ]);
