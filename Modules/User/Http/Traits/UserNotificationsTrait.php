@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\User\Http\Resources\UserNotificationResource;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 
 trait UserNotificationsTrait
 {
@@ -113,16 +114,20 @@ trait UserNotificationsTrait
      * @param
      * @return JsonResponse
      */
+   
     public function undReadNotifications(): JsonResponse
     {
-        $notifications = auth()
-            ->user()
-            ?->unreadNotifications();
+        $user = Auth::user();
+
+        if (!$user) {
+            return apiResponse(['message' => 'User not authenticated.'], 401);
+        }
+
+        $notifications = $user->unreadNotifications()->take(5)->get(['id', 'type', 'data', 'read_at', 'created_at']);
+
         return apiResponse([
-            'notifications' => $notifications
-                ->limit(5)
-                ->get(['id', 'type', 'data', 'read_at', 'created_at']),
-            'notifications_count' => $notifications->count()
+            'notifications' => $notifications,
+            'notifications_count' => $notifications->count(),
         ]);
     }
 

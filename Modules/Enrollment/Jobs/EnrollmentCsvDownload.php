@@ -41,7 +41,7 @@ class EnrollmentCsvDownload implements ShouldQueue
      *
      * @return void
      */
-    public function handle(): void
+   public function handle(): void
     {
         $filename = 'enrollments-' . time() . $this->user->id . '.csv';
 
@@ -57,6 +57,7 @@ class EnrollmentCsvDownload implements ShouldQueue
 
         $storageInstance = Storage::disk('s3');
 
+        
         if (!File::exists(storage_path() . '/tmp')) {
             File::makeDirectory(storage_path() . '/tmp', force: true);
         }
@@ -96,11 +97,24 @@ class EnrollmentCsvDownload implements ShouldQueue
             ]);
         });
 
-        $storageInstance->putFileAs(
-            $fileS3Path,
-            new \Illuminate\Http\File($localFileName),
-            $filename
-        );
+      
+
+        try {
+            // Ensure that the local file exists
+            if (!File::exists($localFileName)) {
+                throw new \Exception("File not found: {$localFileName}");
+            }
+
+            $storageInstance->putFileAs(
+                $fileS3Path,
+                new \Illuminate\Http\File($localFileName),
+                $filename
+            );
+
+        } catch (\Exception $e) {
+            \Log::error($e->getMessage());
+           
+        }
 
         $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
         $data['path'] = $s3FileUrl;
@@ -115,6 +129,8 @@ class EnrollmentCsvDownload implements ShouldQueue
             new EnrollmentCSVCompletedMail(data: $data)
         );
     }
+
+ 
 
     /**
      * @return LazyCollection
