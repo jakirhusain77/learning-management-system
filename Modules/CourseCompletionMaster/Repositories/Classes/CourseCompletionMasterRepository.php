@@ -160,10 +160,10 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                 }
             )
             ->when(
-                !is_null(request('status')),
+                !is_null(request('enrollment_status')),
                 fn (Builder $builder) => $builder->where(
                     'status',
-                    request('status')
+                    request('enrollment_status')
                 )
             )
             ->when(
