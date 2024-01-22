@@ -70,6 +70,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
 
         fputcsv($handle, [
             'Enrollment Code',
+            'Enrollment Status',
             'Student Name',
             'Student Email',
             'Student Phone',
@@ -90,6 +91,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
         $this->getCourseCompletionMaster()->each(function ($ccm) use ($handle) {
             fputcsv($handle, [
                 $ccm->enrollment_code,
+                $ccm->status,
                 $ccm->student->full_name,
                 $ccm->student->email,
                 $ccm->student->phone,
