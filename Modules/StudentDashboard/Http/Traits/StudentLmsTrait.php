@@ -181,6 +181,13 @@ trait StudentLmsTrait
             $params['end'] = $request['end'];
         }
 
+        if ($request->has('cf_filter')) {
+            $cfFilter = json_decode($request['cf_filter'], true);
+    
+            // Encode cf_filter as a URL-encoded JSON string
+            $params['cf_filter'] = urlencode(json_encode($cfFilter));
+        }
+
 
         // if ($request->has('cf_filter')) {
         //     $cfFilter = json_decode($request['cf_filter'], true);
