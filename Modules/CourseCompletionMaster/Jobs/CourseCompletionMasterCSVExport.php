@@ -70,7 +70,6 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
 
         fputcsv($handle, [
             'Enrollment Code',
-            'Enrollment Status',
             'Student Name',
             'Student Email',
             'Student Phone',
@@ -85,13 +84,14 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             'Enrollment Added At',
             'Enrollment Code Created',
             'Enrollment Expire At',
+            'Enrollment Status',
             'Student’s availability for taking calls'
         ]);
 
         $this->getCourseCompletionMaster()->each(function ($ccm) use ($handle) {
             fputcsv($handle, [
                 $ccm->enrollment_code,
-                $ccm->status,
+                
                 $ccm->student->full_name,
                 $ccm->student->email,
                 $ccm->student->phone,
@@ -144,10 +144,11 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                     ),
                     $this->totalPassPercent($ccm->passing_criteria) ?? 0
                 ),
-
+                
                 $ccm->created_at,
                 $ccm->enrollment_code_created_at,
                 $ccm->course_expiry_date,
+                ($ccm->status == 1) ? 'Active' : 'Inactive',
                 getStudentWeeklyAvailability($ccm->student->weekdayAvailability),
 
             ]);
@@ -176,8 +177,9 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
         );
     }
 
-    private function getCourseCompletionMaster()
+    private function getCourseCompletionMaster($request)
     {
+        dd($request);
         return Enrollment::query()
             // ->where('status', Enrollment::ACTIVE)
             ->whereNotNull('batch_id')
