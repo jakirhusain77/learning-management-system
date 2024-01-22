@@ -177,9 +177,9 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
         );
     }
 
-    private function getCourseCompletionMaster($request)
+    private function getCourseCompletionMaster()
     {
-        dd($request);
+    
         return Enrollment::query()
             // ->where('status', Enrollment::ACTIVE)
             ->whereNotNull('batch_id')
