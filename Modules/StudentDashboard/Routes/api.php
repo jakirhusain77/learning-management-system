@@ -63,8 +63,12 @@ Route::middleware(['auth:student', 'json.response'])
     Route::middleware(['auth:student','json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
-        Route::get('/calendar', [StudentLmsController::class, 'getStudentCalendar'])->name('studentCalendar');
-        Route::get('/today-classes', [StudentLmsController::class, 'getTodayClass'])->name('todayClass');
-        Route::get('/class-updates', [StudentLmsController::class, 'getClassUpdate'])->name('classUpdate');
-        Route::get('/announcements', [StudentLmsController::class, 'getStudentAnnouncements'])->name('studentAnnouncements');
+        Route::get('/student-dashboard/calendar', [StudentLmsController::class, 'getStudentCalendar'])
+        ->name('studentCalendar');
+        Route::get('/student-dashboard/today-classes', [StudentLmsController::class, 'getTodayClass'])
+        ->name('todayClass');
+        Route::get('/student-dashboard/class-updates', [StudentLmsController::class, 'getClassUpdate'])
+        ->name('classUpdate');
+        Route::get('/student-dashboard/announcements', [StudentLmsController::class, 'getStudentAnnouncements'])
+        ->name('studentAnnouncements');
     });
