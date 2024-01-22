@@ -292,10 +292,10 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                 }
             )
             ->when(
-                !is_null(request('enrollment_status')),
+                Arr::has($this->request, 'enrollment_status'),
                 fn (Builder $builder) => $builder->where(
                     'status',
-                    request('enrollment_status')
+                    $this->request['enrollment_status']
                 )
             )
             ->when(
