@@ -9,6 +9,8 @@ use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\Assignment\Entities\Assignment;
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
+use Modules\StudentDashboard\Http\Traits\StudentLmsTrait;
+
 
 class TodaysClassResourse extends JsonResource
 {
@@ -18,14 +20,15 @@ class TodaysClassResourse extends JsonResource
      * @param Request $request
      * @return array|Arrayable|JsonSerializable
      */
+    use StudentLmsTrait;
     public function toArray($request)
     {
         return [
             'attendance_id' => $this[0],
-            'class_date' => $this[1],
+            'class_date' => $this->getDate($this[1]),
             'course_name' => $this[2],
-            'start_time' => $this[3],
-            'end_time' => $this[4],
+            'start_time' => $this->getTime($this[3]),
+            'end_time' => $this->getTime($this[4]),
             'constant_value_1' => $this[5],
             'constant_value_2' => $this[6],
             'signin_status' => $this[7],

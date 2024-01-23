@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\StudentDashboard\Http\Traits\StudentLmsTrait;
 use Modules\StudentDashboard\Http\Resources\CalendarResourse;
+use Carbon\Carbon;
+
 
 
 
@@ -33,6 +35,7 @@ class StudentLmsController extends Controller
     
         $month = $validated['month'];
         $response = $this->getStudentCalendars($month);
+        // return $this->getDate(1704133800);
         $data = CalendarResourse::collection($response['classes']);
 
         if($data){
@@ -59,7 +62,11 @@ class StudentLmsController extends Controller
     public function getClassUpdate()
     {
         $data = $this->getClassUpdates();
-        return $data;
+        // return $data['notifications'];
+        foreach ($data['notifications'] as &$notification) {
+            $notification['notification_time'] = Carbon::createFromTimestamp($notification['notification_time'])->format('d.m.y H:i');
+        }
+         return $data;
     }
 
     /**
