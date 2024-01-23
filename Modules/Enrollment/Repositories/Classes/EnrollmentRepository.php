@@ -140,6 +140,11 @@ class EnrollmentRepository extends BaseRepository implements
                     ->whereNotNull('bootcamp_name')
             )
             ->when(
+                !is_null(request('batch_migrate')),
+                function(Builder $builder){
+                    return $builder->where('is_batch_migrated',request('batch_migrate'));
+                })
+            ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
