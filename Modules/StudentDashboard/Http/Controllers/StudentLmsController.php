@@ -75,6 +75,16 @@ class StudentLmsController extends Controller
     public function getStudentAnnouncements(Request $request)
     {
         $data = $this->getAnnouncementsList($request);
+
+        foreach ($data['announcements'] as &$announcement) {
+            // Format created_at
+            $announcement['created_at'] = Carbon::createFromTimestamp($announcement['created_at'])
+                ->format('d.m.y H:i');
+    
+            // Format updated_at
+            $announcement['updated_at'] = Carbon::createFromTimestamp($announcement['updated_at'])
+                ->format('d.m.y H:i');
+        }
         return $data;
         
     }
