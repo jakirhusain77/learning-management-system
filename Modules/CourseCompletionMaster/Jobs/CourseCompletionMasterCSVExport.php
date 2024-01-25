@@ -84,12 +84,14 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             'Enrollment Added At',
             'Enrollment Code Created',
             'Enrollment Expire At',
+            'Enrollment Status',
             'Student’s availability for taking calls'
         ]);
 
         $this->getCourseCompletionMaster()->each(function ($ccm) use ($handle) {
             fputcsv($handle, [
                 $ccm->enrollment_code,
+                
                 $ccm->student->full_name,
                 $ccm->student->email,
                 $ccm->student->phone,
@@ -142,10 +144,11 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                     ),
                     $this->totalPassPercent($ccm->passing_criteria) ?? 0
                 ),
-
+                
                 $ccm->created_at,
                 $ccm->enrollment_code_created_at,
                 $ccm->course_expiry_date,
+                ($ccm->status == 1) ? 'Active' : 'Inactive',
                 getStudentWeeklyAvailability($ccm->student->weekdayAvailability),
 
             ]);
@@ -176,8 +179,9 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
 
     private function getCourseCompletionMaster()
     {
+    
         return Enrollment::query()
-            ->where('status', Enrollment::ACTIVE)
+            // ->where('status', Enrollment::ACTIVE)
             ->whereNotNull('batch_id')
             ->when(
                 Arr::has($this->request, 'course_batch_id'),
@@ -286,6 +290,13 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                             ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%');
                     })->where('mcq_completed', Enrollment::MCQ_NOT_COMPLETED);
                 }
+            )
+            ->when(
+                Arr::has($this->request, 'enrollment_status'),
+                fn (Builder $builder) => $builder->where(
+                    'status',
+                    $this->request['enrollment_status']
+                )
             )
             ->when(
                 Arr::has($this->request, 'search'),

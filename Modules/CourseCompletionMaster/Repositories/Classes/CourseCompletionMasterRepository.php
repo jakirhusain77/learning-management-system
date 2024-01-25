@@ -55,7 +55,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     {
         return $this->enrollment
             ::query()
-            ->where('status', Enrollment::ACTIVE)
+            //  ->where('status', Enrollment::ACTIVE)
             ->whereNotNull('batch_id')
             ->when(
                 !is_null(request('course_batch_id')),
@@ -158,6 +158,13 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                             ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%');
                     })->where('mcq_completed', Enrollment::MCQ_NOT_COMPLETED);
                 }
+            )
+            ->when(
+                !is_null(request('enrollment_status')),
+                fn (Builder $builder) => $builder->where(
+                    'status',
+                    request('enrollment_status')
+                )
             )
             ->when(
                 !is_null(request('search')),
