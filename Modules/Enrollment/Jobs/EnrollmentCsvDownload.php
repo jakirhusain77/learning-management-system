@@ -76,7 +76,8 @@ class EnrollmentCsvDownload implements ShouldQueue
             'Batch',
             'Status',
             'Student’s availability for taking calls',
-            'Bootcamp Name'
+            'Bootcamp Name',
+            'Is Batch Migrated'
         ]);
 
 
@@ -93,7 +94,8 @@ class EnrollmentCsvDownload implements ShouldQueue
                     ? 'ACTIVE'
                     : 'DEACTIVE',
                 getStudentWeeklyAvailability($enrollment->student->weekdayAvailability),
-                $this->getBootcampName($enrollment)
+                $this->getBootcampName($enrollment),
+                $enrollment->is_batch_migrated == Enrollment::BATCH_MIGRATED ? 'Yes':'No',
             ]);
         });
 
@@ -200,6 +202,13 @@ class EnrollmentCsvDownload implements ShouldQueue
                 fn (Builder $builder) => $builder->whereIn(
                     'bootcamp_id',
                     $this->request['bootcamp_name']
+                )
+            )
+              ->when(
+                Arr::has($this->request, 'batch_migrate'),
+                fn (Builder $builder) => $builder->where(
+                    'is_batch_migrated',
+                    $this->request['batch_migrate']
                 )
             )
             ->when(
