@@ -504,6 +504,7 @@ class StudentRepository extends BaseRepository implements
         array $columns = [
             'id',
             'full_name',
+            'reg_code',
             'email',
             'country_id',
             'phone']
