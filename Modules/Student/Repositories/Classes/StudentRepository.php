@@ -525,7 +525,8 @@ class StudentRepository extends BaseRepository implements
                                     'LIKE',
                                     '%' . request('search') . '%'
                                 )
-                                ->orWhere('email', 'LIKE', '%' . request('search') . '%');
+                                ->orWhere('email', 'LIKE', '%' . request('search') . '%')
+                                ->orWhere('reg_code', 'LIKE', '%' . request('search') . '%');
                         })
                     )
                 ->where('status', Student::ACTIVE)
