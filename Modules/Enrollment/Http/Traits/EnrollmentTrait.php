@@ -2001,7 +2001,9 @@ trait EnrollmentTrait
                 $student = Student::find($enrollment->student_id);
                 $studentLmsId = $student->lms_id;
                 $edmingleBatchId = EdmingleBatch::where('id', $enrollment->edmingle_batch_id)->first();
+                if($edmingleBatchId->edmingle_batch_id){
                 $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
+                }
             }
         });
 
