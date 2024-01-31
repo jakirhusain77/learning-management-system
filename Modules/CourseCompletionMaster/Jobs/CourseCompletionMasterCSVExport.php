@@ -206,14 +206,9 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                 )
             )
             ->when(
-                Arr::has($this->request, 'course_category'),
-                fn (Builder $builder) => $builder->whereHas('course', function (
-                    Builder $builder
-                ) {
-                    $builder->whereIn(
-                        'course_category_id',
-                        $this->request['course_category']
-                    );
+                Arr::has($this->request, 'course_category') && is_array($this->request['course_category']),
+                fn (Builder $builder) => $builder->whereHas('course', function (Builder $builder) {
+                    $builder->whereIn('course_category_id', $this->request['course_category']);
                 })
             )
             ->when(
