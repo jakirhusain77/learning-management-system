@@ -25,10 +25,10 @@ class CalendarResourse extends JsonResource
     {
         return [
             'attendance_id' => $this[0],
-            'class_date' => $this->getDate($this[1]),
+            'class_date' => $this->getDates($this[1]),
             'course_name' => $this[2],
-            'start' => $this->getDate($this[1]).'T'.$this->getTime($this[3]),
-            'end' => $this->getDate($this[1]).'T'.$this->getTime($this[4]),
+            'start' => $this->getDates($this[1]).'T'.$this->getTime($this[3]),
+            'end' => $this->getDates($this[1]).'T'.$this->getTime($this[4]),
             'constant_value_1' => $this[5],
             'constant_value_2' => $this[6],
             'signin_status' => $this[7],

@@ -215,11 +215,11 @@ trait StudentLmsTrait
         return $res;    
     }
 
-    // public function getDate($timeStamp)
-    // {
-    //     $carbonDate = Carbon::createFromTimestamp($timeStamp);
-    //      return $carbonDate->format('Y-m-d'); 
-    // }
+    public function getDates($timeStamp)
+    {
+        $carbonDate = Carbon::createFromTimestamp($timeStamp);
+         return $carbonDate->format('Y-m-d'); 
+    }
 
     public function getDate($timeStamp)
 {
