@@ -215,11 +215,17 @@ trait StudentLmsTrait
         return $res;    
     }
 
+    // public function getDate($timeStamp)
+    // {
+    //     $carbonDate = Carbon::createFromTimestamp($timeStamp);
+    //      return $carbonDate->format('Y-m-d'); 
+    // }
+
     public function getDate($timeStamp)
-    {
-        $carbonDate = Carbon::createFromTimestamp($timeStamp);
-         return $carbonDate->format('Y-m-d'); 
-    }
+{
+    $carbonDate = Carbon::createFromTimestamp($timeStamp);
+    return $carbonDate->toIso8601String();
+}
 
     public function getTime($minutes)
     {
@@ -229,6 +235,32 @@ trait StudentLmsTrait
         $time = Carbon::createFromTime($hours, $remainingMinutes);
 
         return $time->format('H:i'); 
+    }
+
+    public function updateStatus($annoucementId)
+    {
+        $response = Http::withHeaders([
+            'apikey' => 'c4f23d4c1164b4749d18d4e62929e5f1',
+            'orgid' => '792',
+            'Content-Type' => 'text/plain',
+        ])
+        ->post('https://lawsikho-api.edmingle.com/nuSource/api/v1/user/announcement/'.$annoucementId.'/status', [
+            'institution_announcement_id' => $annoucementId ,
+        ]);
+
+        return $response->json();
+
+    }
+
+    public function getUnreadCount()
+    {
+        $response = Http::withHeaders([
+            'apikey' => 'c4f23d4c1164b4749d18d4e62929e5f1',
+            'orgid' => '792',
+        ])
+        ->get('https://lawsikho-api.edmingle.com/nuSource/api/v1/institution/user/unread/count');
+    
+        return $response->json();
     }
 
 }

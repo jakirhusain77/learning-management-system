@@ -71,4 +71,8 @@ Route::middleware(['auth:student', 'json.response'])
         ->name('classUpdate');
         Route::get('/student-dashboard/announcements', [StudentLmsController::class, 'getStudentAnnouncements'])
         ->name('studentAnnouncements');
+        Route::post('/student-dashboard/read-annouscement', [StudentLmsController::class, 'readStudentAnnouscement'])
+        ->name('updateStatus');
+        Route::get('/student-dashboard/unread-count', [StudentLmsController::class, 'getUnreadCount'])
+        ->name('getCount');
     });

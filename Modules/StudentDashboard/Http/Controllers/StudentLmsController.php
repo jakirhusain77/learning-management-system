@@ -64,7 +64,8 @@ class StudentLmsController extends Controller
         $data = $this->getClassUpdates();
         // return $data['notifications'];
         foreach ($data['notifications'] as &$notification) {
-            $notification['notification_time'] = Carbon::createFromTimestamp($notification['notification_time'])->format('d.m.y H:i');
+            // $notification['notification_time'] = Carbon::createFromTimestamp($notification['notification_time'])->format('d.m.y H:i');
+            $notification['notification_time'] = Carbon::createFromTimestamp($notification['notification_time'])->toIso8601String();
         }
          return $data;
     }
@@ -79,14 +80,30 @@ class StudentLmsController extends Controller
         foreach ($data['announcements'] as &$announcement) {
             // Format created_at
             $announcement['created_at'] = Carbon::createFromTimestamp($announcement['created_at'])
-                ->format('d.m.y H:i');
+            ->toIso8601String();
+            // $announcement['created_at'] = Carbon::createFromTimestamp($notification['notification_time'])->toIso8601String();
+
     
             // Format updated_at
             $announcement['updated_at'] = Carbon::createFromTimestamp($announcement['updated_at'])
-                ->format('d.m.y H:i');
+            ->toIso8601String();
         }
         return $data;
         
+    }
+    
+    /**
+     * this function will update status of annoucement when student read it
+     */
+    public function readStudentAnnouscement(Request $request)
+    {   
+        $validated = $request->validate([
+            'institution_announcement_id' => 'required'
+        ]);
+        $annoucementId = $validated['institution_announcement_id'];
+        $response = $this->updateStatus($annoucementId);
+        return  $response;
+
     }
 
 }
