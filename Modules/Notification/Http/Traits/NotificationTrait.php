@@ -109,9 +109,9 @@ if ($request->radio == 'now') {
         
     } catch (\Exception $e) {
         // Handle any exceptions (e.g., invalid date format)
-        return response('Invalid scheduled time');
-    }
         
+    }
+        return response('Invalid scheduled time');
 }
 
 return apiResponse([], 'Notification Created');
