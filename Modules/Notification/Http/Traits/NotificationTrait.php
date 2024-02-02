@@ -95,12 +95,18 @@ if ($request->radio == 'now') {
         // Check if the scheduled time is in the future
         if ($scheduledTime->isFuture()) {
             $delay = now()->diffInSeconds($scheduledTime);
+            
             CreateNotificationForSpecificStudents::dispatch(
                 $request->all(),
                 auth()->user()
             )->onQueue('default_medium')
              ->delay(now()->addSeconds($delay));
              
+        }else{
+                 CreateNotificationForSpecificStudents::dispatch(
+        $request->all(),
+        auth()->user()
+    )->onQueue('default_medium');
         } 
         
     } catch (\Exception $e) {
