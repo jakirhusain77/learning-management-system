@@ -19,6 +19,8 @@ use Modules\Notification\Jobs\CreateNotificationForSpecificStudents;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
 use Modules\Student\Entities\Student;
 use Modules\Student\Http\Resources\StudentIndexResource;
+use Carbon\Carbon;
+
 
 trait NotificationTrait
 {
@@ -74,11 +76,42 @@ trait NotificationTrait
     public function create_notification_for_specific_range(
         StoreNotificationRequest $request
     ): JsonResponse {
-        CreateNotificationForSpecificStudents::dispatch(
-            $request->all(),
-            auth()->user()
-        )->onQueue('default_medium');
-        return apiResponse([], 'Notification Created');
+        
+
+// Check if scheduled time is 'now'
+if ($request->radio == 'now') {
+    // Dispatch the job immediately
+    CreateNotificationForSpecificStudents::dispatch(
+        $request->all(),
+        auth()->user()
+    )->onQueue('default_medium');
+} else {
+    // Parse the scheduled time and check if it's in the future
+
+    try {
+        // Parse the scheduled time
+        $scheduledTime = Carbon::parse($request->scheduled_time);
+        
+        // Check if the scheduled time is in the future
+        if ($scheduledTime->isFuture()) {
+            $delay = now()->diffInSeconds($scheduledTime);
+            CreateNotificationForSpecificStudents::dispatch(
+                $request->all(),
+                auth()->user()
+            )->onQueue('default_medium')
+             ->delay(now()->addSeconds($delay));
+             
+        } 
+        
+    } catch (\Exception $e) {
+        // Handle any exceptions (e.g., invalid date format)
+        return response('Invalid scheduled time');
+    }
+        
+}
+
+return apiResponse([], 'Notification Created');
+
     }
 
     /**
