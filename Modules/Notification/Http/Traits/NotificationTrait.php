@@ -73,7 +73,7 @@ trait NotificationTrait
         ];
     }
 
-        public function create_notification_for_specific_range(
+public function create_notification_for_specific_range(
     StoreNotificationRequest $request
 ): JsonResponse {
     // Check if scheduled time is 'now'
@@ -109,7 +109,7 @@ trait NotificationTrait
             return apiResponse([], 'Notification Created');
         } catch (\Exception $e) {
             // Handle any exceptions (e.g., invalid date format)
-            return apiErrorResponse('Invalid scheduled time');
+           return apiResponse([], 'Invalid Scheddule time');
         }
     }
 }
