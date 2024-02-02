@@ -93,21 +93,16 @@ if ($request->radio == 'now') {
         $scheduledTime = Carbon::parse($request->scheduled_time);
         
         // Check if the scheduled time is in the future
-        if ($scheduledTime->isFuture()) {
-            $delay = now()->diffInSeconds($scheduledTime);
+      
+            $delay = now()->diffInMinutes($scheduledTime);
             
             CreateNotificationForSpecificStudents::dispatch(
                 $request->all(),
                 auth()->user()
             )->onQueue('default_medium')
-             ->delay(now()->addSeconds($delay));
+             ->delay(now()->addMinutes($delay));
              
-        }else{
-                 CreateNotificationForSpecificStudents::dispatch(
-        $request->all(),
-        auth()->user()
-    )->onQueue('default_medium');
-        } 
+       
         
     } catch (\Exception $e) {
         // Handle any exceptions (e.g., invalid date format)
