@@ -73,50 +73,46 @@ trait NotificationTrait
         ];
     }
 
-    public function create_notification_for_specific_range(
-        StoreNotificationRequest $request
-    ): JsonResponse {
-        
+        public function create_notification_for_specific_range(
+    StoreNotificationRequest $request
+): JsonResponse {
+    // Check if scheduled time is 'now'
+    if ($request->radio == 'now') {
+        \Log::info("now");
+        // Dispatch the job immediately
+        CreateNotificationForSpecificStudents::dispatch(
+            $request->all(),
+            auth()->user()
+        )->onQueue('default_medium');
 
-// Check if scheduled time is 'now'
-if ($request->radio == 'now') {
-    \Log::info('now');
+        // Return a success response
+        return apiResponse([], 'Notification Created');
+    } else {
+        \Log::info("later");
 
-    // Dispatch the job immediately
-    CreateNotificationForSpecificStudents::dispatch(
-        $request->all(),
-        auth()->user()
-    )->onQueue('default_medium');
-} else {
-    \Log::info('later');
-    // Parse the scheduled time and check if it's in the future
+        // Parse the scheduled time and check if it's in the future
+        try {
+            // Parse the scheduled time
+            $scheduledTime = Carbon::parse($request->scheduled_time);
 
-    try {
-        // Parse the scheduled time
-        $scheduledTime = Carbon::parse($request->scheduled_time);
-        
-        // Check if the scheduled time is in the future
-      
-            $delay = now()->diffInMinutes($scheduledTime);
-            
+            // Calculate the delay in minutes
+            $delay = now()->diffInSeconds($scheduledTime);
+         
+            // Dispatch the job with delay
             CreateNotificationForSpecificStudents::dispatch(
                 $request->all(),
                 auth()->user()
             )->onQueue('default_medium')
-             ->delay(now()->addMinutes($delay));
-             
-       
-        
-    } catch (\Exception $e) {
-        // Handle any exceptions (e.g., invalid date format)
-        
+             ->delay(now()->addSecond($delay));
+
+            // Return a success response
+            return apiResponse([], 'Notification Created');
+        } catch (\Exception $e) {
+            // Handle any exceptions (e.g., invalid date format)
+            return apiErrorResponse('Invalid scheduled time');
+        }
     }
-        return response('Invalid scheduled time');
 }
-
-return apiResponse([], 'Notification Created');
-
-    }
 
     /**
      * @param StoreNotificationRequest $request
