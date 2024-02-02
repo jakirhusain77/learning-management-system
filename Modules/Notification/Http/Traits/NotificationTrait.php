@@ -80,12 +80,15 @@ trait NotificationTrait
 
 // Check if scheduled time is 'now'
 if ($request->radio == 'now') {
+    \Log::info('now');
+
     // Dispatch the job immediately
     CreateNotificationForSpecificStudents::dispatch(
         $request->all(),
         auth()->user()
     )->onQueue('default_medium');
 } else {
+    \Log::info('later');
     // Parse the scheduled time and check if it's in the future
 
     try {
