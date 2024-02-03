@@ -58,6 +58,7 @@ class CreateNotificationForAll implements ShouldQueue
                     $notification->sent_at = now();
                     $notification->scheduled_time = now();
                 } else {
+                    $notification->sent_at = now();  
                     $notification->scheduled_time = date(
                         'Y-m-d H:i:s',
                         strtotime($this->requestData['scheduled_time'])
