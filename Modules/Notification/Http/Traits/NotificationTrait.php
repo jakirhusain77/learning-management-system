@@ -78,8 +78,7 @@ public function create_notification_for_specific_range(
 ): JsonResponse {
     // Check if scheduled time is 'now'
     if ($request->radio == 'now') {
-        \Log::info("now");
-        // Dispatch the job immediately
+       // Dispatch the job immediately
         CreateNotificationForSpecificStudents::dispatch(
             $request->all(),
             auth()->user()
@@ -88,7 +87,6 @@ public function create_notification_for_specific_range(
         // Return a success response
         return apiResponse([], 'Notification Created');
     } else {
-        \Log::info("later");
 
         // Parse the scheduled time and check if it's in the future
         try {
@@ -124,7 +122,6 @@ public function create_notification_for_specific_range(
 ): JsonResponse {
     // Check if scheduled time is 'now'
     if ($request->radio == 'now') {
-        \Log::info("now all");
         // Dispatch the job immediately
         CreateNotificationForAll::dispatch(
             $request->all(),
@@ -134,8 +131,6 @@ public function create_notification_for_specific_range(
         // Return a success response
         return apiResponse([], 'Notifications creation started.');
     } else {
-        \Log::info("later later");
-
         // Parse the scheduled time and check if it's in the future
         try {
             // Parse the scheduled time
