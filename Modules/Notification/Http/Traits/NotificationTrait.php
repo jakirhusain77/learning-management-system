@@ -118,16 +118,49 @@ public function create_notification_for_specific_range(
      * @param StoreNotificationRequest $request
      * @return JsonResponse
      */
+
     public function create_notification_for_all(
-        StoreNotificationRequest $request
-    ): JsonResponse {
-        $requestData = $request->all();
+    StoreNotificationRequest $request
+): JsonResponse {
+    // Check if scheduled time is 'now'
+    if ($request->radio == 'now') {
+        \Log::info("now all");
+        // Dispatch the job immediately
         CreateNotificationForAll::dispatch(
-            $requestData,
+            $request->all(),
             auth()->user()
         )->onQueue('default_medium');
+
+        // Return a success response
         return apiResponse([], 'Notifications creation started.');
+    } else {
+        \Log::info("later later");
+
+        // Parse the scheduled time and check if it's in the future
+        try {
+            // Parse the scheduled time
+            $scheduledTime = Carbon::parse($request->scheduled_time);
+
+            // Calculate the delay in minutes
+            $delay = now()->diffInSeconds($scheduledTime);
+         
+            // Dispatch the job with delay
+            CreateNotificationForAll::dispatch(
+                $request->all(),
+                auth()->user()
+            )->onQueue('default_medium')
+             ->delay(now()->addSecond($delay));
+
+            // Return a success response
+            return apiResponse([], 'Notifications creation started.');
+        } catch (\Exception $e) {
+            // Handle any exceptions (e.g., invalid date format)
+           return apiResponse([], 'Invalid Scheddule time');
+        }
     }
+}
+
+
 
     public function update(
         StoreNotificationRequest $request,
