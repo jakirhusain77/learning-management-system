@@ -18,6 +18,7 @@ use Modules\LawSikho\Http\Requests\StoreStudentRequest;
 use Modules\LawSikho\Http\Requests\UpdateLMSIDRequest;
 use Modules\LawSikho\Http\Requests\UpdateStudentAddressRequest;
 use Modules\LawSikho\Http\Resources\StudentResource;
+use Modules\LawSikho\Http\Resources\StudentResourceIdWise;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Str;
@@ -875,4 +876,18 @@ trait StudentTrait
         ->values()
         ->all();
     }
+    public function studentDetails($id)
+    {
+      $data = Student::where('id',$id)->get();
+        $response= StudentResourceIdWise::collection($data
+        );
+        return response()->json(
+            [    'data' => $response,
+                'status' => 'success',
+                
+            ],
+            200
+        );
+    }
+    
 }
