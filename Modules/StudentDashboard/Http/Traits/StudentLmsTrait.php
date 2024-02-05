@@ -74,30 +74,36 @@ trait StudentLmsTrait
 
     public function getClassUpdates()
     {
-        $lmsId = auth()->user()->lms_id;
-        try{
+        $user = auth()->user();
+        $lmsId = $user->lms_id;
+
+        if ($lmsId === null) {
+            return response()->json(['message' => 'Student does not have LMS ID'], 400);
+        }
+
+        try {
             $response = Http::withHeaders([
-                'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
-                'ORGID' => config('app.edmingle_api_orgid') ?? 792,
-            ])->get(config('app.edmingle_api_endpoint')."admin/student/pushnotifications/{$lmsId}");
-            
+                'apikey' => config('app.edmingle_api_key', '3852d91791d0dddbd1f963b8581c9d19'),
+                'ORGID' => config('app.edmingle_api_orgid', 792),
+            ])->get(config('app.edmingle_api_endpoint') . "admin/student/pushnotifications/{$lmsId}");
+
             if ($response->successful()) {
                 $data = $response->json();
-                return $data;
+                foreach ($data['notifications'] as &$notification) {
+                    $notification['notification_time'] = Carbon::createFromTimestamp($notification['notification_time'])->toIso8601String();
+                }
+                return $data;  
             } else {
-                // Handle the case where the request was not successful
-                $errorCode = $response->status();
-                $errorMessage = $response->body();
-                // Handle the error as per your requirements
-                dd("Error $errorCode: $errorMessage");
+                \Log::error("Error {$response->status()}: {$response->body()}");
+                return $response;
             }
-
-
-
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            \Log::error($e->getMessage());
+            return response()->json(['error' => 'An error occurred while processing the request'], 500);
         }
     }
+
+    
 
     public function getAnnouncementsList(Request $request)
     {

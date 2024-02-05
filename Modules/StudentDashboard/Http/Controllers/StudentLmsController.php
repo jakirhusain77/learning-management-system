@@ -62,11 +62,9 @@ class StudentLmsController extends Controller
     public function getClassUpdate()
     {
         $data = $this->getClassUpdates();
+        // return $data;
         // return $data['notifications'];
-        foreach ($data['notifications'] as &$notification) {
-            // $notification['notification_time'] = Carbon::createFromTimestamp($notification['notification_time'])->format('d.m.y H:i');
-            $notification['notification_time'] = Carbon::createFromTimestamp($notification['notification_time'])->toIso8601String();
-        }
+        
          return $data;
     }
 
