@@ -2222,6 +2222,8 @@ trait EnrollmentTrait
 
             $course = Course::find($enrollment->course_id);
             $courseEdmingleId = $course->edmingle_id;
+            $courseCurriculumId = $course->curriculum_id;
+            $courseName = $course->course_name;
             if($edminglId){
                 $courseEdmingleId = $edminglId;
             }
@@ -2239,8 +2241,8 @@ trait EnrollmentTrait
                 'end_date' => $request['date_of_compilation'] ?? null,
                 'courses_array' => [
                     [
-                        'course_id' => $courseEdmingleId,
-                        'batch_name' => $request['edmingle_batch_name'],
+                        'course_id' => $courseCurriculumId ? $courseCurriculumId : $courseEdmingleId,
+                        'batch_name' => $courseName,
                         'tutor_id' => $request['tutor_id'],
                         'is_live' => '',
                         'zoom_room_waiting' => '',
@@ -2248,7 +2250,7 @@ trait EnrollmentTrait
                         'display_index' => '',
                     ],
                 ],
-                'bundle_id' => '',
+                'bundle_id' => $courseEdmingleId,
                 'individual_batch_attendance' => '',
             ];
 
