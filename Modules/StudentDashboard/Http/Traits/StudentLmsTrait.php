@@ -240,7 +240,7 @@ trait StudentLmsTrait
             $res = [
                 "code" => 200,
                 "message" => "Success",
-                'classes' => $data
+                'data' => $data
             ];
         }
 
