@@ -233,10 +233,14 @@ trait StudentLmsTrait
                 'data' => []
             ];
         } else{
+            $data = $response->map(function ($item) {
+                return (object) $item;
+            });
+        
             $res = [
                 "code" => 200,
                 "message" => "Success",
-                'data' => $data
+                'classes' => $data
             ];
         }
 
