@@ -78,7 +78,10 @@ trait StudentLmsTrait
         $lmsId = $user->lms_id;
 
         if ($lmsId === null) {
-            return response()->json(['message' => 'Student does not have LMS ID'], 400);
+            return response()->json([
+                'message' => 'Student does not have LMS ID',
+                'code' => 200
+            ]);
         }
 
         try {
@@ -107,8 +110,15 @@ trait StudentLmsTrait
 
     public function getAnnouncementsList(Request $request)
     {
-        $lmsId = auth()->user()->lms_id;
-        if($lmsId){
+        $user = auth()->user();
+        $lmsId = $user->lms_id;
+
+        if ($lmsId === null) {
+            return response()->json([
+                'message' => 'Student does not have LMS ID',
+                'code' => 200
+            ]);
+        }
             try{
             $page = $request->has('page') ? $request['page'] : 1;
             $perPage = $request->has('perPage') ? $request['perPage'] : 10;
@@ -123,7 +133,19 @@ trait StudentLmsTrait
                 ] + $this->searchAndFilter($request));
 
             if ($response->successful()) {
-                return  $response->json(); 
+                $data = $response->json();
+                foreach ($data['announcements'] as &$announcement) {
+                    // Format created_at
+                    $announcement['created_at'] = Carbon::createFromTimestamp($announcement['created_at'])
+                    ->toIso8601String();
+                    // $announcement['created_at'] = Carbon::createFromTimestamp($notification['notification_time'])->toIso8601String();
+        
+            
+                    // Format updated_at
+                    $announcement['updated_at'] = Carbon::createFromTimestamp($announcement['updated_at'])
+                    ->toIso8601String();
+                }
+                return  $data; 
             } else {
                 // Handle the case where the request was not successful
                 $errorCode = $response->status();
@@ -134,7 +156,7 @@ trait StudentLmsTrait
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
-        }
+        
     }
 
 

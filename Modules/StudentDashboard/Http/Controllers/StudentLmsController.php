@@ -35,7 +35,6 @@ class StudentLmsController extends Controller
     
         $month = $validated['month'];
         $response = $this->getStudentCalendars($month);
-        // return $this->getDate(1704133800);
         $data = CalendarResourse::collection($response['classes']);
 
         if($data){
@@ -75,17 +74,6 @@ class StudentLmsController extends Controller
     {
         $data = $this->getAnnouncementsList($request);
 
-        foreach ($data['announcements'] as &$announcement) {
-            // Format created_at
-            $announcement['created_at'] = Carbon::createFromTimestamp($announcement['created_at'])
-            ->toIso8601String();
-            // $announcement['created_at'] = Carbon::createFromTimestamp($notification['notification_time'])->toIso8601String();
-
-    
-            // Format updated_at
-            $announcement['updated_at'] = Carbon::createFromTimestamp($announcement['updated_at'])
-            ->toIso8601String();
-        }
         return $data;
         
     }
