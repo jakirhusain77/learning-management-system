@@ -36,18 +36,18 @@ class StudentLmsController extends Controller
         $month = $validated['month'];
         $response = $this->getStudentCalendars($month);
         $data = CalendarResourse::collection($response['classes']);
-
-        if($data){
+        // return $data;
+        if($data->isEmpty()){
             $res = [
                 "code" => 200,
-                "message" => "Success",
-                'data' => $data
+                "message" => "No Classes found",
+                'data' => []
             ];
         } else{
             $res = [
                 "code" => 200,
                 "message" => "Success",
-                'data' => []
+                'data' => $data
             ];
         }
 

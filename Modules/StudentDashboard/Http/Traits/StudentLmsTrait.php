@@ -226,17 +226,17 @@ trait StudentLmsTrait
         $response =  TodaysClassResourse::collection($todayClassData);
 
 
-        if($response){
+        if($response->isEmpty()){
             $res = [
                 "code" => 200,
-                "message" => "Success",
-                'data' => $response
+                "message" => "No Class found for today",
+                'data' => []
             ];
         } else{
             $res = [
                 "code" => 200,
                 "message" => "Success",
-                'data' => []
+                'data' => $data
             ];
         }
 
