@@ -787,6 +787,7 @@ class Student extends Authenticatable
                         }
                     )
         )
+        
         ->when(!is_null($filters['city']?? null),
             fn(Builder $builder) => $builder->whereIn('city',$filters['city'])
         )
