@@ -48,7 +48,7 @@ use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
 use Illuminate\Support\Facades\Log;
-
+use Modules\Student\Http\Resources\SearchCityResource;
 
 trait StudentTrait
 {
@@ -1706,4 +1706,15 @@ trait StudentTrait
 
     }
 
+     /**
+     * @return AnonymousResourceCollection
+     */
+    public function searchCity(): AnonymousResourceCollection
+    {
+        return SearchCityResource::collection(
+            $this->studentRepo->searchcities()
+        )->additional([
+            'meta' => ['total' => $this->studentRepo->searchCitiesCount()]
+        ]);
+    }
 }
