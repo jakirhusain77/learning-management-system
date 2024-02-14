@@ -1,0 +1,126 @@
+<?php
+
+namespace Modules\StudentDashboardManagement\Http\Controllers;
+
+use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Routing\Controller;
+use Modules\StudentDashboardManagement\Http\Requests\StoreJourneyStepRequest;
+use Modules\StudentDashboardManagement\Http\Resources\JourneyStpesResource;
+use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
+use Modules\StudentDashboardManagement\Repositories\Classes\StudentDashboardManagementRepository;
+use Modules\StudentDashboardManagement\Http\Resources\StudentDashboardResource;
+use Modules\StudentDashboardManagement\Http\Traits\StudentDashboardManagementTrait;
+use Illuminate\Validation\Rule;
+
+
+
+
+class StudentDashboardManagementController extends Controller
+{
+    use StudentDashboardManagementTrait;
+
+    protected StudentDashboardManagementRepository $studentDashboardManagementRepo;
+    public function __construct(
+        StudentDashboardManagementRepository $studentDashboardManagementRepo
+    ){
+        $this->studentDashboardManagementRepo = $studentDashboardManagementRepo;
+
+    }
+    /**
+     * Display a listing of the resource.
+     * @return Renderable
+     */
+    public function index(Request $request)
+    {
+        $rows = (int) request('rows', 15);
+
+        // return StudentDashboardResource::collection(
+            return $this->studentDashboardManagementRepo->allWithSearch(
+                [
+                    'id',
+                    'reg_code',
+                    'full_name',
+                    'email',
+                    'phone',
+                    'status'
+                ],
+                ['enrollments'],
+                $rows
+            );
+        // );
+
+    }
+
+    /**
+     * @return Collection
+    */
+    public function saveJourneySteps(StoreJourneyStepRequest $request)
+    {
+        // return $request->all();
+        $response = $this->createJourneySteps($request->all());
+
+        return $response;
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     * @return Renderable
+     */
+    public function create()
+    {
+        return view('studentdashboardmanagement::create');
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     * @param Request $request
+     * @return Renderable
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Show the specified resource.
+     * @param int $id
+     * @return Renderable
+     */
+    public function show($id)
+    {
+        return view('studentdashboardmanagement::show');
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     * @param int $id
+     * @return Renderable
+     */
+    public function edit($id)
+    {
+        return view('studentdashboardmanagement::edit');
+    }
+
+    /**
+     * Update the specified resource in storage.
+     * @param Request $request
+     * @param int $id
+     * @return Renderable
+     */
+    public function update(Request $request, $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     * @param int $id
+     * @return Renderable
+     */
+    public function destroy($id)
+    {
+        //
+    }
+}

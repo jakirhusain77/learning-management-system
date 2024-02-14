@@ -14,6 +14,8 @@ use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\Class\Entities\ClassPackage;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Database\factories\PackageFactory;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
+
 
 class Package extends Model
 {
@@ -72,6 +74,14 @@ class Package extends Model
     public function classPackage(): HasMany
     {
         return $this->hasMany(ClassPackage::class,'package_id');
+    }
+
+    /**
+    * @param MorphMany
+    */
+    public function mappings()
+    {
+        return $this->morphMany('StudentDashboardJourneyStepsMapping::class', 'subject');
     }
     public function scopeWithSearchAndFilters(
         Builder $query,

@@ -1,0 +1,89 @@
+<?php
+
+namespace Modules\StudentDashboardManagement\Repositories\Classes;
+
+use App\Repositories\RepositoryClasses\BaseRepository;
+use Carbon\Carbon;
+use DB;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Validator;
+use Modules\Class\Entities\Classes;
+use Modules\Class\Entities\ClassOccurranceDate;
+use Modules\Course\Entities\Course;
+use Modules\Enrollment\Entities\Enrollment;
+use Modules\Student\Entities\Student;
+use Modules\Result\Entities\Result;
+use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
+use Illuminate\Contracts\Pagination\CursorPaginator;
+use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
+
+
+
+class StudentDashboardManagementRepository extends BaseRepository implements
+    StudentDashboardManagementRepositoryInterface
+{
+    private StudentAssignment $studentAssignmentModel;
+    private Enrollment $enrollmentModel;
+    private Course $courseModel;
+    private Student $studentModel;
+    private Classes $classModel;
+
+    public function __construct(
+        StudentAssignment $studentAssignmentModel,
+        Enrollment $enrollmentModel,
+        Student $studentModel,
+        Course $courseModel,
+        Classes $classModel,
+    ) {
+        $this->studentAssignmentModel = $studentAssignmentModel;
+        $this->enrollmentModel = $enrollmentModel;
+        $this->studentModel = $studentModel;
+        $this->classModel = $classModel;
+        $this->courseModel = $courseModel;
+    }
+
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return CursorPaginator
+     */
+
+     public function allWithSearch(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+     ): CursorPaginator{
+        return $this->searchQuery($relations)->cursorPaginate($count,$columns);
+     }
+
+/**
+ * @param array $relations
+ * @return Builder|mixed
+ */
+public function searchQuery(array $relations = [])
+{
+    return $this->studentModel
+        ->query()
+        ->when(
+            !is_null(request('search')),
+            function (Builder $builder) {
+                $builder->where(function (Builder $query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('full_name', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('email', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('phone', 'LIKE', '%' . request('search') . '%');
+                });
+            }
+        )
+        ->with($relations)
+        ->latest('id');
+}
+
+
+}
