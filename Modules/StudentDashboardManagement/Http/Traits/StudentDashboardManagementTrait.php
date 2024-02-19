@@ -301,8 +301,9 @@ trait StudentDashboardManagementTrait
                             'updated_by' => auth()->user()->id ?? 1,
                         ];
 
-                            if (isset($substep['imageFile'])) {
-                                $file = $substep['imageFile'];
+                            if (isset($substeps['imageFile'])) {
+                                $file = $substeps['imageFile'];
+                                // dd($file);
                                     // Generate a file name with extension
                                 $fileName =
                                         'file_' .

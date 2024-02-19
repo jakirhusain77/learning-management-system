@@ -24,7 +24,7 @@ class StoreJourneyStepRequest extends FormRequest
             'steps.*.subSteps.*.title' => 'required|string',
             // 'steps.*.subSteps.*.sequenceId' => 'required|integer',
             // 'steps.*.subSteps.*.image' => 'sometimes|',
-            'steps.*.subSteps.*.imageFile' => 'nullable|string', // Add this line if imageFile is allowed to be null
+            'steps.*.subSteps.*.imageFile' => 'nullable|image|mimes:png,jpg,jpeg,gif|max:2048', // Add this line if imageFile is allowed to be null
             'steps.*.subSteps.*.isVisible' => 'required|boolean', // Add this line if isVisited is expected to be boolean
         ];
     }
