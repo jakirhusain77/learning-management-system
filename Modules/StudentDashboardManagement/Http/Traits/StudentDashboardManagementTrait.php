@@ -215,18 +215,19 @@ trait StudentDashboardManagementTrait
                 if(isset($step['id']) && $step['id'] != ''){
                     $stepExist = StudentDashboardJourneyStep::find($step['id']);
                     if($stepExist){
-                        // $stepExist->update([
-                        //     'title' => $step['title'] ?? null,
-                        //     'status' => $step['status'] ?? null,
-                        //     'parent_id' =>   null,
-                        //     'sequence_id' => $step['stepId'] ?? null,
-                        //     'image' => $step['image'] ?? null,
-                        //     'stepable_type' => $step['type'] ?? null,
-                        //     'stepable_id' => $step['id'] ?? null,
-                        //     'created_by' => auth()->user()->id ?? 1,
-                        //     'updated_by' => auth()->user()->id ?? 1,
-                        // ]);
-                        $stepExist->update($step);
+                        $stepExist->update([
+                            'title' => $step['title'] ?? null,
+                            'status' => $step['status'] ?? null,
+                            'parent_id' =>   null,
+                            'sequence_id' => $step['stepId'] ?? null,
+                            'image' => $step['image'] ?? null,
+                            'stepable_type' => $step['type'] ?? null,
+                            'stepable_id' => $step['id'] ?? null,
+                            'created_by' => auth()->user()->id ?? 1,
+                            'updated_by' => auth()->user()->id ?? 1,
+                        ]);
+
+                        // $stepExist->update($step);
                         $stepExist->refresh();
                         $parentStep = $stepExist;
                         
@@ -266,25 +267,27 @@ trait StudentDashboardManagementTrait
                     if(isset($substeps['id']) && $substeps['id'] != ''){
                         $substepExist = StudentDashboardJourneyStep::find($substeps['id']);
                         if($substepExist){
-                            $substepExist->update($substeps);
-                            $substepExist->refresh();
-                            $parentStep = $substepExist;
-
-
-
-
-                            // $substepExist->update([
-                            //     'title' => $substeps['title'] ?? null,
-                            //     'status' => $substeps['status'] ?? null,
-                            //     'parent_id' => $parentStep->id ?? null,
-                            //     'sequence_id' => $substeps['stepId'] ?? null,
-                            //     'image' => $substeps['image'] ?? null,
-                            //     'sub_stepable_type' => $substeps['type'] ?? null,
-                            //     'sub_stepable_id' => $substeps['id'] ?? null,
-                            //     'created_by' => auth()->user()->id ?? 1,
-                            //     'updated_by' => auth()->user()->id ?? 1,
-                            // ]);
+                            // $substepExist->update($substeps);
                             // $substepExist->refresh();
+                            // $parentStep = $substepExist;
+
+
+
+
+                            $substepExist->update([
+                                'title' => $substeps['title'] ?? null,
+                                'status' => $substeps['isVisible'] ?? null,
+                                'parent_id' => $parentStep->id ?? null,
+                                'sequence_id' => $substeps['sequenceId'] ?? null,
+                                // 'image' => $substeps['image'] ?? null,
+                                'stepable_type' => $substeps['type'] ?? null,
+                                'stepable_id' => $data['categoryId'] ?? null,
+                                'type' => $data['type'] ?? null,
+                                'is_draft' => $data['is_draft'] ?? null,
+                                'created_by' => auth()->user()->id ?? 1,
+                                'updated_by' => auth()->user()->id ?? 1,
+                            ]);
+                            $substepExist->refresh();
                         }
                         
                     }else{
