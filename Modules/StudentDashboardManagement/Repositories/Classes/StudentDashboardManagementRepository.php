@@ -18,6 +18,7 @@ use Modules\Result\Entities\Result;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
 
 
@@ -30,6 +31,7 @@ class StudentDashboardManagementRepository extends BaseRepository implements
     private Course $courseModel;
     private Student $studentModel;
     private Classes $classModel;
+    private StudentDashboardJourneyStepsMapping $studentDashboardJourneyStepsMappingModel;
 
     public function __construct(
         StudentAssignment $studentAssignmentModel,
@@ -37,12 +39,14 @@ class StudentDashboardManagementRepository extends BaseRepository implements
         Student $studentModel,
         Course $courseModel,
         Classes $classModel,
+        StudentDashboardJourneyStepsMapping $studentDashboardJourneyStepsMappingModel
     ) {
         $this->studentAssignmentModel = $studentAssignmentModel;
         $this->enrollmentModel = $enrollmentModel;
         $this->studentModel = $studentModel;
         $this->classModel = $classModel;
         $this->courseModel = $courseModel;
+        $this->studentDashboardJourneyStepsMappingModel = $studentDashboardJourneyStepsMappingModel;
     }
 
 
@@ -67,20 +71,11 @@ class StudentDashboardManagementRepository extends BaseRepository implements
  */
 public function searchQuery(array $relations = [])
 {
-    return $this->studentModel
+    return $this->studentDashboardJourneyStepsMappingModel
         ->query()
-        ->when(
-            !is_null(request('search')),
-            function (Builder $builder) {
-                $builder->where(function (Builder $query) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere('full_name', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere('email', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere('phone', 'LIKE', '%' . request('search') . '%');
-                });
-            }
-        )
+        ->selectRaw('MAX(step_id) as max_step_id, id, student_id, subject_type, subject_id')
+        ->searchandFilter(request()->all())
+        ->groupBy('student_id', 'subject_type', 'subject_id')
         ->with($relations)
         ->latest('id');
 }

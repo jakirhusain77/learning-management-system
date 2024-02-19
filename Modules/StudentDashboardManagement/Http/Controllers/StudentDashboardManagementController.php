@@ -36,20 +36,16 @@ class StudentDashboardManagementController extends Controller
     {
         $rows = (int) request('rows', 15);
 
-        // return StudentDashboardResource::collection(
-            return $this->studentDashboardManagementRepo->allWithSearch(
+        return StudentDashboardResource::collection(
+             $this->studentDashboardManagementRepo->allWithSearch(
                 [
-                    'id',
-                    'reg_code',
-                    'full_name',
-                    'email',
-                    'phone',
-                    'status'
+                   '*'
                 ],
-                ['enrollments'],
+                ['students',
+                'subject'],
                 $rows
-            );
-        // );
+            )
+        );
 
     }
 
@@ -58,6 +54,7 @@ class StudentDashboardManagementController extends Controller
     */
     public function saveJourneySteps(StoreJourneyStepRequest $request)
     {
+        // dd('test');
         // return $request->all();
         $response = $this->createJourneySteps($request->all());
 

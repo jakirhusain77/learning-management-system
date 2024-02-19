@@ -17,8 +17,8 @@ class CreateStudentDashboardJourneyStepsTable extends Migration
             $table->id();
             $table->string('title');
             $table->integer('status')->nullable();
-            $table->integer('parent_id');
-            $table->integer('sequence_id');
+            $table->integer('parent_id')->nullable();
+            $table->integer('sequence_id')->nullable();
             $table->string('image')->nullable();
             $table->unsignedBigInteger('stepable_id');
             $table->string('stepable_type');

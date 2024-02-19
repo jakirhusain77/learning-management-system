@@ -30,7 +30,8 @@ use Modules\StudentDashboard\Http\Resources\CourseForClassResourse;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Storage;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 
 trait StudentDashboardManagementTrait
 {
@@ -40,19 +41,19 @@ trait StudentDashboardManagementTrait
     private NPSFormReasonRepositoryInterface $NPSFormReasonRepo;
     private NPSFormReasonMapinRepositoryInterface $NPSFormReasonMappingRepo;
 
-    public function __construct(
-        StudentDashboardRepositoryInterface $studentDashboardRepo,
-        EnrollmentRepositoryInterface $enrollmentRepo,
-        NPSFormRepositoryInterface $NPSFormRepo,
-        NPSFormReasonRepositoryInterface $NPSFormReasonRepo,
-        NPSFormReasonMapinRepositoryInterface $NPSFormReasonMappingRepo
-    ) {
-        $this->studentDashboardRepo = $studentDashboardRepo;
-        $this->enrollmentRepo = $enrollmentRepo;
-        $this->NPSFormRepo = $NPSFormRepo;
-        $this->NPSFormReasonRepo = $NPSFormReasonRepo;
-        $this->NPSFormReasonMappingRepo = $NPSFormReasonMappingRepo;
-    }
+    // public function __construct(
+    //     StudentDashboardRepositoryInterface $studentDashboardRepo,
+    //     EnrollmentRepositoryInterface $enrollmentRepo,
+    //     NPSFormRepositoryInterface $NPSFormRepo,
+    //     NPSFormReasonRepositoryInterface $NPSFormReasonRepo,
+    //     NPSFormReasonMapinRepositoryInterface $NPSFormReasonMappingRepo
+    // ) {
+    //     $this->studentDashboardRepo = $studentDashboardRepo;
+    //     $this->enrollmentRepo = $enrollmentRepo;
+    //     $this->NPSFormRepo = $NPSFormRepo;
+    //     $this->NPSFormReasonRepo = $NPSFormReasonRepo;
+    //     $this->NPSFormReasonMappingRepo = $NPSFormReasonMappingRepo;
+    // }
 
     /**
      * @param $request
@@ -67,6 +68,7 @@ trait StudentDashboardManagementTrait
            $steps = StudentDashboardJourneyStep::
            filterForType($filters)
            ->get();
+        //    return $steps;
            if($steps->isEmpty()){
                return apiResponse(
                 [], 
@@ -74,16 +76,21 @@ trait StudentDashboardManagementTrait
                 200);
            }else{
             // convert the steps into array of objects with same parent_id and return
-            $steps =  $this->transformSteps($steps);
+            // $steps =  $this->transformSteps($steps);
+            $steps = $this->formatSteps($steps, null);
+            $data = [
+                'type' => $this->stepType($filters['type']),
+                'steps' => $steps
+            ];
             return apiResponse(
-                $steps, 
+                $data, 
                 'Steps fetched successfully',
                 200
             );
            }
              
         } catch(Exception $e){
-          \Log::info($e->getMessage());
+        //   \Log::info($e->getMessage());
           return apiResponse(
           [], 
           'Something went wrong', 
@@ -96,33 +103,88 @@ trait StudentDashboardManagementTrait
      * This method will transform steps into the required format
      * @return array
      */
-    public function transformSteps($steps)
+    // public function transformSteps($steps)
+    // {
+    //     $transformedSteps = [];
+
+    //     // Group steps by parent_id
+    //     $groupedSteps = collect($steps)->groupBy('parent_id');
+
+    //     foreach ($groupedSteps as $parent_id => $group) {
+    //         $parentSteps = [];
+    //         foreach ($group as $step) {
+    //             // Add each step to the parentSteps array
+    //             $parentSteps[] = [
+    //                 'title' => $step['title'],
+    //                 'status' => $step['status'] == 1 ? 'Show' : 'Hide',
+    //                 'parent_id' => $step['parent_id'], // Assuming id is the step_id
+    //                 'sequence_id' => $step['sequence_id'],
+    //                 'image' => $step['image'],
+    //                 // 'type' => $this->stepType($step['type']),
+    //                 // 'category_id' => $step['category_id']
+    //             ];
+    //         }
+    //         // Add parentSteps array to transformedSteps
+    //         $transformedSteps['tyep' = ] = $parentSteps;
+    //     }
+
+    //     return $transformedSteps;
+    // }
+
+    // public function getStepsByParents($steps)
+    // {
+
+
+
+    // }
+
+    // protected function formatSteps($steps, $parentId)
+    // {
+    //     $formattedSteps = [];
+    //     // return $steps;
+    //     foreach ($steps as $step) {
+    //         if ($step->parent_id === $parentId) {
+    //             $formattedStep = [
+    //                 'title' => $step->title,
+    //                 'stepId' => $step->id,
+    //                 'subSteps' => $this->formatSteps($steps, $step->id),
+    //             ];
+
+    //             $formattedSteps[] = $formattedStep;
+    //         }
+    //     }
+
+    //     return $formattedSteps;
+    // } 
+
+    protected function formatSteps($steps, $parentId)
     {
-        $transformedSteps = [];
+        $formattedSteps = [];
 
-        // Group steps by parent_id
-        $groupedSteps = collect($steps)->groupBy('parent_id');
-
-        foreach ($groupedSteps as $parent_id => $group) {
-            $parentSteps = [];
-            foreach ($group as $step) {
-                // Add each step to the parentSteps array
-                $parentSteps[] = [
-                    'title' => $step['title'],
-                    'status' => $step['status'] == 1 ? 'Show' : 'Hide',
-                    'parent_id' => $step['parent_id'], // Assuming id is the step_id
-                    'sequence_id' => $step['sequence_id'],
-                    'image' => $step['image'],
-                    'type' => $this->stepType($step['type']),
-                    // 'category_id' => $step['category_id']
+        foreach ($steps as $step) {
+            if ($step->parent_id === $parentId) {
+               
+                $formattedStep = [
+                    'id' => $step->id,
+                    'title' => $step->title,
+                    'subSteps' => $this->formatSteps($steps, $step->id),
+                    'isVisible' => $step->status, // Assuming 'status' determines visibility
+                    'sequenceId' => $step->sequence_id, // Assuming this field exists in your model
+                    'image' => $step->image, // Assuming this field exists in your model
+                    'imageFile' => null, // Assuming this field exists in your model
                 ];
+                if ($parentId === null) {
+                    $formattedStep['stepId'] = $step->sequence_id;
+                }
+               
+
+                $formattedSteps[] = $formattedStep;
             }
-            // Add parentSteps array to transformedSteps
-            $transformedSteps[] = $parentSteps;
         }
 
-        return $transformedSteps;
+        return $formattedSteps;
     }
+
    
     public function stepType($type)
     {
@@ -144,54 +206,146 @@ trait StudentDashboardManagementTrait
      * @return Mixed
      * This method is used to save the steps
      */
-    // public function createJourneySteps(array $steps)
+    public function createJourneySteps(array $data)
+    {
+
+         try{
+            foreach ($data['steps'] as $step){
+                if(isset($step['id']) && $step['id'] != ''){
+                    $stepExist = StudentDashboardJourneyStep::find($step['id']);
+                    if($stepExist){
+                        // $stepExist->update([
+                        //     'title' => $step['title'] ?? null,
+                        //     'status' => $step['status'] ?? null,
+                        //     'parent_id' =>   null,
+                        //     'sequence_id' => $step['stepId'] ?? null,
+                        //     'image' => $step['image'] ?? null,
+                        //     'stepable_type' => $step['type'] ?? null,
+                        //     'stepable_id' => $step['id'] ?? null,
+                        //     'created_by' => auth()->user()->id ?? 1,
+                        //     'updated_by' => auth()->user()->id ?? 1,
+                        // ]);
+                        $stepExist->update($step);
+                        $stepExist->refresh();
+                        $parentStep = $stepExist;
+                        
+
+                    }
+
+                    // $parentStep = StudentDashboardJourneyStep::updateOrCreate([
+                    //     'id' => $step['id'],
+                    // ],[
+                    //     'title' => $step['title'] ?? null,
+                    //     'status' => $step['status'] ?? null,
+                    //     'parent_id' =>   null,
+                    //     'sequence_id' => $step['stepId'] ?? null,
+                    //     'image' => $step['image'] ?? null,
+                    //     'stepable_type' => $step['type'] ?? null,
+                    //     'stepable_id' => $step['id'] ?? null,
+                    //     'created_by' => auth()->user()->id ?? 1,
+                    //     'updated_by' => auth()->user()->id ?? 1,
+                    // ]);
+                    
+                }else{
+                $parentStep = StudentDashboardJourneyStep::create([
+                    'title' => $step['title'] ?? null,
+                    'status' => 1,
+                    'parent_id' =>   null,
+                    'sequence_id' => $step['stepId'] ?? null,
+                    'image' => $step['image'] ?? null,
+                    'stepable_type' => $data['type'] ?? null,
+                    'stepable_id' => $step['id'] ?? null,
+                    'type' => $data['type'] ?? null,
+                    'is_draft' =>$step['is_draft'] ?? null,
+                    'created_by' => auth()->user()->id ?? 1,
+                    'updated_by' => auth()->user()->id ?? 1,
+                ]);
+                }
+                foreach($step['subSteps'] as $substeps){
+                    if(isset($substeps['id']) && $substeps['id'] != ''){
+                        $substepExist = StudentDashboardJourneyStep::find($substeps['id']);
+                        if($substepExist){
+                            $substepExist->update($substeps);
+                            $substepExist->refresh();
+                            $parentStep = $substepExist;
+
+
+
+
+                            // $substepExist->update([
+                            //     'title' => $substeps['title'] ?? null,
+                            //     'status' => $substeps['status'] ?? null,
+                            //     'parent_id' => $parentStep->id ?? null,
+                            //     'sequence_id' => $substeps['stepId'] ?? null,
+                            //     'image' => $substeps['image'] ?? null,
+                            //     'sub_stepable_type' => $substeps['type'] ?? null,
+                            //     'sub_stepable_id' => $substeps['id'] ?? null,
+                            //     'created_by' => auth()->user()->id ?? 1,
+                            //     'updated_by' => auth()->user()->id ?? 1,
+                            // ]);
+                            // $substepExist->refresh();
+                        }
+                        
+                    }else{
+                        $substepData = [
+                            'title' => $substeps['title'] ?? null,
+                            'status' => $substeps['isVisible'] ?? null,
+                            'parent_id' => $parentStep->id ?? null,
+                            'sequence_id' => $substeps['sequenceId'] ?? null,
+                            'stepable_type' => $substeps['type'] ?? null,
+                            'stepable_id' => $substeps['categoryId'] ?? null,
+                            'type' => $data['type'] ?? null,
+                            'is_draft' => $data['is_draft'] ?? 0,
+                            'created_by' => auth()->user()->id ?? 1,
+                            'updated_by' => auth()->user()->id ?? 1,
+                        ];
+
+                            if (isset($substep['imageFile'])) {
+                                $file = $substep['imageFile'];
+                                    // Generate a file name with extension
+                                $fileName =
+                                        'file_' .
+                                        auth()->user()->id .
+                                        time() .
+                                        '.' .
+                                        $file->getClientOriginalExtension();
+                        
+                                    // Save the file
+                                    $originalFileName = $file->getClientOriginalName();
+                        
+                                    $file->storeAs('uploads/step/icon', $fileName, 's3');
+                        
+                                    $path = Storage::disk('s3')->url(
+                                        "uploads/step/icon/{$fileName}"
+                                    );
+                                    $substepData['image'] = $path;
+                            }
+                            
+
+                        $createdSubStep = StudentDashboardJourneyStep::create($substepData);
+
+                        $createdSubSteps[] = $createdSubStep; 
+                    }
+
+                }
+
+            }
+        }catch(Exception $e){
+            \Log::info($e->getMessage());
+
+        }
+    }
+
+    /** @param $studentId $subjectId
+     * @return Collection
+     * This method will return all the steps of student for perticalur subject
+     */
+    // public function getMappedSteps($studentId , $subjectId, $status)
     // {
-    //     $data = json_decode($steps);
-    //     foreach ($steps as $key => $step){
-    //         //$step = json_parse($step, true);
-    //         return $step;
-    //         // if(isset($step['id']) && $step['id']){
-    //         // $stepExist = StudentDashboardJourneyStep::find($step['id']);
-    //         // $stepExist->update($step);
-    //         // }
-    //         // $studentDashboardJourneySteps = new StudentDashboardJourneyStep([
-    //         //     'title' => $step['title'],
-    //         //     'status' => $step['status'],
-    //         //     'parent_id' => $step['parent_id'],
-    //         //     'sequence_id' => $step['sequence_id'],
-    //         //     if ($step->file('icon')) {
-    //         //         $file = $request->file('icon');
-        
-    //         //         // Generate a file name with extension
-    //         //         $fileName =
-    //         //             'file_' .
-    //         //             auth()->user()->id .
-    //         //             time() .
-    //         //             '.' .
-    //         //             $file->getClientOriginalExtension();
-        
-    //         //         // Save the file
-    //         //         $originalFileName = $file->getClientOriginalName();
-        
-    //         //         $file->storeAs('uploads/step/icon', $fileName, 's3');
-        
-    //         //         $path = Storage::disk('s3')->url(
-    //         //             "uploads/step/icon/{$fileName}"
-    //         //         );
-    //         //     'image' => $path ?? null,
-    //         //     }
-                
-    //         //     'stepable_id' => $step['stepable_id'] ?? null,
-    //         //     'stepable_type' => $step['stepable_type'] ?? null,
-    //         //     'type' => $step['type'] ?? null,
-    //         //     'is_draft' => $step['is_draft'],
-    //         //     'created_by' => $step['created_by'],
-    //         //     'updated_by' => $step['updated_by'],
-    //         // ]) 
-    //     }
-    //     // $steps = $request->all();
-    //     // $steps = StudentDashboardJourneyStep::create($steps);
-    //     return $steps;
+    //     return  StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
+    //     ->where('subject_id', $subjectId)
+    //     ->where('status', $status)
+    //      ->count();
 
     // }
 }

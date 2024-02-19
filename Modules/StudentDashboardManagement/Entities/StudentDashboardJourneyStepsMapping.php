@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Student\Entities\Student;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 class StudentDashboardJourneyStepsMapping extends Model
 {
@@ -48,4 +50,37 @@ class StudentDashboardJourneyStepsMapping extends Model
     {
         return $this->belongsTo(StudentDashboardJourneyStep::class, 'step_id');
     }
+
+    /**
+     * @params Builder $query
+     * @param array $filters
+     * @return Builder
+     */
+    public function scopeSearchandFilter(
+        Builder $query,
+        array $filters
+    ): Builder {
+        return $query
+            ->when(
+                !is_null($filters['search']) && $filters['search'] != '',
+                function (Builder $query) use ($filters) {
+                    return $query->whereHas('students', function (QueryBuilder $query) use ($filters) {
+                        $searchTerm = '%' . $filters['search'] . '%';
+                        $query->where('id', 'LIKE', $searchTerm)
+                            ->orWhere('full_name', 'LIKE', $searchTerm)
+                            ->orWhere('email', 'LIKE', $searchTerm)
+                            ->orWhere('phone', 'LIKE', $searchTerm);
+                    });
+                }
+            )
+            ->when(
+                !is_null($filters['course_id']) && $filters['course_id'] != '',
+                function (Builder $query) use ($filters) {
+                    return $query->whereHas('subject', function (QueryBuilder $query) use ($filters) {
+                        $query->where('id', $filters['course_id']);
+                    });  
+                }
+            );
+    }
+    
 }

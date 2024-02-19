@@ -6,9 +6,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Modules\AssignmentTag\Http\Resources\TagResource;
+use Modules\StudentDashboardManagement\Http\Traits\StudentDashboardManagementTrait;
 
 class StudentDashboardResource extends JsonResource
 {
+    use StudentDashboardManagementTrait;
     /**
      * @param Request $request
      * @return array
@@ -16,35 +18,28 @@ class StudentDashboardResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            $this->merge(
-                Arr::only(parent::toArray($request), [
-                    'full_name',
-                    'status',
-                    'phone',
-                    'email',
-                    'id',
-                    'reg_code'
-                ],)
-            ),
-            // 'country_code' => $this->countryRelation?->phone_code,
-            // 'last_login' => $this->getLastLogin($this->last_login),
-            // // 'enrollment_form_filled' => $this->enrollment_form_filled(
-            // //     $this->enrollment_form_filled_at
-            // // ),
-            // 'enrollment_form_filled' => $this->enrollment_form_filled_at ? 'Y' : 'N',
-
-            // 'courses' => $this->courses($this->enrollments),
-            // 'bootcamp' => $this->bootcamp($this->enrollments),
-            // 'packages' => $this->getPackages($this->enrollments),
-            // 'batches' => $this->batch($this->enrollments),
-            // 'tags' => TagResource::collection($this->tags),
-            // 'country_id' => $this->countryRelation?->only('id', 'name', 'phone_code'),
-            // 'father_name' => $this->father_name,
-            // 'gender' => $this->gender,
-            // 'lms_id' => $this->lms_id,
-            // 'date_of_birth' => $this->date_of_birth,
-            // 'linked_in_link' => $this->linked_in_link,
-
+                'id' => $this->students->id,
+                'full_name' => $this->students?->full_name,
+                'email' => $this->students?->email,
+                'phone' => $this->students?->phone,
+                'reg_code' => $this->students->reg_code,
+                'current' => $this->max_step_id,
+                ''.$this->getType($this->subject_type).'' => [
+                    'id' => $this->subject->id,
+                    'name' => $this->getType($this->subject_type) == 'Course' ? $this->subject->course_name : $this->subject->name,
+                ],
+                'accept' => $this->getMappedSteps($this->student_id, $this->subject_id, 1),
+                'reject' => $this->getMappedSteps($this->student_id, $this->subject_id, 0),
         ];
     }
+
+    private function getType($subjectType)
+    {
+        $string = $subjectType;
+        $lastBackslashPosition = strrpos($string, '\\');
+        $lastWord = substr($string, $lastBackslashPosition + 1);
+
+        return  $lastWord; 
+    }
+
 }

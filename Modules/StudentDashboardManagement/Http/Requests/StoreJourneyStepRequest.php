@@ -3,8 +3,6 @@
 namespace Modules\StudentDashboardManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
-
 
 class StoreJourneyStepRequest extends FormRequest
 {
@@ -13,18 +11,21 @@ class StoreJourneyStepRequest extends FormRequest
      *
      * @return array
      */
-    public function rules(): array
+    public function rules()
     {
         return [
+            // 'type' => 'required|string',
             'steps' => 'required|array',
             'steps.*.title' => 'required|string',
-            'steps.*.step_id' => 'required|integer',
-            'steps.*.sequence_id' => 'required|integer',
-            'steps.*.type' => 'required|string',
-            'steps.*.category_id' => 'required_if:steps.*.type,course|integer',
+            'steps.*.stepId' => 'required|integer', 
+
+            'steps.*.subSteps' => 'required|array',
+            'steps.*.subSteps.*.title' => 'required|string',
+            // 'steps.*.subSteps.*.sequenceId' => 'required|integer',
+            // 'steps.*.subSteps.*.image' => 'sometimes|',
+            'steps.*.subSteps.*.imageFile' => 'nullable|string', // Add this line if imageFile is allowed to be null
+            'steps.*.subSteps.*.isVisible' => 'required|boolean', // Add this line if isVisited is expected to be boolean
         ];
-
-
     }
 
     /**
