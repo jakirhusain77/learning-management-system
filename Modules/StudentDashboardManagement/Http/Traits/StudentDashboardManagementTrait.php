@@ -68,7 +68,7 @@ trait StudentDashboardManagementTrait
            $steps = StudentDashboardJourneyStep::
            filterForType($filters)
            ->get();
-        //    return $steps;
+        //  return $steps;
            if($steps->isEmpty()){
                return apiResponse(
                 [], 
@@ -78,6 +78,7 @@ trait StudentDashboardManagementTrait
             // convert the steps into array of objects with same parent_id and return
             // $steps =  $this->transformSteps($steps);
             $steps = $this->formatSteps($steps, null);
+            // return $steps;
             $data = [
                 'type' => $this->stepType($filters['type']),
                 'steps' => $steps
@@ -254,9 +255,9 @@ trait StudentDashboardManagementTrait
                     'sequence_id' => $step['stepId'] ?? null,
                     'image' => $step['image'] ?? null,
                     'stepable_type' => $data['type'] ?? null,
-                    'stepable_id' => $step['id'] ?? null,
+                    'stepable_id' => $data['categoryId'] ?? null,
                     'type' => $data['type'] ?? null,
-                    'is_draft' =>$step['is_draft'] ?? null,
+                    'is_draft' =>$data['is_draft'] ?? 0,
                     'created_by' => auth()->user()->id ?? 1,
                     'updated_by' => auth()->user()->id ?? 1,
                 ]);
@@ -293,7 +294,7 @@ trait StudentDashboardManagementTrait
                             'parent_id' => $parentStep->id ?? null,
                             'sequence_id' => $substeps['sequenceId'] ?? null,
                             'stepable_type' => $substeps['type'] ?? null,
-                            'stepable_id' => $substeps['categoryId'] ?? null,
+                            'stepable_id' => $data['categoryId'] ?? null,
                             'type' => $data['type'] ?? null,
                             'is_draft' => $data['is_draft'] ?? 0,
                             'created_by' => auth()->user()->id ?? 1,
