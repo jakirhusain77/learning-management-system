@@ -314,10 +314,10 @@ trait StudentDashboardManagementTrait
                                     // Save the file
                                     $originalFileName = $file->getClientOriginalName();
                         
-                                    $file->storeAs('uploads/step/icon', $fileName, 's3');
+                                    $file->storeAs('uploads/result/feedback', $fileName, 's3');
                         
                                     $path = Storage::disk('s3')->url(
-                                        "uploads/step/icon/{$fileName}"
+                                        "uploads/result/feedback/{$fileName}"
                                     );
                                     $substepData['image'] = $path;
                             }
