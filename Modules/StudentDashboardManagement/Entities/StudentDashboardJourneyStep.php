@@ -56,22 +56,22 @@ class StudentDashboardJourneyStep extends Model
                     $query->where('type', 4);
                 }
                 break;
-                case 'is_draft':
-                    if ($value == 1) {
-                        $query->where('is_draft', 1);
-                    }else{
-                        $query->where('is_draft', 0);
-                    }
-                    break;
+                // case 'is_draft':
+                //     if ($value == 1) {
+                //         $query->where('is_draft', 1);
+                //     }else{
+                //         $query->where('is_draft', 0);
+                //     }
+                //     break;
 
             }
         }
         if(!isset($filters['type'])){
             $query->where('type', StudentDashboardJourneyStep::TYPE_ALL);
         }
-        if (!isset($filters['is_draft'])) {
-            $query->where('is_draft', 0);
-        }
+        // if (!isset($filters['is_draft'])) {
+        //     $query->where('is_draft', 0);
+        // }
         return $query;
 
     }

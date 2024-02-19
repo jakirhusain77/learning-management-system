@@ -76,12 +76,11 @@ trait StudentDashboardManagementTrait
                 200);
            }else{
             // convert the steps into array of objects with same parent_id and return
-            // $steps =  $this->transformSteps($steps);
-            $steps = $this->formatSteps($steps, null);
-            // return $steps;
+            $formatedSteps = $this->formatSteps($steps, null);
             $data = [
                 'type' => $this->stepType($filters['type']),
-                'steps' => $steps
+                'is_draft' => $steps[0]['is_draft'],
+                'steps' => $formatedSteps
             ];
             return apiResponse(
                 $data, 
@@ -173,6 +172,7 @@ trait StudentDashboardManagementTrait
                     'sequenceId' => $step->sequence_id, // Assuming this field exists in your model
                     'image' => $step->image, // Assuming this field exists in your model
                     'imageFile' => null, // Assuming this field exists in your model
+                    // 'is_draft' => $step->is_draft,
                 ];
                 if ($parentId === null) {
                     $formattedStep['stepId'] = $step->sequence_id;
@@ -257,7 +257,7 @@ trait StudentDashboardManagementTrait
                     'stepable_type' => $data['type'] ?? null,
                     'stepable_id' => $data['categoryId'] ?? null,
                     'type' => $data['type'] ?? null,
-                    'is_draft' =>$data['is_draft'] ?? 0,
+                    'is_draft' =>$data['is_draft'] ?? null,
                     'created_by' => auth()->user()->id ?? 1,
                     'updated_by' => auth()->user()->id ?? 1,
                 ]);
@@ -296,7 +296,7 @@ trait StudentDashboardManagementTrait
                             'stepable_type' => $substeps['type'] ?? null,
                             'stepable_id' => $data['categoryId'] ?? null,
                             'type' => $data['type'] ?? null,
-                            'is_draft' => $data['is_draft'] ?? 0,
+                            'is_draft' => $data['is_draft'] ?? null,
                             'created_by' => auth()->user()->id ?? 1,
                             'updated_by' => auth()->user()->id ?? 1,
                         ];
