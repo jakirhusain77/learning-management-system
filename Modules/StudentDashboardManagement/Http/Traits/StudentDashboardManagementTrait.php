@@ -330,8 +330,10 @@ trait StudentDashboardManagementTrait
                 }
 
             }
+            return apiResponse($createdSubSteps, 'Steps created successfully', 200);
         }catch(Exception $e){
             \Log::info($e->getMessage());
+            return apiResponse([], $e->getMessage(), 500);
 
         }
     }
