@@ -79,7 +79,7 @@ trait StudentDashboardManagementTrait
             $formatedSteps = $this->formatSteps($steps, null);
             $data = [
                 'type' => $this->stepType($filters['type']),
-                'is_draft' => $steps[0]['is_draft'],
+                // 'is_draft' => $steps[0]['is_draft'],
                 'steps' => $formatedSteps
             ];
             return apiResponse(
