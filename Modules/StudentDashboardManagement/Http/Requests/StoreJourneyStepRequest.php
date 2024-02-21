@@ -20,7 +20,7 @@ class StoreJourneyStepRequest extends FormRequest
             'steps.*.title' => 'required|string',
             'steps.*.stepId' => 'required|integer', 
 
-            'steps.*.subSteps' => 'required|array',
+            'steps.*.subSteps' => 'nullable|array',
             'steps.*.subSteps.*.title' => 'required|string',
             // 'steps.*.subSteps.*.sequenceId' => 'required|integer',
             // 'steps.*.subSteps.*.image' => 'sometimes|',
