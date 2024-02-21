@@ -62,9 +62,9 @@ class StudentDashboardJourneyStepsMapping extends Model
     ): Builder {
         return $query
             ->when(
-                !is_null($filters['search']) && $filters['search'] != '',
+                isset($filters['search']) && $filters['search'] != '',
                 function (Builder $query) use ($filters) {
-                    return $query->whereHas('students', function (QueryBuilder $query) use ($filters) {
+                    return $query->whereHas('students', function ($query) use ($filters) {
                         $searchTerm = '%' . $filters['search'] . '%';
                         $query->where('id', 'LIKE', $searchTerm)
                             ->orWhere('full_name', 'LIKE', $searchTerm)
@@ -74,9 +74,9 @@ class StudentDashboardJourneyStepsMapping extends Model
                 }
             )
             ->when(
-                !is_null($filters['course_id']) && $filters['course_id'] != '',
+                isset($filters['course_id']) && $filters['course_id'] != '',
                 function (Builder $query) use ($filters) {
-                    return $query->whereHas('subject', function (QueryBuilder $query) use ($filters) {
+                    return $query->whereHas('subject', function ($query) use ($filters) {
                         $query->where('id', $filters['course_id']);
                     });  
                 }

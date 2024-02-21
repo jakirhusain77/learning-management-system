@@ -347,12 +347,12 @@ trait StudentDashboardManagementTrait
      * @return Collection
      * This method will return all the steps of student for perticalur subject
      */
-    // public function getMappedSteps($studentId , $subjectId, $status)
-    // {
-    //     return  StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
-    //     ->where('subject_id', $subjectId)
-    //     ->where('status', $status)
-    //      ->count();
+    public function getMappedSteps($studentId , $subjectId, $status)
+    {
+        return  StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
+        ->where('subject_id', $subjectId)
+        ->where('status', $status)
+         ->count();
 
-    // }
+    }
 }
