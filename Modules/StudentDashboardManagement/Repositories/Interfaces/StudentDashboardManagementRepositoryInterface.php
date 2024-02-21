@@ -18,4 +18,6 @@ interface StudentDashboardManagementRepositoryInterface
         array $relations = [],
         int $count = 15
     ): CursorPaginator;
+
+    public function allWithSerchTotal(array $relations = []): mixed;
 }

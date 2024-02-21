@@ -79,6 +79,14 @@ public function searchQuery(array $relations = [])
         ->with($relations)
         ->latest('id');
 }
+/**
+ * @param array $relations
+ * @return mixed
+ */
+public function allWithSerchTotal(array $relations = []): mixed
+{
+    return $this->searchQuery($relations)->count();
+}
 
 
 }

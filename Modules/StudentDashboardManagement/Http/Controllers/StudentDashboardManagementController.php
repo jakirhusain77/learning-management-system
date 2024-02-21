@@ -45,7 +45,11 @@ class StudentDashboardManagementController extends Controller
                 'subject'],
                 $rows
             )
-        );
+        )->additional([
+            'meta' => [
+                'total' => $this->studentDashboardManagementRepo->allWithSerchTotal()
+            ]
+            ]);
 
     }
 
@@ -56,6 +60,7 @@ class StudentDashboardManagementController extends Controller
     {
         // dd('test');
         // return $request->all();
+
         $response = $this->createJourneySteps($request->all());
 
         return $response;
