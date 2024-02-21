@@ -209,7 +209,7 @@ trait StudentDashboardManagementTrait
      */
     public function createJourneySteps(array $data)
     {
-
+         $createdSubSteps = [];
          try{
             foreach ($data['steps'] as $step){
                 if(isset($step['id']) && $step['id'] != ''){
