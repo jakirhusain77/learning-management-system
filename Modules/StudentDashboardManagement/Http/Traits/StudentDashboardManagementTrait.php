@@ -60,44 +60,92 @@ trait StudentDashboardManagementTrait
      * get all the stpes 
      * @return JsonResponse
      */
-    public function getJourneySteps(Request $request)
-    { 
-        $filters =  $request->all();
-        $steps = [];
-        try{
-           $steps = StudentDashboardJourneyStep::
-           filterForType($filters)
-           ->get();
-        //  return $steps;
-           if($steps->isEmpty()){
-               return apiResponse(
-                [], 
-                'No steps found',
-                200);
-           }else{
-            // convert the steps into array of objects with same parent_id and return
-            $formatedSteps = $this->formatSteps($steps, null);
-            $data = [
-                'type' => $this->stepType($filters['type']),
-                'is_draft' => (int)$filters['is_draft'],
-                'steps' => $formatedSteps
-            ];
-            return apiResponse(
-                $data, 
-                'Steps fetched successfully',
-                200
-            );
-           }
+    // public function getJourneySteps(Request $request)
+    // { 
+    //     $filters =  $request->all();
+    //     $steps = [];
+    //     try{
+    //        $steps = StudentDashboardJourneyStep::
+    //           filterForType($filters)
+    //         // ->orderBy('')
+    //         ->get();
+    //         return $steps;
+    //     //  return $steps;
+    //        if($steps->isEmpty()){
+    //            return apiResponse(
+    //             [], 
+    //             'No steps found',
+    //             200);
+    //        }else{
+    //         // convert the steps into array of objects with same parent_id and return
+    //         $formatedSteps = $this->formatSteps($steps, null);
+    //         $data = [
+    //             'type' => $this->stepType($filters['type']),
+    //             'is_draft' => (int)$filters['is_draft'],
+    //             'steps' => $formatedSteps
+    //         ];
+    //         return apiResponse(
+    //             $data, 
+    //             'Steps fetched successfully',
+    //             200
+    //         );
+    //        }
              
-        } catch(Exception $e){
-        //   \Log::info($e->getMessage());
-          return apiResponse(
-          [], 
-          'Something went wrong', 
-          500);
-        }
+    //     } catch(Exception $e){
+    //     //   \Log::info($e->getMessage());
+    //       return apiResponse(
+    //       [], 
+    //       'Something went wrong', 
+    //       500);
+    //     }
         
+    // }
+
+    public function getJourneySteps(Request $request)
+    {
+        $filters = $request->all();
+        $steps = [];
+    
+        try {
+            $steps = StudentDashboardJourneyStep::filterForType($filters)
+                ->orderBy('sequence_id')
+                ->orderBy('id')
+                ->get();
+    
+            if ($steps->isEmpty()) {
+                return apiResponse([], 'No steps found', 200);
+            } else {
+                // Find the root steps (those with parent_id null)
+                $rootSteps = $steps->where('parent_id', null);
+    
+                $formatedSteps = [];
+                // Loop through root steps and format each
+                foreach ($rootSteps as $rootStep) {
+                    $formatedSteps[] = $this->formatStep($rootStep, $steps);
+                }
+    
+                $data = [
+                    'type' => $this->stepType($filters['type']),
+                    'is_draft' => (int)$filters['is_draft'],
+                    'steps' => $formatedSteps
+                ];
+    
+                return apiResponse(
+                    $data,
+                    'Steps fetched successfully',
+                    200
+                );
+            }
+        } catch (Exception $e) {
+            return apiResponse(
+                [],
+                'Something went wrong',
+                500
+            );
+        }
     }
+    
+
     /**
      * @param $steps
      * This method will transform steps into the required format
@@ -157,34 +205,57 @@ trait StudentDashboardManagementTrait
     //     return $formattedSteps;
     // } 
 
-    protected function formatSteps($steps, $parentId)
-    {
-        $formattedSteps = [];
+    // protected function formatSteps($steps, $parentId)
+    // {
+    //     $formattedSteps = [];
 
-        foreach ($steps as $step) {
-            if ($step->parent_id === $parentId) {
+    //     foreach ($steps as $step) {
+    //         if ($step->parent_id === $parentId) {
                
-                $formattedStep = [
-                    'id' => $step->id,
-                    'title' => $step->title,
-                    'subSteps' => $this->formatSteps($steps, $step->id),
-                    'isVisible' => $step->status, // Assuming 'status' determines visibility
-                    'sequenceId' => $step->sequence_id, // Assuming this field exists in your model
-                    'image' => $step->image, // Assuming this field exists in your model
-                    'imageFile' => null, // Assuming this field exists in your model
-                    // 'is_draft' => $step->is_draft,
-                ];
-                if ($parentId === null) {
-                    $formattedStep['stepId'] = $step->sequence_id;
-                }
+    //             $formattedStep = [
+    //                 'id' => $step->id,
+    //                 'title' => $step->title,
+    //                 'subSteps' => $this->formatSteps($steps, $step->id),
+    //                 'isVisible' => $step->status, // Assuming 'status' determines visibility
+    //                 'sequenceId' => $step->sequence_id, // Assuming this field exists in your model
+    //                 'image' => $step->image, // Assuming this field exists in your model
+    //                 'imageFile' => null, // Assuming this field exists in your model
+    //                 // 'is_draft' => $step->is_draft,
+    //             ];
+    //             if ($parentId === null) {
+    //                 $formattedStep['stepId'] = $step->sequence_id;
+    //             }
                
 
-                $formattedSteps[] = $formattedStep;
-            }
+    //             $formattedSteps[] = $formattedStep;
+    //         }
+    //     }
+
+    //     return $formattedSteps;
+    // }
+    protected function formatStep($step, $steps)
+{
+    $formattedStep = [
+        'id' => $step->id,
+        'title' => $step->title,
+        'subSteps' => [],
+        'isVisible' => $step->status,
+        'sequenceId' => $step->sequence_id,
+        'image' => $step->image,
+        'imageFile' => null,
+    ];
+
+    foreach ($steps as $subStep) {
+        if ($subStep->parent_id === $step->id) {
+            $formattedStep['subSteps'][] = $this->formatStep($subStep, $steps);
         }
-
-        return $formattedSteps;
     }
+
+    return $formattedStep;
+}
+
+    
+
 
    
     public function stepType($type)
@@ -222,7 +293,7 @@ trait StudentDashboardManagementTrait
                             'sequence_id' => $step['stepId'] ?? null,
                             'image' => $step['image'] ?? null,
                             'stepable_type' => $step['type'] ?? null,
-                            'stepable_id' => $step['id'] ?? null,
+                            'stepable_id' => $step['stepable_id'] ?? null,
                             'created_by' => auth()->user()->id ?? 1,
                             'updated_by' => auth()->user()->id ?? 1,
                         ]);
