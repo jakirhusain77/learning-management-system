@@ -229,25 +229,30 @@ trait StudentDashboardManagementTrait
     //     return $formattedSteps;
     // }
     protected function formatStep($step, $steps)
-{
-    $formattedStep = [
-        'id' => $step->id,
-        'title' => $step->title,
-        'subSteps' => [],
-        'isVisible' => $step->status,
-        'sequenceId' => $step->sequence_id,
-        'image' => $step->image,
-        'imageFile' => null,
-    ];
-
-    foreach ($steps as $subStep) {
-        if ($subStep->parent_id === $step->id) {
-            $formattedStep['subSteps'][] = $this->formatStep($subStep, $steps);
+    {
+        $formattedStep = [
+            'title' => $step->title,
+            'subSteps' => [],
+            'isVisible' => $step->status,
+            'sequenceId' => $step->sequence_id,
+            'image' => $step->image,
+            'imageFile' => null,
+        ];
+    
+        // Check if the current step is a root step (parent_id is null)
+        if ($step->parent_id === null) {
+            $formattedStep['stepId'] = $step->sequence_id;
         }
+    
+        foreach ($steps as $subStep) {
+            if ($subStep->parent_id === $step->id) {
+                $formattedStep['subSteps'][] = $this->formatStep($subStep, $steps);
+            }
+        }
+    
+        return $formattedStep;
     }
-
-    return $formattedStep;
-}
+    
 
     
 
