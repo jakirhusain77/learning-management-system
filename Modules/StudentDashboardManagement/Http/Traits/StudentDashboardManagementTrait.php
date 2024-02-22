@@ -288,7 +288,7 @@ trait StudentDashboardManagementTrait
                     if($stepExist){
                         $stepExist->update([
                             'title' => $step['title'] ?? null,
-                            'status' => $step['isVisible'] ?? null,
+                            'status' => $step['status'] ?? null,
                             'parent_id' =>   null,
                             'sequence_id' => $step['stepId'] ?? null,
                             'image' => $step['image'] ?? null,
