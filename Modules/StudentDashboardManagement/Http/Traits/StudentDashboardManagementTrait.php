@@ -323,7 +323,7 @@ trait StudentDashboardManagementTrait
                 }else{
                 $parentStep = StudentDashboardJourneyStep::create([
                     'title' => $step['title'] ?? null,
-                    'status' => $step['isVisible'],
+                    'status' => null,
                     'parent_id' =>   null,
                     'sequence_id' => $step['stepId'] ?? null,
                     'image' => $step['image'] ?? null,
