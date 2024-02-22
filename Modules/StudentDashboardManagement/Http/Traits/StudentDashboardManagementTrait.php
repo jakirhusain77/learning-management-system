@@ -288,7 +288,7 @@ trait StudentDashboardManagementTrait
                     if($stepExist){
                         $stepExist->update([
                             'title' => $step['title'] ?? null,
-                            'status' => $step['status'] ?? null,
+                            'status' => $step['isVisible'] ?? null,
                             'parent_id' =>   null,
                             'sequence_id' => $step['stepId'] ?? null,
                             'image' => $step['image'] ?? null,
@@ -323,7 +323,7 @@ trait StudentDashboardManagementTrait
                 }else{
                 $parentStep = StudentDashboardJourneyStep::create([
                     'title' => $step['title'] ?? null,
-                    'status' => 1,
+                    'status' => $step['isVisible'],
                     'parent_id' =>   null,
                     'sequence_id' => $step['stepId'] ?? null,
                     'image' => $step['image'] ?? null,
@@ -359,7 +359,7 @@ trait StudentDashboardManagementTrait
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
                             ]);
-                            $substepExist->refresh();
+                            //  $substepExist->refresh();
                         }
                         
                     }else{
