@@ -32,27 +32,22 @@ use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
+use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
 
 trait StudentDashboardManagementTrait
 {
-    private StudentDashboardRepositoryInterface $studentDashboardRepo;
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-    private NPSFormRepositoryInterface $NPSFormRepo;
-    private NPSFormReasonRepositoryInterface $NPSFormReasonRepo;
-    private NPSFormReasonMapinRepositoryInterface $NPSFormReasonMappingRepo;
+    // private StudentDashboardRepositoryInterface $studentDashboardRepo;
+    // private EnrollmentRepositoryInterface $enrollmentRepo;
+    // private StudentDashboardManagementRepositoryInterface $studentDashboardManagementRepo;
 
     // public function __construct(
     //     StudentDashboardRepositoryInterface $studentDashboardRepo,
     //     EnrollmentRepositoryInterface $enrollmentRepo,
-    //     NPSFormRepositoryInterface $NPSFormRepo,
-    //     NPSFormReasonRepositoryInterface $NPSFormReasonRepo,
-    //     NPSFormReasonMapinRepositoryInterface $NPSFormReasonMappingRepo
+    //     StudentDashboardManagementRepositoryInterface $studentDashboardManagementRepo
     // ) {
     //     $this->studentDashboardRepo = $studentDashboardRepo;
     //     $this->enrollmentRepo = $enrollmentRepo;
-    //     $this->NPSFormRepo = $NPSFormRepo;
-    //     $this->NPSFormReasonRepo = $NPSFormReasonRepo;
-    //     $this->NPSFormReasonMappingRepo = $NPSFormReasonMappingRepo;
+    //     $this->studentDashboardManagementRepo = $studentDashboardManagementRepo;  
     // }
 
     /**
@@ -294,6 +289,7 @@ trait StudentDashboardManagementTrait
                             'image' => $step['image'] ?? null,
                             'stepable_type' => $step['type'] ?? null,
                             'stepable_id' => $step['stepable_id'] ?? null,
+                            'is_draft' => $data['is_draft'] ?? null,
                             'created_by' => auth()->user()->id ?? 1,
                             'updated_by' => auth()->user()->id ?? 1,
                         ]);
@@ -425,5 +421,46 @@ trait StudentDashboardManagementTrait
         ->where('status', $status)
          ->count();
 
+    }
+
+      /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->studentDashboardManagementRepo->allWithSearchWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->studentDashboardManagementRepo->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->studentDashboardManagementRepo->allWithSearchCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
 }
