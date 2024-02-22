@@ -231,6 +231,7 @@ trait StudentDashboardManagementTrait
     protected function formatStep($step, $steps)
     {
         $formattedStep = [
+            'id' => $step->id,
             'title' => $step->title,
             'subSteps' => [],
             'isVisible' => $step->status,
