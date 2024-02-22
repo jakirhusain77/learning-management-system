@@ -45,9 +45,9 @@ class StudentDashboardJourneyStep extends Model
                 if($value == 2){
                     $query->where('type', StudentDashboardJourneyStep::TYPE_COURSE);
                 }
-                if ($value == 2 && isset($filters['category_id'])) {
+                if ($value == 2 && isset($filters['categoryId'])) {
                     $query->where('type', StudentDashboardJourneyStep::TYPE_COURSE);
-                    $query->where('stepable_id', $filters['category_id']);
+                    $query->where('stepable_id', $filters['categoryId']);
                 }
                 if($value == 3){
                     $query->where('type', 3);
