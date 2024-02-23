@@ -21,11 +21,12 @@ class StudentDashboardManagementController extends Controller
 {
     use StudentDashboardManagementTrait;
 
-    protected StudentDashboardManagementRepository $studentDashboardManagementRepo;
+    // protected StudentDashboardManagementRepository $studentDashboardManagementRepo;
     public function __construct(
-        StudentDashboardManagementRepository $studentDashboardManagementRepo
+         StudentDashboardManagementRepository $studentDashboardManagementRepo
+        // StudentDashboardManagementRepositoryInterface $studentDashboardManagementRepo
     ){
-        $this->studentDashboardManagementRepo = $studentDashboardManagementRepo;
+         $this->studentDashboardManagementRepo = $studentDashboardManagementRepo;
 
     }
     /**
@@ -36,18 +37,20 @@ class StudentDashboardManagementController extends Controller
     {
         $rows = (int) request('rows', 15);
 
-        return StudentDashboardResource::collection(
-             $this->studentDashboardManagementRepo->allWithSearch(
+        
+             $data = $this->studentDashboardManagementRepo->allWithSearch(
                 [
                    '*'
                 ],
                 ['students',
                 'subject'],
                 $rows
-            )
-        )->additional([
+            );
+
+            return StudentDashboardResource::collection($data)->additional([
             'meta' => [
-                'total' => $this->studentDashboardManagementRepo->allWithSerchTotal()
+                'total' => $data->count(),
+                // 'range' => $this->calculateRangeForCursor($rows)
             ]
             ]);
 
