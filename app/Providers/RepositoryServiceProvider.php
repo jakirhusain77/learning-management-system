@@ -528,7 +528,7 @@ class RepositoryServiceProvider extends ServiceProvider
         );
         
         $this->app->bind(
-            StudentDashboardMangementRepositoryInterface::class,
+            StudentDashboardManagementRepositoryInterface::class,
             StudentDashboardManagementRepository::class
         );
     }

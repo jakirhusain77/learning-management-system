@@ -41,6 +41,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
     'saveJourneySteps'])
     ->name('dashboard-management.save-journey-steps');
 
+    Route::get('/studentdashboardmanagements/export/csv', [StudentDashboardManagementController::class, 
+    'export'])->name('studentdashboardmanagements.export.csv');
+
     // Route::put('/dashboard-management/update-journey-steps/{}', [StudentDashboardManagementController::class,
     // 'updateJourneySteps'])
     // ->name('dashboard-management.update-journey-steps');

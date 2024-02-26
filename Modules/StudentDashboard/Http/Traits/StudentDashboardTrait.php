@@ -28,12 +28,15 @@ use Modules\StudentAssignment\Http\Requests\StoreNPSRequest;
 use Modules\StudentDashboard\Http\Resources\CourseForClassResourse;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Validator;
 use Modules\StudentDashboard\Http\Resources\StudentBootcampResource as ResourcesStudentBootcampResource;
 use Modules\StudentDashboard\Http\Resources\StudentBootcampResource;
 use Modules\StudentDashboard\Http\Resources\StudentCourseResource;
 use Modules\StudentDashboard\Http\Resources\StudentPackageResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
+use Illuminate\Http\Request;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 
 trait StudentDashboardTrait
 {
@@ -874,5 +877,71 @@ trait StudentDashboardTrait
                     ->getData()->data,
             ]);
     }
+
+
+    public function studentJourneyStpes(Request $request)
+    {   
+        // $validated = $request->validate([
+        //     'enrollmentId' => 'required',
+        //     'type' => 'required|in:course,bootcamp,package',
+        //     'subjectId' => 'required'
+        // ]);
+
+        $studentJourneySteps = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('id', '=', $request->enrollmentId)
+            ->pluck('dashboard_journey_steps')
+            ->first(); // Retrieve the first element directly
+    
+        // Decode the JSON string to a PHP array
+        $decodedData = json_decode($studentJourneySteps);
+        if(!$decodedData){
+            return response()->json([
+                'status' => 'success',
+                'data' => []
+            ]);
+        }
+        $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', auth('student')->user()->id)
+        ->where('subject_id', $request->subjectId)
+        ->where('subject_type', $request->subjectType)
+        ->get();
+
+        // if(!$stepExistInMapping){
+        $formatData = $this->formatSteps($decodedData, null);
+        // }
+        return response()->json([
+            'status' => 'success',
+            'data' => $formatData
+        ]);
+    }
+
+    protected function formatSteps($steps, $parentId)
+    {
+        $formattedSteps = [];
+        // return $steps;
+        foreach ($steps as $step) {
+            if ($step->parent_id === $parentId) {
+                $formattedStep = [
+                    'id' => $step->id,
+                    'title' => $step->title,
+                    'subSteps' => $this->formatSteps($steps, $step->id),
+                ];
+                if($step->parent_id != null){
+                    $formattedStep['status'] = $step->status;
+                    $formattedStep['comments'] = $step->comments ?? null;
+                       
+                        // 'comments' => $step->comments
+                    
+                }
+
+                $formattedSteps[] = $formattedStep;
+            }
+        }
+
+        return $formattedSteps;
+    } 
+    
+
 
 }

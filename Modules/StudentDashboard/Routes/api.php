@@ -66,6 +66,11 @@ Route::middleware(['auth:student', 'json.response'])
         ->name('student-dashboard.student-bootcamps');
         Route::get('/student-dashboard/student-packages' , [StudentDashboardController::class, 'studentPackages'])
         ->name('student-dashboard.student-packages');
-        
+
+        Route::get('/student-dashboard/student-joureny-steps' , [StudentDashboardController::class, 'studentJourneyStpes'])
+        ->name('student-dashboard.student-joureny-stpes');
+
+        Route::patch('/student-dashboard/update-step-status/{stepId}' , [StudentDashboardController::class, 'updateStepStatus'])
+        ->name('student-dashboard.update-step-status');
 
     });

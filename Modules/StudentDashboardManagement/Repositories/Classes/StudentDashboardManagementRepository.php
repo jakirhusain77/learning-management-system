@@ -62,31 +62,77 @@ class StudentDashboardManagementRepository extends BaseRepository implements
         array $relations = [],
         int $count = 15
      ): CursorPaginator{
-        return $this->searchQuery($relations)->cursorPaginate($count,$columns);
+        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
      }
 
-/**
- * @param array $relations
- * @return Builder|mixed
- */
-public function searchQuery(array $relations = [])
-{
-    return $this->studentDashboardJourneyStepsMappingModel
-        ->query()
-        ->selectRaw('MAX(step_id) as max_step_id, id, student_id, subject_type, subject_id')
-        ->searchandFilter(request()->all())
-        ->groupBy('student_id', 'subject_type', 'subject_id')
-        ->with($relations)
-        ->latest('id');
-}
-/**
- * @param array $relations
- * @return mixed
- */
-public function allWithSerchTotal(array $relations = []): mixed
-{
-    return $this->searchQuery($relations)->count();
-}
+    /**
+     * @param array $relations
+     * @return Builder|mixed
+     */
+    public function searchQuery($relations)
+    {
+        return $this->studentDashboardJourneyStepsMappingModel
+            ->query()
+            ->selectRaw('MAX(step_id) as max_step_id, id, student_id, subject_type, subject_id')
+            ->searchandFilter(request()->all())
+            ->groupBy('student_id', 'subject_type', 'subject_id')
+            ->with($relations)
+            ->latest('id');
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSerchTotal(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)->count();
+    }
+
+       /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+
+        /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+     /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
 
 
 }

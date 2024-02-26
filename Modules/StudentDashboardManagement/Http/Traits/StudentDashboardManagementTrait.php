@@ -4,6 +4,7 @@ namespace Modules\StudentDashboardManagement\Http\Traits;
 
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Course\Entities\Course;
@@ -32,23 +33,11 @@ use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
+use Modules\StudentDashboardManagement\Jobs\StudentDashboardManagementCsvDownloadStart;
 use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
 
 trait StudentDashboardManagementTrait
 {
-    // private StudentDashboardRepositoryInterface $studentDashboardRepo;
-    // private EnrollmentRepositoryInterface $enrollmentRepo;
-    // private StudentDashboardManagementRepositoryInterface $studentDashboardManagementRepo;
-
-    // public function __construct(
-    //     StudentDashboardRepositoryInterface $studentDashboardRepo,
-    //     EnrollmentRepositoryInterface $enrollmentRepo,
-    //     StudentDashboardManagementRepositoryInterface $studentDashboardManagementRepo
-    // ) {
-    //     $this->studentDashboardRepo = $studentDashboardRepo;
-    //     $this->enrollmentRepo = $enrollmentRepo;
-    //     $this->studentDashboardManagementRepo = $studentDashboardManagementRepo;  
-    // }
 
     /**
      * @param $request
@@ -106,6 +95,7 @@ trait StudentDashboardManagementTrait
                 ->orderBy('sequence_id')
                 ->orderBy('id')
                 ->get();
+                
     
             if ($steps->isEmpty()) {
                 return apiResponse([], 'No steps found', 200);
@@ -360,6 +350,23 @@ trait StudentDashboardManagementTrait
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
                             ]);
+                            if(isset($substeps['imageFile'])){
+                                $file = $substeps['imageFile'];
+                                $fileName = 'file_' . auth()->user->id() . '.' . $file->getClientOriginalExtension();
+
+                                $originalFileName = $file->getClientOriginalName();
+                        
+                                    $file->storeAs('uploads/result/feedback', $fileName, 's3');
+                        
+                                    $path = Storage::disk('s3')->url(
+                                        "uploads/result/feedback/{$fileName}"
+                                    );
+                                    $substeps['image'] = $path;
+                                $substepExist->update([
+                                  'image' => $substeps['image']
+                                ]);
+                            }
+                            
                             //  $substepExist->refresh();
                         }
                         
@@ -468,5 +475,21 @@ trait StudentDashboardManagementTrait
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+    
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     * This method is used to export data in csv
+     */
+    public function export(Request $request) : JsonResponse
+    {
+        StudentDashboardManagementCsvDownloadStart::dispatch(
+            auth()->user(),
+            $request->all()
+        );
+
+        return apiResponse('', 'Student Dashboard Management Csv file exporting started');
+        // return $this->studentDashboardManagementRepo->export($request);
     }
 }
