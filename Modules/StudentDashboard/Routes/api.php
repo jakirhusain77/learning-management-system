@@ -1,6 +1,6 @@
 <?php
 
-
+use Illuminate\Support\Facades\Route;
 use Modules\StudentDashboard\Http\Controllers\StudentDashboardController;
 
 Route::middleware(['auth:student', 'json.response'])
@@ -55,4 +55,17 @@ Route::middleware(['auth:student', 'json.response'])
             'storeNPS'
         ])->name('storeNPS');
         Route::apiResource('student-dashboard', 'StudentDashboardController');
+    });
+
+    Route::middleware(['auth:student', 'json.response','last.login'])
+    ->prefix('student/v1')
+    ->group(function () {
+        Route::get('/student-dashboard/student-courses' , [StudentDashboardController::class, 'studentCourses'])
+        ->name('student-dashboard.student-courses');
+        Route::get('/student-dashboard/student-bootcamps' , [StudentDashboardController::class, 'studentBootcamps'])
+        ->name('student-dashboard.student-bootcamps');
+        Route::get('/student-dashboard/student-packages' , [StudentDashboardController::class, 'studentPackages'])
+        ->name('student-dashboard.student-packages');
+        
+
     });
