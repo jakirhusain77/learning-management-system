@@ -28,12 +28,12 @@ use Modules\StudentAssignment\Http\Requests\StoreNPSRequest;
 use Modules\StudentDashboard\Http\Resources\CourseForClassResourse;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Illuminate\Http\JsonResponse;
-use Modules\StudentDashboard\Http\Resources\StudentBootcampsResource;
+use Modules\StudentDashboard\Http\Resources\StudentBootcampResource as ResourcesStudentBootcampResource;
+use Modules\StudentDashboard\Http\Resources\StudentBootcampResource;
 use Modules\StudentDashboard\Http\Resources\StudentCourseResource;
 use Modules\StudentDashboard\Http\Resources\StudentPackageResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
-use Modules\StudentFrontendEnrollment\Http\Resources\StudentBootcampResource;
 
 trait StudentDashboardTrait
 {
@@ -832,7 +832,7 @@ trait StudentDashboardTrait
 
         return response()->json([
             'status' => 'success',
-            'data' => StudentBootcampsResource::collection(
+            'data' => StudentBootcampResource::collection(
                 $query->paginate($rows)
             )
                 ->response()

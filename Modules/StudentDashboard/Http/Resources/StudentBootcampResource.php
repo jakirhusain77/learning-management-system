@@ -5,7 +5,7 @@ namespace Modules\StudentDashboard\Http\Resources;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Enrollment\Entities\Enrollment;
 
-class StudentBootcampsResource extends JsonResource
+class StudentBootcampResource extends JsonResource
 {
     public static $wrap = null;
 
