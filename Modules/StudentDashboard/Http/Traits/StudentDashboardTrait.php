@@ -27,6 +27,13 @@ use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Requests\StoreNPSRequest;
 use Modules\StudentDashboard\Http\Resources\CourseForClassResourse;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
+use Illuminate\Http\JsonResponse;
+use Modules\StudentDashboard\Http\Resources\StudentBootcampsResource;
+use Modules\StudentDashboard\Http\Resources\StudentCourseResource;
+use Modules\StudentDashboard\Http\Resources\StudentPackageResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\StudentBootcampResource;
 
 trait StudentDashboardTrait
 {
@@ -768,4 +775,104 @@ trait StudentDashboardTrait
         }
         return $res;
     }
+
+    /**
+     * @return JsonResponse
+     * This will return all active packages of login student for dashboard journey
+     */
+    public function studentPackages(): JsonResponse
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        $query = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
+            ->where('status', '=', Enrollment::ACTIVE)
+            ->select(['id', 'package_id'])
+            ->with([
+                'package' => function ($query) {
+                    $query->select(['id', 'name']);
+                }
+            ])
+            ->groupBy(['package_id']);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => StudentPackageResource::collection(
+                $query->paginate($rows)
+            )
+                ->response()
+                ->getData()->data,
+        ]);
+    }
+
+    /**
+     * @return JsonResponse
+     * This will return all active bootcamps of login student for dashboard journey
+     */
+    public function studentBootcamps(): JsonResponse
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        $query = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
+            ->where('status', '=', Enrollment::ACTIVE)
+            ->where('bootcamp_id', '!=', null)
+            ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id'])
+            ->groupBy(['bootcamp_id']);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => StudentBootcampResource::collection(
+                $query->paginate($rows)
+            )
+                ->response()
+                ->getData()->data,
+        ]);
+    }
+
+    /**
+     * @return JsonResponse
+     * This method will return all active Courses of login student for dashboard journey
+     */
+
+    public function studentCourses(): JsonResponse
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        $query = auth('student')
+        ->user()
+        ?->enrollments()
+        ->where('type', '=', Enrollment::NORMAL_ENROLLMENT)
+        ->where('status', '=', Enrollment::ACTIVE)
+        ->select(['id', 'course_id'])
+        ->with([
+            'course' => function ($query) {
+                $query->select(['id', 'course_name']);
+            }
+        ])
+        ->groupBy(['course_id']);
+
+            return response()->json([
+                'status' => 'success',
+                'data' => StudentCourseResource::collection(
+                    $query->paginate($rows)
+                )
+                    ->response()
+                    ->getData()->data,
+            ]);
+    }
+
 }
