@@ -832,7 +832,7 @@ trait StudentDashboardTrait
 
         return response()->json([
             'status' => 'success',
-            'data' => StudentBootcampResource::collection(
+            'data' => StudentBootcampsResource::collection(
                 $query->paginate($rows)
             )
                 ->response()
