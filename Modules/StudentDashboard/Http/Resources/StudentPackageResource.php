@@ -18,9 +18,9 @@ class StudentPackageResource extends JsonResource
     {
         return [
             'enrollmentId' => $this->id,
-            'packageId' => $this->package->id,
-            'packageName' => $this->package->name,
-            'packageImage' => $this->package->image_path,
+            'packageId' => $this->package?->id,
+            'packageName' => $this->package?->name,
+            'packageImage' => $this->package?->image_path,
         ];
     }
 }
