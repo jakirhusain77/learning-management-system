@@ -52,25 +52,26 @@ class BatchsAssignmentsJob implements ShouldQueue
         ];
 
         try {
-            \Log::info("info: " . json_encode($this->request));
-
-                $enrollments = Enrollment::where('course_id', $this->request['course_id'])
+                // Fetch enrollments based on specified conditions
+                    $enrollments = Enrollment::where('course_id', $this->request['course_id'])
                         ->where('batch_id', $this->request['batch_id'])
                         ->where('status', Enrollment::ACTIVE)
                         ->whereIn('type', $status)
                         ->get();
-                       
 
-                $assignmentIds = StudentAssignment::whereIn('enrollment_id', $enrollments->pluck('id'))
+                    $enrollmentIds = $enrollments->pluck('id');
+
+
+                    $assignmentIds = StudentAssignment::whereIn('enrollment_id', $enrollmentIds)
                          ->pluck('assignment_id');
 
-                $assignments = Assignment::whereIn('id', $assignmentIds)
+                    
+
+                    $assignments = Assignment::whereIn('id', $assignmentIds)
                         ->where('assignment_type', '!=', Assignment::TYPE_WRITTEN)
                         ->select('topic_id', 'id', 'number_of_exercises','assignment_type')
                         ->groupBy('topic_id')
                         ->get();
-
-                // \Log::info($assignments);
 
                 if ($assignments) {
                     $studentAssignments = [];
