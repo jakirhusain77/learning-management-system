@@ -115,7 +115,7 @@ trait EnrollmentTrait
 
         // this will fetch student lawsikho journey steps for coruse or bootcamp
         $dashboardJourneyStpes = $this->makeDashboardJourneySteps($request);
-        $dashboardJourneyStpes = $dashboardJourneyStpes->toJson();
+        // $dashboardJourneyStpes = $dashboardJourneyStpes->toJson();
 
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
 
