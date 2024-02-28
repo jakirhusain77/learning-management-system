@@ -896,15 +896,15 @@ trait StudentDashboardTrait
         ?->enrollments()
         ->get();
         \Log::info($enrollmetns);
-        $studentJourneySteps = auth('student')
+        $decodedData = auth('student')
             ->user()
             ?->enrollments()
             ->where('id', '=', $validated['enrollmentId'])
             ->pluck('dashboard_journey_steps')
             ->first(); // Retrieve the first element directly
-        \Log::info($studentJourneySteps);
+        \Log::info($decodedData);
         // Decode the JSON string to a PHP array
-        $decodedData = json_decode($studentJourneySteps);
+       // $decodedData = json_decode($studentJourneySteps);
         \Log::info($decodedData);
         if(!$decodedData){
             return response()->json([
