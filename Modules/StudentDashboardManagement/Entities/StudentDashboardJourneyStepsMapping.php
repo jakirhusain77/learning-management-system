@@ -52,6 +52,14 @@ class StudentDashboardJourneyStepsMapping extends Model
     }
 
     /**
+     * @params hasMany
+     */
+    public function comments()
+    {
+        return $this->hasMany(StudentDashboardJourneyComment::class, 'step_mapping_id');
+    }
+
+    /**
      * @params Builder $query
      * @param array $filters
      * @return Builder

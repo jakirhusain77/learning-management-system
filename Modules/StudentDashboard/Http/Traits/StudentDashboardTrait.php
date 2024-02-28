@@ -2,6 +2,7 @@
 
 namespace Modules\StudentDashboard\Http\Traits;
 
+use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +37,12 @@ use Modules\StudentDashboard\Http\Resources\StudentPackageResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
 use Illuminate\Http\Request;
+use Modules\Bootcamp\Entities\Bootcamp;
+use Modules\Package\Entities\Package;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyComment;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
+use Spatie\Activitylog\Models\Activity;
 
 trait StudentDashboardTrait
 {
@@ -819,10 +825,7 @@ trait StudentDashboardTrait
      */
     public function studentBootcamps(): JsonResponse
     {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
+       
 
         $query = auth('student')
             ->user()
@@ -881,16 +884,17 @@ trait StudentDashboardTrait
 
     public function studentJourneyStpes(Request $request)
     {   
-        // $validated = $request->validate([
-        //     'enrollmentId' => 'required',
-        //     'type' => 'required|in:course,bootcamp,package',
-        //     'subjectId' => 'required'
-        // ]);
-
+        $validated = $request->validate([
+            'enrollmentId' => 'required',
+            'type' => 'required|in:course,bootcamp,package',
+            'subjectId' => 'required',
+        ]);
+        $subjectType = $this->getSubjectType($validated['type']);
+        
         $studentJourneySteps = auth('student')
             ->user()
             ?->enrollments()
-            ->where('id', '=', $request->enrollmentId)
+            ->where('id', '=', $validated['enrollmentId'])
             ->pluck('dashboard_journey_steps')
             ->first(); // Retrieve the first element directly
     
@@ -902,14 +906,38 @@ trait StudentDashboardTrait
                 'data' => []
             ]);
         }
-        $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', auth('student')->user()->id)
-        ->where('subject_id', $request->subjectId)
-        ->where('subject_type', $request->subjectType)
-        ->get();
 
-        // if(!$stepExistInMapping){
+        $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', auth('student')->user()->id)
+        ->where('subject_id', $validated['subjectId'])
+        ->where('subject_type', $subjectType)
+        ->with(['comments' => function ($query) {
+            // Add specific conditions on the comments relationship
+            // $query->select('id', 'feedback', 'created_at', 'type', 'step_id')
+                $query->where('type', StudentDashboardJourneyComment::FEEDBACK)
+                ->orderBy('created_at', 'desc');
+        }])
+        ->get();
+       
+
+        // return $stepExistInMapping;
+
+        // return $decodedData;
+        // $decodedData['markStatus'] = 0;
+        if($stepExistInMapping->isEmpty()){     
         $formatData = $this->formatSteps($decodedData, null);
-        // }
+        }else{
+            $mappedStepIds = $stepExistInMapping->pluck('step_id')->toArray();
+            // return  $mappedStepIds;
+            foreach ($decodedData as $step) {
+                if (in_array($step->id, $mappedStepIds)) {
+                    $matchingStep = $stepExistInMapping->where('step_id', $step->id)->first();
+                    $step->markStatus = $matchingStep->status;
+                    $step->comments = $matchingStep->comments;
+                }
+            }
+            // return $decodedData;
+            $formatData = $this->formatSteps($decodedData, null); 
+        }
         return response()->json([
             'status' => 'success',
             'data' => $formatData
@@ -928,11 +956,8 @@ trait StudentDashboardTrait
                     'subSteps' => $this->formatSteps($steps, $step->id),
                 ];
                 if($step->parent_id != null){
-                    $formattedStep['status'] = $step->status;
-                    $formattedStep['comments'] = $step->comments ?? null;
-                       
-                        // 'comments' => $step->comments
-                    
+                    // $formattedStep['status'] = $step->markStatus;
+                    $formattedStep['comments'] = $step->comments ?? null;    
                 }
 
                 $formattedSteps[] = $formattedStep;
@@ -941,6 +966,133 @@ trait StudentDashboardTrait
 
         return $formattedSteps;
     } 
+
+    /**
+     * @param Request $request
+     * @param int $stepId
+     * This method will update the status of step
+     */
+    public function updateStep(Request $request, $stepId)
+    {
+        try{
+            $subjectType = $this->getSubjectType($request->subjectType);
+        
+            $mappedStep = StudentDashboardJourneyStepsMapping::firstOrCreate([
+                'student_id' => auth('student')->user()->id,
+                'subject_id' => $request->subjectId,
+                'subject_type' => $subjectType,
+                'step_id' => $stepId,
+            ], [
+                'status' => $request->status ?? 0,
+            ]);
+        
+            if ($request->has('status')) {
+                $this->changeStatus($request, $mappedStep);
+            } elseif ($request->has('feedback')) {
+                $this->addFeedback($request, $mappedStep, 'feedback');
+            }
+
+            return apiResponse(200, 'Step updated successfully');
+       }catch(Exception $e){
+           \Log::error($e->getMessage());
+           return response()->json([
+            'status' => 'error',
+            'message' => 'An error occurred while updating step.'
+        ], 500);
+       }
+    }
+    
+    /**
+     * @param Request $request
+     * @param Collection $mappedStep
+     * This method will change the status of step
+     */
+    public function changeStatus($request, $mappedStep)
+    {
+        try{
+            $status = $request->status == StudentDashboardJourneyStepsMapping::NOT_COMPLETED ?
+                StudentDashboardJourneyStepsMapping::NOT_COMPLETED :
+                StudentDashboardJourneyStepsMapping::COMPLETED;
+        
+            $mappedStep->update(['status' => $status]);
+        
+            if ($status == StudentDashboardJourneyStepsMapping::NOT_COMPLETED) {
+                $this->addFeedback($request, $mappedStep, 'reason');
+            } else {
+                $this->addActivityLog($request, $mappedStep->id, 'completed');
+            }
+        }catch(Exception $e){
+            \Log::error('Error changing status: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+    
+    /**
+     * @param Request $request
+     * @param Collection $mappedStep
+     * This methode add comments in studentDashboardJourneyComment table
+     */
+    public function addFeedback($request, $mappedStep, $feedbackType)
+    {
+        try{
+            $feedback = new StudentDashboardJourneyComment();
+            $feedback->step_mapping_id = $mappedStep->id;
+            $feedback->feedback = $feedbackType == 'feedback' ? $request->feedback : $request->reason;
+            $feedback->type = $feedbackType == 'feedback' ?
+                StudentDashboardJourneyComment::FEEDBACK :
+                StudentDashboardJourneyComment::REASON;
+            $feedback->save();
+    
+            $this->addActivityLog($request, $mappedStep->id, $feedbackType);
+        }catch(Exception $e){
+            \Log::error('Error adding feedback: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    /**
+     * @param Request $request
+     * @param int $mappedStep
+     * This method will add activity log
+     */
+    public function addActivityLog($request, $mappedStepId, $activityType)
+    {
+        try{
+            $logName = "user added $activityType on step";
+            $description = $request->$activityType;
+        
+            if ($activityType == 'completed') {
+                $description = 'completed';
+            }
+        
+            Activity::create([
+                'log_name' => $logName,
+                'description' => $description,
+                'subject_type' => StudentDashboardJourneyStepsMapping::class,
+                'event' => ucfirst($activityType),
+                'subject_id' => $mappedStepId,
+                'causer_id' => auth('student')->user()->id,
+            ]);
+        }catch(Exception $e){
+            \Log::error('Error adding activity log: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+    
+    public function getSubjectType($type)
+    {
+        switch ($type) {
+            case 'course':
+                return Course::class;
+            case 'bootcamp':
+                return Bootcamp::class;
+            case 'package':
+                return Package::class;
+            default:
+                return '';
+        }
+    }
+    
     
 
 

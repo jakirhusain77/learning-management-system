@@ -70,7 +70,7 @@ Route::middleware(['auth:student', 'json.response'])
         Route::get('/student-dashboard/student-joureny-steps' , [StudentDashboardController::class, 'studentJourneyStpes'])
         ->name('student-dashboard.student-joureny-stpes');
 
-        Route::patch('/student-dashboard/update-step-status/{stepId}' , [StudentDashboardController::class, 'updateStepStatus'])
+        Route::patch('/student-dashboard/update-step-status/{stepId}' , [StudentDashboardController::class, 'updateStep'])
         ->name('student-dashboard.update-step-status');
 
     });

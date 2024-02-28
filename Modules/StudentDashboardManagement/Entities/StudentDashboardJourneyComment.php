@@ -20,4 +20,13 @@ class StudentDashboardJourneyComment extends Model
     {
         return \Modules\StudentDashboardManagement\Database\factories\StudentDashboardJourneyCommentFactory::new();
     }
+
+    /**
+     * @return BelongsTo
+     */
+
+    public function mappedStep()
+    {
+        return $this->belongsTo(StudentDashboardJourneyStepsMapping::class, 'id');
+    }
 }
