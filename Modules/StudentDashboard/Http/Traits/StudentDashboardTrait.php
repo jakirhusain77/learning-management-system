@@ -827,22 +827,23 @@ trait StudentDashboardTrait
     {
        
 
-        $query = auth('student')
+        $data = auth('student')
             ->user()
             ?->enrollments()
             ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
             ->where('status', '=', Enrollment::ACTIVE)
             ->where('bootcamp_id', '!=', null)
             ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id'])
-            ->groupBy(['bootcamp_id']);
+            ->groupBy(['bootcamp_id'])
+            ->get();
 
         return response()->json([
             'status' => 'success',
             'data' => StudentBootcampResource::collection(
-                $query->paginate($rows)
+                $data
             )
-                ->response()
-                ->getData()->data,
+                // ->response()
+                // ->getData()->data,
         ]);
     }
 
@@ -898,23 +899,21 @@ trait StudentDashboardTrait
             ->where('id', '=', $validated['enrollmentId'])
             ->pluck('dashboard_journey_steps')
             ->first(); // Retrieve the first element directly
-        \Log::info('decod1 .'.$studentJourneySteps);
+        
         // Decode the JSON string to a PHP array
-         $decodedData = json_decode($studentJourneySteps , true);
-         \Log::info($decodedData);
-        //  if(!$decodedData){
-        //     \Log::info('no-data');
-        //     return response()->json([
-        //         'status' => 'success',
-        //         'data' => []
-        //     ]);
-        // }
+         $decodedData = json_decode($studentJourneySteps);
+         
+         if(!$decodedData){
+            return response()->json([
+                'status' => 'success',
+                'data' => []
+            ]);
+        }
 
         $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', auth('student')->user()->id)
         ->where('subject_id', $validated['subjectId'])
         ->where('subject_type', $subjectType)
         ->with(['comments' => function ($query) {
-            // Add specific conditions on the comments relationship
             // $query->select('id', 'feedback', 'created_at', 'type', 'step_id')
                 $query->where('type', StudentDashboardJourneyComment::FEEDBACK)
                 ->orderBy('created_at', 'desc');
@@ -922,10 +921,6 @@ trait StudentDashboardTrait
         ->get();
        
 
-        // return $stepExistInMapping;
-
-        // return $decodedData;
-        // $decodedData['markStatus'] = 0;
         if($stepExistInMapping->isEmpty()){     
         $formatData = $this->formatSteps($decodedData, null);
         }else{
@@ -959,9 +954,9 @@ trait StudentDashboardTrait
                     'subSteps' => $this->formatSteps($steps, $step->id),
                 ];
                 if($step->parent_id != null){
-                    if($step->has('markStatus')){
+                    if (property_exists($step, 'markStatus')) {
                         $formattedStep['status'] = $step->markStatus;
-                    }else{
+                    } else {
                         $formattedStep['status'] = 0;
                     }
                     
