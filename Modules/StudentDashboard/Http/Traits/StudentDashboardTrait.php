@@ -891,13 +891,18 @@ trait StudentDashboardTrait
         ]);
         $subjectType = $this->getSubjectType($validated['type']);
         
+        $enrollmetns = auth('student')
+        ->user()
+        ?->enrollments()
+        ->get();
+        log::info($enrollmetns);
         $studentJourneySteps = auth('student')
             ->user()
             ?->enrollments()
             ->where('id', '=', $validated['enrollmentId'])
             ->pluck('dashboard_journey_steps')
             ->first(); // Retrieve the first element directly
-    
+        log::info($studentJourneySteps);
         // Decode the JSON string to a PHP array
         $decodedData = json_decode($studentJourneySteps);
         if(!$decodedData){
