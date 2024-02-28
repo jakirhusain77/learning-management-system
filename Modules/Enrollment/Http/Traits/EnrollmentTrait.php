@@ -153,7 +153,7 @@ trait EnrollmentTrait
                 'enrollment_expire_at' => $expiry_date,
                 'enrollment_code_created_at' => now(),
                 'ls_order_id' => $request['ls_order_id'] ?? null,
-                'dashboard_journey_steps' => $dashboardJourneyStpes,
+                'dashboard_journey_steps' => $dashboardJourneyStep,
                 'created_by' => $request['created_by'] ?? null
             ]);
             $this->enrollmentRepo->update($enrollment->id, [
@@ -222,7 +222,7 @@ trait EnrollmentTrait
                 'enrollment_expire_at' => $expiry_date,
                 'enrollment_code_created_at' => now(),
                 'ls_order_id' => $request['ls_order_id'] ?? null,
-                'dashboard_journey_steps' => $dashboardJourneyStpes,
+                'dashboard_journey_steps' => $dashboardJourneyStep,
                 'created_by' => $request['created_by'] ?? null
             ]);
             $this->enrollmentRepo->update($enrollment->id, [
@@ -253,7 +253,7 @@ trait EnrollmentTrait
             'is_certified' => Enrollment::NOT_CERTIFIED,
             'course_expiry_date' => $expiry_date,
             'ls_order_id' => $request['ls_order_id'] ?? null,
-            'dashboard_journey_steps' => $dashboardJourneyStpes,
+            'dashboard_journey_steps' => $dashboardJourneyStep,
             'created_by' => $request['created_by'] ?? null
         ]);
     }

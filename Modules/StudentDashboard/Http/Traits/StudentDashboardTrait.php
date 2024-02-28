@@ -900,7 +900,7 @@ trait StudentDashboardTrait
             ->first(); // Retrieve the first element directly
         \Log::info('decod1 .'.$studentJourneySteps);
         // Decode the JSON string to a PHP array
-         $decodedData = json_decode($studentJourneySteps);
+         $decodedData = json_decode($studentJourneySteps , true);
          \Log::info($decodedData);
         //  if(!$decodedData){
         //     \Log::info('no-data');
