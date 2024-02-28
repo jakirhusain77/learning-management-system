@@ -959,7 +959,12 @@ trait StudentDashboardTrait
                     'subSteps' => $this->formatSteps($steps, $step->id),
                 ];
                 if($step->parent_id != null){
-                    $formattedStep['status'] = $step->status;
+                    if($step->has('markStatus')){
+                        $formattedStep['status'] = $step->markStatus;
+                    }else{
+                        $formattedStep['status'] = 0;
+                    }
+                    
                     $formattedStep['comments'] = $step->comments ?? null;    
                 }
 
