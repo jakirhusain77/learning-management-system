@@ -891,11 +891,7 @@ trait StudentDashboardTrait
         ]);
         $subjectType = $this->getSubjectType($validated['type']);
         
-        $enrollmetns = auth('student')
-        ->user()
-        ?->enrollments()
-        ->get();
-        \Log::info($enrollmetns);
+       
         $decodedData = auth('student')
             ->user()
             ?->enrollments()
