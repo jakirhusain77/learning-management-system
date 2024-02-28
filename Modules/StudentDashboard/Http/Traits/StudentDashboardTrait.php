@@ -892,22 +892,23 @@ trait StudentDashboardTrait
         $subjectType = $this->getSubjectType($validated['type']);
         
        
-        $decodedData = auth('student')
+        $studentJourneySteps = auth('student')
             ->user()
             ?->enrollments()
             ->where('id', '=', $validated['enrollmentId'])
             ->pluck('dashboard_journey_steps')
             ->first(); // Retrieve the first element directly
-        \Log::info($decodedData);
+        \Log::info('decod1 .'.$studentJourneySteps);
         // Decode the JSON string to a PHP array
-       // $decodedData = json_decode($studentJourneySteps);
-        \Log::info($decodedData);
-        if(!$decodedData){
-            return response()->json([
-                'status' => 'success',
-                'data' => []
-            ]);
-        }
+         $decodedData = json_decode($studentJourneySteps);
+         \Log::info($decodedData);
+        //  if(!$decodedData){
+        //     \Log::info('no-data');
+        //     return response()->json([
+        //         'status' => 'success',
+        //         'data' => []
+        //     ]);
+        // }
 
         $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', auth('student')->user()->id)
         ->where('subject_id', $validated['subjectId'])
