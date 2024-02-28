@@ -945,22 +945,37 @@ trait StudentDashboardTrait
     protected function formatSteps($steps, $parentId)
     {
         $formattedSteps = [];
-        // return $steps;
+
         foreach ($steps as $step) {
             if ($step->parent_id === $parentId) {
                 $formattedStep = [
                     'id' => $step->id,
                     'title' => $step->title,
-                    'subSteps' => $this->formatSteps($steps, $step->id),
                 ];
-                if($step->parent_id != null){
-                    if (property_exists($step, 'markStatus')) {
-                        $formattedStep['status'] = $step->markStatus;
-                    } else {
-                        $formattedStep['status'] = 0;
-                    }
+
+                // Format subSteps if they exist
+                $subSteps = $this->formatSteps($steps, $step->id);
+                if (!empty($subSteps)) {
+                    $formattedStep['subSteps'] = $subSteps;
+                }
+
+                // Include status if parent_id is not null
+                if ($step->parent_id != null) {
+                    $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
                     
-                    $formattedStep['comments'] = $step->comments ?? null;    
+                    // Format comments
+                    // Format comments
+                if (isset($step->comments)) {
+                    $formattedStep['comments'] = $step->comments->map(function ($comment) {
+                        return [
+                            'feedback' => $comment->feedback,
+                            'created_at' => $comment->created_at,
+                        ];
+                    })->toArray();
+                } else {
+                    $formattedStep['comments'] = null;
+                }
+
                 }
 
                 $formattedSteps[] = $formattedStep;
@@ -968,7 +983,7 @@ trait StudentDashboardTrait
         }
 
         return $formattedSteps;
-    } 
+    }
 
     /**
      * @param Request $request
