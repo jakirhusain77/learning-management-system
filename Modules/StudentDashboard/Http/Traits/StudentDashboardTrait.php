@@ -1037,7 +1037,7 @@ trait StudentDashboardTrait
             if ($status == StudentDashboardJourneyStepsMapping::NOT_COMPLETED) {
                 $this->addFeedback($request, $mappedStep, 'reason');
             } else {
-                $this->addActivityLog($request, $mappedStep->id, 'completed');
+                $this->addActivityLog($request, $mappedStep->id, 'mark completed');
             }
         }catch(Exception $e){
             \Log::error('Error changing status: ' . $e->getMessage());
@@ -1079,8 +1079,14 @@ trait StudentDashboardTrait
             $logName = "user added $activityType on step";
             $description = $request->$activityType;
         
-            if ($activityType == 'completed') {
+            if ($activityType == 'mark completed') {
                 $description = 'completed';
+            }
+            if ($activityType == 'reason') {
+                $description = 'mark uncompleted';
+            }
+            if ($activityType == 'feedback') {
+                $description = 'add feedback';
             }
         
             Activity::create([
@@ -1110,6 +1116,8 @@ trait StudentDashboardTrait
                 return '';
         }
     }
+    
+
     
     
 

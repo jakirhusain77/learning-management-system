@@ -630,4 +630,21 @@ trait StudentDashboardManagementTrait
                 return '';
         }
     }
+
+
+        /**
+     * @param int $stepMappingId
+     * @return mixed
+     */
+    public function stepActivityLog($id)
+    {
+        $mappedStep = StudentDashboardJourneyStepsMapping::find($id);
+        if (!$mappedStep) {
+            return apiResponse([], 'Stpe is Not Found', 'error', 404);
+        }
+        return $this->logOfJourneyStep(
+            $id,['id', 'description', 'causer_id', 'event', 'created_at']
+        );
+
+    }
 }

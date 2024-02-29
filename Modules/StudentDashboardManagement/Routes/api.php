@@ -47,7 +47,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
     Route::get('/dashboard-management/get-journey-details', [StudentDashboardManagementController::class, 'getJourneyDetails'])
     ->name('dashboard-management.get-journey-details');
 
-    Route::get('/dashboard-management/step-activity-log', [StudentDashboardManagementController::class, 'stepActivityLog'])
+    Route::get('/dashboard-management/{stepId}/activity', [StudentDashboardManagementController::class, 'stepActivityLog'])
     ->name('dashboard-management.step-activity-log');
     // Route::put('/dashboard-management/update-journey-steps/{}', [StudentDashboardManagementController::class,
     // 'updateJourneySteps'])

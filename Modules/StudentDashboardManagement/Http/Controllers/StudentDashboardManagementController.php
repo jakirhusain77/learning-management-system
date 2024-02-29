@@ -2,6 +2,7 @@
 
 namespace Modules\StudentDashboardManagement\Http\Controllers;
 
+use App\Http\Traits\ActivityLog;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -20,11 +21,12 @@ use Illuminate\Validation\Rule;
 class StudentDashboardManagementController extends Controller
 {
     use StudentDashboardManagementTrait;
+    use ActivityLog;
 
-    // protected StudentDashboardManagementRepository $studentDashboardManagementRepo;
+    protected StudentDashboardManagementRepository $studentDashboardManagementRepo;
     public function __construct(
-         StudentDashboardManagementRepository $studentDashboardManagementRepo
-        // StudentDashboardManagementRepositoryInterface $studentDashboardManagementRepo
+        //  StudentDashboardManagementRepository $studentDashboardManagementRepo
+        StudentDashboardManagementRepositoryInterface $studentDashboardManagementRepo
     ){
          $this->studentDashboardManagementRepo = $studentDashboardManagementRepo;
 
@@ -128,4 +130,6 @@ class StudentDashboardManagementController extends Controller
     {
         //
     }
+    
+    
 }
