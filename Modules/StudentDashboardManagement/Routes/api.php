@@ -43,7 +43,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
     Route::get('/studentdashboardmanagements/export/csv', [StudentDashboardManagementController::class, 
     'export'])->name('studentdashboardmanagements.export.csv');
-
+    
+    Route::get('/dashboard-management/get-journey-details', [StudentDashboardManagementController::class, 'getJourneyDetails'])
+    ->name('dashboard-management.get-journey-details');
     // Route::put('/dashboard-management/update-journey-steps/{}', [StudentDashboardManagementController::class,
     // 'updateJourneySteps'])
     // ->name('dashboard-management.update-journey-steps');

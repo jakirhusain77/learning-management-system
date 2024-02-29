@@ -32,13 +32,15 @@ use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Modules\StudentDashboard\Http\Traits\StudentDashboardTrait;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyComment;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 use Modules\StudentDashboardManagement\Jobs\StudentDashboardManagementCsvDownloadStart;
 use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
 
 trait StudentDashboardManagementTrait
 {
-
+   use StudentDashboardTrait;
     /**
      * @param $request
      * get all the stpes 
@@ -491,5 +493,122 @@ trait StudentDashboardManagementTrait
 
         return apiResponse('', 'Student Dashboard Management Csv file exporting started');
         // return $this->studentDashboardManagementRepo->export($request);
+    }
+
+    /**
+     * @param Request $request
+     * 
+     */
+    public function getJourneyDetails(Request $request)
+    { 
+        $validated = $request->validate([
+            'studentId' => 'required',
+            'subjectType' => 'required|in:course,bootcamp,package',
+            'subjectId' => 'required',
+        ]);
+        $typeId = $validated['subjectType'] . '_id';
+
+        $subjectType = $this->getSubjectType($validated['subjectType']);
+        
+        $studentJourneySteps = Enrollment::where('student_id' , $validated['studentId'])
+        ->where('status', '!=', Enrollment::PENDING)
+        ->where($typeId, $validated['subjectId'])
+        ->pluck('dashboard_journey_steps')->first();
+       
+        // $studentJourneySteps = auth('student')
+        //     ->user()
+        //     ?->enrollments()
+        //     ->where('id', '=', $validated['enrollmentId'])
+        //     ->pluck('dashboard_journey_steps')
+        //     ->first(); // Retrieve the first element directly
+        
+        // Decode the JSON string to a PHP array
+         $decodedData = json_decode($studentJourneySteps);
+        //  return $decodedData;
+         if(!$decodedData){
+            return response()->json([
+                'status' => 'success',
+                'data' => []
+            ]);
+        }
+
+        $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $validated['studentId'])
+        ->where('subject_id', $validated['subjectId'])
+        ->where('subject_type', $subjectType)
+        ->with(['comments' => function ($query) {
+            // $query->select('id', 'feedback', 'created_at', 'type', 'step_id')
+                $query->where('type', StudentDashboardJourneyComment::FEEDBACK)
+                ->orderBy('created_at', 'desc');
+        }])
+        ->get();
+
+        // return $stepExistInMapping;
+       
+
+        if($stepExistInMapping->isEmpty()){     
+        $formatData = $this->formatSteps($decodedData, null);
+        }else{
+            $mappedStepIds = $stepExistInMapping->pluck('step_id')->toArray();
+            // return  $mappedStepIds;
+            foreach ($decodedData as $step) {
+                if (in_array($step->id, $mappedStepIds)) {
+                    $matchingStep = $stepExistInMapping->where('step_id', $step->id)->first();
+                    $step->markStatus = $matchingStep->status;
+                    $step->comments = $matchingStep->comments;
+                    $step->stepMappingId = $matchingStep->id;
+                }
+            }
+            // return $decodedData;
+            $formatData = $this->formatSteps($decodedData, null); 
+        }
+        return response()->json([
+            'status' => 'success',
+            'data' => $formatData
+        ]);
+    }
+
+    protected function formatSteps($steps, $parentId)
+    {
+        $formattedSteps = [];
+
+        foreach ($steps as $step) {
+            if ($step->parent_id === $parentId) {
+                $formattedStep = [
+                    'id' => $step->id,
+                    'title' => $step->title,
+                ];
+
+                // Format subSteps if they exist
+                $subSteps = $this->formatSteps($steps, $step->id);
+                if (!empty($subSteps)) {
+                    $formattedStep['subSteps'] = $subSteps;
+                }
+
+                // Include status if parent_id is not null
+                if ($step->parent_id != null) {
+                    $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
+                    $formattedStep['stepMappingId'] = property_exists($step, 'stepMappingId') ? $step->stepMappingId : 0;
+
+                    
+                    // Format comments
+                    // Format comments
+                if (isset($step->comments)) {
+                    $formattedStep['comments'] = $step->comments->map(function ($comment) {
+                        return [
+                            'feedback' => $comment->feedback,
+                            'created_at' => $comment->created_at,
+                        ];
+                    })->toArray();
+                } else {
+                    $formattedStep['comments'] = null;
+                }
+
+                }
+
+                $formattedSteps[] = $formattedStep;
+            }
+        }
+
+        return $formattedSteps;
     }
 }
