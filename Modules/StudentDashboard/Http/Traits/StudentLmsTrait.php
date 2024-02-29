@@ -52,14 +52,10 @@ trait StudentLmsTrait
         try{       
             // $apiUrl = config('app.edmingle_api_endpoint').'user/schedule/month';
             // $apiKey = config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19';
-            // $orgId = config('app.edmingle_api_orgid') ?? 792;
-
-            $apiUrl = env('CLASS_BASE_URL') . 'v1/student/list/allclasses?email=' . urlencode($email). '&month=' . urlencode($month);
-
-            $userId = auth()->user()->lms_id; 
+            //$orgId = config('app.edmingle_api_orgid') ?? 792;
+            $userId = auth()->user()->email; 
           
-             
-              
+            $apiUrl = env('CLASS_BASE_URL') . 'api/student/v1/student-dashboard/calendar?month='.$month.'&email=' .$email;
             \Log::info($apiUrl);
                  
             $response = Http::get($apiUrl, [
@@ -69,10 +65,12 @@ trait StudentLmsTrait
                 // 'month' => $month,
                 
             ]);
-        
+
+            \Log::info($response);
+           
             // Get the JSON-decoded response body
             $data = $response->json();
-
+         
             return $data;
         
         } catch (\Exception $e) {
@@ -160,7 +158,7 @@ trait StudentLmsTrait
                 $errorCode = $response->status();
                 $errorMessage = $response->body();
                 // Handle the error as per your requirements
-                dd("Error $errorCode: $errorMessage");
+               
             }
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -224,10 +222,11 @@ trait StudentLmsTrait
     {
         $todayTimestamp = now()->startOfDay()->timestamp;
         
-         $email = $request->query('email');
-    
+         $email =$request->query('email');
+        
         // Constructing the URL with the email parameter
-        $apiUrl = env('CLASS_BASE_URL') . 'v1/student/list/todaysclasses?email=' . urlencode($email);
+        $apiUrl = env('CLASS_BASE_URL') . 'v1/student/list/todaysclasses?email=' . $email;
+       
        
         // Fetching data from the API
         $response = Http::get($apiUrl);
