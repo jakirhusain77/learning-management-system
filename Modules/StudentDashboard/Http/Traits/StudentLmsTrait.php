@@ -225,13 +225,14 @@ trait StudentLmsTrait
          $email =$request->query('email');
         
         // Constructing the URL with the email parameter
-        $apiUrl = env('CLASS_BASE_URL') . 'v1/student/list/todaysclasses?email=' . $email;
+        $apiUrl = env('CLASS_BASE_URL') . 'api/v1/student/list/todaysclasses?email=' . $email;
        
        \Log::info($apiUrl);
-       
+
         // Fetching data from the API
         $response = Http::get($apiUrl);
 
+        \Log::info($response);
         if ($response->successful()) {
 
             $data = $response->json();
