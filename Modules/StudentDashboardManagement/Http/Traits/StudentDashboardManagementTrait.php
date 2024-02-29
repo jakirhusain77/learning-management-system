@@ -484,16 +484,16 @@ trait StudentDashboardManagementTrait
      * @return JsonResponse
      * This method is used to export data in csv
      */
-    public function export(Request $request) : JsonResponse
-    {
-        StudentDashboardManagementCsvDownloadStart::dispatch(
-            auth()->user(),
-            $request->all()
-        );
+    // public function export(Request $request) : JsonResponse
+    // {
+    //     StudentDashboardManagementCsvDownloadStart::dispatch(
+    //         auth()->user(),
+    //         $request->all()
+    //     );
 
-        return apiResponse('', 'Student Dashboard Management Csv file exporting started');
-        // return $this->studentDashboardManagementRepo->export($request);
-    }
+    //     return apiResponse('', 'Student Dashboard Management Csv file exporting started');
+    //     // return $this->studentDashboardManagementRepo->export($request);
+    // }
 
     /**
      * @param Request $request
