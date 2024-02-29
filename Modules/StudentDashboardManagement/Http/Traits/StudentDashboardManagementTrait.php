@@ -561,9 +561,11 @@ trait StudentDashboardManagementTrait
             // return $decodedData;
             $formatData = $this->formatSteps($decodedData, null); 
         }
+        $student = Student::where('id', $validated['studentId'])->select('id', 'full_name')->first();
         return response()->json([
             'status' => 'success',
-            'data' => $formatData
+            'data' => $formatData,
+            'student' => $student,
         ]);
     }
 
