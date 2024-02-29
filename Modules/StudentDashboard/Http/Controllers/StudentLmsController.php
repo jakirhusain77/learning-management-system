@@ -30,11 +30,16 @@ class StudentLmsController extends Controller
     public function getStudentCalendar(Request $request)
     {
         $validated = $request->validate([
-            'month' => 'required'
+            'month' => 'required',
+            'email' =>'required'
+
         ]); 
     
         $month = $validated['month'];
-        $response = $this->getStudentCalendars($month);
+        $email = $validated['email'];
+
+        $response = $this->getStudentCalendars($month,$email);
+
         $data = CalendarResourse::collection($response['classes']);
         // return $data;
         if($data->isEmpty()){

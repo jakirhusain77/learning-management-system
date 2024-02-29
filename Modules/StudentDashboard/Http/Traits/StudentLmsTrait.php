@@ -46,24 +46,34 @@ trait StudentLmsTrait
 
    
 
-    public function getStudentCalendars($month)
+    public function getStudentCalendars($month,$email)
     {
         try{       
-            $apiUrl = config('app.edmingle_api_endpoint').'user/schedule/month';
-            $apiKey = config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19';
-            $orgId = config('app.edmingle_api_orgid') ?? 792;
+            // $apiUrl = config('app.edmingle_api_endpoint').'user/schedule/month';
+            // $apiKey = config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19';
+            // $orgId = config('app.edmingle_api_orgid') ?? 792;
+
+            $apiUrl = env('CLASS_BASE_URL').'api/v1/student/list/allclasses';
+
             $userId = auth()->user()->lms_id; 
-                    
+            \Log::info($userId);
+            $email = 'shayan.dgupta@gmail.com';
+            $month = '03-2024';
+
+            // Appending query parameters to the URL
+            $apiUrl .= '?email=' . urlencode($email) . '&month=' . urlencode($month);
+                 
             $response = Http::get($apiUrl, [
-                'apikey' => $apiKey,
-                'ORGID' => $orgId,
-                'month' => $month,
-                'user_id' => $userId,
+                // 'apikey' => $apiKey,
+                // 'ORGID' => $orgId,
+                // 'email' => $email,   
+                // 'month' => $month,
+                
             ]);
         
             // Get the JSON-decoded response body
             $data = $response->json();
-            \Log::info($data);
+
             return $data;
         
         } catch (\Exception $e) {
@@ -211,36 +221,55 @@ trait StudentLmsTrait
 
 
 
-    public function getTodayClass()
+    public function getTodayClass(Request $request)
     {
         $todayTimestamp = now()->startOfDay()->timestamp;
-        $data = $this->getStudentCalendars(now()->format('m-Y'));
         
-        $todayClassData = collect($data['classes'])
-            ->filter(function ($row) use ($todayTimestamp) {
-                return $row[1] == $todayTimestamp;
-            })
-            ->values() // Reindex the array keys
-            ->toArray();
+         $email = $request->query('email');
+    
+        // Constructing the URL with the email parameter
+        $apiUrl = env('CLASS_BASE_URL') . 'v1/student/list/todaysclasses?email=' . urlencode($email);
+       
+        // Fetching data from the API
+        $response = Http::get($apiUrl);
 
-        $response =  TodaysClassResourse::collection($todayClassData);
-
-
-        if($response->isEmpty()){
+        if ($response->successful()) {
+            \Log::info($response);
+            $data = $response->json();
+            
+            // Filtering data for today's classes
+            $todayClassData = collect($data['classes'])
+                ->filter(function ($row) use ($todayTimestamp) {
+                    return $row[1] == $todayTimestamp;
+                })
+                ->values() // Reindex the array keys
+                ->toArray();
+            
+            $response =  TodaysClassResourse::collection($todayClassData);
+            
+            if($response->isEmpty()){
+                $res = [
+                    "code" => 200,
+                    "message" => "No Class found for today",
+                    'data' => []
+                ];
+            } else{
+                $data = $response->map(function ($item) {
+                    return (object) $item;
+                });
+                
+                $res = [
+                    "code" => 200,
+                    "message" => "Success",
+                    'data' => $data
+                ];
+            }
+        } else {
+            // Handle failure to fetch data
             $res = [
-                "code" => 200,
-                "message" => "No Class found for today",
+                "code" => $response->status(),
+                "message" => "Failed to fetch today's classes",
                 'data' => []
-            ];
-        } else{
-            $data = $response->map(function ($item) {
-                return (object) $item;
-            });
-        
-            $res = [
-                "code" => 200,
-                "message" => "Success",
-                'data' => $data
             ];
         }
 
