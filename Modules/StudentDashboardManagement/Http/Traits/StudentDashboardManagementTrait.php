@@ -32,6 +32,8 @@ use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Modules\Bootcamp\Entities\Bootcamp;
+use Modules\Package\Entities\Package;
 use Modules\StudentDashboard\Http\Traits\StudentDashboardTrait;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyComment;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
@@ -40,7 +42,7 @@ use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardM
 
 trait StudentDashboardManagementTrait
 {
-   use StudentDashboardTrait;
+//   use StudentDashboardTrait;
     /**
      * @param $request
      * get all the stpes 
@@ -612,5 +614,20 @@ trait StudentDashboardManagementTrait
         }
 
         return $formattedSteps;
+    }
+
+
+    public function getSubjectType($type)
+    {
+        switch ($type) {
+            case 'course':
+                return Course::class;
+            case 'bootcamp':
+                return Bootcamp::class;
+            case 'package':
+                return Package::class;
+            default:
+                return '';
+        }
     }
 }
