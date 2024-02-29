@@ -51,27 +51,27 @@ trait StudentLmsTrait
         
         try{       
             // $apiUrl = config('app.edmingle_api_endpoint').'user/schedule/month';
-            // $apiKey = config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19';
+            // $apiKey = config('app.edmingleemail_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19';
             //$orgId = config('app.edmingle_api_orgid') ?? 792;
-            $userId = auth()->user()->email; 
+            // $userId = auth()->user()->email; 
           
-            $apiUrl = env('CLASS_BASE_URL') . 'api/student/v1/student-dashboard/calendar?month='.$month.'&email=' .$email;
-            \Log::info($apiUrl);
+            // $apiUrl = env('CLASS_BASE_URL') . 'api/student/v1/student-dashboard/calendar?month='.$month.'&email=' .$email;
+            // \Log::info($apiUrl);
                  
-            $response = Http::get($apiUrl, [
+            // $response = Http::get($apiUrl, [
                 // 'apikey' => $apiKey,
                 // 'ORGID' => $orgId,
                 // 'email' => $email,   
                 // 'month' => $month,
                 
-            ]);
+            // ]);
 
-            \Log::info($response);
+            // \Log::info($response);
            
             // Get the JSON-decoded response body
-            $data = $response->json();
+            // $data = $response->json();
          
-            return $data;
+            // return $data;
         
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);

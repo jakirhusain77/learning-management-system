@@ -8,9 +8,7 @@ use Illuminate\Routing\Controller;
 use Modules\StudentDashboard\Http\Traits\StudentLmsTrait;
 use Modules\StudentDashboard\Http\Resources\CalendarResourse;
 use Carbon\Carbon;
-
-
-
+use Illuminate\Support\Facades\Http;
 
 class StudentLmsController extends Controller
 {
@@ -37,25 +35,31 @@ class StudentLmsController extends Controller
         $month = $validated['month'];
         $email = $validated['email'];
 
-        $response = $this->getStudentCalendars($month,$email);
-      
-        $data = CalendarResourse::collection($response['classes']);
-        // return $data;
-        if($data->isEmpty()){
-            $res = [
-                "code" => 200,
-                "message" => "No Classes found",
-                'data' => []
-            ];
-        } else{
-            $res = [
-                "code" => 200,
-                "message" => "Success",
-                'data' => $data
-            ];
-        }
+        $apiBaseUrl = "https://class-scheduling-system-api.lawsikho.dev/api/v1/student/list/allclasses";
 
-        return $res;
+        $apiUrl = $apiBaseUrl . "?email=" . urlencode($email) . "&month=" . urlencode($month);
+
+         $response = Http::get($apiUrl);
+         return $response->json();
+        // $response = $this->getStudentCalendars($month,$email);
+      
+        // $data = CalendarResourse::collection($response['classes']);
+        // // return $data;
+        // if($data->isEmpty()){
+        //     $res = [
+        //         "code" => 200,
+        //         "message" => "No Classes found",
+        //         'data' => []
+        //     ];
+        // } else{
+        //     $res = [
+        //         "code" => 200,
+        //         "message" => "Success",
+        //         'data' => $data
+        //     ];
+        // }
+
+        // return $res;
         
     }
    
