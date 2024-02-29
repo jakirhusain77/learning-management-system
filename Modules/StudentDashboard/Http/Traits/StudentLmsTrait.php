@@ -48,20 +48,19 @@ trait StudentLmsTrait
 
     public function getStudentCalendars($month,$email)
     {
+        
         try{       
             // $apiUrl = config('app.edmingle_api_endpoint').'user/schedule/month';
             // $apiKey = config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19';
             // $orgId = config('app.edmingle_api_orgid') ?? 792;
 
-            $apiUrl = env('CLASS_BASE_URL').'api/v1/student/list/allclasses';
+            $apiUrl = env('CLASS_BASE_URL') . 'v1/student/list/allclasses?email=' . urlencode($email). '&month=' . urlencode($month);
 
             $userId = auth()->user()->lms_id; 
-            \Log::info($userId);
-            $email = 'shayan.dgupta@gmail.com';
-            $month = '03-2024';
-
-            // Appending query parameters to the URL
-            $apiUrl .= '?email=' . urlencode($email) . '&month=' . urlencode($month);
+          
+             
+              
+            \Log::info($apiUrl);
                  
             $response = Http::get($apiUrl, [
                 // 'apikey' => $apiKey,
@@ -234,8 +233,9 @@ trait StudentLmsTrait
         $response = Http::get($apiUrl);
 
         if ($response->successful()) {
-            \Log::info($response);
+
             $data = $response->json();
+            \Log::info($data);
             
             // Filtering data for today's classes
             $todayClassData = collect($data['classes'])

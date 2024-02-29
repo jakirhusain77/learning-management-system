@@ -39,7 +39,7 @@ class StudentLmsController extends Controller
         $email = $validated['email'];
 
         $response = $this->getStudentCalendars($month,$email);
-
+     
         $data = CalendarResourse::collection($response['classes']);
         // return $data;
         if($data->isEmpty()){
