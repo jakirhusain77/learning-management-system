@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Student\Entities\Student;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Modules\Bootcamp\Entities\Bootcamp;
+use Modules\Course\Entities\Course;
+use Modules\Package\Entities\Package;
 
 class StudentDashboardJourneyStepsMapping extends Model
 {
@@ -84,8 +87,33 @@ class StudentDashboardJourneyStepsMapping extends Model
             ->when(
                 isset($filters['course_id']) && $filters['course_id'] != '',
                 function (Builder $query) use ($filters) {
-                    return $query->whereHas('subject', function ($query) use ($filters) {
-                        $query->where('id', $filters['course_id']);
+                    return $query->whereHasMorph(
+                        'subject',
+                        [Course::class],   
+                         function ($query, $type) use ($filters) {
+                        $query->whereIn('id', $filters['course_id']);
+                    });  
+                }
+            )
+            ->when(
+                isset($filters['package_id']) && $filters['package_id'] != '',
+                function (Builder $query) use ($filters) {
+                    return $query->whereHasMorph(
+                        'subject',
+                        [Package::class],   
+                         function ($query, $type) use ($filters) {
+                        $query->whereIn('id', $filters['package_id']);
+                    });  
+                }
+            )
+            ->when(
+                isset($filters['bootcamp_id']) && $filters['bootcamp_id'] != '',
+                function (Builder $query) use ($filters) {
+                    return $query->whereHasMorph(
+                        'subject',
+                        [Bootcamp::class],   
+                         function ($query, $type) use ($filters) {
+                        $query->whereIn('id', $filters['bootcamp_id']);
                     });  
                 }
             );
