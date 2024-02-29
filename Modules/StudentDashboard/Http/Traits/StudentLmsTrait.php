@@ -231,50 +231,49 @@ trait StudentLmsTrait
 
         // Fetching data from the API
         $response = Http::get($apiUrl);
-
+        return  $data = $response->json();
         \Log::info($response);
-        if ($response->successful()) {
-
-            $data = $response->json();
-            \Log::info($data);
+        // if ($response->successful()) {
+        //    return  $data = $response->json();
+        //     \Log::info($data);
             
-            // Filtering data for today's classes
-            $todayClassData = collect($data['classes'])
-                ->filter(function ($row) use ($todayTimestamp) {
-                    return $row[1] == $todayTimestamp;
-                })
-                ->values() // Reindex the array keys
-                ->toArray();
+        //     // Filtering data for today's classes
+        //     $todayClassData = collect($data['classes'])
+        //         ->filter(function ($row) use ($todayTimestamp) {
+        //             return $row[1] == $todayTimestamp;
+        //         })
+        //         ->values() // Reindex the array keys
+        //         ->toArray();
             
-            $response =  TodaysClassResourse::collection($todayClassData);
+            // $response =  TodaysClassResourse::collection($todayClassData);
             
-            if($response->isEmpty()){
-                $res = [
-                    "code" => 200,
-                    "message" => "No Class found for today",
-                    'data' => []
-                ];
-            } else{
-                $data = $response->map(function ($item) {
-                    return (object) $item;
-                });
+            // if($response->isEmpty()){
+            //     $res = [
+            //         "code" => 200,
+            //         "message" => "No Class found for today",
+            //         'data' => []
+            //     ];
+            // } else{
+            //     $data = $response->map(function ($item) {
+            //         return (object) $item;
+            //     });
                 
-                $res = [
-                    "code" => 200,
-                    "message" => "Success",
-                    'data' => $data
-                ];
-            }
-        } else {
-            // Handle failure to fetch data
-            $res = [
-                "code" => $response->status(),
-                "message" => "Failed to fetch today's classes",
-                'data' => []
-            ];
-        }
+            //     $res = [
+            //         "code" => 200,
+            //         "message" => "Success",
+            //         'data' => $data
+            //     ];
+            // }
+        // } else {
+        //     // Handle failure to fetch data
+        //     $res = [
+        //         "code" => $response->status(),
+        //         "message" => "Failed to fetch today's classes",
+        //         'data' => []
+        //     ];
+        // }
 
-        return $res;    
+        // return $res;    
     }
 
     public function getDates($timeStamp)
