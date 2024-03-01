@@ -4,6 +4,7 @@ namespace Modules\StudentDashboardManagement\Entities;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 
 class StudentDashboardJourneyStep extends Model
 {
@@ -35,6 +36,14 @@ class StudentDashboardJourneyStep extends Model
     public function stepable()
     {
         return $this->morphTo();
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function mappedSteps()
+    {
+        return $this->hasMany(StudentDashboardJourneyStepsMapping::class, 'step_id');
     }
 
     public function scopeFilterForType($query , $filters)

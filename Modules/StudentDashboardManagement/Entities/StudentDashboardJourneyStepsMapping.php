@@ -11,6 +11,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Course\Entities\Course;
 use Modules\Package\Entities\Package;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 
 class StudentDashboardJourneyStepsMapping extends Model
 {
