@@ -19,9 +19,8 @@ class StudentBootcampResource extends JsonResource
     {
         return [
             'enrollmentId' => $this->id,
-            'bootcampId' => $this->bootcamp_id,
-            'bootcampName' => $this->bootcamp_name,
-            'bootcampImage' => null,
+            'id' => $this->bootcamp_id,
+            'name' => $this->bootcamp_name
         ];
     }
 }

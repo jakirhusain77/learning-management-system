@@ -19,9 +19,8 @@ class StudentCourseResource extends JsonResource
     {
         return [
             'enrollmentId' => $this->id,
-            'courseId' => $this->course_id,
-            'CourseName' => $this->course?->course_name,
-            'bootcampImage' => null,
+            'id' => $this->course_id,
+            'name' => $this->course?->course_name,
         ];
     }
 }
