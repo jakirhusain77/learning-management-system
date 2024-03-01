@@ -20,6 +20,9 @@ class StudentDashboardJourneyStep extends Model
     public const TYPE_COURSE = 2;
     public const TYPE_ALL = 1;
 
+    public const IS_PUBLISHED = 1;
+    public const NOT_PUBLISHED = 0;
+
     
     protected static function newFactory()
     {
@@ -60,7 +63,7 @@ class StudentDashboardJourneyStep extends Model
                     if ($value == 1) {
                         $query->where('is_draft', 1);
                     }else{
-                        $query->where('is_draft', 0);
+                        $query->where('is_published', 1);
                     }
                     break;
 

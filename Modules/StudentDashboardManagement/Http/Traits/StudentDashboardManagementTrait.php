@@ -31,6 +31,7 @@ use Modules\StudentDashboard\Http\Resources\CourseForClassResourse;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Package\Entities\Package;
@@ -145,135 +146,287 @@ trait StudentDashboardManagementTrait
      */
     public function createJourneySteps(array $data)
     {
-         $createdSubSteps = [];
-         try{
-            foreach ($data['steps'] as $step){
-                if(isset($step['id']) && $step['id'] != ''){
-                    $stepExist = StudentDashboardJourneyStep::find($step['id']);
-                    if($stepExist){
-                        $stepExist->update([
-                            'title' => $step['title'] ?? null,
-                            'status' => $step['status'] ?? null,
-                            'parent_id' =>   null,
-                            'sequence_id' => $step['stepId'] ?? null,
-                            'image' => $step['image'] ?? null,
-                            'stepable_type' => $step['type'] ?? null,
-                            'stepable_id' => $step['stepable_id'] ?? null,
-                            'is_draft' => $data['is_draft'] ?? null,
-                            'created_by' => auth()->user()->id ?? 1,
-                            'updated_by' => auth()->user()->id ?? 1,
-                        ]);
-                        // $stepExist->update($step);
-                        $stepExist->refresh();
-                        $parentStep = $stepExist;
-                    }
-    
-                }else{
-                $parentStep = StudentDashboardJourneyStep::create([
-                    'title' => $step['title'] ?? null,
-                    'status' => null,
-                    'parent_id' =>   null,
-                    'sequence_id' => $step['stepId'] ?? null,
-                    'image' => $step['image'] ?? null,
-                    'stepable_type' => $data['type'] ?? null,
-                    'stepable_id' => $data['categoryId'] ?? null,
-                    'type' => $data['type'] ?? null,
-                    'is_draft' =>$data['is_draft'] ?? null,
-                    'created_by' => auth()->user()->id ?? 1,
-                    'updated_by' => auth()->user()->id ?? 1,
-                ]);
-                }
-                foreach($step['subSteps'] as $substeps){
-                    if(isset($substeps['id']) && $substeps['id'] != ''){
-                        $substepExist = StudentDashboardJourneyStep::find($substeps['id']);
-                        if($substepExist){
-                            // $substepExist->update($substeps);
-                            // $substepExist->refresh();
-                            // $parentStep = $substepExist;
-
-                            $substepExist->update([
-                                'title' => $substeps['title'] ?? null,
-                                'status' => $substeps['isVisible'] ?? null,
-                                'parent_id' => $parentStep->id ?? null,
-                                'sequence_id' => $substeps['sequenceId'] ?? null,
-                                // 'image' => $substeps['image'] ?? null,
-                                'stepable_type' => $substeps['type'] ?? null,
-                                'stepable_id' => $data['categoryId'] ?? null,
-                                'type' => $data['type'] ?? null,
+        if($data['is_draft'] == 1){
+            return $this->saveDraftSteps($data);
+        } else{
+            $createdSubSteps = [];
+            try{
+                foreach ($data['steps'] as $step){
+                    if(isset($step['id']) && $step['id'] != ''){
+                        $stepExist = StudentDashboardJourneyStep::find($step['id']);
+                        if($stepExist){
+                            $stepExist->update([
+                                'title' => $step['title'] ?? null,
+                                'status' => $step['status'] ?? null,
+                                'parent_id' =>   null,
+                                'sequence_id' => $step['stepId'] ?? null,
+                                'image' => $step['image'] ?? null,
+                                'stepable_type' => $step['type'] ?? null,
+                                'stepable_id' => $step['stepable_id'] ?? null,
+                                'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
                                 'is_draft' => $data['is_draft'] ?? null,
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
                             ]);
-                            if(isset($substeps['imageFile'])){
-                                $file = $substeps['imageFile'];
-                                $fileName = 'file_' . auth()->user->id() . '.' . $file->getClientOriginalExtension();
-
-                                $originalFileName = $file->getClientOriginalName();
-                        
-                                    $file->storeAs('uploads/result/feedback', $fileName, 's3');
-                        
-                                    $path = Storage::disk('s3')->url(
-                                        "uploads/result/feedback/{$fileName}"
-                                    );
-                                    $substeps['image'] = $path;
-                                $substepExist->update([
-                                  'image' => $substeps['image']
-                                ]);
-                            }        
-                            //  $substepExist->refresh();
+                            // $stepExist->update($step);
+                            $stepExist->refresh();
+                            $parentStep = $stepExist;
                         }
-                        
+        
                     }else{
-                        $substepData = [
-                            'title' => $substeps['title'] ?? null,
-                            'status' => $substeps['isVisible'] ?? null,
-                            'parent_id' => $parentStep->id ?? null,
-                            'sequence_id' => $substeps['sequenceId'] ?? null,
-                            'stepable_type' => $substeps['type'] ?? null,
-                            'stepable_id' => $data['categoryId'] ?? null,
-                            'type' => $data['type'] ?? null,
-                            'is_draft' => $data['is_draft'] ?? null,
-                            'created_by' => auth()->user()->id ?? 1,
-                            'updated_by' => auth()->user()->id ?? 1,
-                        ];
+                    $parentStep = StudentDashboardJourneyStep::create([
+                        'title' => $step['title'] ?? null,
+                        'status' => null,
+                        'parent_id' =>   null,
+                        'sequence_id' => $step['stepId'] ?? null,
+                        'image' => $step['image'] ?? null,
+                        'stepable_type' => $data['type'] ?? null,
+                        'stepable_id' => $data['categoryId'] ?? null,
+                        'type' => $data['type'] ?? null,
+                        'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
+                        'is_draft' =>$data['is_draft'] ?? null,
+                        'created_by' => auth()->user()->id ?? 1,
+                        'updated_by' => auth()->user()->id ?? 1,
+                    ]);
+                    }
+                    foreach($step['subSteps'] as $substeps){
+                        if(isset($substeps['id']) && $substeps['id'] != ''){
+                            $substepExist = StudentDashboardJourneyStep::find($substeps['id']);
+                            if($substepExist){
+                                // $substepExist->update($substeps);
+                                // $substepExist->refresh();
+                                // $parentStep = $substepExist;
 
-                            if (isset($substeps['imageFile'])) {
-                                $file = $substeps['imageFile'];
-                                // dd($file);
-                                    // Generate a file name with extension
-                                $fileName =
-                                        'file_' .
-                                        auth()->user()->id .
-                                        time() .
-                                        '.' .
-                                        $file->getClientOriginalExtension();
-                        
-                                    // Save the file
+                                $substepExist->update([
+                                    'title' => $substeps['title'] ?? null,
+                                    'status' => $substeps['isVisible'] ?? null,
+                                    'parent_id' => $parentStep->id ?? null,
+                                    'sequence_id' => $substeps['sequenceId'] ?? null,
+                                    // 'image' => $substeps['image'] ?? null,
+                                    'stepable_type' => $substeps['type'] ?? null,
+                                    'stepable_id' => $data['categoryId'] ?? null,
+                                    'type' => $data['type'] ?? null,
+                                    'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
+                                    'is_draft' => $data['is_draft'] ?? null,
+                                    'created_by' => auth()->user()->id ?? 1,
+                                    'updated_by' => auth()->user()->id ?? 1,
+                                ]);
+                                if(isset($substeps['imageFile'])){
+                                    $file = $substeps['imageFile'];
+                                    $fileName = 'file_' . auth()->user->id() . '.' . $file->getClientOriginalExtension();
+
                                     $originalFileName = $file->getClientOriginalName();
-                        
-                                    $file->storeAs('uploads/result/feedback', $fileName, 's3');
-                        
-                                    $path = Storage::disk('s3')->url(
-                                        "uploads/result/feedback/{$fileName}"
-                                    );
-                                    $substepData['image'] = $path;
+                            
+                                        $file->storeAs('uploads/result/feedback', $fileName, 's3');
+                            
+                                        $path = Storage::disk('s3')->url(
+                                            "uploads/result/feedback/{$fileName}"
+                                        );
+                                        $substeps['image'] = $path;
+                                    $substepExist->update([
+                                    'image' => $substeps['image']
+                                    ]);
+                                }        
+                                //  $substepExist->refresh();
                             }
                             
+                        }else{
+                            $substepData = [
+                                'title' => $substeps['title'] ?? null,
+                                'status' => $substeps['isVisible'] ?? null,
+                                'parent_id' => $parentStep->id ?? null,
+                                'sequence_id' => $substeps['sequenceId'] ?? null,
+                                'stepable_type' => $substeps['type'] ?? null,
+                                'stepable_id' => $data['categoryId'] ?? null,
+                                'type' => $data['type'] ?? null,
+                                'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
+                                'is_draft' => $data['is_draft'] ?? null,
+                                'created_by' => auth()->user()->id ?? 1,
+                                'updated_by' => auth()->user()->id ?? 1,
+                            ];
 
-                        $createdSubStep = StudentDashboardJourneyStep::create($substepData);
+                                if (isset($substeps['imageFile'])) {
+                                    $file = $substeps['imageFile'];
+                                    // dd($file);
+                                        // Generate a file name with extension
+                                    $fileName =
+                                            'file_' .
+                                            auth()->user()->id .
+                                            time() .
+                                            '.' .
+                                            $file->getClientOriginalExtension();
+                            
+                                        // Save the file
+                                        $originalFileName = $file->getClientOriginalName();
+                            
+                                        $file->storeAs('uploads/result/feedback', $fileName, 's3');
+                            
+                                        $path = Storage::disk('s3')->url(
+                                            "uploads/result/feedback/{$fileName}"
+                                        );
+                                        $substepData['image'] = $path;
+                                }
+                                
 
-                        $createdSubSteps[] = $createdSubStep; 
+                            $createdSubStep = StudentDashboardJourneyStep::create($substepData);
+
+                            $createdSubSteps[] = $createdSubStep; 
+                        }
+
                     }
 
                 }
+                return apiResponse($createdSubSteps, 'Steps created successfully', 200);
+            }catch(Exception $e){
+                \Log::info($e->getMessage());
+                return apiResponse([], $e->getMessage(), 500);
 
             }
-            return apiResponse($createdSubSteps, 'Steps created successfully', 200);
-        }catch(Exception $e){
-            \Log::info($e->getMessage());
-            return apiResponse([], $e->getMessage(), 500);
-
         }
+    }
+
+    /**
+     * @param array $request
+     * $return Mixed
+     * This method is used to save steps as draft
+     */
+
+    public function saveDraftSteps(array $data)
+    {
+        $createdSubSteps = [];
+        try{
+           foreach ($data['steps'] as $step){
+               if(isset($step['id']) && $step['id'] != ''){
+                   $stepExist = StudentDashboardJourneyStep::find($step['id']);
+                   if($stepExist){
+                       $stepExist->update([
+                           'title' => $step['title'] ?? null,
+                           'status' => $step['status'] ?? null,
+                           'parent_id' =>   null,
+                           'sequence_id' => $step['stepId'] ?? null,
+                           'image' => $step['image'] ?? null,
+                           'stepable_type' => $step['type'] ?? null,
+                           'stepable_id' => $step['stepable_id'] ?? null,
+                           'is_published' => $stepExist->is_published,
+                           'is_draft' => $data['is_draft'] ?? null,
+                           'created_by' => auth()->user()->id ?? 1,
+                           'updated_by' => auth()->user()->id ?? 1,
+                       ]);
+                       // $stepExist->update($step);
+                       $stepExist->refresh();
+                       $parentStep = $stepExist;
+                   }
+   
+               }else{
+               $parentStep = StudentDashboardJourneyStep::create([
+                   'title' => $step['title'] ?? null,
+                   'status' => null,
+                   'parent_id' =>   null,
+                   'sequence_id' => $step['stepId'] ?? null,
+                   'image' => $step['image'] ?? null,
+                   'stepable_type' => $data['type'] ?? null,
+                   'stepable_id' => $data['categoryId'] ?? null,
+                   'type' => $data['type'] ?? null,
+                   'is_published' => StudentDashboardJourneyStep::NOT_PUBLISHED,
+                   'is_draft' =>$data['is_draft'] ?? null,
+                   'created_by' => auth()->user()->id ?? 1,
+                   'updated_by' => auth()->user()->id ?? 1,
+               ]);
+               }
+               foreach($step['subSteps'] as $substeps){
+                   if(isset($substeps['id']) && $substeps['id'] != ''){
+                       $substepExist = StudentDashboardJourneyStep::find($substeps['id']);
+                       if($substepExist){
+                           // $substepExist->update($substeps);
+                           // $substepExist->refresh();
+                           // $parentStep = $substepExist;
+
+                           $substepExist->update([
+                               'title' => $substeps['title'] ?? null,
+                               'status' => $substeps['isVisible'] ?? null,
+                               'parent_id' => $parentStep->id ?? null,
+                               'sequence_id' => $substeps['sequenceId'] ?? null,
+                               // 'image' => $substeps['image'] ?? null,
+                               'stepable_type' => $substeps['type'] ?? null,
+                               'stepable_id' => $data['categoryId'] ?? null,
+                               'type' => $data['type'] ?? null,
+                               'is_published' => $substepExist->is_published,
+                               'is_draft' => $data['is_draft'] ?? null,
+                               'created_by' => auth()->user()->id ?? 1,
+                               'updated_by' => auth()->user()->id ?? 1,
+                           ]);
+                           if(isset($substeps['imageFile'])){
+                               $file = $substeps['imageFile'];
+                               $fileName = 'file_' . auth()->user->id() . '.' . $file->getClientOriginalExtension();
+
+                               $originalFileName = $file->getClientOriginalName();
+                       
+                                   $file->storeAs('uploads/result/feedback', $fileName, 's3');
+                       
+                                   $path = Storage::disk('s3')->url(
+                                       "uploads/result/feedback/{$fileName}"
+                                   );
+                                   $substeps['image'] = $path;
+                               $substepExist->update([
+                                 'image' => $substeps['image']
+                               ]);
+                           }        
+                           //  $substepExist->refresh();
+                       }
+                       
+                   }else{
+                       $substepData = [
+                           'title' => $substeps['title'] ?? null,
+                           'status' => $substeps['isVisible'] ?? null,
+                           'parent_id' => $parentStep->id ?? null,
+                           'sequence_id' => $substeps['sequenceId'] ?? null,
+                           'stepable_type' => $substeps['type'] ?? null,
+                           'stepable_id' => $data['categoryId'] ?? null,
+                           'type' => $data['type'] ?? null,
+                           'is_published' => StudentDashboardJourneyStep::NOT_PUBLISHED,
+                           'is_draft' => $data['is_draft'] ?? null,
+                           'created_by' => auth()->user()->id ?? 1,
+                           'updated_by' => auth()->user()->id ?? 1,
+                       ];
+
+                           if (isset($substeps['imageFile'])) {
+                               $file = $substeps['imageFile'];
+                               // dd($file);
+                                   // Generate a file name with extension
+                               $fileName =
+                                       'file_' .
+                                       auth()->user()->id .
+                                       time() .
+                                       '.' .
+                                       $file->getClientOriginalExtension();
+                       
+                                   // Save the file
+                                   $originalFileName = $file->getClientOriginalName();
+                       
+                                   $file->storeAs('uploads/result/feedback', $fileName, 's3');
+                       
+                                   $path = Storage::disk('s3')->url(
+                                       "uploads/result/feedback/{$fileName}"
+                                   );
+                                   $substepData['image'] = $path;
+                           }
+                           
+
+                       $createdSubStep = StudentDashboardJourneyStep::create($substepData);
+
+                       $createdSubSteps[] = $createdSubStep; 
+                   }
+
+               }
+
+           }
+           return apiResponse($createdSubSteps, 'Steps created successfully', 200);
+       }catch(Exception $e){
+           \Log::info($e->getMessage());
+           return apiResponse([], $e->getMessage(), 500);
+
+       }
+
     }
 
     /** @param $studentId $subjectId

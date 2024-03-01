@@ -23,6 +23,7 @@ class CreateStudentDashboardJourneyStepsTable extends Migration
             $table->unsignedBigInteger('stepable_id')->nullable();
             $table->string('stepable_type')->nullable();
             $table->integer('type')->nullable();
+            $table->integer('is_published')->nullable();
             $table->integer('is_draft')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
