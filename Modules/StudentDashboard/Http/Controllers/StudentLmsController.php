@@ -35,12 +35,13 @@ class StudentLmsController extends Controller
         $month = $validated['month'];
         $email = $validated['email'];
 
-        $apiBaseUrl = "https://class-scheduling-system-api.lawsikho.dev/api/v1/student/list/allclasses";
+        $apiBaseUrl = env('CLASS_BASE_URL') . 'api/v1/student/list/allclasses';
 
         $apiUrl = $apiBaseUrl . "?email=" . urlencode($email) . "&month=" . urlencode($month);
 
          $response = Http::get($apiUrl);
          return $response->json();
+         
         // $response = $this->getStudentCalendars($month,$email);
       
         // $data = CalendarResourse::collection($response['classes']);
