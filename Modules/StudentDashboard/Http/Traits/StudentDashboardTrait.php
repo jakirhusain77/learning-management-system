@@ -895,6 +895,8 @@ trait StudentDashboardTrait
                     $matchingStep = $stepExistInMapping->where('step_id', $step->id)->first();
                     $step->markStatus = $matchingStep->status;
                     $step->comments = $matchingStep->comments;
+                    $step->rating = $matchingStep->rating;
+
                 }
             }
             // return $decodedData;
@@ -926,12 +928,15 @@ trait StudentDashboardTrait
                 // Include status if parent_id is not null
                 if ($step->parent_id != null) {
                     $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
+                    $formattedStep['rating'] = property_exists($step, 'rating') ? $step->rating : null;
+
                     
                     // Format comments
                     // Format comments
                 if (isset($step->comments)) {
                     $formattedStep['comments'] = $step->comments->map(function ($comment) {
                         return [
+                            'id' => $comment->id,
                             'feedback' => $comment->feedback,
                             'created_at' => $comment->created_at,
                         ];
@@ -972,6 +977,11 @@ trait StudentDashboardTrait
                 $this->changeStatus($request, $mappedStep);
             } elseif ($request->has('feedback')) {
                 $this->addFeedback($request, $mappedStep, 'feedback');
+            } elseif($request->has('rating')){
+                $mappedStep->update([
+                    'rating' => $request->rating
+                ]);
+                $this->addActivityLog($request, $mappedStep->id, 'rating');
             }
 
             return apiResponse(200, 'Step updated successfully');
@@ -1017,6 +1027,16 @@ trait StudentDashboardTrait
     public function addFeedback($request, $mappedStep, $feedbackType)
     {
         try{
+            if($request->has('id')){
+                $feedback = StudentDashboardJourneyComment::find($request->id);
+                if(!$feedback){
+                    throw new Exception('Feedback not found');
+                }else{
+                    $feedback->update([
+                        'feedback' => $request->feedback 
+                    ]);
+                }
+            }else{
             $feedback = new StudentDashboardJourneyComment();
             $feedback->step_mapping_id = $mappedStep->id;
             $feedback->feedback = $feedbackType == 'feedback' ? $request->feedback : $request->reason;
@@ -1024,8 +1044,8 @@ trait StudentDashboardTrait
                 StudentDashboardJourneyComment::FEEDBACK :
                 StudentDashboardJourneyComment::REASON;
             $feedback->save();
-    
             $this->addActivityLog($request, $mappedStep->id, $feedbackType);
+            }
         }catch(Exception $e){
             \Log::error('Error adding feedback: ' . $e->getMessage());
             throw $e;
@@ -1047,10 +1067,14 @@ trait StudentDashboardTrait
                 $description = 'completed';
             }
             if ($activityType == 'reason') {
-                $description = 'mark uncompleted';
+                $activityType = 'mark uncompleted';
             }
             if ($activityType == 'feedback') {
-                $description = 'add feedback';
+                $activityType = 'add feedback';
+            }
+
+            if ($activityType == 'rating') {
+                $description = $request->rating;
             }
         
             Activity::create([
