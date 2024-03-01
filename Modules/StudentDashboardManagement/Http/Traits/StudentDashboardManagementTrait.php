@@ -72,11 +72,15 @@ trait StudentDashboardManagementTrait
                 foreach ($rootSteps as $rootStep) {
                     $formatedSteps[] = $this->formatStep($rootStep, $steps);
                 }
-    
+                
+                $isDrafted = $this->isDraftedCheck($filters);
+                $isDrafted = $isDrafted > 0 ? 'Yes' : 'No';
+
                 $data = [
                     'type' => $this->stepType($filters['type']),
                     'is_draft' => (int)$filters['is_draft'],
-                    'steps' => $formatedSteps
+                    'steps' => $formatedSteps,
+                    'isDraftData' => $isDrafted,
                 ];
     
                 return apiResponse(
@@ -641,6 +645,40 @@ trait StudentDashboardManagementTrait
         return $this->logOfJourneyStep(
             $id,['id', 'description', 'causer_id', 'event', 'created_at']
         );
-
     }
+
+    public function isDraftedCheck($filters)
+    {
+        $filters['is_draft'] = 1;
+        return StudentDashboardJourneyStep::filterForType($filters)->count();
+    }
+
+    /**
+     * @param int $stepId
+     * @return int
+     * This method will return parent's step's  sequence id of step that student is currently on
+     */
+
+    //  private function getCurrentParentStep($maxStepId)
+    //  {
+    //      $step = StudentDashboardJourneyStep::find($maxStepId);
+    //      if($step->parent_id == null){
+    //          return $step->sequence_id;
+    //      }
+    //      // find all substeps of parent
+    //      $substeps = StudentDashboardJourneyStep::where('parent_id', $step->parent_id)
+    //      ->where('sequence_id', '>', $step->sequence_id)
+    //      ->get();
+    //      if($substeps->count() == 0){
+    //          return StudentDashboardJourneyStep::find($step->parent_id)->pluck('sequence_id');
+    //      }
+
+    //      $parentStep = StudentDashboardJourneyStep::find($step->parent_id);
+
+
+    //      if($parentStep->parent_id == null){
+    //          return $parentStep->sequence_id;
+    //      }
+    //      return $this->getCurrentParentStep($parentStep->parent_id);
+    //  }
 }
