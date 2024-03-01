@@ -60,12 +60,12 @@ Route::middleware(['auth:student', 'json.response'])
     Route::middleware(['auth:student', 'json.response','last.login'])
     ->prefix('student/v1')
     ->group(function () {
-        Route::get('/student-dashboard/student-courses' , [StudentDashboardController::class, 'studentCourses'])
-        ->name('student-dashboard.student-courses');
-        Route::get('/student-dashboard/student-bootcamps' , [StudentDashboardController::class, 'studentBootcamps'])
-        ->name('student-dashboard.student-bootcamps');
-        Route::get('/student-dashboard/student-packages' , [StudentDashboardController::class, 'studentPackages'])
-        ->name('student-dashboard.student-packages');
+        // Route::get('/student-dashboard/student-courses' , [StudentDashboardController::class, 'studentCourses'])
+        // ->name('student-dashboard.student-courses');
+        // Route::get('/student-dashboard/student-bootcamps' , [StudentDashboardController::class, 'studentBootcamps'])
+        // ->name('student-dashboard.student-bootcamps');
+        Route::get('/student-dashboard/student-enrollments' , [StudentDashboardController::class, 'studentEnrollments'])
+        ->name('student-dashboard.student-enrollments');
 
         Route::get('/student-dashboard/student-joureny-steps' , [StudentDashboardController::class, 'studentJourneyStpes'])
         ->name('student-dashboard.student-joureny-stpes');

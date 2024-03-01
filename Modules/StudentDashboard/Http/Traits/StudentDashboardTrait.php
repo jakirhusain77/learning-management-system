@@ -789,77 +789,10 @@ trait StudentDashboardTrait
      * @return JsonResponse
      * This will return all active packages of login student for dashboard journey
      */
-    public function studentPackages(): JsonResponse
+    public function studentEnrollments()
     {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-
-        $query = auth('student')
-            ->user()
-            ?->enrollments()
-            ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
-            ->where('status', '=', Enrollment::ACTIVE)
-            ->select(['id', 'package_id'])
-            ->with([
-                'package' => function ($query) {
-                    $query->select(['id', 'name']);
-                }
-            ])
-            ->groupBy(['package_id']);
-
-        return response()->json([
-            'status' => 'success',
-            'data' => StudentPackageResource::collection(
-                $query->paginate($rows)
-            )
-                ->response()
-                ->getData()->data,
-        ]);
-    }
-
-    /**
-     * @return JsonResponse
-     * This will return all active bootcamps of login student for dashboard journey
-     */
-    public function studentBootcamps(): JsonResponse
-    {
-       
-
-        $data = auth('student')
-            ->user()
-            ?->enrollments()
-            ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
-            ->where('status', '=', Enrollment::ACTIVE)
-            ->where('bootcamp_id', '!=', null)
-            ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id'])
-            ->groupBy(['bootcamp_id'])
-            ->get();
-
-        return response()->json([
-            'status' => 'success',
-            'data' => StudentBootcampResource::collection(
-                $data
-            )
-                // ->response()
-                // ->getData()->data,
-        ]);
-    }
-
-    /**
-     * @return JsonResponse
-     * This method will return all active Courses of login student for dashboard journey
-     */
-
-    public function studentCourses(): JsonResponse
-    {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-
-        $query = auth('student')
+        // get all the active courses of login student
+        $courses = auth('student')
         ->user()
         ?->enrollments()
         ->where('type', '=', Enrollment::NORMAL_ENROLLMENT)
@@ -870,19 +803,50 @@ trait StudentDashboardTrait
                 $query->select(['id', 'course_name']);
             }
         ])
-        ->groupBy(['course_id']);
+        ->groupBy(['course_id'])
+        ->get();
+        
+        // get all the active bootcamps of login student
+        $bootcamps = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
+            ->where('status', '=', Enrollment::ACTIVE)
+            ->where('bootcamp_id', '!=', null)
+            ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id'])
+            ->groupBy(['bootcamp_id'])
+            ->get();
 
-            return response()->json([
-                'status' => 'success',
-                'data' => StudentCourseResource::collection(
-                    $query->paginate($rows)
-                )
-                    ->response()
-                    ->getData()->data,
-            ]);
+        // get all the active packages of login student
+        $packages = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
+            ->where('status', '=', Enrollment::ACTIVE)
+            ->select(['id', 'package_id'])
+            ->with([
+                'package' => function ($query) {
+                    $query->select(['id', 'name']);
+                }
+            ])
+            ->groupBy(['package_id'])
+            ->get();
+
+        return [
+            'status' => 'success',
+            'courses' => StudentCourseResource::collection(
+                $courses
+            ),
+            'packages' => StudentPackageResource::collection(
+                $packages
+            ),
+            'bootcamps' => StudentBootcampResource::collection(
+                $bootcamps
+            )
+        ];
     }
 
-
+    
     public function studentJourneyStpes(Request $request)
     {   
         $validated = $request->validate([
