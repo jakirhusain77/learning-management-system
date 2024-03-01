@@ -115,8 +115,8 @@ trait EnrollmentTrait
 
         // this will fetch student lawsikho journey steps for coruse or bootcamp
         $dashboardJourneyStpes = $this->makeDashboardJourneySteps($request);
-        $dashboardJourneyStep = json_encode($dashboardJourneyStpes);
-        // $dashboardJourneyStpes = $dashboardJourneyStpes->toJson();
+        // $dashboardJourneyStep = json_encode($dashboardJourneyStpes);
+        $dashboardJourneyStep = $dashboardJourneyStpes->toJson();
 
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
 
@@ -2781,7 +2781,7 @@ trait EnrollmentTrait
         }
         // return $type;
         $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-                    ->where('is_draft', 0)
+                    ->where('is_published', 1)
                     ->when($type == 'bootcamp', function ($query){
                         return $query->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP);
                     })
@@ -2796,7 +2796,7 @@ trait EnrollmentTrait
 
         if($dashboardJourneyStep->isEmpty()){
             $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-            ->where('is_draft', 0)
+            ->where('is_published', 1)
             ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
             ->get();
         }
