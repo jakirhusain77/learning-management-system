@@ -48,47 +48,6 @@ trait StudentDashboardManagementTrait
      * get all the stpes 
      * @return JsonResponse
      */
-    // public function getJourneySteps(Request $request)
-    // { 
-    //     $filters =  $request->all();
-    //     $steps = [];
-    //     try{
-    //        $steps = StudentDashboardJourneyStep::
-    //           filterForType($filters)
-    //         // ->orderBy('')
-    //         ->get();
-    //         return $steps;
-    //     //  return $steps;
-    //        if($steps->isEmpty()){
-    //            return apiResponse(
-    //             [], 
-    //             'No steps found',
-    //             200);
-    //        }else{
-    //         // convert the steps into array of objects with same parent_id and return
-    //         $formatedSteps = $this->formatSteps($steps, null);
-    //         $data = [
-    //             'type' => $this->stepType($filters['type']),
-    //             'is_draft' => (int)$filters['is_draft'],
-    //             'steps' => $formatedSteps
-    //         ];
-    //         return apiResponse(
-    //             $data, 
-    //             'Steps fetched successfully',
-    //             200
-    //         );
-    //        }
-             
-    //     } catch(Exception $e){
-    //     //   \Log::info($e->getMessage());
-    //       return apiResponse(
-    //       [], 
-    //       'Something went wrong', 
-    //       500);
-    //     }
-        
-    // }
-
     public function getJourneySteps(Request $request)
     {
         $filters = $request->all();
@@ -140,88 +99,6 @@ trait StudentDashboardManagementTrait
      * This method will transform steps into the required format
      * @return array
      */
-    // public function transformSteps($steps)
-    // {
-    //     $transformedSteps = [];
-
-    //     // Group steps by parent_id
-    //     $groupedSteps = collect($steps)->groupBy('parent_id');
-
-    //     foreach ($groupedSteps as $parent_id => $group) {
-    //         $parentSteps = [];
-    //         foreach ($group as $step) {
-    //             // Add each step to the parentSteps array
-    //             $parentSteps[] = [
-    //                 'title' => $step['title'],
-    //                 'status' => $step['status'] == 1 ? 'Show' : 'Hide',
-    //                 'parent_id' => $step['parent_id'], // Assuming id is the step_id
-    //                 'sequence_id' => $step['sequence_id'],
-    //                 'image' => $step['image'],
-    //                 // 'type' => $this->stepType($step['type']),
-    //                 // 'category_id' => $step['category_id']
-    //             ];
-    //         }
-    //         // Add parentSteps array to transformedSteps
-    //         $transformedSteps['tyep' = ] = $parentSteps;
-    //     }
-
-    //     return $transformedSteps;
-    // }
-
-    // public function getStepsByParents($steps)
-    // {
-
-
-
-    // }
-
-    // protected function formatSteps($steps, $parentId)
-    // {
-    //     $formattedSteps = [];
-    //     // return $steps;
-    //     foreach ($steps as $step) {
-    //         if ($step->parent_id === $parentId) {
-    //             $formattedStep = [
-    //                 'title' => $step->title,
-    //                 'stepId' => $step->id,
-    //                 'subSteps' => $this->formatSteps($steps, $step->id),
-    //             ];
-
-    //             $formattedSteps[] = $formattedStep;
-    //         }
-    //     }
-
-    //     return $formattedSteps;
-    // } 
-
-    // protected function formatSteps($steps, $parentId)
-    // {
-    //     $formattedSteps = [];
-
-    //     foreach ($steps as $step) {
-    //         if ($step->parent_id === $parentId) {
-               
-    //             $formattedStep = [
-    //                 'id' => $step->id,
-    //                 'title' => $step->title,
-    //                 'subSteps' => $this->formatSteps($steps, $step->id),
-    //                 'isVisible' => $step->status, // Assuming 'status' determines visibility
-    //                 'sequenceId' => $step->sequence_id, // Assuming this field exists in your model
-    //                 'image' => $step->image, // Assuming this field exists in your model
-    //                 'imageFile' => null, // Assuming this field exists in your model
-    //                 // 'is_draft' => $step->is_draft,
-    //             ];
-    //             if ($parentId === null) {
-    //                 $formattedStep['stepId'] = $step->sequence_id;
-    //             }
-               
-
-    //             $formattedSteps[] = $formattedStep;
-    //         }
-    //     }
-
-    //     return $formattedSteps;
-    // }
     protected function formatStep($step, $steps)
     {
         $formattedStep = [
@@ -247,12 +124,7 @@ trait StudentDashboardManagementTrait
     
         return $formattedStep;
     }
-    
 
-    
-
-
-   
     public function stepType($type)
     {
         if ($type == 1) {
@@ -265,9 +137,7 @@ trait StudentDashboardManagementTrait
             return 'Package';
         }
     }
-
-
-    
+ 
     /**
      * @param array $request
      * @return Mixed
@@ -293,28 +163,11 @@ trait StudentDashboardManagementTrait
                             'created_by' => auth()->user()->id ?? 1,
                             'updated_by' => auth()->user()->id ?? 1,
                         ]);
-
                         // $stepExist->update($step);
                         $stepExist->refresh();
                         $parentStep = $stepExist;
-                        
-
                     }
-
-                    // $parentStep = StudentDashboardJourneyStep::updateOrCreate([
-                    //     'id' => $step['id'],
-                    // ],[
-                    //     'title' => $step['title'] ?? null,
-                    //     'status' => $step['status'] ?? null,
-                    //     'parent_id' =>   null,
-                    //     'sequence_id' => $step['stepId'] ?? null,
-                    //     'image' => $step['image'] ?? null,
-                    //     'stepable_type' => $step['type'] ?? null,
-                    //     'stepable_id' => $step['id'] ?? null,
-                    //     'created_by' => auth()->user()->id ?? 1,
-                    //     'updated_by' => auth()->user()->id ?? 1,
-                    // ]);
-                    
+    
                 }else{
                 $parentStep = StudentDashboardJourneyStep::create([
                     'title' => $step['title'] ?? null,
@@ -337,9 +190,6 @@ trait StudentDashboardManagementTrait
                             // $substepExist->update($substeps);
                             // $substepExist->refresh();
                             // $parentStep = $substepExist;
-
-
-
 
                             $substepExist->update([
                                 'title' => $substeps['title'] ?? null,
@@ -369,8 +219,7 @@ trait StudentDashboardManagementTrait
                                 $substepExist->update([
                                   'image' => $substeps['image']
                                 ]);
-                            }
-                            
+                            }        
                             //  $substepExist->refresh();
                         }
                         
@@ -512,18 +361,12 @@ trait StudentDashboardManagementTrait
 
         $subjectType = $this->getSubjectType($validated['subjectType']);
         
+        // get dashboard journey steps by enrollment of student
         $studentJourneySteps = Enrollment::where('student_id' , $validated['studentId'])
         ->where('status', '!=', Enrollment::PENDING)
         ->where($typeId, $validated['subjectId'])
         ->pluck('dashboard_journey_steps')->first();
-       
-        // $studentJourneySteps = auth('student')
-        //     ->user()
-        //     ?->enrollments()
-        //     ->where('id', '=', $validated['enrollmentId'])
-        //     ->pluck('dashboard_journey_steps')
-        //     ->first(); // Retrieve the first element directly
-        
+
         // Decode the JSON string to a PHP array
          $decodedData = json_decode($studentJourneySteps);
         //  return $decodedData;
