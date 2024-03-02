@@ -676,36 +676,36 @@ trait StudentDashboardManagementTrait
      * This method will return parent's step's  sequence id of step that student is currently on
      */
 
-    //  public function getCurrentParentStep($maxStepId, $status)
-    //  {
-    //      $step = StudentDashboardJourneyStep::find($maxStepId);
-    //      if($step->parent_id == null){
-    //          return $step->sequence_id;
-    //      }
-    //      // find all substeps of parent
-    //      if($status == 1){
-    //          $substeps = StudentDashboardJourneyStep::where('parent_id', $step->parent_id)
-    //          ->where('sequence_id', '>', $step->sequence_id)
-    //          ->where('status', 1)
-    //          ->get();
-    //          if($substeps->count() == 0){
-    //              $sequneceId =  StudentDashboardJourneyStep::find($step->parent_id)->pluck('sequence_id');
-    //              return $sequneceId+1;
-    //          }
-    //      }
-    //      $substeps = StudentDashboardJourneyStep::where('parent_id', $step->parent_id)
-    //      ->where('sequence_id', '>', $step->sequence_id)
-    //      ->get();
-    //      if($substeps->count() == 0){
-    //          return StudentDashboardJourneyStep::find($step->parent_id)->pluck('sequence_id');
-    //      }
+     public function getCurrentParentStep($maxStepId, $status)
+     {
+         $step = StudentDashboardJourneyStep::find($maxStepId);
+         if($step->parent_id == null){
+             return $step->sequence_id;
+         }
+         // find all substeps of parent
+         if($status == 1){
+             $substeps = StudentDashboardJourneyStep::where('parent_id', $step->parent_id)
+             ->where('sequence_id', '>', $step->sequence_id)
+             ->where('status', 1)
+             ->get();
+             if($substeps->count() == 0){
+                 $sequneceId =  StudentDashboardJourneyStep::find($step->parent_id)->pluck('sequence_id');
+                 return $sequneceId+1;
+             }
+         }
+         $substeps = StudentDashboardJourneyStep::where('parent_id', $step->parent_id)
+         ->where('sequence_id', '>', $step->sequence_id)
+         ->get();
+         if($substeps->count() == 0){
+             return StudentDashboardJourneyStep::find($step->parent_id)->pluck('sequence_id');
+         }
 
-    //      $parentStep = StudentDashboardJourneyStep::find($step->parent_id);
+        //  $parentStep = StudentDashboardJourneyStep::find($step->parent_id);
 
 
-    //      if($parentStep->parent_id == null){
-    //          return $parentStep->sequence_id;
-    //      }
-    //      return $this->getCurrentParentStep($parentStep->parent_id);
-    //  }
+        //  if($parentStep->parent_id == null){
+        //      return $parentStep->sequence_id;
+        //  }
+        //  return $this->getCurrentParentStep($parentStep->parent_id);
+     }
 }
