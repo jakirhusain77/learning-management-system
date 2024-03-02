@@ -546,6 +546,7 @@ trait StudentDashboardManagementTrait
 
         // return $stepExistInMapping;
        
+        $totalParentSteps = $this->calculateTotalParentSteps($decodedData);
 
         if($stepExistInMapping->isEmpty()){     
         $formatData = $this->formatSteps($decodedData, null);
@@ -569,6 +570,7 @@ trait StudentDashboardManagementTrait
             'status' => 'success',
             'data' => $formatData,
             'student' => $student,
+            'totalSteps' => $totalParentSteps
         ]);
     }
 
@@ -656,6 +658,16 @@ trait StudentDashboardManagementTrait
     {
         $filters['is_draft'] = 1;
         return StudentDashboardJourneyStep::filterForType($filters)->count();
+    }
+
+    protected function calculateTotalParentSteps($steps) {
+        $totalStep = 0;
+        foreach ($steps as $step) {
+            if ($step->parent_id === null) {
+                $totalStep++;
+            }
+        }
+        return $totalStep;
     }
 
     /**
