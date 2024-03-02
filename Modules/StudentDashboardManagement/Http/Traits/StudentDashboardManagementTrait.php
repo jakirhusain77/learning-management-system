@@ -558,6 +558,7 @@ trait StudentDashboardManagementTrait
                     $step->markStatus = $matchingStep->status;
                     $step->comments = $matchingStep->comments;
                     $step->stepMappingId = $matchingStep->id;
+                    $step->rating = $matchingStep->rating;
                 }
             }
             // return $decodedData;
@@ -592,6 +593,9 @@ trait StudentDashboardManagementTrait
                 if ($step->parent_id != null) {
                     $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
                     $formattedStep['stepMappingId'] = property_exists($step, 'stepMappingId') ? $step->stepMappingId : 0;
+                    $formattedStep['rating'] = property_exists($step, 'rating') ? $step->rating : null;
+
+                    
 
                     
                     // Format comments
