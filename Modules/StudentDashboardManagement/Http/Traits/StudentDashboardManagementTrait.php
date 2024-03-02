@@ -591,6 +591,7 @@ trait StudentDashboardManagementTrait
 
                 // Include status if parent_id is not null
                 if ($step->parent_id != null) {
+                    $formattedStep['imageUrl'] = $step->image;
                     $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
                     $formattedStep['stepMappingId'] = property_exists($step, 'stepMappingId') ? $step->stepMappingId : 0;
                     $formattedStep['rating'] = property_exists($step, 'rating') ? $step->rating : null;
@@ -663,14 +664,23 @@ trait StudentDashboardManagementTrait
      * This method will return parent's step's  sequence id of step that student is currently on
      */
 
-    //  private function getCurrentParentStep($maxStepId, $status)
+    //  public function getCurrentParentStep($maxStepId, $status)
     //  {
     //      $step = StudentDashboardJourneyStep::find($maxStepId);
     //      if($step->parent_id == null){
     //          return $step->sequence_id;
     //      }
     //      // find all substeps of parent
-    //      if()
+    //      if($status == 1){
+    //          $substeps = StudentDashboardJourneyStep::where('parent_id', $step->parent_id)
+    //          ->where('sequence_id', '>', $step->sequence_id)
+    //          ->where('status', 1)
+    //          ->get();
+    //          if($substeps->count() == 0){
+    //              $sequneceId =  StudentDashboardJourneyStep::find($step->parent_id)->pluck('sequence_id');
+    //              return $sequneceId+1;
+    //          }
+    //      }
     //      $substeps = StudentDashboardJourneyStep::where('parent_id', $step->parent_id)
     //      ->where('sequence_id', '>', $step->sequence_id)
     //      ->get();
