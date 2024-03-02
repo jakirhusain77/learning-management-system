@@ -14,6 +14,7 @@ use Modules\StudentDashboardManagement\Repositories\Classes\StudentDashboardMana
 use Modules\StudentDashboardManagement\Http\Resources\StudentDashboardResource;
 use Modules\StudentDashboardManagement\Http\Traits\StudentDashboardManagementTrait;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 
 
@@ -39,16 +40,15 @@ class StudentDashboardManagementController extends Controller
     {
         $rows = (int) request('rows', 15);
 
-        
              $data = $this->studentDashboardManagementRepo->allWithSearch(
                 [
                    '*'
                 ],
-                ['students',
-                'subject',
-                'stepData' => function($query) {
-                $query->select('id', 'title');
-            }],
+                ['students' => function($query) {
+                    $query->select('id', 'full_name', 'email', 'phone', 'reg_code');
+                },
+                'subject'
+                ],
                 $rows
             );
             // return $data;

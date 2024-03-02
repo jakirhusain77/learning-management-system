@@ -873,7 +873,8 @@ trait StudentDashboardTrait
                 'data' => []
             ]);
         }
-
+        
+        // check if studnet marked any steps or take any action on any steps
         $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', auth('student')->user()->id)
         ->where('subject_id', $validated['subjectId'])
         ->where('subject_type', $subjectType)
@@ -927,12 +928,11 @@ trait StudentDashboardTrait
 
                 // Include status if parent_id is not null
                 if ($step->parent_id != null) {
+                    $formattedStep['imageUrl'] = $step->image;
                     $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
                     $formattedStep['rating'] = property_exists($step, 'rating') ? $step->rating : null;
 
-                    
-                    // Format comments
-                    // Format comments
+                 // Add comments
                 if (isset($step->comments)) {
                     $formattedStep['comments'] = $step->comments->map(function ($comment) {
                         return [

@@ -47,7 +47,7 @@ class StudentDashboardJourneyStepsMapping extends Model
         return $this->belongsTo(Student::class, 'student_id');
     }
 
-   public function stepData()
+   public function steps()
    {
     return $this->belongsTo(StudentDashboardJourneyStep::class, 'step_id');
    }
