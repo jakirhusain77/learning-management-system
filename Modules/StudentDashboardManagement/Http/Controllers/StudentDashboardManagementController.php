@@ -45,9 +45,13 @@ class StudentDashboardManagementController extends Controller
                    '*'
                 ],
                 ['students',
-                'subject'],
+                'subject',
+                'stepData' => function($query) {
+                $query->select('id', 'title');
+            }],
                 $rows
             );
+            // return $data;
 
             return StudentDashboardResource::collection($data)->additional([
             'meta' => [

@@ -1353,7 +1353,7 @@ trait EnrollmentTrait
         $packageId
     ): void {
         $dashboardJourneyStpes = $this->makeDashboardJourneySteps($request);
-        $dashboardJourneyStpes = $dashboardJourneyStpes->toJson();
+        $dashboardJourneyStpe = $dashboardJourneyStpes->toJson();
 
         $pass_criteria = $this->make_passing_criteria($courseId);
 
@@ -1369,7 +1369,7 @@ trait EnrollmentTrait
             'is_passing_condition_added' => $is_passing_condition_added,
             'status' => Enrollment::ACTIVE,
             'is_certified' => Enrollment::NOT_CERTIFIED,
-            'dashboard_journey_steps' => $dashboardJourneyStpes,
+            'dashboard_journey_steps' => $dashboardJourneyStpe,
             // 'country_id' =>$request['country_id'],
             'created_by' => $request['created_by'],
 
