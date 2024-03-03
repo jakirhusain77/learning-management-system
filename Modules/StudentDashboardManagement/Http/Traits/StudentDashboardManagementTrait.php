@@ -217,6 +217,7 @@ trait StudentDashboardManagementTrait
                             }else{
                             $substepExist = StudentDashboardJourneyStep::find($substeps['id']);
                             }
+
                             if($substepExist){
                                 $substepExist->update([
                                     'title' => $substeps['title'] ?? null,
@@ -344,7 +345,7 @@ trait StudentDashboardManagementTrait
                            'stepable_type' => $step['type'] ?? null,
                            'stepable_id' => $step['stepable_id'] ?? null,
                            'is_published' => $stepExist->is_published,
-                           'old_id' =>  null,
+                           'old_id' =>  $step['id'],
                            'created_by' => auth()->user()->id ?? 1,
                            'updated_by' => auth()->user()->id ?? 1,
                        ]);
@@ -425,7 +426,7 @@ trait StudentDashboardManagementTrait
                                'stepable_id' => $data['categoryId'] ?? null,
                                'type' => $data['type'] ?? null,
                                'is_published' => $substepExist->is_published,
-                               'old_id' => null,
+                               'old_id' => $substeps['id'],
                                'created_by' => auth()->user()->id ?? 1,
                                'updated_by' => auth()->user()->id ?? 1,
                            ]);
