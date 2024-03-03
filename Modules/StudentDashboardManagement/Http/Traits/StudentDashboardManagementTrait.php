@@ -115,6 +115,7 @@ trait StudentDashboardManagementTrait
             'isVisible' => $step->status,
             'sequenceId' => $step->sequence_id,
             'image' => $step->image,
+            'old_id' => $step->old_id ?? null,
             'imageFile' => null,
         ];
     
