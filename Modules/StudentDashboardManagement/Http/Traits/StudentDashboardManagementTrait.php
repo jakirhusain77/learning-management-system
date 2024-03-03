@@ -163,7 +163,7 @@ trait StudentDashboardManagementTrait
             try{
                 foreach ($data['steps'] as $step){
                     if(isset($step['id']) && $step['id'] != ''){
-                        if($step['old_id'] && $step['old_id'] != ''){
+                        if(isset($step['old_id']) && $step['old_id'] != ''){
                             $stepExist = StudentDashboardJourneyStep::find($step['old_id']); 
                             $draftStep = StudentDashboardJourneyStep::find($step['id']);
                             $draftStep->delete();    
@@ -207,7 +207,7 @@ trait StudentDashboardManagementTrait
                     }
                     foreach($step['subSteps'] as $substeps){
                         if(isset($substeps['id']) && $substeps['id'] != ''){
-                            if($substeps['old_id'] && $substeps['old_id'] != ''){
+                            if(isset($substeps['old_id']) && $substeps['old_id'] != ''){
                                 $substepExist = StudentDashboardJourneyStep::find($substeps['old_id']);
                                 $draftSubStep = StudentDashboardJourneyStep::find($substeps['id']);
                                 $draftSubStep->delete();
