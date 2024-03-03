@@ -46,10 +46,10 @@ class StudentDashboardManagementController extends Controller
                 ['students' => function($query) {
                     $query->select('id', 'full_name', 'email', 'phone', 'reg_code');
                 },
-                'subject',
-                'enrollment' => function($query) {
-                    $query->select('id', 'batch_id', 'status', 'dashboard_journey_steps');
-                }
+                'subject'
+                // 'enrollment' => function($query) {
+                //     $query->select('id', 'batch_id', 'status', 'dashboard_journey_steps');
+                // }
                 ],
                 $rows
             );

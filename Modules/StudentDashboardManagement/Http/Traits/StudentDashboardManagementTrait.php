@@ -59,7 +59,7 @@ trait StudentDashboardManagementTrait
                 ->orderBy('sequence_id')
                 ->orderBy('id')
                 ->get();
-                
+           
     
             if ($steps->isEmpty()) {
                 return apiResponse([], 'No steps found', 200);
@@ -90,6 +90,7 @@ trait StudentDashboardManagementTrait
                 );
             }
         } catch (Exception $e) {
+            \Log::error($e->getMessage());
             return apiResponse(
                 [],
                 'Something went wrong',
@@ -106,6 +107,7 @@ trait StudentDashboardManagementTrait
      */
     protected function formatStep($step, $steps)
     {
+        try{
         $formattedStep = [
             'id' => $step->id,
             'title' => $step->title,
@@ -128,6 +130,10 @@ trait StudentDashboardManagementTrait
         }
     
         return $formattedStep;
+       } catch (Exception $e){
+        \Log::error($e->getMessage());
+        throw $e;
+       }
     }
 
     public function stepType($type)

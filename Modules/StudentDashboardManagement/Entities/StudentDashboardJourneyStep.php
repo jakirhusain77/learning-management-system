@@ -70,7 +70,7 @@ class StudentDashboardJourneyStep extends Model
                 break;
                 case 'is_draft':
                     if ($value == 1) {
-                        $query->where('is_draft', 1);
+                        $query->where('is_published', 0);
                     }else{
                         $query->where('is_published', 1);
                     }
