@@ -345,7 +345,7 @@ trait StudentDashboardManagementTrait
                            'stepable_type' => $step['type'] ?? null,
                            'stepable_id' => $step['stepable_id'] ?? null,
                            'is_published' => $stepExist->is_published,
-                           'old_id' =>  $step['id'],
+                           'old_id' =>  $step['old_id'],
                            'created_by' => auth()->user()->id ?? 1,
                            'updated_by' => auth()->user()->id ?? 1,
                        ]);
@@ -426,7 +426,7 @@ trait StudentDashboardManagementTrait
                                'stepable_id' => $data['categoryId'] ?? null,
                                'type' => $data['type'] ?? null,
                                'is_published' => $substepExist->is_published,
-                               'old_id' => $substeps['id'],
+                               'old_id' => $substeps['old_id'] ?? null,
                                'created_by' => auth()->user()->id ?? 1,
                                'updated_by' => auth()->user()->id ?? 1,
                            ]);
