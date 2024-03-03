@@ -373,7 +373,7 @@ trait StudentDashboardManagementTrait
                        $substepExist = StudentDashboardJourneyStep::find($substeps['id']);
                        if($substepExist){
                         if($substepExist->is_published == StudentDashboardJourneyStep::IS_PUBLISHED){
-                            $parentStep = StudentDashboardJourneyStep::create([
+                            $substepData = [
                                 'title' => $substeps['title'] ?? null,
                                 'status' => $substeps['isVisible'] ?? null,
                                 'parent_id' => $parentStep->id ?? null,
@@ -383,10 +383,35 @@ trait StudentDashboardManagementTrait
                                 'stepable_id' => $data['categoryId'] ?? null,
                                 'type' => $data['type'] ?? null,
                                 'is_published' => StudentDashboardJourneyStep::NOT_PUBLISHED,
-                                'old_id' => $substeps['id'] ?? null,
+                                'old_id' =>  $substeps['id'],
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
-                            ]);
+                            ];
+     
+                                if (isset($substeps['imageFile'])) {
+                                    $file = $substeps['imageFile'];
+                                    // dd($file);
+                                        // Generate a file name with extension
+                                    $fileName =
+                                            'file_' .
+                                            auth()->user()->id .
+                                            time() .
+                                            '.' .
+                                            $file->getClientOriginalExtension();
+                            
+                                        // Save the file
+                                        $originalFileName = $file->getClientOriginalName();
+                            
+                                        $file->storeAs('uploads/result/feedback', $fileName, 's3');
+                            
+                                        $path = Storage::disk('s3')->url(
+                                            "uploads/result/feedback/{$fileName}"
+                                        );
+                                        $substepData['image'] = $path;
+                                }
+                                
+     
+                            $createdSubStep = StudentDashboardJourneyStep::create($substepData);
                         }else{
                            $substepExist->update([
                                'title' => $substeps['title'] ?? null,
