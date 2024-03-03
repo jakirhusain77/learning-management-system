@@ -162,15 +162,23 @@ trait StudentDashboardManagementTrait
         } else{
             $createdSubSteps = [];
             try{
+                $draftStepIds = [];
                 foreach ($data['steps'] as $step){
                     if(isset($step['id']) && $step['id'] != ''){
-                        if(isset($step['old_id']) && $step['old_id'] != ''){
-                            $stepExist = StudentDashboardJourneyStep::find($step['old_id']); 
-                            $draftStep = StudentDashboardJourneyStep::find($step['id']);
-                            $draftStep->delete();    
-                        }else{
                         $stepExist = StudentDashboardJourneyStep::find($step['id']);
+                        if($stepExist->old_id != null){
+                            $stepExist = StudentDashboardJourneyStep::find($stepExist->old_id);
+                            $draftStepIds[] = $step['id'];
+                        }else{
+                            $stepExist = StudentDashboardJourneyStep::find($step['id']);
                         }
+                        // if(isset($step['old_id']) && $step['old_id'] != ''){
+                        //     $stepExist = StudentDashboardJourneyStep::find($step['old_id']); 
+                        //     $draftStep = StudentDashboardJourneyStep::find($step['id']);
+                        //     $draftStep->delete();    
+                        // }else{
+                        // $stepExist = StudentDashboardJourneyStep::find($step['id']);  
+                        // }
                         if($stepExist){
                             $stepExist->update([
                                 'title' => $step['title'] ?? null,
@@ -208,12 +216,20 @@ trait StudentDashboardManagementTrait
                     }
                     foreach($step['subSteps'] as $substeps){
                         if(isset($substeps['id']) && $substeps['id'] != ''){
-                            if(isset($substeps['old_id']) && $substeps['old_id'] != ''){
-                                $substepExist = StudentDashboardJourneyStep::find($substeps['old_id']);
-                                $draftSubStep = StudentDashboardJourneyStep::find($substeps['id']);
-                                $draftSubStep->delete();
+                            // if(isset($substeps['old_id']) && $substeps['old_id'] != ''){
+                            //     $substepExist = StudentDashboardJourneyStep::find($substeps['old_id']);
+                            //     $draftSubStep = StudentDashboardJourneyStep::find($substeps['id']);
+                            //     $draftSubStep->delete();
+                            // }else{
+                            // $substepExist = StudentDashboardJourneyStep::find($substeps['id']);
+                            // }
+                            $substepExist = StudentDashboardJourneyStep::find($step['id']);
+                            if($substepExist->old_id != null){
+                                $substepExist = StudentDashboardJourneyStep::find($stepExist->old_id);
+                                $draftStepIds[] = $substeps['id'];
+
                             }else{
-                            $substepExist = StudentDashboardJourneyStep::find($substeps['id']);
+                                $substepExist = StudentDashboardJourneyStep::find($step['id']);
                             }
                             if($substepExist){
                                 $substepExist->update([
@@ -248,7 +264,7 @@ trait StudentDashboardManagementTrait
                                 }        
                                 //  $substepExist->refresh();
                             }
-                            
+                            StudentDashboardJourneyStep::whereIn('id', $draftStepIds)->delete();
                         }else{
                             $substepData = [
                                 'title' => $substeps['title'] ?? null,
@@ -289,7 +305,7 @@ trait StudentDashboardManagementTrait
 
                             $createdSubStep = StudentDashboardJourneyStep::create($substepData);
 
-                            $createdSubSteps[] = $createdSubStep; 
+                            // $createdSubSteps[] = $createdSubStep; 
                         }
 
                     }
