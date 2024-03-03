@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Course\Entities\Course;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 
@@ -51,6 +52,15 @@ class StudentDashboardJourneyStepsMapping extends Model
    {
     return $this->belongsTo(StudentDashboardJourneyStep::class, 'step_id');
    }
+
+   /**
+    * return BelongsTo
+    */
+
+    public function enrollment() : BelongsTo
+    {
+        return $this->belongsTo(Enrollment::class, 'enrollment_id');
+    }
 
     /**
      * @params hasMany

@@ -25,9 +25,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
 ->group(function() {
     Route::apiResource('studentdashboardmanagements', 'StudentDashboardManagementController');
 
-    Route::get('/dashboard-management/get-journey-steps', [StudentDashboardManagementController::class,
-     'getJourneySteps'])
-    ->name('dashboard-management.get-journey-steps');
+    // Route::get('/dashboard-management/get-journey-steps', [StudentDashboardManagementController::class,
+    //  'getJourneySteps'])
+    // ->name('dashboard-management.get-journey-steps');
 
     Route::get('/dashboard-management/get-journey-steps', [StudentDashboardManagementController::class,
      'getJourneySteps'])

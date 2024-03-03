@@ -157,7 +157,13 @@ trait StudentDashboardManagementTrait
             try{
                 foreach ($data['steps'] as $step){
                     if(isset($step['id']) && $step['id'] != ''){
+                        if($step['old_id'] && $step['old_id'] != ''){
+                            $stepExist = StudentDashboardJourneyStep::find($step['old_id']); 
+                            $draftStep = StudentDashboardJourneyStep::find($step['id']);
+                            $draftStep->delete();    
+                        }else{
                         $stepExist = StudentDashboardJourneyStep::find($step['id']);
+                        }
                         if($stepExist){
                             $stepExist->update([
                                 'title' => $step['title'] ?? null,
@@ -168,7 +174,7 @@ trait StudentDashboardManagementTrait
                                 'stepable_type' => $step['type'] ?? null,
                                 'stepable_id' => $step['stepable_id'] ?? null,
                                 'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
-                                'is_draft' => $data['is_draft'] ?? null,
+                                'old_id' =>  null,
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
                             ]);
@@ -188,19 +194,21 @@ trait StudentDashboardManagementTrait
                         'stepable_id' => $data['categoryId'] ?? null,
                         'type' => $data['type'] ?? null,
                         'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
-                        'is_draft' =>$data['is_draft'] ?? null,
+                        'old_id' =>  null,
                         'created_by' => auth()->user()->id ?? 1,
                         'updated_by' => auth()->user()->id ?? 1,
                     ]);
                     }
                     foreach($step['subSteps'] as $substeps){
                         if(isset($substeps['id']) && $substeps['id'] != ''){
+                            if($substeps['old_id'] && $substeps['old_id'] != ''){
+                                $substepExist = StudentDashboardJourneyStep::find($substeps['old_id']);
+                                $draftSubStep = StudentDashboardJourneyStep::find($substeps['id']);
+                                $draftSubStep->delete();
+                            }else{
                             $substepExist = StudentDashboardJourneyStep::find($substeps['id']);
+                            }
                             if($substepExist){
-                                // $substepExist->update($substeps);
-                                // $substepExist->refresh();
-                                // $parentStep = $substepExist;
-
                                 $substepExist->update([
                                     'title' => $substeps['title'] ?? null,
                                     'status' => $substeps['isVisible'] ?? null,
@@ -211,7 +219,7 @@ trait StudentDashboardManagementTrait
                                     'stepable_id' => $data['categoryId'] ?? null,
                                     'type' => $data['type'] ?? null,
                                     'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
-                                    'is_draft' => $data['is_draft'] ?? null,
+                                    'old_id' =>  null,
                                     'created_by' => auth()->user()->id ?? 1,
                                     'updated_by' => auth()->user()->id ?? 1,
                                 ]);
@@ -244,7 +252,7 @@ trait StudentDashboardManagementTrait
                                 'stepable_id' => $data['categoryId'] ?? null,
                                 'type' => $data['type'] ?? null,
                                 'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
-                                'is_draft' => $data['is_draft'] ?? null,
+                                'old_id' => null,
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
                             ];
@@ -303,6 +311,22 @@ trait StudentDashboardManagementTrait
                if(isset($step['id']) && $step['id'] != ''){
                    $stepExist = StudentDashboardJourneyStep::find($step['id']);
                    if($stepExist){
+                    if($stepExist->is_published == StudentDashboardJourneyStep::IS_PUBLISHED){
+                        $parentStep = StudentDashboardJourneyStep::create([
+                            'title' => $step['title'] ?? null,
+                            'status' => 1,
+                            'parent_id' =>   null,
+                            'sequence_id' => $step['stepId'] ?? null,
+                            'image' => $step['image'] ?? null,
+                            'stepable_type' => $data['type'] ?? null,
+                            'stepable_id' => $data['categoryId'] ?? null,
+                            'type' => $data['type'] ?? null,
+                            'is_published' => StudentDashboardJourneyStep::NOT_PUBLISHED,
+                            'old_id' => $step['id'] ?? null,
+                            'created_by' => auth()->user()->id ?? 1,
+                            'updated_by' => auth()->user()->id ?? 1,
+                        ]); 
+                    }else{
                        $stepExist->update([
                            'title' => $step['title'] ?? null,
                            'status' => 1,
@@ -312,13 +336,14 @@ trait StudentDashboardManagementTrait
                            'stepable_type' => $step['type'] ?? null,
                            'stepable_id' => $step['stepable_id'] ?? null,
                            'is_published' => $stepExist->is_published,
-                           'is_draft' => $data['is_draft'] ?? null,
+                           'old_id' =>  null,
                            'created_by' => auth()->user()->id ?? 1,
                            'updated_by' => auth()->user()->id ?? 1,
                        ]);
                        // $stepExist->update($step);
                        $stepExist->refresh();
                        $parentStep = $stepExist;
+                    }
                    }
    
                }else{
@@ -332,7 +357,7 @@ trait StudentDashboardManagementTrait
                    'stepable_id' => $data['categoryId'] ?? null,
                    'type' => $data['type'] ?? null,
                    'is_published' => StudentDashboardJourneyStep::NOT_PUBLISHED,
-                   'is_draft' =>$data['is_draft'] ?? null,
+                   'old_id' => null,
                    'created_by' => auth()->user()->id ?? 1,
                    'updated_by' => auth()->user()->id ?? 1,
                ]);
@@ -341,10 +366,22 @@ trait StudentDashboardManagementTrait
                    if(isset($substeps['id']) && $substeps['id'] != ''){
                        $substepExist = StudentDashboardJourneyStep::find($substeps['id']);
                        if($substepExist){
-                           // $substepExist->update($substeps);
-                           // $substepExist->refresh();
-                           // $parentStep = $substepExist;
-
+                        if($substepExist->is_published == StudentDashboardJourneyStep::IS_PUBLISHED){
+                            $parentStep = StudentDashboardJourneyStep::create([
+                                'title' => $substeps['title'] ?? null,
+                                'status' => $substeps['isVisible'] ?? null,
+                                'parent_id' => $parentStep->id ?? null,
+                                'sequence_id' => $substeps['sequenceId'] ?? null,
+                                // 'image' => $substeps['image'] ?? null,
+                                'stepable_type' => $substeps['type'] ?? null,
+                                'stepable_id' => $data['categoryId'] ?? null,
+                                'type' => $data['type'] ?? null,
+                                'is_published' => StudentDashboardJourneyStep::NOT_PUBLISHED,
+                                'old_id' => $substeps['id'] ?? null,
+                                'created_by' => auth()->user()->id ?? 1,
+                                'updated_by' => auth()->user()->id ?? 1,
+                            ]);
+                        }else{
                            $substepExist->update([
                                'title' => $substeps['title'] ?? null,
                                'status' => $substeps['isVisible'] ?? null,
@@ -355,7 +392,7 @@ trait StudentDashboardManagementTrait
                                'stepable_id' => $data['categoryId'] ?? null,
                                'type' => $data['type'] ?? null,
                                'is_published' => $substepExist->is_published,
-                               'is_draft' => $data['is_draft'] ?? null,
+                               'old_id' => null,
                                'created_by' => auth()->user()->id ?? 1,
                                'updated_by' => auth()->user()->id ?? 1,
                            ]);
@@ -376,6 +413,7 @@ trait StudentDashboardManagementTrait
                                ]);
                            }        
                            //  $substepExist->refresh();
+                        }
                        }
                        
                    }else{
@@ -388,7 +426,7 @@ trait StudentDashboardManagementTrait
                            'stepable_id' => $data['categoryId'] ?? null,
                            'type' => $data['type'] ?? null,
                            'is_published' => StudentDashboardJourneyStep::NOT_PUBLISHED,
-                           'is_draft' => $data['is_draft'] ?? null,
+                           'old_id' =>  null,
                            'created_by' => auth()->user()->id ?? 1,
                            'updated_by' => auth()->user()->id ?? 1,
                        ];
