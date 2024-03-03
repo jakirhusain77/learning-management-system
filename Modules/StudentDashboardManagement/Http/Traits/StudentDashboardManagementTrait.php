@@ -60,9 +60,17 @@ trait StudentDashboardManagementTrait
                 ->orderBy('id')
                 ->get();
            
-    
+                
             if ($steps->isEmpty()) {
-                return apiResponse([], 'No steps found', 200);
+                $isDrafted = $this->isDraftedCheck($filters);
+                $isDrafted = $isDrafted > 0 ? 'Yes' : 'No';
+                
+                return apiResponse(
+                    $isDrafted,
+                    'No steps found',
+                    200
+                );
+
             } else {
                 // Find the root steps (those with parent_id null)
                 $rootSteps = $steps->where('parent_id', null);
@@ -345,7 +353,7 @@ trait StudentDashboardManagementTrait
                            'stepable_type' => $step['type'] ?? null,
                            'stepable_id' => $step['stepable_id'] ?? null,
                            'is_published' => $stepExist->is_published,
-                           'old_id' =>  $step['old_id'],
+                           'old_id' => isset($step['old_id']) ? $step['old_id'] : null,
                            'created_by' => auth()->user()->id ?? 1,
                            'updated_by' => auth()->user()->id ?? 1,
                        ]);
@@ -386,7 +394,7 @@ trait StudentDashboardManagementTrait
                                 'stepable_id' => $data['categoryId'] ?? null,
                                 'type' => $data['type'] ?? null,
                                 'is_published' => StudentDashboardJourneyStep::NOT_PUBLISHED,
-                                'old_id' =>  $substeps['id'],
+                                'old_id' =>  $substeps['id'] ?? null,
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
                             ];
@@ -426,7 +434,7 @@ trait StudentDashboardManagementTrait
                                'stepable_id' => $data['categoryId'] ?? null,
                                'type' => $data['type'] ?? null,
                                'is_published' => $substepExist->is_published,
-                               'old_id' => $substeps['old_id'] ?? null,
+                               'old_id' => isset($substeps['old_id']) ? $substeps['old_id'] : null,
                                'created_by' => auth()->user()->id ?? 1,
                                'updated_by' => auth()->user()->id ?? 1,
                            ]);
