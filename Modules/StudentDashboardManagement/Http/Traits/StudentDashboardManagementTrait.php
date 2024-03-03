@@ -249,7 +249,7 @@ trait StudentDashboardManagementTrait
                                     // $fileName = 'file_' . auth()->user()->id() .
                                     //  '_' . time() . '.' . 
                                     //  $file->getClientOriginalExtension();
-                                     $fileName = 'file_' . auth()->user()->id() .
+                                     $fileName = 'file_' . auth()->user()->id .
                                       '_' . time() . '.' . 
                                       $file->getClientOriginalExtension();
 
@@ -287,7 +287,7 @@ trait StudentDashboardManagementTrait
                                     $file = $substeps['imageFile'];
                                     // dd($file);
                                         // Generate a file name with extension
-                                        $fileName = 'file_' . auth()->user()->id() .
+                                        $fileName = 'file_' . auth()->user()->id .
                                         '_' . time() . '.' . 
                                         $file->getClientOriginalExtension();
                             
@@ -446,7 +446,7 @@ trait StudentDashboardManagementTrait
                            ]);
                            if(isset($substeps['imageFile'])){
                                $file = $substeps['imageFile'];
-                               $fileName = 'file_' . auth()->user()->id() .
+                               $fileName = 'file_' . auth()->user()->id .
                                       '_' . time() . '.' . 
                                       $file->getClientOriginalExtension();
 
