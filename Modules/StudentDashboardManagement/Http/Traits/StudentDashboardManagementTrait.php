@@ -64,9 +64,12 @@ trait StudentDashboardManagementTrait
             if ($steps->isEmpty()) {
                 $isDrafted = $this->isDraftedCheck($filters);
                 $isDrafted = $isDrafted > 0 ? 'Yes' : 'No';
+                $data = [
+                    'isDraftData' => $isDrafted,
+                ];
                 
                 return apiResponse(
-                    $isDrafted,
+                    $data,
                     'No steps found',
                     200
                 );
