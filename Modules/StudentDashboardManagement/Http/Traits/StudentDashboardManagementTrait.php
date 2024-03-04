@@ -811,7 +811,6 @@ trait StudentDashboardManagementTrait
         }else{
             $substeps = StudentDashboardJourneyStep::where('parent_id', $step->parent_id)
             ->where('sequence_id', '>', $step->sequence_id)
-             // ->where('status', 1)
             ->get();
             if($substeps->count() == 0){
                 return $step->title;

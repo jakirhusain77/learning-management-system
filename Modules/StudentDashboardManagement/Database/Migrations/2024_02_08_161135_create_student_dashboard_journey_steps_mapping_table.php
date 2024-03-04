@@ -30,6 +30,7 @@ class CreateStudentDashboardJourneyStepsMappingTable extends Migration
             $table->string('subject_type');
             $table->unsignedBigInteger('subject_id');
             $table->integer('rating')->nullable();
+            $table->integer('enrollment_id')->nullable();
             $table->timestamps();
         });
     }
