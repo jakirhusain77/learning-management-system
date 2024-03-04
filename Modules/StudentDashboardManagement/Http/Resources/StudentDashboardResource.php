@@ -33,10 +33,9 @@ class StudentDashboardResource extends JsonResource
                 ],
                 'type' => strtolower($this->getType($this->subject_type)),
                 'subStepName' => $this->getSubStepName($enrollment->dashboard_journey_steps, $this->step_id, $this->status),
-                'enrollment' => [
-                    'id' => $enrollment ? $enrollment->id : null,
-                    'status' => $enrollment ? $enrollment->status : null,
-                ],
+                'enrollmentId' => $enrollment ? $enrollment->id : null,
+                'status' => $enrollment ? $enrollment->status : null,
+               
                 // 'accept' => $this->getMappedSteps($this->student_id, $this->subject_id, 1),
                 // 'reject' => $this->getMappedSteps($this->student_id, $this->subject_id, 0),
         ];
