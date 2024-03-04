@@ -29,7 +29,7 @@ class StudentDashboardResource extends JsonResource
                     'name' => $this->getType($this->subject_type) == 'Course' ? $this->subject?->course_name : $this->subject?->name,
                 ],
                 'type' => strtolower($this->getType($this->subject_type)),
-                'subStepName' => $this->getCurrentParentStep($this->max_step_id, $this->status),
+                'subStepName' => $this->getSubStepName($this->max_step_id, $this->status),
                 // 'accept' => $this->getMappedSteps($this->student_id, $this->subject_id, 1),
                 // 'reject' => $this->getMappedSteps($this->student_id, $this->subject_id, 0),
         ];

@@ -632,6 +632,15 @@ trait StudentDashboardManagementTrait
         }])
         ->get();
 
+        $lastStep = $stepExistInMapping->last();
+        $lastStepId = $lastStep->step_id;
+        $lastStepStatus = $lastStep->status;
+
+        $current = $this->getCurrentParentStep($lastStepId, $lastStepStatus);
+        $subStepName = $this->getSubStepName($lastStepId , $lastStepStatus);
+
+
+        
         // return $stepExistInMapping;
        
         $totalParentSteps = $this->calculateTotalParentSteps($decodedData);
@@ -658,7 +667,9 @@ trait StudentDashboardManagementTrait
             'status' => 'success',
             'data' => $formatData,
             'student' => $student,
-            'totalSteps' => $totalParentSteps
+            'totalSteps' => $totalParentSteps,
+            'current' => $current,
+            'subStepName' => $subStepName
         ]);
     }
 
@@ -786,6 +797,27 @@ trait StudentDashboardManagementTrait
          }else{
             $sequneceId =  StudentDashboardJourneyStep::find($step->parent_id);
             return $sequneceId->sequence_id;
+        }
+
+     }
+
+
+     public function getSubStepName($maxStepId, $status)
+     {
+        $step = StudentDashboardJourneyStep::find($maxStepId);
+
+        if($status != 1){
+            return $step->title;
+        }else{
+            $substeps = StudentDashboardJourneyStep::where('parent_id', $step->parent_id)
+            ->where('sequence_id', '>', $step->sequence_id)
+             // ->where('status', 1)
+            ->get();
+            if($substeps->count() == 0){
+                return $step->title;
+            }else{
+                return $substeps[0]->title;
+            }
         }
 
      }

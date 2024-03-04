@@ -971,6 +971,7 @@ trait StudentDashboardTrait
                 'step_id' => $stepId,
             ], [
                 'status' => $request->status ?? 0,
+                'enrollment_id' => $request->enrollmentId ?? null,
             ]);
         
             if ($request->has('status')) {
