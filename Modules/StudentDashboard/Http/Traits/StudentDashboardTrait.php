@@ -803,7 +803,7 @@ trait StudentDashboardTrait
                 $query->select(['id', 'course_name']);
             }
         ])
-        ->groupBy(['course_id'])
+        // ->groupBy(['course_id'])
         ->get();
         
         // get all the active bootcamps of login student

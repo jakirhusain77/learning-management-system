@@ -1642,6 +1642,7 @@ trait EnrollmentTrait
                 'ls_order_id' => $enrollment->ls_order_id,
                 'created_by' => $enrollment->created_by,
                 'package_id' => $enrollment->package_id,
+                'dashboard_journey_steps' => $enrollment->dashboard_journey_steps,
             ]);
 
             $apiData = Enrollment::where('batch_id', $validated['batch_id'])
@@ -1901,6 +1902,7 @@ trait EnrollmentTrait
                     : null,
                 'enrollment_expire_at' => $expiry_date,
                 'ls_order_id' => $enrollment->ls_order_id,
+                'dashboard_journey_steps' => $enrollment->dashboard_journey_steps ?? null,
                 'created_by' => $enrollment->created_by
             ]);
 
