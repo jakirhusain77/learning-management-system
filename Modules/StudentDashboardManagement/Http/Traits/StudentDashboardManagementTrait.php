@@ -637,8 +637,8 @@ trait StudentDashboardManagementTrait
         $lastStepId = $lastStep->step_id;
         $lastStepStatus = $lastStep->status;
 
-        $current = $this->getCurrentParentStep($lastStepId, $lastStepStatus);
-        $subStepName = $this->getSubStepName($lastStepId , $lastStepStatus);
+        $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
+        $subStepName = $this->getSubStepName($studentJourneySteps, $lastStepId , $lastStepStatus);
 
 
         
@@ -776,49 +776,105 @@ trait StudentDashboardManagementTrait
      * This method will return parent's step's  sequence id of step that student is currently on
      */
 
-     public function getCurrentParentStep($maxStepId, $status)
-     {
-         $step = StudentDashboardJourneyStep::find($maxStepId);
-        
-         // find all substeps of parent
-         if($status == 1){
-             $substeps = StudentDashboardJourneyStep::where('parent_id', $step->parent_id)
-             ->where('sequence_id', '>', $step->sequence_id)
-             ->where('status', 1)
-             ->get();
-            //  dd($substeps->count());
-             if($substeps->count() == 0){
-                 $sequneceId =  StudentDashboardJourneyStep::find($step->parent_id);
-                 return $sequneceId->sequence_id+1;
-                //  return $sequneceId++;
-             }else{
-                $sequneceId =  StudentDashboardJourneyStep::find($step->parent_id);
-                return $sequneceId->sequence_id;
-             }
-         }else{
-            $sequneceId =  StudentDashboardJourneyStep::find($step->parent_id);
-            return $sequneceId->sequence_id;
+    public function getCurrentParentStep($studentStepps, $maxStepId, $status)
+    {
+        $dcodeData = json_decode($studentStepps);
+    
+        // Find the step with $maxStepId
+        $step = null;
+        foreach ($dcodeData as $journeyStep) {
+            if ($journeyStep->id == $maxStepId) {
+                $step = $journeyStep;
+                break;
+            }
         }
+    
+        if ($step) {
+            // If status is 1, find the parent step's sequence ID of the next parent step
+            if ($status == 1) {
+                $nextParentSequenceId = null;
+                foreach ($dcodeData as $journeyStep) {
+                    if ($journeyStep->parent_id === null && $journeyStep->sequence_id > $step->sequence_id) {
+                        $nextParentSequenceId = $journeyStep->sequence_id;
+                        break;
+                    }
+                }
+                return $nextParentSequenceId;
+            } elseif ($status == 0) {
+                // If status is 0, find the parent step's sequence ID of the current step
+                if ($step->parent_id !== null) {
+                    foreach ($dcodeData as $journeyStep) {
+                        if ($journeyStep->id == $step->parent_id) {
+                            return $journeyStep->sequence_id;
+                        }
+                    }
+                } else {
+                    return $step->sequence_id; // Return the current step's sequence ID if it's a parent step
+                }
+            }
+        }
+    
+        // return null; // or default value if necessary
+    }
+    
+    /**
+     * @param int $stepId
+     * @return String
+     * This method will return current sub-step name
+     */
+    public function getSubStepName($studentStepps, $maxStepId, $status)
+    {
+        $dcodeData = json_decode($studentStepps);
 
-     }
-
-
-     public function getSubStepName($maxStepId, $status)
-     {
-        $step = StudentDashboardJourneyStep::find($maxStepId);
-
-        if($status != 1){
-            return $step->title;
-        }else{
-            $substeps = StudentDashboardJourneyStep::where('parent_id', $step->parent_id)
-            ->where('sequence_id', '>', $step->sequence_id)
-            ->get();
-            if($substeps->count() == 0){
-                return $step->title;
-            }else{
-                return $substeps[0]->title;
+        // Find the step with $maxStepId
+        $currentStep = null;
+        foreach ($dcodeData as $journeyStep) {
+            if ($journeyStep->id == $maxStepId) {
+                $currentStep = $journeyStep;
+                break;
             }
         }
 
-     }
+        if ($currentStep) {
+            if ($status == 1) {
+                // If status is 1, find the next child step
+                $nextChildStep = null;
+                foreach ($dcodeData as $journeyStep) {
+                    if ($journeyStep->parent_id == $currentStep->id) {
+                        $nextChildStep = $journeyStep;
+                        break;
+                    }
+                }
+
+                if ($nextChildStep) {
+                    // If next child step found, return its title
+                    return $nextChildStep->title;
+                } else {
+                    // If no next child step found, find the next parent's first child step
+                    $nextParentStep = null;
+                    foreach ($dcodeData as $journeyStep) {
+                        if ($journeyStep->parent_id == null && $journeyStep->id > $currentStep->id) {
+                            $nextParentStep = $journeyStep;
+                            break;
+                        }
+                    }
+                    if ($nextParentStep) {
+                        // If next parent step found, find its first child step
+                        foreach ($dcodeData as $journeyStep) {
+                            if ($journeyStep->parent_id == $nextParentStep->id) {
+                                // If next parent's first child step found, return its title
+                                return $journeyStep->title;
+                            }
+                        }
+                    }
+                }
+            } elseif ($status == 0) {
+                // If status is 0, return the title of the current step
+                return $currentStep->title;
+            }
+        }
+
+        return null; // or default value if necessary
+    }
+
 }

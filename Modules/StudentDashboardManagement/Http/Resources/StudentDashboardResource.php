@@ -17,19 +17,26 @@ class StudentDashboardResource extends JsonResource
      */
     public function toArray($request): array
     {
+        $enrollment = $this->getEnrollment();
+
         return [
                 'id' => $this->students->id,
                 'full_name' => $this->students?->full_name,
                 'email' => $this->students?->email,
                 'phone' => $this->students?->phone,
                 'reg_code' => $this->students->reg_code,
-                'current' => $this->getCurrentParentStep($this->max_step_id, $this->status),
+                'current' => $this->getCurrentParentStep($enrollment->dashboard_journey_steps, $this->step_id, $this->status),
+            
                 ''.$this->getType($this->subject_type).'' => [
                     'id' => $this->subject?->id,
                     'name' => $this->getType($this->subject_type) == 'Course' ? $this->subject?->course_name : $this->subject?->name,
                 ],
                 'type' => strtolower($this->getType($this->subject_type)),
-                'subStepName' => $this->getSubStepName($this->max_step_id, $this->status),
+                'subStepName' => $this->getSubStepName($enrollment->dashboard_journey_steps, $this->step_id, $this->status),
+                'enrollment' => [
+                    'id' => $enrollment ? $enrollment->id : null,
+                    'status' => $enrollment ? $enrollment->status : null,
+                ],
                 // 'accept' => $this->getMappedSteps($this->student_id, $this->subject_id, 1),
                 // 'reject' => $this->getMappedSteps($this->student_id, $this->subject_id, 0),
         ];
@@ -43,5 +50,27 @@ class StudentDashboardResource extends JsonResource
 
         return  $lastWord; 
     }
+
+    private function getEnrollment()
+    {
+        $type = $this->getType($this->subject_type);
+
+        return $this->students->enrollments()
+            ->when($type == 'Course', function ($query) {
+                return $query->where('course_id', $this->subject?->id)
+                            ->where('type', 1);
+            })
+            ->when($type == 'Bootcamp', function ($query) {
+                return $query->where('bootcamp_id', $this->subject?->id)
+                            ->where('type', 3);
+            })
+            ->when($type == 'Package', function ($query) {
+                return $query->where('package_id', $this->subject?->id)
+                            ->where('type', 2);
+            })
+            ->first();
+    }
+
+
 
 }

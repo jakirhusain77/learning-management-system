@@ -73,12 +73,18 @@ class StudentDashboardManagementRepository extends BaseRepository implements
     {
         return $this->studentDashboardJourneyStepsMappingModel
             ->query()
-            ->selectRaw('MAX(step_id) as max_step_id, id, student_id, status, subject_type, subject_id')
+            ->select('id', 'student_id', 'status', 'subject_type', 'subject_id', 'step_id')
+            ->whereIn('step_id', function($query) {
+                $query->select(DB::raw('MAX(step_id)'))
+                    ->from('student_dashboard_journey_steps_mapping')
+                    ->groupBy('student_id', 'subject_type', 'subject_id');
+            })
             ->searchandFilter(request()->all())
-            ->groupBy('student_id', 'subject_type', 'subject_id')
             ->with($relations)
             ->latest('id');
     }
+
+    
 
     /**
      * @param array $relations
