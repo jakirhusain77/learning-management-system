@@ -4,9 +4,13 @@ namespace Modules\StudentDashboard\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\StudentDashboard\Http\Traits\StudentDashboardTrait;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
+use Modules\StudentDashboardManagement\Http\Traits\StudentDashboardManagementTrait;
 
 class StudentCourseResource extends JsonResource
 {
+    use StudentDashboardManagementTrait;
     public static $wrap = null;
 
     /**
@@ -21,6 +25,58 @@ class StudentCourseResource extends JsonResource
             'enrollmentId' => $this->id,
             'id' => $this->course_id,
             'name' => $this->course?->course_name,
+            'steps' => $this->getPercenteage(),
         ];
     }
+
+    private function getPercenteage()
+    {
+        if ($this->dashboard_journey_steps !== null) {
+            // $decodeData = json_decode($this->dashboard_journey_steps);
+            // return $this->calculateTotalParentSteps($decodeData);
+            // $subjectType = $this->getSubjectType('course');
+            return $this->getSubmittedSteps($this->dashboard_journey_steps, $this->course_id, $this->student_id, 'course');
+
+            
+        }
+        
+    }
+
+    public function getSubmittedSteps($studentJourneySteps, $subjectId, $studentId, $type)
+    {   
+        $decodeData = json_decode($studentJourneySteps);
+        $totol = $this->calculateTotalParentSteps($decodeData);
+        
+        $subjectType = $this->getSubjectType($type);
+
+        $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
+        ->where('subject_id', $subjectId)
+        ->where('subject_type', $subjectType)
+        ->get();
+        $current = 0;
+        // return $stepExistInMapping;
+        if(!$stepExistInMapping->isEmpty()){
+
+        $lastStep = $stepExistInMapping->last();
+        $lastStepId = $lastStep->step_id;
+        $lastStepStatus = $lastStep->status;
+
+        $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
+        $current = $current-1;  
+        }
+        if($current > 0){
+        $percentage = ($current / $totol) * 100;
+        }else{
+            $percentage = 0;
+        }
+
+        return [
+            'completed' => $current,
+            'percentage' => $percentage,
+        ];
+        // $subStepName = $this->getSubStepName($studentJourneySteps, $lastStepId , $lastStepStatus);
+    }
+
+
+
 }

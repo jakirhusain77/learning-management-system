@@ -797,7 +797,7 @@ trait StudentDashboardTrait
         ?->enrollments()
         ->where('type', '=', Enrollment::NORMAL_ENROLLMENT)
         ->where('status', '=', Enrollment::ACTIVE)
-        ->select(['id', 'course_id'])
+        ->select(['id', 'course_id','student_id','dashboard_journey_steps'])
         ->with([
             'course' => function ($query) {
                 $query->select(['id', 'course_name']);
@@ -813,7 +813,7 @@ trait StudentDashboardTrait
             ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
             ->where('status', '=', Enrollment::ACTIVE)
             ->where('bootcamp_id', '!=', null)
-            ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id'])
+            ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id','dashboard_journey_steps'])
             ->groupBy(['bootcamp_id'])
             ->get();
 
@@ -823,7 +823,7 @@ trait StudentDashboardTrait
             ?->enrollments()
             ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
             ->where('status', '=', Enrollment::ACTIVE)
-            ->select(['id', 'package_id'])
+            ->select(['id', 'package_id', 'student_id', 'dashboard_journey_steps'])
             ->with([
                 'package' => function ($query) {
                     $query->select(['id', 'name']);
@@ -887,7 +887,7 @@ trait StudentDashboardTrait
        
 
         if($stepExistInMapping->isEmpty()){     
-        $formatData = $this->formatSteps($decodedData, null);
+        $formatData = $this->stepsFormate($decodedData, null);
         }else{
             $mappedStepIds = $stepExistInMapping->pluck('step_id')->toArray();
             // return  $mappedStepIds;
@@ -901,7 +901,7 @@ trait StudentDashboardTrait
                 }
             }
             // return $decodedData;
-            $formatData = $this->formatSteps($decodedData, null); 
+            $formatData = $this->stepsFormate($decodedData, null); 
         }
         return response()->json([
             'status' => 'success',
@@ -909,7 +909,7 @@ trait StudentDashboardTrait
         ]);
     }
 
-    protected function formatSteps($steps, $parentId)
+    protected function stepsFormate($steps, $parentId)
     {
         $formattedSteps = [];
 
@@ -921,7 +921,7 @@ trait StudentDashboardTrait
                 ];
 
                 // Format subSteps if they exist
-                $subSteps = $this->formatSteps($steps, $step->id);
+                $subSteps = $this->stepsFormate($steps, $step->id);
                 if (!empty($subSteps)) {
                     $formattedStep['subSteps'] = $subSteps;
                 }
@@ -1092,19 +1092,19 @@ trait StudentDashboardTrait
         }
     }
     
-    public function getSubjectType($type)
-    {
-        switch ($type) {
-            case 'course':
-                return Course::class;
-            case 'bootcamp':
-                return Bootcamp::class;
-            case 'package':
-                return Package::class;
-            default:
-                return '';
-        }
-    }
+    // public function getSubjectType($type)
+    // {
+    //     switch ($type) {
+    //         case 'course':
+    //             return Course::class;
+    //         case 'bootcamp':
+    //             return Bootcamp::class;
+    //         case 'package':
+    //             return Package::class;
+    //         default:
+    //             return '';
+    //     }
+    // }
     
 
     
