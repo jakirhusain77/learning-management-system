@@ -127,7 +127,7 @@ trait StudentDashboardManagementTrait
             'sequenceId' => $step->sequence_id,
             'image' => $step->image,
             'old_id' => $step->old_id ?? null,
-            'idDeletable' => $step->old_id == null ? 'No' : 'Yes',
+            'idDeletable' => ($step->is_published == 0 && $step->old_id == null) ? 'Yes' : 'No',
             'imageFile' => null,
         ];
     
