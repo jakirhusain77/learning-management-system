@@ -939,6 +939,7 @@ trait StudentDashboardTrait
                             'id' => $comment->id,
                             'feedback' => $comment->feedback,
                             'created_at' => $comment->created_at,
+                            'updated_at' => $comment->created_at != $comment->updated_at ? $comment->updated_at : null
                         ];
                     })->toArray();
                 } else {
