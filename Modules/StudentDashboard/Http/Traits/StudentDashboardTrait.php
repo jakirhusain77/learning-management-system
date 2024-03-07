@@ -911,7 +911,7 @@ trait StudentDashboardTrait
 
         return response()->json([
             'status' => 'success',
-            'data' => array_values($formatData)
+            'data' => $formatData
         ]);
     }
 
