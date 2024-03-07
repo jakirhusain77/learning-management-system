@@ -904,7 +904,7 @@ trait StudentDashboardTrait
             $formatData = $this->stepsFormate($decodedData, null); 
         }
         // Filter out steps without substeps
-        $formData  = array_filter($formData, function($step){
+        $formatData  = array_filter($formatData, function($step){
             return isset($step['substeps']) && !empty($step['substeps']);
 
         });
