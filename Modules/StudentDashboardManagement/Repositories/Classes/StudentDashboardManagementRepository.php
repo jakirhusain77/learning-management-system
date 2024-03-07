@@ -4,7 +4,6 @@ namespace Modules\StudentDashboardManagement\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Carbon\Carbon;
-use DB;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,6 +19,8 @@ use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryI
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
+use Illuminate\Support\Facades\DB;
+
 
 
 
