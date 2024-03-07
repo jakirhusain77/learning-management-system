@@ -24,15 +24,15 @@ class StudentDashboardResource extends JsonResource
                 'full_name' => $this->students?->full_name,
                 'email' => $this->students?->email,
                 'phone' => $this->students?->phone,
-                'reg_code' => $this->students->reg_code,
-                'current' => $this->getCurrentParentStep($enrollment->dashboard_journey_steps, $this->step_id, $this->status),
+                'reg_code' => $this->students?->reg_code,
+                'current' => $this->getCurrentParentStep($enrollment?->dashboard_journey_steps, $this->step_id, $this->status),
             
                 ''.$this->getType($this->subject_type).'' => [
                     'id' => $this->subject?->id,
                     'name' => $this->getType($this->subject_type) == 'Course' ? $this->subject?->course_name : $this->subject?->name,
                 ],
                 'type' => strtolower($this->getType($this->subject_type)),
-                'subStepName' => $this->getSubStepName($enrollment->dashboard_journey_steps, $this->step_id, $this->status),
+                'subStepName' => $this->getSubStepName($enrollment?->dashboard_journey_steps, $this->step_id, $this->status),
                 'enrollmentId' => $enrollment ? $enrollment->id : null,
                 'status' => $enrollment ? $enrollment->status : null,
                
