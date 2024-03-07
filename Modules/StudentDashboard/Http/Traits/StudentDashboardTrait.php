@@ -915,15 +915,14 @@ trait StudentDashboardTrait
 
         foreach ($steps as $step) {
             if ($step->parent_id === $parentId) {
-                $subSteps = $this->stepsFormate($steps, $step->id);
-                if (!empty($subSteps)) {
                 $formattedStep = [
                     'id' => $step->id,
                     'title' => $step->title,
                 ];
 
                 // Format subSteps if they exist
-               
+                $subSteps = $this->stepsFormate($steps, $step->id);
+                if (!empty($subSteps)) {
                     $formattedStep['subSteps'] = $subSteps;
                 }
 
