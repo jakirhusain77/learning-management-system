@@ -73,6 +73,7 @@ class StudentDashboardManagementCsvDownloadStart implements ShouldQueue
             'Phone',
             'Reg_code',
             'CurrentStep',
+            'type',
             'Course/Bootcamp/Package',
         ]);
         
@@ -86,7 +87,8 @@ class StudentDashboardManagementCsvDownloadStart implements ShouldQueue
                 $data->students?->phone,
                 $data->students?->reg_code,
                 $this->getCurrentParentStep($enrollment->dashboard_journey_steps, $data->step_id, $data->status),
-                $data->subject?->name,
+                $this->getType($data->subject_type),
+                $this->getType($data->subject_type) == 'Course' ? $data->subject?->course_name : $data->subject?->name,
             ]);
 
         });
