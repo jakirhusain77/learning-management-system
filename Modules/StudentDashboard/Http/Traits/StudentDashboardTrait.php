@@ -905,13 +905,13 @@ trait StudentDashboardTrait
         }
         // Filter out steps without substeps
         $formatData  = array_filter($formatData, function($step){
-            return isset($step['substeps']) && !empty($step['substeps']);
+            return isset($step['subSteps']) && !empty($step['subSteps']);
 
         });
 
         return response()->json([
             'status' => 'success',
-            'data' => $formatData
+            'data' => array_values($formatData)
         ]);
     }
 
