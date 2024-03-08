@@ -31,10 +31,7 @@ use Illuminate\Http\Request;
 use Exception;
 use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
-
-
-
-
+use GuzzleHttp\Client;
 
 trait StudentLmsTrait
 {
@@ -283,10 +280,10 @@ trait StudentLmsTrait
     }
 
     public function getDate($timeStamp)
-{
-    $carbonDate = Carbon::createFromTimestamp($timeStamp);
-    return $carbonDate->toIso8601String();
-}
+    {
+        $carbonDate = Carbon::createFromTimestamp($timeStamp);
+        return $carbonDate->toIso8601String();
+    }
 
     public function getTime($minutes)
     {
@@ -311,6 +308,49 @@ trait StudentLmsTrait
 
         return $response->json();
 
+    }
+
+     public function joinClass(Request $request)
+    {
+        $studentId =$request->input('student_id');
+        $classId = $request->input('class_id');
+        $apikey = Student::where('id',$studentId)->value('edmingle_api_key');
+
+        $url = 'https://lawsikho-api.edmingle.com/nuSource/api/v1/liveclass/join/'.$classId;
+
+        $client = new Client();
+
+        try {
+            // Make POST request to the URL
+            $response = $client->post($url, [
+                'headers' => [
+                    'apikey' => $apikey, 
+                    'ORGID' => 792, 
+                ]
+            ]);
+
+
+            $responseData = $response->getBody()->getContents();
+            \Log::info($responseData);
+
+             return response()->json([
+                'success' => true,
+                'data' => $responseData
+            ]);
+        } catch (\Exception $e) {
+            // Handle any exceptions
+            \Log::error($e->getMessage());
+
+             return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
+         return response()->json([
+                'success' => false,
+                'message' => 'Error fetching announcement data: '
+            ]);
+        return $responseData;
     }
 
     public function getUnreadCount()

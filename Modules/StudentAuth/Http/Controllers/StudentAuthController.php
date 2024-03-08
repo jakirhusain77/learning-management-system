@@ -13,6 +13,7 @@ use Modules\Auth\Http\Controllers\AuthController;
 use Modules\Student\Entities\Student;
 use Modules\StudentAuth\Http\Requests\LoginAndPasswordForgetEmailVerificationRequest;
 use Modules\StudentAuth\Http\Requests\LoginPasswordVerificationRequest;
+use Modules\StudentDashboard\Jobs\UpdateEdmingleApiKey;
 
 class StudentAuthController extends Controller
 {
@@ -81,6 +82,8 @@ class StudentAuthController extends Controller
 
         $student->update(['last_login' => now()]);
 
+        UpdateEdmingleApiKey::dispatch($student)->onQueue('default');
+        
         $addressRequired = (empty($student->country) ||
             empty($student->country_id) ||
             empty($student->phone) ||

@@ -75,4 +75,8 @@ Route::middleware(['auth:student', 'json.response'])
         ->name('updateStatus');
         Route::get('/student-dashboard/unread-count', [StudentLmsController::class, 'getUnreadCount'])
         ->name('getCount');
+
+        Route::get('/join-class', [StudentLmsController::class,'joinClass'])->name('join.class');
+
+        Route::get('/announcement', [StudentLmsController::class,'announcement'])->name('announcement');
     });

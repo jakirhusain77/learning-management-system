@@ -26,6 +26,7 @@ use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
+use Modules\StudentDashboard\Jobs\UpdateEdmingleApiKey;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
 use Modules\StudentMyCourses\Emails\CertificateRequestMail;
@@ -327,6 +328,8 @@ trait StudentMyCoursesTrait
             )
             ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id'])
             ->groupBy(['bootcamp_id']);
+
+            UpdateEdmingleApiKey::dispatch(auth('student')->user())->onQueue('default');
 
         return [
             'status' => 'success',

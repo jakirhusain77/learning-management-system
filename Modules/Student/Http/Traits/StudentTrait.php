@@ -48,7 +48,7 @@ use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
 use Illuminate\Support\Facades\Log;
-
+use Modules\StudentDashboard\Jobs\UpdateEdmingleApiKey;
 
 trait StudentTrait
 {
@@ -1370,6 +1370,8 @@ trait StudentTrait
 
         $user = auth()->user();
 
+        UpdateEdmingleApiKey::dispatch($student)->onQueue('default');
+        
         activity()
             ->causedBy($user)
             ->performedOn($student)
