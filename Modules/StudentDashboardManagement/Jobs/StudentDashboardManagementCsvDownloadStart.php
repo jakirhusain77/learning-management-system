@@ -86,7 +86,7 @@ class StudentDashboardManagementCsvDownloadStart implements ShouldQueue
                 $data->students?->email,
                 $data->students?->phone,
                 $data->students?->reg_code,
-                $this->getCurrentParentStep($enrollment->dashboard_journey_steps, $data->step_id, $data->status),
+                $this->getCurrentParentStep($enrollment?->dashboard_journey_steps, $data->step_id, $data->status),
                 $this->getType($data->subject_type),
                 $this->getType($data->subject_type) == 'Course' ? $data->subject?->course_name : $data->subject?->name,
             ]);
@@ -145,7 +145,7 @@ class StudentDashboardManagementCsvDownloadStart implements ShouldQueue
         $type = $this->getType($subject_type);
         $subjectId = $subject_id;
 
-        return $data->students->enrollments()
+        return $data?->students?->enrollments()
             ->when($type == 'Course', function ($query) use ($subject_id) {
                 return $query->where('course_id', $subject_id)
                             ->where('type', 1);
