@@ -28,39 +28,28 @@ class StudentLmsController extends Controller
     public function getStudentCalendar(Request $request)
     {
         $validated = $request->validate([
-            'month' => 'required',
-            'email' =>'required'
+            'month' => 'required'
         ]); 
     
         $month = $validated['month'];
-        $email = $validated['email'];
+        $response = $this->getStudentCalendars($month);
+        $data = CalendarResourse::collection($response['classes']);
+        // return $data;
+        if($data->isEmpty()){
+            $res = [
+                "code" => 200,
+                "message" => "No Classes found",
+                'data' => []
+            ];
+        } else{
+            $res = [
+                "code" => 200,
+                "message" => "Success",
+                'data' => $data
+            ];
+        }
 
-        $apiBaseUrl = env('CLASS_BASE_URL') . 'api/v1/student/list/allclasses';
-
-        $apiUrl = $apiBaseUrl . "?email=" . urlencode($email) . "&month=" . urlencode($month);
-
-         $response = Http::get($apiUrl);
-         return $response->json();
-         
-        // $response = $this->getStudentCalendars($month,$email);
-      
-        // $data = CalendarResourse::collection($response['classes']);
-        // // return $data;
-        // if($data->isEmpty()){
-        //     $res = [
-        //         "code" => 200,
-        //         "message" => "No Classes found",
-        //         'data' => []
-        //     ];
-        // } else{
-        //     $res = [
-        //         "code" => 200,
-        //         "message" => "Success",
-        //         'data' => $data
-        //     ];
-        // }
-
-        // return $res;
+        return $res;
         
     }
    

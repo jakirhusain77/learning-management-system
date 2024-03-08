@@ -43,32 +43,25 @@ trait StudentLmsTrait
 
    
 
-    public function getStudentCalendars($month,$email)
+   public function getStudentCalendars($month)
     {
-        
         try{       
-            // $apiUrl = config('app.edmingle_api_endpoint').'user/schedule/month';
-            // $apiKey = config('app.edmingleemail_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19';
-            //$orgId = config('app.edmingle_api_orgid') ?? 792;
-            // $userId = auth()->user()->email; 
-          
-            // $apiUrl = env('CLASS_BASE_URL') . 'api/student/v1/student-dashboard/calendar?month='.$month.'&email=' .$email;
-            // \Log::info($apiUrl);
-                 
-            // $response = Http::get($apiUrl, [
-                // 'apikey' => $apiKey,
-                // 'ORGID' => $orgId,
-                // 'email' => $email,   
-                // 'month' => $month,
-                
-            // ]);
-
-            // \Log::info($response);
-           
+            $apiUrl = config('app.edmingle_api_endpoint').'user/schedule/month';
+            $apiKey = config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19';
+            $orgId = config('app.edmingle_api_orgid') ?? 792;
+            $userId = auth()->user()->lms_id; 
+                    
+            $response = Http::get($apiUrl, [
+                'apikey' => $apiKey,
+                'ORGID' => $orgId,
+                'month' => $month,
+                'user_id' => $userId,
+            ]);
+        
             // Get the JSON-decoded response body
-            // $data = $response->json();
-         
-            // return $data;
+            $data = $response->json();
+            \Log::info($data);
+            return $data;
         
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -215,62 +208,40 @@ trait StudentLmsTrait
 
 
 
-    public function getTodayClass(Request $request)
+    public function getTodayClass()
     {
         $todayTimestamp = now()->startOfDay()->timestamp;
+        $data = $this->getStudentCalendars(now()->format('m-Y'));
         
-         $email =$request->query('email');
+        $todayClassData = collect($data['classes'])
+            ->filter(function ($row) use ($todayTimestamp) {
+                return $row[1] == $todayTimestamp;
+            })
+            ->values() // Reindex the array keys
+            ->toArray();
+
+        $response =  TodaysClassResourse::collection($todayClassData);
+
+
+        if($response->isEmpty()){
+            $res = [
+                "code" => 200,
+                "message" => "No Class found for today",
+                'data' => []
+            ];
+        } else{
+            $data = $response->map(function ($item) {
+                return (object) $item;
+            });
         
-        // Constructing the URL with the email parameter
-        $apiUrl = env('CLASS_BASE_URL') . 'api/v1/student/list/todaysclasses?email=' . $email;
-       
-       \Log::info($apiUrl);
+            $res = [
+                "code" => 200,
+                "message" => "Success",
+                'data' => $data
+            ];
+        }
 
-        // Fetching data from the API
-        $response = Http::get($apiUrl);
-        return  $data = $response->json();
-        \Log::info($response);
-        // if ($response->successful()) {
-        //    return  $data = $response->json();
-        //     \Log::info($data);
-            
-        //     // Filtering data for today's classes
-        //     $todayClassData = collect($data['classes'])
-        //         ->filter(function ($row) use ($todayTimestamp) {
-        //             return $row[1] == $todayTimestamp;
-        //         })
-        //         ->values() // Reindex the array keys
-        //         ->toArray();
-            
-            // $response =  TodaysClassResourse::collection($todayClassData);
-            
-            // if($response->isEmpty()){
-            //     $res = [
-            //         "code" => 200,
-            //         "message" => "No Class found for today",
-            //         'data' => []
-            //     ];
-            // } else{
-            //     $data = $response->map(function ($item) {
-            //         return (object) $item;
-            //     });
-                
-            //     $res = [
-            //         "code" => 200,
-            //         "message" => "Success",
-            //         'data' => $data
-            //     ];
-            // }
-        // } else {
-        //     // Handle failure to fetch data
-        //     $res = [
-        //         "code" => $response->status(),
-        //         "message" => "Failed to fetch today's classes",
-        //         'data' => []
-        //     ];
-        // }
-
-        // return $res;    
+        return $res;    
     }
 
     public function getDates($timeStamp)
