@@ -30,73 +30,70 @@ class UpdateEdmingleApiKey implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+      public function handle()
     {
-        $student = auth('student')->user();
+            // Define the payload data
+        $payload = [
+            'iss' => 'LMS Law Sikho',
+            'iat' => time(),
+            'exp' => time() + (60 * 60),
+            'first_name' => $this->student ? $this->student->full_name : '',
+            'last_name' => '',
+            'email' => $this->student ? $this->student->email : '',
+        ];
 
-        // Define the payload data
-            $payload = [
-                'iss' => 'LMS Law Sikho',
-                'iat' => time(),
-                'exp' => time() + (60 * 60),
-                'first_name' => $student ? $student->full_name : '',
-                'last_name' => '',
-                'email' => $student ? $student->email : '',
-            ];
+    // Generate the token
+    $token = JWT::encode($payload, env('LMS_SECRET'), 'HS256');
 
-            // Generate the token
-            $token = JWT::encode($payload, env('LMS_SECRET'), 'HS256');
+    // URL with JWT parameter
+    $url = "https://lawsikho-api.edmingle.com/nuSource/api/v1/sso?jwt=" . $token;
 
-            // URL with JWT parameter
-            $url = "https://lawsikho-api.edmingle.com/nuSource/api/v1/sso?jwt=" . $token;
+    // Create Guzzle HTTP client instance
+    $client = new Client();
 
-            // Create Guzzle HTTP client instance
-            $client = new Client();
+    try {
+        // Make GET request to the URL
+        $response = $client->request('GET', $url);
 
-            try {
-                // Make GET request to the URL
-                $response = $client->request('GET', $url);
+        // Get response body
+        $responseData = $response->getBody()->getContents();
+        \Log::info($responseData);
 
-                // Get response body
-                $responseData = $response->getBody()->getContents();
-                \Log::info($responseData);
+        // Parse JSON response
+        $data = json_decode($responseData, true);
 
-                // Parse JSON response
-                $data = json_decode($responseData, true);
-
-            // Check if the API response contains an error message
-            if (isset($data['error'])) {
-                \Log::error("API error: " . $data['error']['message']);
-                // Handle the error gracefully
-                // For example, you can log the error and return a failure response
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Error updating API key: ' . $data['error']['message']
-                ]);
-            }
-
-            // Extract relevant information
-            $apiKey = $data['user']['apikey'];
-            $expiresAt = $data['user']['expires_at'];
-
-            // Update database records
-            $student->update([
-                'edmingle_api_key' => $apiKey,
-                'edmingle_expire_at' => $expiresAt,
-            ]);
-
-            \Log::info('API key and expiration date updated successfully.');
-
-            // Return the updated user
-            return $student;
-        } catch (\Exception $e) {
-            \Log::error($e->getMessage()); // Log any exceptions
-            // Handle any exceptions
+        // Check if the API response contains an error message
+        if (isset($data['error'])) {
+            \Log::error("API error: " . $data['error']['message']);
+            // Handle the error gracefully
+            // For example, you can log the error and return a failure response
             return response()->json([
                 'success' => false,
-                'message' => 'Error updating API key: ' . $e->getMessage()
+                'message' => 'Error updating API key: ' . $data['error']['message']
             ]);
         }
 
+        // Extract relevant information
+        $apiKey = $data['user']['apikey'];
+        $expiresAt = $data['user']['expires_at'];
+
+        // Update database records
+        $this->student->update([
+            'edmingle_api_key' => $apiKey,
+            'edmingle_expire_at' => $expiresAt,
+        ]);
+
+    \Log::info('API key and expiration date updated successfully.');
+
+    // Return the updated user
+    return $this->student;
+    } catch (\Exception $e) {
+        \Log::error($e->getMessage()); // Log any exceptions
+        // Handle any exceptions
+        return response()->json([
+            'success' => false,
+            'message' => 'Error updating API key: ' . $e->getMessage()
+        ]);
+    }
     }
 }

@@ -353,6 +353,46 @@ trait StudentLmsTrait
         return $responseData;
     }
 
+     public function announcement(Request $request)
+    {
+        $page = $request->input('page');
+        $perPage = $request->input('perPage');
+        $studentId = $request->input('student_id'); 
+
+        $url = 'http://lawsikho-api.edmingle.com/nuSource/api/v1/user/announcement?page='.$page.'&per_page='.$perPage;
+
+        $apikey = Student::where('id', $studentId)->value('edmingle_api_key');
+
+        // Create Guzzle HTTP client instance
+        $client = new Client();
+
+        try {
+            $response = $client->get($url, [
+                'headers' => [
+                    'apikey' => $apikey, 
+                    'ORGID' => 792, 
+                ]
+            ]);
+
+            \Log::info(["response" =>  $response]);
+            $data = $response->getBody()->getContents();
+
+            $responseData = json_decode($data, true);
+
+            return response()->json([
+                'success' => true,
+                'data' => $responseData
+            ]);
+        } catch (\Exception $e) {
+            \Log::error("Error fetching announcement data: " . $e->getMessage());
+            // Handle any exceptions
+            return response()->json([
+                'success' => false,
+                'message' => 'Error fetching announcement data: ' . $e->getMessage()
+            ]);
+        }
+    }
+
     public function getUnreadCount()
     {
         $response = Http::withHeaders([
