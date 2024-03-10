@@ -798,7 +798,7 @@ trait StudentDashboardManagementTrait
                 $nextParentSequenceId = null;
                 foreach ($dcodeData as $journeyStep) {
                     if ($journeyStep->parent_id === $step->parent_id && $journeyStep->sequence_id > $step->sequence_id) {
-                        $nextParent = $journeyStep->parent_id;
+                        $nextParent = StudentDashboardJourneyStep::find($journeyStep->parent_id);
                         $nextParentSequenceId = $nextParent->sequence_id;
 
                         break;
