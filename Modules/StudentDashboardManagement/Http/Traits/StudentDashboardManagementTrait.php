@@ -795,29 +795,28 @@ trait StudentDashboardManagementTrait
             // If status is 1, find the parent step's sequence ID of the next parent step
             if ($status == 1) {
                 // check if any other substep exist for this parent id
-                $nextParentSequenceId = null;
-                foreach ($dcodeData as $journeyStep) {
-                    if ($journeyStep->parent_id === $step->parent_id && $journeyStep->sequence_id > $step->sequence_id) {
-                        $nextParent = StudentDashboardJourneyStep::find($journeyStep->parent_id);
-                        $nextParentSequenceId = $nextParent->sequence_id;
-
-                        break;
-                    }else{
-                        if ($journeyStep->parent_id === null && $journeyStep->sequence_id > $step->sequence_id) {
-                            $nextParentSequenceId = $journeyStep->sequence_id;
-                            break;
-                        }
-                    }
-                }
-                
-
                 // $nextParentSequenceId = null;
                 // foreach ($dcodeData as $journeyStep) {
-                //     if ($journeyStep->parent_id === null && $journeyStep->sequence_id > $step->sequence_id) {
-                //         $nextParentSequenceId = $journeyStep->sequence_id;
+                //     if ($journeyStep->parent_id === $step->parent_id && $journeyStep->sequence_id > $step->sequence_id) {
+                //         $nextParent = StudentDashboardJourneyStep::find($journeyStep->parent_id);
+                //         $nextParentSequenceId = $nextParent->sequence_id;
                 //         break;
+                //     }else{
+                //         if ($journeyStep->parent_id === null && $journeyStep->sequence_id > $step->sequence_id) {
+                //             $nextParentSequenceId = $journeyStep->sequence_id;
+                //             break;
+                //         }
                 //     }
                 // }
+                
+
+                $nextParentSequenceId = null;
+                foreach ($dcodeData as $journeyStep) {
+                    if ($journeyStep->parent_id === null && $journeyStep->sequence_id > $step->sequence_id) {
+                        $nextParentSequenceId = $journeyStep->sequence_id;
+                        break;
+                    }
+                }
                 return $nextParentSequenceId;
             } elseif ($status == 0) {
                 // If status is 0, find the parent step's sequence ID of the current step
