@@ -192,7 +192,7 @@ trait StudentDashboardManagementTrait
                                 'sequence_id' => $step['stepId'] ?? null,
                                 'image' => $step['image'] ?? null,
                                 'stepable_type' => $data['type'] ?? null,
-                                'stepable_id' => $step['stepable_id'] ?? null,
+                                'stepable_id' => $stepExist['stepable_id'] ?? null,
                                 'type' => $data['type'] ?? null,
                                 'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
                                 'old_id' =>  null,
@@ -876,5 +876,45 @@ trait StudentDashboardManagementTrait
 
         return null; // or default value if necessary
     }
+    
+    /**
+     * @return jsonResponse
+     * @param Request $request
+     * This method will return list of courses based on categoryId
+     */
+    public function getCourses(Request $request)
+    {
+        try{
+            $offset = $request->offset ?? 0;
+            $limit = $request->limit ?? 50;
+            
+            $query = Course::query()
+                ->select('id', 'course_name')
+                ->where('status', Course::STATUS_ACTIVE);
+            
+            if (!is_null($request->search)) {
+                $query->where('course_name', 'LIKE', '%' . $request->search . '%');
+            }
+
+            if (!is_null($request->categoryId) && $request->categoryId > 0) {
+                $query->where('course_category_id', $request->categoryId);
+            }
+            $courses = $query->offset($offset)->limit($limit)->get();
+
+            $data = $courses->map(function ($course) {
+                return [
+                    'id' => $course->id,
+                    'name' => $course->course_name
+                ];
+            });
+       
+        return apiResponse($data, 'success' ,200);
+        }catch(Exception $e){
+            return apiResponse(false, $e->getMessage());
+        }
+
+    }
+
+
 
 }

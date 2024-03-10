@@ -67,6 +67,7 @@ class StudentDashboardResource extends JsonResource
                 return $query->where('package_id', $this->subject?->id)
                             ->where('type', 2);
             })
+            ->orderBy('id','DESC')
             ->first();
     }
 
