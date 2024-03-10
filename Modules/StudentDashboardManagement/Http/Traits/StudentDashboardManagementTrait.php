@@ -607,13 +607,13 @@ trait StudentDashboardManagementTrait
 
         $subjectType = $this->getSubjectType($validated['subjectType']);
         
-        // get dashboard journey steps by enrollment of student
         $studentJourneySteps = Enrollment::where('student_id' , $validated['studentId'])
-        ->where('status', '!=', Enrollment::PENDING)
-        ->where($typeId, $validated['subjectId'])
-        ->pluck('dashboard_journey_steps')
-        ->orderBy('id', 'DESC')
-        ->first();
+            ->where('status', '!=', Enrollment::PENDING)
+            ->where($typeId, $validated['subjectId'])
+            ->latest('id') // Use latest() method
+            ->pluck('dashboard_journey_steps')
+            ->first();
+        // return $studentJourneySteps;
 
         // Decode the JSON string to a PHP array
          $decodedData = json_decode($studentJourneySteps);
