@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Student\Http\Resources\ActivityResource;
-use Modules\StudentDashboard\Http\Resources\StudentActivityResource;
+use Modules\StudentDashboardManagement\Http\Resources\StudentActivityResource;
 use Modules\User\Http\Resources\ActivityResponse;
 use Spatie\Activitylog\Models\Activity;
 use function activity;
