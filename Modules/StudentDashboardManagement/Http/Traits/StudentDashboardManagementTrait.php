@@ -611,7 +611,9 @@ trait StudentDashboardManagementTrait
         $studentJourneySteps = Enrollment::where('student_id' , $validated['studentId'])
         ->where('status', '!=', Enrollment::PENDING)
         ->where($typeId, $validated['subjectId'])
-        ->pluck('dashboard_journey_steps')->first();
+        ->pluck('dashboard_journey_steps')
+        ->orderBy('id', 'DESC')
+        ->first();
 
         // Decode the JSON string to a PHP array
          $decodedData = json_decode($studentJourneySteps);
