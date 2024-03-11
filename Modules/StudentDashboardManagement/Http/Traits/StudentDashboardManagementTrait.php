@@ -34,6 +34,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Modules\Bootcamp\Entities\Bootcamp;
+use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\Package\Entities\Package;
 use Modules\StudentDashboard\Http\Traits\StudentDashboardTrait;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyComment;
@@ -945,5 +946,15 @@ trait StudentDashboardManagementTrait
             return apiResponse(false, $e->getMessage());
         }
 
+    }
+
+    public function getCategories()
+    {
+        $data = CourseCategory::query()
+                ->select('id', 'category_name')
+                ->whereStatus(CourseCategory::ACTIVE)
+                ->get();
+    
+        return $data;
     }
 }

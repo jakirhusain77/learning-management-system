@@ -2771,16 +2771,19 @@ trait EnrollmentTrait
         $dashboardJourneyStep = null;
         $categoryId = '';        
         if (!is_null($request['bootcamp_id'])) {
+
             $type = 'bootcamp';
         } elseif (!is_null($request['package_id'])) {
             $type = 'package';
         } else {
+            // $this->getCourseSteps($request['course_id']);
             $course = Course::findorFail($request['course_id']);
             if($course->course_category_id){
             $categoryId = $course->course_category_id;
             }
             $type = 'course';
         }
+        // $this->getCourseSteps($request, $categoryId);
         // return $type;
         $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
                     ->where('is_published', 1)
@@ -2804,5 +2807,104 @@ trait EnrollmentTrait
         }
         return $dashboardJourneyStep;
     }
+
+    public function getCourseSteps($courseId)
+    {
+        $course = Course::with('category')->findOrFail($courseId);
+        $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+            ->where('is_published', 1)
+            ->where('stepble_id', $courseId)
+            ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+             ->get();
+
+        if($dashboardJourneyStep->isEmpty()){
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+            ->where('is_published', 1)
+            ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+            ->where('stepable_id', $course->course_category_id)
+            ->get();
+        }
+
+        if($dashboardJourneyStep->isEmpty()){
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+            ->where('is_published', 1)
+            ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+            ->whereNull('stepable_id')
+            ->get();
+        }
+
+        if($dashboardJourneyStep->isEmpty()){
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+            ->where('is_published', 1)
+            ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
+            ->get();
+        }
+
+        // $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($courseId, $course) {
+        //     $query->where('status', StudentDashboardJourneyStep::ACTIVE)
+        //         ->where('is_published', 1)
+        //         ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+        //         ->where(function ($query) use ($courseId, $course) {
+        //             $query->where('stepable_id', $courseId)
+        //                 ->orWhere('stepable_id', $course->course_category_id)
+        //                 ->orWhereNull('stepable_id');
+        //         });
+        // })->get();
+
+        // if ($dashboardJourneyStep->isEmpty()) {
+        //     $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+        //         ->where('is_published', 1)
+        //         ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
+        //         ->get();
+        // }
+        return $dashboardJourneyStep;
+    }
+
+    public function getBootcampSteps($bootcampId)
+    {
+        $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($bootcampId) {
+            $query->where('status', StudentDashboardJourneyStep::ACTIVE)
+                   ->where('is_published', 1)
+                   ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
+                   ->where( function ($query) use ($bootcampId) {
+                       $query->where('stepable_id', $bootcampId)
+                             ->orWhereNull('stepable_id');
+                   });
+        })->get();
+
+        if ($dashboardJourneyStep->isEmpty()) {
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
+                ->get();
+        }
+
+        return $dashboardJourneyStep;
+    }
+
+    public function getPackageSteps($packageId)
+    {
+        $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($packageId) {
+            $query->where('status', StudentDashboardJourneyStep::ACTIVE)
+                   ->where('is_published', 1)
+                   ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
+                   ->where( function ($query) use ($packageId) {
+                       $query->where('stepable_id', $packageId)
+                             ->orWhereNull('stepable_id');
+                   });
+        })->get();
+
+        if ($dashboardJourneyStep->isEmpty()) {
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
+                ->get();
+        }
+
+        return $dashboardJourneyStep;
+
+
+    }
+    
     
 }

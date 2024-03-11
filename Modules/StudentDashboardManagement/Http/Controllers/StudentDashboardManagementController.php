@@ -17,6 +17,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
+use Illuminate\Support\Collection;
+
 
 class StudentDashboardManagementController extends Controller
 {
@@ -133,6 +135,28 @@ class StudentDashboardManagementController extends Controller
     {
         //
     }
+
+
+    public function getCategoriesWithAll()
+    {
+        $data = $this->getCategories();
+        // Convert the collection to an array
+        $dataArray = $data->toArray();
+
+        // Create a new category object
+        $newCategory = [
+            'id' => 0,
+            'category_name' => 'All Categories',
+        ];
+
+        // Add the new category object to the beginning of the array
+        array_unshift($dataArray, $newCategory);
+        return apiResponse($dataArray, 'success', 200);
+    }
+
+    
+    
+
     
     
 }

@@ -2,7 +2,9 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Modules\Bootcamp\Http\Controllers\BootcampController;
 use Modules\CourseCategory\Http\Controllers\CourseCategoryController;
+use Modules\Package\Http\Controllers\PackageController;
 use Modules\StudentDashboardManagement\Http\Controllers\StudentDashboardManagementController;
 
 /*
@@ -33,8 +35,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
      'getJourneySteps'])
     ->name('dashboard-management.get-journey-steps');
 
-    Route::get('/dashboard-management/course-categories', [CourseCategoryController::class,
-    'search'])
+    Route::get('/dashboard-management/course-categories', [StudentDashboardManagementController::class,
+    'getCategoriesWithAll'])
     ->name('dashboard-management.course-categories');
 
     Route::post('/dashboard-management/save-journey-steps', [StudentDashboardManagementController::class,
@@ -49,6 +51,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
     Route::get('/dashboard-management/{stepId}/activity', [StudentDashboardManagementController::class, 'stepActivityLog'])
     ->name('dashboard-management.step-activity-log');
+    Route::get('/category-courses', [StudentDashboardManagementController::class, 'getCourses'])
+    ->name('dashboard-management.courses');
+    Route::get('/get-bootcamps', [BootcampController::class, 'all_bootcamps'])
+    ->name('dashboard-management.bootcamps');
+    Route::get('/get-packages', [PackageController::class, 'search'])
+    ->name('dashboard-management.packages');
     // Route::put('/dashboard-management/update-journey-steps/{}', [StudentDashboardManagementController::class,
     // 'updateJourneySteps'])
     // ->name('dashboard-management.update-journey-steps');
