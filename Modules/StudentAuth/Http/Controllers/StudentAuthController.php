@@ -2,6 +2,7 @@
 
 namespace Modules\StudentAuth\Http\Controllers;
 
+use Carbon\Carbon;
 use Exception;
 use Firebase\JWT\JWT;
 use Illuminate\Http\JsonResponse;
@@ -82,7 +83,10 @@ class StudentAuthController extends Controller
 
         $student->update(['last_login' => now()]);
 
-        UpdateEdmingleApiKey::dispatch($student)->onQueue('default');
+        if (empty($student->edmingle_expire_at) || Carbon::now()->isAfter(Carbon::createFromTimestampMs($student->edmingle_expire_at))) {
+    
+            UpdateEdmingleApiKey::dispatch($student)->onQueue('default');
+        }
         
         $addressRequired = (empty($student->country) ||
             empty($student->country_id) ||

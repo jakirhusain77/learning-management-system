@@ -324,45 +324,67 @@ trait StudentLmsTrait
             ]);
         return $responseData;
     }
-
+    
     public function readAnnouncement(Request $request)
     {
-        $studentId = Auth::user()->id;
-
-        $url = 'https://lawsikho-api.edmingle.com/nuSource/api/v1/admin/student/announcement/'.$studentId;
-
-
-        $apikey = Student::where('id', $studentId)->value('edmingle_api_key');
-
-        // Create Guzzle HTTP client instance
-        $client = new Client();
-
         try {
-            $response = $client->get($url, [
+            if (!Auth::check()) {
+                throw new \Exception('User is not authenticated.');
+            }
+
+            $studentId = Auth::user()->id;
+
+            // Retrieve the API key for the user
+            $apikey = Student::where('id', $studentId)->value('edmingle_api_key');
+
+            // Check if the API key is empty
+            if (empty($apikey)) {
+                throw new \Exception('API key not found for the user.');
+            }
+
+            $url = 'https://lawsikho-api.edmingle.com/nuSource/api/v1/admin/student/announcement/'.$studentId;
+           
+            $client = new Client();
+
+            // Prepare data as a JSON string
+            $jsonData = json_encode(['institution_announcement_id' => $request->institution_announcement_id]);
+            
+            $response = $client->post($url, [
                 'headers' => [
-                    'apikey' => $apikey, 
-                    'ORGID' => 792, 
+                    'apikey' => $apikey,
+                    'ORGID' => '792',
+                ],
+                'form_params' => [
+                    'JSONString' => $jsonData,
+                    'page' => $request->page, 
+                    'per_page'=>$request->per_page
                 ]
             ]);
 
-            \Log::info(["response" =>  $response]);
-            $data = $response->getBody()->getContents();
+            if ($response->getStatusCode() === 200) {
+                // Parse the response body
+                $data = $response->getBody()->getContents();
+                $responseData = json_decode($data, true);
 
-            $responseData = json_decode($data, true);
-
-            return response()->json([
-                'success' => true,
-                'data' => $responseData
-            ]);
+                return response()->json([
+                    'success' => true,
+                    'data' => $responseData
+                ]);
+            } else {
+                throw new \Exception('Failed to fetch announcement data. Status code: '.$response->getStatusCode());
+            }
         } catch (\Exception $e) {
+            // Log the error message
             \Log::error("Error fetching announcement data: " . $e->getMessage());
-            // Handle any exceptions
+            
+            // Return error response
             return response()->json([
                 'success' => false,
                 'message' => 'Error fetching announcement data: ' . $e->getMessage()
             ]);
         }
     }
+
 
     public function getUnreadCount()
     {

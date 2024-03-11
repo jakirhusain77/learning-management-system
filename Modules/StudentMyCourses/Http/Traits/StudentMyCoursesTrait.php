@@ -329,7 +329,10 @@ trait StudentMyCoursesTrait
             ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id'])
             ->groupBy(['bootcamp_id']);
 
-            UpdateEdmingleApiKey::dispatch(auth('student')->user())->onQueue('default');
+            if (empty(auth('student')->user()->edmingle_expire_at) || Carbon::now()->isAfter(Carbon::createFromTimestampMs(auth('student')->user()->edmingle_expire_at))) {
+                // Dispatch the job
+                UpdateEdmingleApiKey::dispatch(auth('student')->user())->onQueue('default');
+            }
 
         return [
             'status' => 'success',
