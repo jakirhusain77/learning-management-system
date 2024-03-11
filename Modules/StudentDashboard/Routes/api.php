@@ -77,6 +77,5 @@ Route::middleware(['auth:student', 'json.response'])
         ->name('getCount');
 
         Route::get('/join-class', [StudentLmsController::class,'joinClass'])->name('join.class');
-
         Route::post('/read-announcement', [StudentLmsController::class,'readAnnouncement'])->name('announcement');
     });
