@@ -778,7 +778,7 @@ trait StudentDashboardManagementTrait
      * This method will return parent's step's  sequence id of step that student is currently on
      */
 
-    public function getCurrentParentStep($studentStepps, $maxStepId, $status)
+     public function getCurrentParentStep($studentStepps, $maxStepId, $status)
     {
         $dcodeData = json_decode($studentStepps);
     
@@ -795,28 +795,28 @@ trait StudentDashboardManagementTrait
             // If status is 1, find the parent step's sequence ID of the next parent step
             if ($status == 1) {
                 // check if any other substep exist for this parent id
-                // $nextParentSequenceId = null;
-                // foreach ($dcodeData as $journeyStep) {
-                //     if ($journeyStep->parent_id === $step->parent_id && $journeyStep->sequence_id > $step->sequence_id) {
-                //         $nextParent = StudentDashboardJourneyStep::find($journeyStep->parent_id);
-                //         $nextParentSequenceId = $nextParent->sequence_id;
-                //         break;
-                //     }else{
-                //         if ($journeyStep->parent_id === null && $journeyStep->sequence_id > $step->sequence_id) {
-                //             $nextParentSequenceId = $journeyStep->sequence_id;
-                //             break;
-                //         }
-                //     }
-                // }
-                
-
                 $nextParentSequenceId = null;
                 foreach ($dcodeData as $journeyStep) {
-                    if ($journeyStep->parent_id === null && $journeyStep->sequence_id > $step->sequence_id) {
-                        $nextParentSequenceId = $journeyStep->sequence_id;
+                    if ($journeyStep->parent_id === $step->parent_id && $journeyStep->sequence_id > $step->sequence_id) {
+                        $nextParent = StudentDashboardJourneyStep::find($journeyStep->parent_id);
+                        $nextParentSequenceId = $nextParent->sequence_id;
                         break;
+                    }else{
+                        if ($journeyStep->parent_id === null && $journeyStep->id > $step->parent_id) {
+                            $nextParentSequenceId = $journeyStep->sequence_id;
+                            break;
+                        }
                     }
                 }
+                
+
+                // $nextParentSequenceId = null;
+                // foreach ($dcodeData as $journeyStep) {
+                //     if ($journeyStep->parent_id === null && $journeyStep->sequence_id > $step->sequence_id) {
+                //         $nextParentSequenceId = $journeyStep->sequence_id;
+                //         break;
+                //     }
+                // }
                 return $nextParentSequenceId;
             } elseif ($status == 0) {
                 // If status is 0, find the parent step's sequence ID of the current step
@@ -843,7 +843,6 @@ trait StudentDashboardManagementTrait
     public function getSubStepName($studentStepps, $maxStepId, $status)
     {
         $dcodeData = json_decode($studentStepps);
-
         // Find the step with $maxStepId
         $currentStep = null;
         foreach ($dcodeData as $journeyStep) {
@@ -855,44 +854,59 @@ trait StudentDashboardManagementTrait
 
         if ($currentStep) {
             if ($status == 1) {
-                // If status is 1, find the next child step
-                $nextChildStep = null;
-                foreach ($dcodeData as $journeyStep) {
-                    if ($journeyStep->parent_id == $currentStep->id) {
-                        $nextChildStep = $journeyStep;
-                        break;
-                    }
-                }
 
-                if ($nextChildStep) {
-                    // If next child step found, return its title
-                    return $nextChildStep->title;
-                } else {
-                    // If no next child step found, find the next parent's first child step
-                    $nextParentStep = null;
-                    foreach ($dcodeData as $journeyStep) {
-                        if ($journeyStep->parent_id == null && $journeyStep->id > $currentStep->id) {
-                            $nextParentStep = $journeyStep;
+                $currentSubstep = null;
+                foreach ($dcodeData as $journeyStep) {
+                    if ($journeyStep->parent_id === $currentStep->parent_id && $journeyStep->sequence_id > $currentStep->sequence_id) {
+                        $currentSubstep = $journeyStep->title;
+                        break;
+                    }else{
+                        if ($journeyStep->parent_id > $currentStep->parent_id) {
+                            $currentSubstep = $journeyStep->title;
                             break;
                         }
                     }
-                    if ($nextParentStep) {
-                        // If next parent step found, find its first child step
-                        foreach ($dcodeData as $journeyStep) {
-                            if ($journeyStep->parent_id == $nextParentStep->id) {
-                                // If next parent's first child step found, return its title
-                                return $journeyStep->title;
-                            }
-                        }
-                    }
                 }
+                return $currentSubstep;
+            
+                // // If status is 1, find the next child step
+                // $nextChildStep = null;
+                // foreach ($dcodeData as $journeyStep) {
+                //     if ($journeyStep->parent_id == $currentStep->id) {
+                //         $nextChildStep = $journeyStep;
+                //         break;
+                //     }
+                // }
+
+                // if ($nextChildStep) {
+                //     // If next child step found, return its title
+                //     return $nextChildStep->title;
+                // } else {
+                //     // If no next child step found, find the next parent's first child step
+                //     $nextParentStep = null;
+                //     foreach ($dcodeData as $journeyStep) {
+                //         if ($journeyStep->parent_id == null && $journeyStep->id > $currentStep->id) {
+                //             $nextParentStep = $journeyStep;
+                //             break;
+                //         }
+                //     }
+                //     if ($nextParentStep) {
+                //         // If next parent step found, find its first child step
+                //         foreach ($dcodeData as $journeyStep) {
+                //             if ($journeyStep->parent_id == $nextParentStep->id) {
+                //                 // If next parent's first child step found, return its title
+                //                 return $journeyStep->title;
+                //             }
+                //         }
+                //     }
+                // }
             } elseif ($status == 0) {
                 // If status is 0, return the title of the current step
                 return $currentStep->title;
             }
         }
 
-        return null; // or default value if necessary
+        // return null; // or default value if necessary
     }
     
     /**
@@ -932,7 +946,4 @@ trait StudentDashboardManagementTrait
         }
 
     }
-
-
-
 }
