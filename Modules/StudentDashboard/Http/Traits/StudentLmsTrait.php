@@ -331,21 +331,14 @@ trait StudentLmsTrait
             if (!Auth::check()) {
                 throw new \Exception('User is not authenticated.');
             }
-
-            $studentId = Auth::user()->id;
-
-            // Retrieve the API key for the user
-            $apikey = Student::where('id', $studentId)->value('edmingle_api_key');
-
-            // Check if the API key is empty
-            if (empty($apikey)) {
-                throw new \Exception('API key not found for the user.');
-            }
-
-            $url = 'https://lawsikho-api.edmingle.com/nuSource/api/v1/admin/student/announcement/'.$studentId;
+            $student_id = $request->input('student_id');
+            
+            $lmsId = Student::where('id', $student_id)->value('lms_id');
+         
+            $url = 'https://lawsikho-api.edmingle.com/nuSource/api/v1/admin/student/announcement/'.$lmsId;
            
             $client = new Client();
-
+            $apikey = env('EDMINGLE_API_KEY');
             // Prepare data as a JSON string
             $jsonData = json_encode(['institution_announcement_id' => $request->institution_announcement_id]);
             
