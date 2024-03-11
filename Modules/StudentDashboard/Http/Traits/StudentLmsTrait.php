@@ -32,6 +32,7 @@ use Exception;
 use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
 use GuzzleHttp\Client;
+use Illuminate\Support\Facades\Auth;
 
 trait StudentLmsTrait
 {
@@ -283,7 +284,7 @@ trait StudentLmsTrait
 
      public function joinClass(Request $request)
     {
-        $studentId =$request->input('student_id');
+        $studentId =Auth::user()->id;
         $classId = $request->input('class_id');
         $apikey = Student::where('id',$studentId)->value('edmingle_api_key');
 
@@ -324,13 +325,12 @@ trait StudentLmsTrait
         return $responseData;
     }
 
-     public function announcement(Request $request)
+    public function readAnnouncement(Request $request)
     {
-        $page = $request->input('page');
-        $perPage = $request->input('perPage');
-        $studentId = $request->input('student_id'); 
+        $studentId = Auth::user()->id;
 
-        $url = 'http://lawsikho-api.edmingle.com/nuSource/api/v1/user/announcement?page='.$page.'&per_page='.$perPage;
+        $url = 'https://lawsikho-api.edmingle.com/nuSource/api/v1/admin/student/announcement/'.$studentId;
+
 
         $apikey = Student::where('id', $studentId)->value('edmingle_api_key');
 
