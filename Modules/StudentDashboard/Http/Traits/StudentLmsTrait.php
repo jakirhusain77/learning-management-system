@@ -318,10 +318,10 @@ trait StudentLmsTrait
                 'message' => $e->getMessage()
             ]);
         }
-         return response()->json([
-                'success' => false,
-                'message' => 'Error fetching announcement data: '
-            ]);
+            return response()->json([
+                    'success' => false,
+                    'message' => 'Error fetching announcement data: '
+                ]);
         return $responseData;
     }
     
