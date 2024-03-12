@@ -327,6 +327,7 @@ trait StudentLmsTrait
                     ], 422);
                 }
             
+                
             \Log::error($e->getMessage());
 
             return response()->json([
