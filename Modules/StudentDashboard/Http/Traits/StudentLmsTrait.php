@@ -327,21 +327,16 @@ trait StudentLmsTrait
                     ], 422);
                 }
             
-                
-            \Log::error($e->getMessage());
 
-            return response()->json([
-                'error' => true,
-                'message' => $e->getMessage()
-            ]);
-        
+            
         } catch (\Exception $e) {
-            \Log::error($e->getMessage());
-
-            return response()->json([
-                'error' => true,
-                'message' => $e->getMessage()
-            ]);
+            if ($e->getCode() === 400) {
+                    UpdateEdmingleApiKey::dispatch(Auth::user())->onQueue('default');
+                    return response()->json([
+                        'status' => 422,
+                        'message' => 'Error is Comming While Join the class, Please Try again',
+                    ], 422);
+                }
         }
     }
     
