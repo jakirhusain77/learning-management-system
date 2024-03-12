@@ -170,26 +170,6 @@ trait StudentDashboardManagementTrait
      */
     public function createJourneySteps(array $data)
     {   
-        // if(isset($data['type']) && $data['type'] != ''){
-
-        //     $type = $data['type'];
-        //     switch($type){
-        //         case 2:
-        //             isset($data['courseId']) ? $data['type'] = 2 : $data['type'] = 5;
-        //             $data['subjectId'] = $data['courseId'];
-        //             break;
-        //         case 3:
-        //             $data['subjectId'] = $data['bootcampId'];
-        //             break;
-        //         case 4:
-        //             $data['subjectId'] = $data['packageId'];
-        //             break;
-        //     }
-
-        // }
-       
-        // $data['type'] = null;
-
         // Check for courseId and set type and subjectId accordingly
         if(isset($data['courseId']) && $data['courseId'] !== '') {
             $data['type'] = 2;
@@ -197,9 +177,9 @@ trait StudentDashboardManagementTrait
             unset($data['courseId']);
         }
         // Check for coureCategoryId and set type and subjectId accordingly
-        elseif(isset($data['coureCategoryId']) && !isset($data['courseId'])) {
+        elseif(isset($data['courseCategoryId']) && !isset($data['courseId'])) {
             $data['type'] = 5;
-            $data['subjectId'] = $data['coureCategoryId'];
+            $data['subjectId'] = $data['courseCategoryId'];
         }
         // Check for bootcampId and set subjectId accordingly
         elseif(isset($data['bootcampId']) && $data['bootcampId'] !== '') {
