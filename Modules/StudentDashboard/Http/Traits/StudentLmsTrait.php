@@ -32,7 +32,9 @@ use Exception;
 use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ClientException;
 use Illuminate\Support\Facades\Auth;
+use Modules\StudentDashboard\Jobs\UpdateEdmingleApiKey;
 
 trait StudentLmsTrait
 {
@@ -297,7 +299,7 @@ trait StudentLmsTrait
             $response = $client->post($url, [
                 'headers' => [
                     'apikey' => $apikey, 
-                    'ORGID' => 792, 
+                    'ORGID' => config('app.edmingle_api_orgid') ?? 792, 
                 ]
             ]);
 
@@ -309,20 +311,30 @@ trait StudentLmsTrait
                 'success' => true,
                 'data' => $responseData
             ]);
-        } catch (\Exception $e) {
-            // Handle any exceptions
+            } catch (ClientException $e) {
+                
+                    if ($e->getCode() === 400) {
+                        UpdateEdmingleApiKey::dispatch(Auth::user())->onQueue('default');
+                        return response()->json([
+                            'success' => false,
+                            'data' => "Some Error is Comming in Joining the Class Please Try Again"
+                        ]);
+                    }
+            
             \Log::error($e->getMessage());
 
-             return response()->json([
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+        } catch (\Exception $e) {
+            \Log::error($e->getMessage());
+
+            return response()->json([
                 'success' => false,
                 'message' => $e->getMessage()
             ]);
         }
-            return response()->json([
-                    'success' => false,
-                    'message' => 'Error fetching announcement data: '
-                ]);
-        return $responseData;
     }
     
     public function readAnnouncement(Request $request)
@@ -334,6 +346,13 @@ trait StudentLmsTrait
             }
 
             $lmsId =  Auth::user()->lms_id;
+
+            if ($lmsId === null) {
+                return response()->json([
+                'message' => 'Student does not have LMS ID',
+                'code' => 200
+                ]);
+            }
     
             $url = 'https://lawsikho-api.edmingle.com/nuSource/api/v1/admin/student/announcement/'.$lmsId;
            
@@ -341,17 +360,19 @@ trait StudentLmsTrait
             $apikey = env('EDMINGLE_API_KEY');
             // Prepare data as a JSON string
             $jsonData = json_encode(['institution_announcement_id' => $request->institution_announcement_id]);
-            
+            $page = $request->has('page') ? $request['page'] : 1;
+            $perPage = $request->has('perPage') ? $request['perPage'] : 10;
             $response = $client->post($url, [
                 'headers' => [
-                    'apikey' => $apikey,
-                    'ORGID' => '792',
+                    'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
+                    'ORGID' => config('app.edmingle_api_orgid') ?? 792,
                 ],
                 'form_params' => [
                     'JSONString' => $jsonData,
-                    'page' => $request->page, 
-                    'per_page'=>$request->per_page
+                    'page' => $page, 
+                    'per_page'=>$perPage
                 ]
+               
             ]);
 
             if ($response->getStatusCode() === 200) {
