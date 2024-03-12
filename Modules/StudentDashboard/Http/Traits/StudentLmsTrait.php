@@ -284,7 +284,7 @@ trait StudentLmsTrait
 
     }
 
-     public function joinClass(Request $request)
+    public function joinClass(Request $request)
     {
         $studentId =Auth::user()->id;
         $classId = $request->input('class_id');
@@ -313,25 +313,25 @@ trait StudentLmsTrait
             ]);
             } catch (ClientException $e) {
                 
-                    if ($e->getCode() === 400) {
-                        UpdateEdmingleApiKey::dispatch(Auth::user())->onQueue('default');
-                        return response()->json([
-                            'success' => false,
-                            'data' => "Some Error is Comming in Joining the Class Please Try Again"
-                        ]);
-                    }
+                if ($e->getCode() === 400) {
+                    UpdateEdmingleApiKey::dispatch(Auth::user())->onQueue('default');
+                    return response()->json([
+                        'error' => true,
+                        'data' => "Some Error is Comming in Joining the Class Please Try Again"
+                    ]);
+                }
             
             \Log::error($e->getMessage());
 
             return response()->json([
-                'success' => false,
+                'error' => true,
                 'message' => $e->getMessage()
             ]);
         } catch (\Exception $e) {
             \Log::error($e->getMessage());
 
             return response()->json([
-                'success' => false,
+                'error' => true,
                 'message' => $e->getMessage()
             ]);
         }
@@ -393,7 +393,7 @@ trait StudentLmsTrait
             
             // Return error response
             return response()->json([
-                'success' => false,
+                'error' => true,
                 'message' => 'Error fetching announcement data: ' . $e->getMessage()
             ]);
         }
