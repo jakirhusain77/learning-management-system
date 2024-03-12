@@ -26,7 +26,6 @@ use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
-use Modules\StudentDashboard\Jobs\UpdateEdmingleApiKey;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
 use Modules\StudentMyCourses\Emails\CertificateRequestMail;
@@ -329,10 +328,7 @@ trait StudentMyCoursesTrait
             ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id'])
             ->groupBy(['bootcamp_id']);
 
-            if (empty(auth('student')->user()->edmingle_expire_at) || Carbon::now()->isAfter(Carbon::createFromTimestampMs(auth('student')->user()->edmingle_expire_at))) {
-                // Dispatch the job
-                UpdateEdmingleApiKey::dispatch(auth('student')->user())->onQueue('default');
-            }
+           $this->checkEdmingleStudentToken();
 
         return [
             'status' => 'success',

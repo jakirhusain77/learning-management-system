@@ -8,7 +8,10 @@ use Illuminate\Routing\Controller;
 use Modules\StudentDashboard\Http\Traits\StudentLmsTrait;
 use Modules\StudentDashboard\Http\Resources\CalendarResourse;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Firebase\JWT\JWT;
+use GuzzleHttp\Client;
 
 class StudentLmsController extends Controller
 {
@@ -89,5 +92,7 @@ class StudentLmsController extends Controller
         return  $response;
 
     }
+
+   
 
 }

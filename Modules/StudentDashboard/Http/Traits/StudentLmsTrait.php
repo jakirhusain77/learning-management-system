@@ -29,12 +29,12 @@ use Modules\StudentDashboard\Http\Resources\TodaysClassResourse;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Illuminate\Http\Request;
 use Exception;
-use Illuminate\Support\Facades\Http;
-use Carbon\Carbon;
-use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Modules\StudentDashboard\Jobs\UpdateEdmingleApiKey;
+use Illuminate\Support\Facades\Http;
+use Firebase\JWT\JWT;
+use GuzzleHttp\Client;
 
 trait StudentLmsTrait
 {
@@ -147,6 +147,7 @@ trait StudentLmsTrait
                 }
                 return  $data; 
             } else {
+                 $this->generateEdmingleStudentToken();
                 // Handle the case where the request was not successful
                 $errorCode = $response->status();
                 $errorMessage = $response->body();
@@ -154,6 +155,7 @@ trait StudentLmsTrait
                
             }
         } catch (\Exception $e) {
+             $this->generateEdmingleStudentToken();
             return response()->json(['error' => $e->getMessage()], 500);
         }
         
@@ -286,11 +288,12 @@ trait StudentLmsTrait
 
     public function joinClass(Request $request)
     {
-        $studentId =Auth::user()->id;
+        $studentId = Auth::user()->id;
+        
         $classId = $request->input('class_id');
-        $apikey = Student::where('id',$studentId)->value('edmingle_api_key');
+        $apikey = Student::where('id', $studentId)->value('edmingle_api_key');
 
-        $url = 'https://lawsikho-api.edmingle.com/nuSource/api/v1/liveclass/join/'.$classId;
+        $url = 'https://lawsikho-api.edmingle.com/nuSource/api/v1/liveclass/join/' . $classId;
 
         $client = new Client();
 
@@ -298,47 +301,39 @@ trait StudentLmsTrait
             // Make POST request to the URL
             $response = $client->post($url, [
                 'headers' => [
-                    'apikey' => $apikey, 
-                    'ORGID' => config('app.edmingle_api_orgid') ?? 792, 
+                    'apikey' => $apikey,
+                    'ORGID' => config('app.edmingle_api_orgid') ?? 792,
                 ]
             ]);
-
 
             $responseData = $response->getBody()->getContents();
             $responseArray = json_decode($responseData, true);
 
             \Log::info($responseData);
 
-             return response()->json([
-                'success' => true,
-                'data' => $responseArray
-            ]);
-            } catch (ClientException $e) {
-                
-                  return response()->json([
-                'error' => true,
-                'message' => $e->getMessage()
-            ]);
-                if ($e->getCode() === 400) {
-                    UpdateEdmingleApiKey::dispatch(Auth::user())->onQueue('default');
-                    return response()->json([
-                        'status' => 422,
-                        'message' => 'Error is Comming While Join the class, Please Try again',
-                    ], 422);
-                }
-            
-
-            
+            if ($response->getStatusCode() === 200) {
+                return response()->json([
+                    'success' => true,
+                    'data' => $responseArray
+                ]);
+            } else {
+                $this->generateEdmingleStudentToken();
+                return response()->json([
+                    'status' => $response->getStatusCode(), // Return actual status code
+                    'message' => 'Error occurred while joining the class. Please try again.',
+                ], $response->getStatusCode());
+            }
         } catch (\Exception $e) {
-            if ($e->getCode() === 400) {
-                    UpdateEdmingleApiKey::dispatch(Auth::user())->onQueue('default');
-                    return response()->json([
-                        'status' => 422,
-                        'message' => 'Error is Comming While Join the class, Please Try again',
-                    ], 422);
-                }
+             $this->generateEdmingleStudentToken();
+            \Log::error($e->getMessage());
+
+            return response()->json([
+                'status' => 422,
+                'message' => $e->getMessage(),
+                ], 422);
         }
     }
+
     
     public function readAnnouncement(Request $request)
     {
@@ -414,4 +409,86 @@ trait StudentLmsTrait
         return $response->json();
     }
 
+     protected function generateEdmingleStudentToken()
+    {
+        $student = Auth::user();
+
+        // Define the payload data
+        $payload = [
+            'iss' => 'LMS Law Sikho',
+            'iat' => time(),
+            'exp' => time() + (60 * 60),
+            'first_name' => $student ? $student->full_name : '',
+            'last_name' => '',
+            'email' => $student ? $student->email : '',
+        ];
+
+        // Generate the token
+        $token = JWT::encode($payload, env('LMS_SECRET'), 'HS256');
+
+        // URL with JWT parameter
+        $url = "https://lawsikho-api.edmingle.com/nuSource/api/v1/sso?jwt=" . $token;
+
+        // Create Guzzle HTTP client instance
+        $client = new Client();
+
+        try {
+            // Make GET request to the URL
+            $response = $client->request('GET', $url);
+
+            // Get response body
+            $responseData = $response->getBody()->getContents();
+            \Log::info($responseData);
+
+            // Parse JSON response
+            $data = json_decode($responseData, true);
+
+            // Check if the API response contains an error message
+            if (isset($data['error'])) {
+                \Log::error("API error: " . $data['error']['message']);
+                // Handle the error gracefully
+                // For example, you can log the error and return a failure response
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error updating API key: ' . $data['error']['message']
+                ]);
+            }
+
+            // Extract relevant information
+            $apiKey = $data['user']['apikey'];
+            $expiresAt = $data['user']['expires_at'];
+
+            // Update database records
+            $student->update([
+                'edmingle_api_key' => $apiKey,
+                'edmingle_expire_at' => $expiresAt,
+            ]);
+
+            \Log::info('API key and expiration date updated successfully.');
+
+            // Return the updated user
+            return $student;
+        } catch (\Exception $e) {
+            \Log::error($e->getMessage()); // Log any exceptions
+            // Handle any exceptions
+            return response()->json([
+                'success' => false,
+                'message' => 'Error updating API key: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+
+    public function checkEdmingleStudentToken()
+    {
+        $student = Auth::user();   
+        
+        if (empty($student->edmingle_expire_at) || ($student->edmingle_expire_at < (time() * 1000))) {
+            return $this->generateEdmingleStudentToken();
+        }
+       
+    }
+  
+
+    
 }
