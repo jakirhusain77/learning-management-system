@@ -169,7 +169,49 @@ trait StudentDashboardManagementTrait
      * This method is used to save the steps
      */
     public function createJourneySteps(array $data)
-    {
+    {   
+        // if(isset($data['type']) && $data['type'] != ''){
+
+        //     $type = $data['type'];
+        //     switch($type){
+        //         case 2:
+        //             isset($data['courseId']) ? $data['type'] = 2 : $data['type'] = 5;
+        //             $data['subjectId'] = $data['courseId'];
+        //             break;
+        //         case 3:
+        //             $data['subjectId'] = $data['bootcampId'];
+        //             break;
+        //         case 4:
+        //             $data['subjectId'] = $data['packageId'];
+        //             break;
+        //     }
+
+        // }
+       
+        // $data['type'] = null;
+
+        // Check for courseId and set type and subjectId accordingly
+        if(isset($data['courseId']) && $data['courseId'] !== '') {
+            $data['type'] = 2;
+            $data['subjectId'] = $data['courseId'];
+            unset($data['courseId']);
+        }
+        // Check for coureCategoryId and set type and subjectId accordingly
+        elseif(isset($data['coureCategoryId']) && !isset($data['courseId'])) {
+            $data['type'] = 5;
+            $data['subjectId'] = $data['coureCategoryId'];
+        }
+        // Check for bootcampId and set subjectId accordingly
+        elseif(isset($data['bootcampId']) && $data['bootcampId'] !== '') {
+            $data['subjectId'] = $data['bootcampId'];
+        }
+        // Check for packageId and set subjectId accordingly
+        elseif(isset($data['packageId']) && $data['packageId'] !== '') {
+            $data['subjectId'] = $data['packageId'];
+        }
+    
+        // return  $data;
+        
         if($data['is_draft'] == 1){
             return $this->saveDraftSteps($data);
         } else{
@@ -192,7 +234,7 @@ trait StudentDashboardManagementTrait
                                 'parent_id' =>   null,
                                 'sequence_id' => $step['stepId'] ?? null,
                                 'image' => $step['image'] ?? null,
-                                'stepable_type' => $data['type'] ?? null,
+                                // 'stepable_type' => $data['type'] ?? null,
                                 'stepable_id' => $stepExist['stepable_id'] ?? null,
                                 'type' => $data['type'] ?? null,
                                 'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
@@ -212,8 +254,8 @@ trait StudentDashboardManagementTrait
                         'parent_id' =>   null,
                         'sequence_id' => $step['stepId'] ?? null,
                         'image' => $step['image'] ?? null,
-                        'stepable_type' => $data['type'] ?? null,
-                        'stepable_id' => $data['categoryId'] ?? null,
+                        // 'stepable_type' => $data['type'] ?? null,
+                        'stepable_id' => $data['subjectId'] ?? null,
                         'type' => $data['type'] ?? null,
                         'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
                         'old_id' =>  null,
@@ -239,7 +281,7 @@ trait StudentDashboardManagementTrait
                                     'sequence_id' => $substeps['sequenceId'] ?? null,
                                     // 'image' => $substeps['image'] ?? null,
                                     'stepable_type' => $substeps['type'] ?? null,
-                                    'stepable_id' => $data['categoryId'] ?? null,
+                                    'stepable_id' => $substepExist['stepable_id'] ?? null,
                                     'type' => $data['type'] ?? null,
                                     'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
                                     'old_id' =>  null,
@@ -277,7 +319,7 @@ trait StudentDashboardManagementTrait
                                 'parent_id' => $parentStep->id ?? null,
                                 'sequence_id' => $substeps['sequenceId'] ?? null,
                                 'stepable_type' => $substeps['type'] ?? null,
-                                'stepable_id' => $data['categoryId'] ?? null,
+                                'stepable_id' => $data['subjectId'] ?? null,
                                 'type' => $data['type'] ?? null,
                                 'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
                                 'old_id' => null,
@@ -344,7 +386,7 @@ trait StudentDashboardManagementTrait
                             'sequence_id' => $step['stepId'] ?? null,
                             'image' => $step['image'] ?? null,
                             'stepable_type' => $data['type'] ?? null,
-                            'stepable_id' => $data['categoryId'] ?? null,
+                            'stepable_id' => $data['subjectId'] ?? null,
                             'type' => $data['type'] ?? null,
                             'is_published' => StudentDashboardJourneyStep::NOT_PUBLISHED,
                             'old_id' => $step['id'] ?? null,
@@ -359,7 +401,7 @@ trait StudentDashboardManagementTrait
                            'sequence_id' => $step['stepId'] ?? null,
                            'image' => $step['image'] ?? null,
                            'stepable_type' => $step['type'] ?? null,
-                           'stepable_id' => $step['stepable_id'] ?? null,
+                           'stepable_id' => $stepExist['stepable_id'] ?? null,
                            'is_published' => $stepExist->is_published,
                            'old_id' => isset($step['old_id']) ? $step['old_id'] : null,
                            'created_by' => auth()->user()->id ?? 1,
@@ -379,7 +421,7 @@ trait StudentDashboardManagementTrait
                    'sequence_id' => $step['stepId'] ?? null,
                    'image' => $step['image'] ?? null,
                    'stepable_type' => $data['type'] ?? null,
-                   'stepable_id' => $data['categoryId'] ?? null,
+                   'stepable_id' => $data['subjectId'] ?? null,
                    'type' => $data['type'] ?? null,
                    'is_published' => StudentDashboardJourneyStep::NOT_PUBLISHED,
                    'old_id' => null,
@@ -399,7 +441,7 @@ trait StudentDashboardManagementTrait
                                 'sequence_id' => $substeps['sequenceId'] ?? null,
                                 // 'image' => $substeps['image'] ?? null,
                                 'stepable_type' => $substeps['type'] ?? null,
-                                'stepable_id' => $data['categoryId'] ?? null,
+                                'stepable_id' => $data['subjectId'] ?? null,
                                 'type' => $data['type'] ?? null,
                                 'is_published' => StudentDashboardJourneyStep::NOT_PUBLISHED,
                                 'old_id' =>  $substeps['id'] ?? null,
@@ -439,7 +481,7 @@ trait StudentDashboardManagementTrait
                                'sequence_id' => $substeps['sequenceId'] ?? null,
                                // 'image' => $substeps['image'] ?? null,
                                'stepable_type' => $substeps['type'] ?? null,
-                               'stepable_id' => $data['categoryId'] ?? null,
+                               'stepable_id' => $substepExist['stepable_id'] ?? null,
                                'type' => $data['type'] ?? null,
                                'is_published' => $substepExist->is_published,
                                'old_id' => isset($substeps['old_id']) ? $substeps['old_id'] : null,
@@ -475,7 +517,7 @@ trait StudentDashboardManagementTrait
                            'parent_id' => $parentStep->id ?? null,
                            'sequence_id' => $substeps['sequenceId'] ?? null,
                            'stepable_type' => $substeps['type'] ?? null,
-                           'stepable_id' => $data['categoryId'] ?? null,
+                           'stepable_id' => $data['subjectId'] ?? null,
                            'type' => $data['type'] ?? null,
                            'is_published' => StudentDashboardJourneyStep::NOT_PUBLISHED,
                            'old_id' =>  null,
@@ -818,6 +860,9 @@ trait StudentDashboardManagementTrait
                 //         break;
                 //     }
                 // }
+                if($nextParentSequenceId == null){
+                    $nextParentSequenceId = $this->calculateTotalParentSteps($dcodeData);      
+                }
                 return $nextParentSequenceId;
             } elseif ($status == 0) {
                 // If status is 0, find the parent step's sequence ID of the current step
@@ -956,5 +1001,73 @@ trait StudentDashboardManagementTrait
                 ->get();
     
         return $data;
+    }
+
+    public function getCurrentParentStepWithCompleted($studentStepps, $maxStepId, $status)
+    {
+        $dcodeData = json_decode($studentStepps);
+    
+        // Find the step with $maxStepId
+        $completedAll = false;
+        $step = null;
+        foreach ($dcodeData as $journeyStep) {
+            if ($journeyStep->id == $maxStepId) {
+                $step = $journeyStep;
+                break;
+            }
+        }
+    
+        if ($step) {
+            // If status is 1, find the parent step's sequence ID of the next parent step
+            if ($status == 1) {
+                // check if any other substep exist for this parent id
+                $nextParentSequenceId = null;
+                foreach ($dcodeData as $journeyStep) {
+                    if ($journeyStep->parent_id === $step->parent_id && $journeyStep->sequence_id > $step->sequence_id) {
+                        $nextParent = StudentDashboardJourneyStep::find($journeyStep->parent_id);
+                        $nextParentSequenceId = $nextParent->sequence_id;
+                        break;
+                    }else{
+                        if ($journeyStep->parent_id === null && $journeyStep->id > $step->parent_id) {
+                            $nextParentSequenceId = $journeyStep->sequence_id;
+                            break;
+                        }
+                    }
+                }
+                
+
+                // $nextParentSequenceId = null;
+                // foreach ($dcodeData as $journeyStep) {
+                //     if ($journeyStep->parent_id === null && $journeyStep->sequence_id > $step->sequence_id) {
+                //         $nextParentSequenceId = $journeyStep->sequence_id;
+                //         break;
+                //     }
+                // }
+                if($nextParentSequenceId == null){
+                    $nextParentSequenceId = $this->calculateTotalParentSteps($dcodeData);  
+                    dd('here');
+                    $completedAll = true;    
+                }
+                dd('tete');
+                // return $nextParentSequenceId;
+                // return $data = [
+                //     'nextParentSequenceId' => $nextParentSequenceId,
+                //     'completedAll' => $completedAll,
+                // ];
+            } elseif ($status == 0) {
+                // If status is 0, find the parent step's sequence ID of the current step
+                if ($step->parent_id !== null) {
+                    foreach ($dcodeData as $journeyStep) {
+                        if ($journeyStep->id == $step->parent_id) {
+                            return $journeyStep->sequence_id;
+                        }
+                    }
+                } else {
+                    return $step->sequence_id; // Return the current step's sequence ID if it's a parent step
+                }
+            }
+        }
+    
+        // return null; // or default value if necessary
     }
 }
