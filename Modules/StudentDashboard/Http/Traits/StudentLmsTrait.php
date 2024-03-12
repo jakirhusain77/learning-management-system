@@ -327,14 +327,14 @@ trait StudentLmsTrait
     
     public function readAnnouncement(Request $request)
     {
+       
         try {
             if (!Auth::check()) {
                 throw new \Exception('User is not authenticated.');
             }
-            $student_id = $request->input('student_id');
-            
-            $lmsId = Student::where('id', $student_id)->value('lms_id');
-         
+
+            $lmsId =  Auth::user()->lms_id;
+    
             $url = 'https://lawsikho-api.edmingle.com/nuSource/api/v1/admin/student/announcement/'.$lmsId;
            
             $client = new Client();

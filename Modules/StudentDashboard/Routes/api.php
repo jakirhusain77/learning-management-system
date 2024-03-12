@@ -77,12 +77,9 @@ Route::middleware(['auth:student', 'json.response'])
         ->name('getCount');
         Route::get('/join-class', [StudentLmsController::class,'joinClass'])
         ->name('join.class');
+
+        Route::post('/read-announcement', [StudentLmsController::class,'readAnnouncement'])
+        ->name('announcement');
      
     });
 
-    Route::middleware(['auth:sanctum', 'json.response'])
-    ->prefix('v1')
-    ->group(function () {
-    Route::post('/read-announcement', [StudentLmsController::class,'readAnnouncement'])
-        ->name('announcement');
-    });
