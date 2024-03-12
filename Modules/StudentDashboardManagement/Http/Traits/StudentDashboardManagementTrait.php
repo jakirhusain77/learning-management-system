@@ -954,7 +954,7 @@ trait StudentDashboardManagementTrait
                 $query->where('course_name', 'LIKE', '%' . $request->search . '%');
             }
 
-            if (!is_null($request->categoryId) && $request->categoryId > 0) {
+            if (!is_null($request->categoryId) && $request->categoryId != 100) {
                 $query->where('course_category_id', $request->categoryId);
             }
             $courses = $query->offset($offset)->limit($limit)->get();
