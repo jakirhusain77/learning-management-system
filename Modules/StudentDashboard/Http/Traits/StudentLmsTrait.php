@@ -316,9 +316,9 @@ trait StudentLmsTrait
                 if ($e->getCode() === 400) {
                     UpdateEdmingleApiKey::dispatch(Auth::user())->onQueue('default');
                     return response()->json([
-                        'error' => true,
-                        'data' => "Some Error is Comming in Joining the Class Please Try Again"
-                    ]);
+                        'status' => 422,
+                        'message' => 'Error is Comming in Joining the class,Please Try again',
+                    ], 422);
                 }
             
             \Log::error($e->getMessage());
@@ -327,6 +327,7 @@ trait StudentLmsTrait
                 'error' => true,
                 'message' => $e->getMessage()
             ]);
+        
         } catch (\Exception $e) {
             \Log::error($e->getMessage());
 
@@ -393,9 +394,9 @@ trait StudentLmsTrait
             
             // Return error response
             return response()->json([
-                'error' => true,
+                'status' => 422,
                 'message' => 'Error fetching announcement data: ' . $e->getMessage()
-            ]);
+                ], 422);
         }
     }
 
