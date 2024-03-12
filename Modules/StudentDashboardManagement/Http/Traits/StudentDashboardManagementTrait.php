@@ -943,8 +943,8 @@ trait StudentDashboardManagementTrait
     public function getCourses(Request $request)
     {
         try{
-            $offset = $request->offset ?? 0;
-            $limit = $request->limit ?? 50;
+            // $offset = $request->offset ?? 0;
+            // $limit = $request->limit ?? 50;
             
             $query = Course::query()
                 ->select('id', 'course_name')
@@ -957,7 +957,7 @@ trait StudentDashboardManagementTrait
             if (!is_null($request->categoryId) && $request->categoryId != 100) {
                 $query->where('course_category_id', $request->categoryId);
             }
-            $courses = $query->offset($offset)->limit($limit)->get();
+            $courses = $query->get();
 
             $data = $courses->map(function ($course) {
                 return [
