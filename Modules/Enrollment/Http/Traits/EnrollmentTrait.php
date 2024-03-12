@@ -2771,39 +2771,18 @@ trait EnrollmentTrait
         $dashboardJourneyStep = null;
         $categoryId = '';        
         if (!is_null($request['bootcamp_id'])) {
-
-            $type = 'bootcamp';
+            $dashboardJourneyStep = $this->getBootcampSteps($request['bootcamp_id']);
+            // $type = 'bootcamp';
         } elseif (!is_null($request['package_id'])) {
-            $type = 'package';
+            $dashboardJourneyStep = $this->getPackageSteps($request['package_id']);
+            // $type = 'package';
         } else {
-            // $this->getCourseSteps($request['course_id']);
-            $course = Course::findorFail($request['course_id']);
-            if($course->course_category_id){
-            $categoryId = $course->course_category_id;
-            }
-            $type = 'course';
-        }
-        // $this->getCourseSteps($request, $categoryId);
-        // return $type;
-        $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-                    ->where('is_published', 1)
-                    ->when($type == 'bootcamp', function ($query){
-                        return $query->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP);
-                    })
-                    ->when($type == 'package' , function ($query) {
-                        return $query->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE);
-                    })
-                    ->when($type == 'course', function ($query) use ($categoryId){
-                        return $query->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
-                        ->where('stepable_id', $categoryId);
-                    })
-                    ->get();
-
-        if($dashboardJourneyStep->isEmpty()){
-            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-            ->where('is_published', 1)
-            ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
-            ->get();
+            $dashboardJourneyStep = $this->getCourseSteps($request['course_id']);
+            // $course = Course::findorFail($request['course_id']);
+            // if($course->course_category_id){
+            // $categoryId = $course->course_category_id;
+            // }
+            // $type = 'course';
         }
         return $dashboardJourneyStep;
     }
