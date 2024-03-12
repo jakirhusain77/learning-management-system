@@ -305,19 +305,25 @@ trait StudentLmsTrait
 
 
             $responseData = $response->getBody()->getContents();
+            $responseArray = json_decode($responseData, true);
+
             \Log::info($responseData);
 
              return response()->json([
                 'success' => true,
-                'data' => $responseData
+                'data' => $responseArray
             ]);
             } catch (ClientException $e) {
                 
+                  return response()->json([
+                'error' => true,
+                'message' => $e->getMessage()
+            ]);
                 if ($e->getCode() === 400) {
                     UpdateEdmingleApiKey::dispatch(Auth::user())->onQueue('default');
                     return response()->json([
                         'status' => 422,
-                        'message' => 'Error is Comming in Joining the class,Please Try again',
+                        'message' => 'Error is Comming While Join the class, Please Try again',
                     ], 422);
                 }
             
