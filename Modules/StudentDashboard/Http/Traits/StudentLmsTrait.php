@@ -454,7 +454,6 @@ trait StudentLmsTrait
                     'message' => 'Error updating API key: ' . $data['error']['message']
                 ]);
             }
-
             // Extract relevant information
             $apiKey = $data['user']['apikey'];
             $expiresAt = $data['user']['expires_at'];
@@ -489,7 +488,5 @@ trait StudentLmsTrait
         }
        
     }
-  
-
     
 }
