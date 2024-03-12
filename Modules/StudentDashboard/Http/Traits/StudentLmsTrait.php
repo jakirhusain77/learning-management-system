@@ -318,6 +318,7 @@ trait StudentLmsTrait
                 ]);
             } else {
                 $this->generateEdmingleStudentToken();
+                
                 return response()->json([
                     'status' => $response->getStatusCode(), // Return actual status code
                     'message' => 'Error occurred while joining the class. Please try again.',
