@@ -52,6 +52,7 @@ trait StudentMyCoursesTrait
     private AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo;
     private AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo;
 
+    
     public function __construct(
         ResultRepositoryInterface $resultRepo,
         ResultExerciseScoreRepositoryInterface $resultExerciseRepo,
