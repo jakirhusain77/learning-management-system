@@ -52,7 +52,7 @@ trait StudentMyCoursesTrait
     private AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo;
     private AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo;
 
-    
+
     public function __construct(
         ResultRepositoryInterface $resultRepo,
         ResultExerciseScoreRepositoryInterface $resultExerciseRepo,
@@ -328,8 +328,6 @@ trait StudentMyCoursesTrait
             )
             ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id'])
             ->groupBy(['bootcamp_id']);
-
-           $this->checkEdmingleStudentToken();
 
         return [
             'status' => 'success',
