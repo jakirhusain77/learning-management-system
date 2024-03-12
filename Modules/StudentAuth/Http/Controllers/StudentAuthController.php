@@ -14,11 +14,10 @@ use Modules\Auth\Http\Controllers\AuthController;
 use Modules\Student\Entities\Student;
 use Modules\StudentAuth\Http\Requests\LoginAndPasswordForgetEmailVerificationRequest;
 use Modules\StudentAuth\Http\Requests\LoginPasswordVerificationRequest;
-use Modules\StudentDashboard\Http\Traits\StudentLmsTrait;
+use Modules\StudentDashboard\Jobs\UpdateEdmingleApiKey;
 
 class StudentAuthController extends Controller
 {
-    use StudentLmsTrait;
     /**
      * @param LoginAndPasswordForgetEmailVerificationRequest $request
      * @return JsonResponse
@@ -82,9 +81,11 @@ class StudentAuthController extends Controller
         }
 
 
-        $student->update(['last_login' => now()]);
+         if (empty($student->edmingle_expire_at) || Carbon::now()->isAfter(Carbon::createFromTimestampMs($student->edmingle_expire_at))) {
+
+            UpdateEdmingleApiKey::dispatch($student)->onQueue('default');
+        }
         
-        $this->checkEdmingleStudentToken();
         
         $addressRequired = (empty($student->country) ||
             empty($student->country_id) ||
