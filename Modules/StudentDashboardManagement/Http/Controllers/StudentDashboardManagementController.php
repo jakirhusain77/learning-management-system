@@ -145,7 +145,7 @@ class StudentDashboardManagementController extends Controller
 
         // Create a new category object
         $newCategory = [
-            'id' => 0,
+            'id' => 100,
             'category_name' => 'All Categories',
         ];
 
