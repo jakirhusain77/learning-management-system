@@ -14,7 +14,6 @@ use Modules\Auth\Http\Controllers\AuthController;
 use Modules\Student\Entities\Student;
 use Modules\StudentAuth\Http\Requests\LoginAndPasswordForgetEmailVerificationRequest;
 use Modules\StudentAuth\Http\Requests\LoginPasswordVerificationRequest;
-use Modules\StudentDashboard\Jobs\UpdateEdmingleApiKey;
 
 class StudentAuthController extends Controller
 {
@@ -79,14 +78,7 @@ class StudentAuthController extends Controller
                 'password' => ['Password is incorrect.']
             ]);
         }
-
-
-         if (empty($student->edmingle_expire_at) || Carbon::now()->isAfter(Carbon::createFromTimestampMs($student->edmingle_expire_at))) {
-
-            UpdateEdmingleApiKey::dispatch($student)->onQueue('default');
-        }
-        
-        
+ 
         $addressRequired = (empty($student->country) ||
             empty($student->country_id) ||
             empty($student->phone) ||

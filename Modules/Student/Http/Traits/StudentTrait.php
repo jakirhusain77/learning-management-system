@@ -49,7 +49,6 @@ use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
-use Modules\StudentDashboard\Jobs\UpdateEdmingleApiKey;
 
 trait StudentTrait
 {
@@ -1370,12 +1369,6 @@ trait StudentTrait
         }
 
         $user = auth()->user();
-        
-          if (empty($student->edmingle_expire_at) || Carbon::now()->isAfter(Carbon::createFromTimestampMs($student->edmingle_expire_at))) {
-
-            UpdateEdmingleApiKey::dispatch($student)->onQueue('default');
-        }
-
         
         activity()
             ->causedBy($user)
