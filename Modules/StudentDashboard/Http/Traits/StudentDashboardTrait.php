@@ -865,7 +865,6 @@ trait StudentDashboardTrait
             ->first(); // Retrieve the first element directly
 
         // this will get the completed steps and percentage of steps     
-        $stepStatus = $this->getSubmittedSteps($studentJourneySteps, $validated['subjectId'], auth('student')->user()->id, $validated['type']);
         // Decode the JSON string to a PHP array
          $decodedData = json_decode($studentJourneySteps);
          
@@ -875,6 +874,8 @@ trait StudentDashboardTrait
                 'data' => []
             ]);
         }
+        $stepStatus = $this->getSubmittedSteps($studentJourneySteps, $validated['subjectId'], auth('student')->user()->id, $validated['type']);
+
         
         // check if studnet marked any steps or take any action on any steps
         $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', auth('student')->user()->id)
