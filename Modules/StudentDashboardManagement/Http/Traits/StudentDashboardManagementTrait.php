@@ -772,7 +772,7 @@ trait StudentDashboardManagementTrait
     {
         $mappedStep = StudentDashboardJourneyStepsMapping::find($id);
         if (!$mappedStep) {
-            return apiResponse([], 'Stpe is Not Found', 'error', 404);
+            return apiResponse([], 'No action taken on this step by student',  200);
         }
         return $this->logOfJourneyStep(
             $id,['id', 'description', 'causer_id', 'event', 'created_at']
