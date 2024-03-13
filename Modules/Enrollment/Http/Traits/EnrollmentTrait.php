@@ -2792,7 +2792,7 @@ trait EnrollmentTrait
         $course = Course::with('category')->findOrFail($courseId);
         $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
             ->where('is_published', 1)
-            ->where('stepble_id', $courseId)
+            ->where('stepable_id', $courseId)
             ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
              ->get();
 
