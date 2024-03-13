@@ -224,6 +224,9 @@ trait StudentLmsTrait
             })
             ->values() // Reindex the array keys
             ->toArray();
+            
+            //gerante Student Edmingle token
+            $this->generateEdmingleStudentToken();
 
         $response =  TodaysClassResourse::collection($todayClassData);
 
