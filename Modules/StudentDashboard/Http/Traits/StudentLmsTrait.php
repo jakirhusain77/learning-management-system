@@ -492,7 +492,43 @@ trait StudentLmsTrait
        
     }
 
-    public function InternalUseCurl()
+    public function InternalCurlGetRquest()
+    {
+       $url = 'https://meeting.lawsikho.in/api/trpc/public/slots.getSchedule?input=%7B%22json%22%3A%7B%22isTeamEvent%22%3Afalse%2C%22usernameList%22%3A%5B%22suvankar%22%5D%2C%22eventTypeSlug%22%3A%2230min%22%2C%22startTime%22%3A%222024-02-29T18%3A30%3A00.000Z%22%2C%22endTime%22%3A%222024-03-31T18%3A29%3A59.999Z%22%2C%22timeZone%22%3A%22Asia%2FCalcutta%22%2C%22duration%22%3Anull%2C%22rescheduleUid%22%3Anull%2C%22orgSlug%22%3Anull%7D%2C%22meta%22%3A%7B%22values%22%3A%7B%22duration%22%3A%5B%22undefined%22%5D%2C%22orgSlug%22%3A%5B%22undefined%22%5D%7D%7D%7D';
+        $client = new Client();
+
+        try {
+            // Make POST request to the URL
+            $response = $client->get($url);
+
+            $responseData = $response->getBody()->getContents();
+            $responseArray = json_decode($responseData, true);
+
+            \Log::info($responseData);
+
+            if ($response->getStatusCode() === 200) {
+                return response()->json([
+                    'success' => true,
+                    'data' => $responseArray
+                ]);
+            } else {
+                
+                return response()->json([
+                    'status' => $response->getStatusCode(), // Return actual status code
+                    'message' => 'Error occurred while Fetching the data. Please try again.',
+                ], $response->getStatusCode());
+            }
+        } catch (\Exception $e) {
+            \Log::error($e->getMessage());
+
+            return response()->json([
+                'status' => 422,
+                'message' => $e->getMessage(),
+                ], 422);
+        }
+    }
+
+    public function InternalCurlPostRquest(Request $request)
     {
        $url = 'https://meeting.lawsikho.in/api/trpc/public/slots.getSchedule?input=%7B%22json%22%3A%7B%22isTeamEvent%22%3Afalse%2C%22usernameList%22%3A%5B%22suvankar%22%5D%2C%22eventTypeSlug%22%3A%2230min%22%2C%22startTime%22%3A%222024-02-29T18%3A30%3A00.000Z%22%2C%22endTime%22%3A%222024-03-31T18%3A29%3A59.999Z%22%2C%22timeZone%22%3A%22Asia%2FCalcutta%22%2C%22duration%22%3Anull%2C%22rescheduleUid%22%3Anull%2C%22orgSlug%22%3Anull%7D%2C%22meta%22%3A%7B%22values%22%3A%7B%22duration%22%3A%5B%22undefined%22%5D%2C%22orgSlug%22%3A%5B%22undefined%22%5D%7D%7D%7D';
         $client = new Client();
