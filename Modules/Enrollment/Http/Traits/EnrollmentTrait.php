@@ -1876,7 +1876,8 @@ trait EnrollmentTrait
             $pass_criteria,
             $validated,
             $enrollment,
-            $request
+            $request,
+            $dashboardJourneyStep
         ) {
             $newEnrollment = $this->enrollmentRepo->create([
                 'course_id' => $validated['course_id'],
