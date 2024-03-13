@@ -81,7 +81,7 @@ Route::middleware(['auth:student', 'json.response'])
         Route::post('/read-announcement', [StudentLmsController::class,'readAnnouncement'])
         ->name('announcement');
 
-        Route::get('/internalCurl', [StudentLmsController::class,'InternalUseCurl'])
+        Route::get('/internal-curl', [StudentLmsController::class,'InternalUseCurl'])
         ->name('Internal.use.curl');
 
         
