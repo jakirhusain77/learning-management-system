@@ -863,7 +863,9 @@ trait StudentDashboardTrait
             ->where('id', '=', $validated['enrollmentId'])
             ->pluck('dashboard_journey_steps')
             ->first(); // Retrieve the first element directly
-        
+
+        // this will get the completed steps and percentage of steps     
+        $stepStatus = $this->getSubmittedSteps($studentJourneySteps, $validated['subjectId'], auth('student')->user()->id, $validated['type']);
         // Decode the JSON string to a PHP array
          $decodedData = json_decode($studentJourneySteps);
          
@@ -911,7 +913,9 @@ trait StudentDashboardTrait
 
         return response()->json([
             'status' => 'success',
-            'data' => array_values($formatData)
+            'data' => array_values($formatData),
+            'completed' => $stepStatus['completed'],
+            'percentage' => $stepStatus['percentage'],
         ]);
     }
 
@@ -1099,19 +1103,48 @@ trait StudentDashboardTrait
         }
     }
     
-    // public function getSubjectType($type)
-    // {
-    //     switch ($type) {
-    //         case 'course':
-    //             return Course::class;
-    //         case 'bootcamp':
-    //             return Bootcamp::class;
-    //         case 'package':
-    //             return Package::class;
-    //         default:
-    //             return '';
-    //     }
-    // }
+    public function getSubmittedSteps($studentJourneySteps, $subjectId, $studentId, $type)
+    {   
+        $decodeData = json_decode($studentJourneySteps);
+        $totol = $this->calculateTotalParentSteps($decodeData);
+        
+        $subjectType = $this->getSubjectType($type);
+
+        $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
+        ->where('subject_id', $subjectId)
+        ->where('subject_type', $subjectType)
+        ->get();
+        $current = 0;
+        $percentage = 0;
+        // return $stepExistInMapping;
+        if(!$stepExistInMapping->isEmpty()){
+
+        $lastStep = $stepExistInMapping->last();
+        $lastStepId = $lastStep->step_id;
+        $lastStepStatus = $lastStep->status;
+
+        $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
+        // dd($current);
+        if(gettype($current) == 'string'){
+            $current = $current;
+            $percentage = 100;
+
+        }else{
+        $current = $current-1;   
+        if($current > 0){
+        $percentage = ($current / $totol) * 100;
+        }else{
+            $percentage = 0;
+        }
+        }
+        }
+
+        return [
+            'completed' => $current,
+            'percentage' => $percentage,
+        ];
+    }
+
     
 
     

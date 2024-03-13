@@ -54,6 +54,7 @@ class StudentCourseResource extends JsonResource
         ->where('subject_type', $subjectType)
         ->get();
         $current = 0;
+        $percentage = 0;
         // return $stepExistInMapping;
         if(!$stepExistInMapping->isEmpty()){
 
@@ -62,19 +63,26 @@ class StudentCourseResource extends JsonResource
         $lastStepStatus = $lastStep->status;
 
         $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
-        $current = $current-1;  
-        }
+        // dd($current);
+        // $current = $current-1;  
+        if(gettype($current) == 'string'){
+            $current = $current;
+            $percentage = 100;
+
+        }else{
+        $current = $current-1;   
         if($current > 0){
         $percentage = ($current / $totol) * 100;
         }else{
             $percentage = 0;
+        }
+        }
         }
 
         return [
             'completed' => $current,
             'percentage' => $percentage,
         ];
-        // $subStepName = $this->getSubStepName($studentJourneySteps, $lastStepId , $lastStepStatus);
     }
 
 

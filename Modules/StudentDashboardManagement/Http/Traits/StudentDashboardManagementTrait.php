@@ -894,39 +894,12 @@ trait StudentDashboardManagementTrait
                         }
                     }
                 }
+                if($currentSubstep == null){
+                    $currentSubstep = 'All Completed';
+                }
                 return $currentSubstep;
             
-                // // If status is 1, find the next child step
-                // $nextChildStep = null;
-                // foreach ($dcodeData as $journeyStep) {
-                //     if ($journeyStep->parent_id == $currentStep->id) {
-                //         $nextChildStep = $journeyStep;
-                //         break;
-                //     }
-                // }
-
-                // if ($nextChildStep) {
-                //     // If next child step found, return its title
-                //     return $nextChildStep->title;
-                // } else {
-                //     // If no next child step found, find the next parent's first child step
-                //     $nextParentStep = null;
-                //     foreach ($dcodeData as $journeyStep) {
-                //         if ($journeyStep->parent_id == null && $journeyStep->id > $currentStep->id) {
-                //             $nextParentStep = $journeyStep;
-                //             break;
-                //         }
-                //     }
-                //     if ($nextParentStep) {
-                //         // If next parent step found, find its first child step
-                //         foreach ($dcodeData as $journeyStep) {
-                //             if ($journeyStep->parent_id == $nextParentStep->id) {
-                //                 // If next parent's first child step found, return its title
-                //                 return $journeyStep->title;
-                //             }
-                //         }
-                //     }
-                // }
+                
             } elseif ($status == 0) {
                 // If status is 0, return the title of the current step
                 return $currentStep->title;
