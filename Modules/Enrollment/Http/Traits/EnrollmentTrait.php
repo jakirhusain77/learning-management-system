@@ -1860,6 +1860,8 @@ trait EnrollmentTrait
         $pass_criteria = $this->make_passing_criteria($enrollment->course_id);
 
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
+        $dashboardJourneyStpes = $this->makeDashboardJourneySteps($request);
+        $dashboardJourneyStep = $dashboardJourneyStpes->toJson();
 
         // get course_expiry_date
         $course = Course::query()
@@ -1902,7 +1904,7 @@ trait EnrollmentTrait
                     : null,
                 'enrollment_expire_at' => $expiry_date,
                 'ls_order_id' => $enrollment->ls_order_id,
-                'dashboard_journey_steps' => $enrollment->dashboard_journey_steps ?? null,
+                'dashboard_journey_steps' => $dashboardJourneyStep ?? null,
                 'created_by' => $enrollment->created_by
             ]);
 
