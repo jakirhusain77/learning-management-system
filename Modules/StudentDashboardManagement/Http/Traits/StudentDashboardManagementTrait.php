@@ -841,7 +841,8 @@ trait StudentDashboardManagementTrait
                 //     }
                 // }
                 if($nextParentSequenceId == null){
-                    $nextParentSequenceId = $this->calculateTotalParentSteps($dcodeData);      
+                    $nextParentSequenceId = 'All Completed';
+                    // $nextParentSequenceId = $this->calculateTotalParentSteps($dcodeData);      
                 }
                 return $nextParentSequenceId;
             } elseif ($status == 0) {
