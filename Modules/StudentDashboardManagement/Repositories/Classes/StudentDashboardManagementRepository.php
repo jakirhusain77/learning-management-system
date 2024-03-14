@@ -74,18 +74,21 @@ class StudentDashboardManagementRepository extends BaseRepository implements
     {
         return $this->studentDashboardJourneyStepsMappingModel
             ->query()
-            ->select('id', 'student_id', 'status', 'subject_type', 'subject_id', 'step_id')
-            ->whereIn('step_id', function($query) {
-                $query->select(DB::raw('MAX(step_id)'))
-                    ->from('student_dashboard_journey_steps_mapping')
-                    ->groupBy('student_id', 'subject_type', 'subject_id');
+            ->select('sdjsm.id', 'sdjsm.student_id', 'sdjsm.status', 'sdjsm.subject_type', 'sdjsm.subject_id', 'sdjsm.step_id')
+            ->from('student_dashboard_journey_steps_mapping AS sdjsm')
+            ->join(DB::raw('(SELECT MAX(step_id) AS max_step_id, student_id, subject_type, subject_id 
+                            FROM student_dashboard_journey_steps_mapping 
+                            GROUP BY student_id, subject_type, subject_id) AS max_steps'), function($join) {
+                $join->on('sdjsm.student_id', '=', 'max_steps.student_id')
+                    ->on('sdjsm.subject_type', '=', 'max_steps.subject_type')
+                    ->on('sdjsm.subject_id', '=', 'max_steps.subject_id')
+                    ->on('sdjsm.step_id', '=', 'max_steps.max_step_id');
             })
             ->searchandFilter(request()->all())
             ->with($relations)
-            ->latest('id');
+            ->latest('sdjsm.id');
     }
 
-    
 
     /**
      * @param array $relations
