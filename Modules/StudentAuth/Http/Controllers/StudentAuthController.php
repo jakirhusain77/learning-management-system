@@ -78,7 +78,7 @@ class StudentAuthController extends Controller
                 'password' => ['Password is incorrect.']
             ]);
         }
- 
+
         $addressRequired = (empty($student->country) ||
             empty($student->country_id) ||
             empty($student->phone) ||

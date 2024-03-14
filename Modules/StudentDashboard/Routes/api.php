@@ -60,32 +60,30 @@ Route::middleware(['auth:student', 'json.response'])
         Route::apiResource('student-dashboard', 'StudentDashboardController');
     });
 
-    Route::middleware(['auth:student','json.response','last.login'])
+Route::middleware(['auth:student', 'json.response', 'last.login'])
     ->prefix('student/v1')
     ->group(function () {
         Route::get('/student-dashboard/calendar', [StudentLmsController::class, 'getStudentCalendar'])
-        ->name('studentCalendar');
+            ->name('studentCalendar');
         Route::get('/student-dashboard/today-classes', [StudentLmsController::class, 'getTodayClass'])
-        ->name('todayClass');
+            ->name('todayClass');
         Route::get('/student-dashboard/class-updates', [StudentLmsController::class, 'getClassUpdate'])
-        ->name('classUpdate');
+            ->name('classUpdate');
         Route::get('/student-dashboard/announcements', [StudentLmsController::class, 'getStudentAnnouncements'])
-        ->name('studentAnnouncements');
+            ->name('studentAnnouncements');
         Route::post('/student-dashboard/read-annouscement', [StudentLmsController::class, 'readStudentAnnouscement'])
-        ->name('updateStatus');
+            ->name('updateStatus');
         Route::get('/student-dashboard/unread-count', [StudentLmsController::class, 'getUnreadCount'])
-        ->name('getCount');
-        Route::get('/join-class', [StudentLmsController::class,'joinClass'])
-        ->name('join.class');
+            ->name('getCount');
+        Route::get('/join-class', [StudentLmsController::class, 'joinClass'])
+            ->name('join.class');
 
-        Route::post('/read-announcement', [StudentLmsController::class,'readAnnouncement'])
-        ->name('announcement');
+        Route::post('/read-announcement', [StudentLmsController::class, 'readAnnouncement'])
+            ->name('announcement');
 
-        Route::get('/internal-get-curl', [StudentLmsController::class,'InternalCurlGetRquest'])
-        ->name('Internal.get.curl');
+        Route::get('/internal-get-curl', [StudentLmsController::class, 'InternalCurlGetRequest'])
+            ->name('Internal.get.curl');
 
-        Route::post('/internal-post-curl', [StudentLmsController::class,'InternalCurlPostRquest'])
-        ->name('Internal.post.curl');
-     
+        Route::post('/internal-post-curl', [StudentLmsController::class, 'InternalCurlPostRequest'])
+            ->name('Internal.post.curl');
     });
-

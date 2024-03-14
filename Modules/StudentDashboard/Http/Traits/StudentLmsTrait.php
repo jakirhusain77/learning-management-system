@@ -29,12 +29,12 @@ use Modules\StudentDashboard\Http\Resources\TodaysClassResourse;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Illuminate\Http\Request;
 use Exception;
-use GuzzleHttp\Exception\ClientException;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
-use Firebase\JWT\JWT;
+use Carbon\Carbon;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ClientException;
+use Illuminate\Support\Facades\Auth;
+use Firebase\JWT\JWT;
 
 trait StudentLmsTrait
 {
@@ -44,32 +44,30 @@ trait StudentLmsTrait
     private NPSFormReasonRepositoryInterface $NPSFormReasonRepo;
     private NPSFormReasonMapinRepositoryInterface $NPSFormReasonMappingRepo;
 
-   
 
-   public function getStudentCalendars($month)
+
+    public function getStudentCalendars($month)
     {
-        try{       
-            $apiUrl = config('app.edmingle_api_endpoint').'user/schedule/month';
+        try {
+            $apiUrl = config('app.edmingle_api_endpoint') . 'user/schedule/month';
             $apiKey = config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19';
             $orgId = config('app.edmingle_api_orgid') ?? 792;
-            $userId = auth()->user()->lms_id; 
-                    
+            $userId = auth()->user()->lms_id;
+
             $response = Http::get($apiUrl, [
                 'apikey' => $apiKey,
                 'ORGID' => $orgId,
                 'month' => $month,
                 'user_id' => $userId,
             ]);
-        
+
             // Get the JSON-decoded response body
             $data = $response->json();
             \Log::info($data);
             return $data;
-        
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
-        
     }
 
     public function getClassUpdates()
@@ -95,7 +93,7 @@ trait StudentLmsTrait
                 foreach ($data['notifications'] as &$notification) {
                     $notification['notification_time'] = Carbon::createFromTimestamp($notification['notification_time'])->toIso8601String();
                 }
-                return $data;  
+                return $data;
             } else {
                 \Log::error("Error {$response->status()}: {$response->body()}");
                 return $response;
@@ -106,7 +104,7 @@ trait StudentLmsTrait
         }
     }
 
-    
+
 
     public function getAnnouncementsList(Request $request)
     {
@@ -119,46 +117,45 @@ trait StudentLmsTrait
                 'code' => 200
             ]);
         }
-            try{
+        try {
             $page = $request->has('page') ? $request['page'] : 1;
             $perPage = $request->has('perPage') ? $request['perPage'] : 10;
             // return $this->searchAndFilter($request);
             $response = Http::withHeaders([
                 'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
                 'ORGID' => config('app.edmingle_api_orgid') ?? 792,
-            ])->get(config('app.edmingle_api_endpoint')."admin/student/announcement/{$lmsId}", [
+            ])->get(config('app.edmingle_api_endpoint') . "admin/student/announcement/{$lmsId}", [
                 'page' => $page,
                 'per_page' => $perPage,
                 // $this->searchAndFilter($request),
-                ] + $this->searchAndFilter($request));
+            ] + $this->searchAndFilter($request));
 
             if ($response->successful()) {
                 $data = $response->json();
                 foreach ($data['announcements'] as &$announcement) {
                     // Format created_at
                     $announcement['created_at'] = Carbon::createFromTimestamp($announcement['created_at'])
-                    ->toIso8601String();
+                        ->toIso8601String();
                     // $announcement['created_at'] = Carbon::createFromTimestamp($notification['notification_time'])->toIso8601String();
-        
-            
+
+
                     // Format updated_at
                     $announcement['updated_at'] = Carbon::createFromTimestamp($announcement['updated_at'])
-                    ->toIso8601String();
+                        ->toIso8601String();
                 }
-                return  $data; 
+                return  $data;
             } else {
-                 $this->generateEdmingleStudentToken();
+                $this->generateEdmingleStudentToken();
                 // Handle the case where the request was not successful
                 $errorCode = $response->status();
                 $errorMessage = $response->body();
                 // Handle the error as per your requirements
-               
+
             }
         } catch (\Exception $e) {
-             $this->generateEdmingleStudentToken();
+            $this->generateEdmingleStudentToken();
             return response()->json(['error' => $e->getMessage()], 500);
         }
-        
     }
 
 
@@ -189,7 +186,7 @@ trait StudentLmsTrait
 
         if ($request->has('cf_filter')) {
             $cfFilter = json_decode($request['cf_filter'], true);
-    
+
             // Encode cf_filter as a URL-encoded JSON string
             $params['cf_filter'] = urlencode(json_encode($cfFilter));
         }
@@ -197,7 +194,7 @@ trait StudentLmsTrait
 
         // if ($request->has('cf_filter')) {
         //     $cfFilter = json_decode($request['cf_filter'], true);
-    
+
         //     foreach ($cfFilter as $filter) {
         //         foreach ($filter as $key => $values) {
         //             foreach ($values as $value) {
@@ -217,31 +214,31 @@ trait StudentLmsTrait
     {
         $todayTimestamp = now()->startOfDay()->timestamp;
         $data = $this->getStudentCalendars(now()->format('m-Y'));
-        
+
         $todayClassData = collect($data['classes'])
             ->filter(function ($row) use ($todayTimestamp) {
                 return $row[1] == $todayTimestamp;
             })
             ->values() // Reindex the array keys
             ->toArray();
-            
-            //gerante Student Edmingle token
-            $this->generateEdmingleStudentToken();
+
+        //gerante Student Edmingle token
+        $this->generateEdmingleStudentToken();
 
         $response =  TodaysClassResourse::collection($todayClassData);
 
 
-        if($response->isEmpty()){
+        if ($response->isEmpty()) {
             $res = [
                 "code" => 200,
                 "message" => "No Class found for today",
                 'data' => []
             ];
-        } else{
+        } else {
             $data = $response->map(function ($item) {
                 return (object) $item;
             });
-        
+
             $res = [
                 "code" => 200,
                 "message" => "Success",
@@ -249,13 +246,13 @@ trait StudentLmsTrait
             ];
         }
 
-        return $res;    
+        return $res;
     }
 
     public function getDates($timeStamp)
     {
         $carbonDate = Carbon::createFromTimestamp($timeStamp);
-         return $carbonDate->format('Y-m-d'); 
+        return $carbonDate->format('Y-m-d');
     }
 
     public function getDate($timeStamp)
@@ -271,7 +268,7 @@ trait StudentLmsTrait
 
         $time = Carbon::createFromTime($hours, $remainingMinutes);
 
-        return $time->format('H:i'); 
+        return $time->format('H:i');
     }
 
     public function updateStatus($annoucementId)
@@ -281,18 +278,16 @@ trait StudentLmsTrait
             'orgid' => '792',
             'Content-Type' => 'text/plain',
         ])
-        ->post('https://lawsikho-api.edmingle.com/nuSource/api/v1/user/announcement/'.$annoucementId.'/status', [
-            'institution_announcement_id' => $annoucementId ,
-        ]);
+            ->post('https://lawsikho-api.edmingle.com/nuSource/api/v1/user/announcement/' . $annoucementId . '/status', [
+                'institution_announcement_id' => $annoucementId,
+            ]);
 
         return $response->json();
-
     }
 
     public function joinClass(Request $request)
     {
         $studentId = Auth::user()->id;
-        
         $classId = $request->input('class_id');
         $apikey = Student::where('id', $studentId)->value('edmingle_api_key');
 
@@ -309,6 +304,7 @@ trait StudentLmsTrait
                 ]
             ]);
 
+
             $responseData = $response->getBody()->getContents();
             $responseArray = json_decode($responseData, true);
 
@@ -321,27 +317,25 @@ trait StudentLmsTrait
                 ]);
             } else {
                 $this->generateEdmingleStudentToken();
-                
                 return response()->json([
                     'status' => $response->getStatusCode(), // Return actual status code
                     'message' => 'Error occurred while joining the class. Please try again.',
                 ], $response->getStatusCode());
             }
         } catch (\Exception $e) {
-             $this->generateEdmingleStudentToken();
+            $this->generateEdmingleStudentToken();
             \Log::error($e->getMessage());
 
             return response()->json([
                 'status' => 422,
                 'message' => $e->getMessage(),
-                ], 422);
+            ], 422);
         }
     }
 
-    
+
     public function readAnnouncement(Request $request)
     {
-       
         try {
             if (!Auth::check()) {
                 throw new \Exception('User is not authenticated.');
@@ -351,13 +345,13 @@ trait StudentLmsTrait
 
             if ($lmsId === null) {
                 return response()->json([
-                'message' => 'Student does not have LMS ID',
-                'code' => 200
+                    'message' => 'Student does not have LMS ID',
+                    'code' => 200
                 ]);
             }
-    
-            $url = 'https://lawsikho-api.edmingle.com/nuSource/api/v1/admin/student/announcement/'.$lmsId;
-           
+
+            $url = 'https://lawsikho-api.edmingle.com/nuSource/api/v1/admin/student/announcement/' . $lmsId;
+
             $client = new Client();
             $apikey = env('EDMINGLE_API_KEY');
             // Prepare data as a JSON string
@@ -371,10 +365,10 @@ trait StudentLmsTrait
                 ],
                 'form_params' => [
                     'JSONString' => $jsonData,
-                    'page' => $page, 
-                    'per_page'=>$perPage
+                    'page' => $page,
+                    'per_page' => $perPage
                 ]
-               
+
             ]);
 
             if ($response->getStatusCode() === 200) {
@@ -387,17 +381,17 @@ trait StudentLmsTrait
                     'data' => $responseData
                 ]);
             } else {
-                throw new \Exception('Failed to fetch announcement data. Status code: '.$response->getStatusCode());
+                throw new \Exception('Failed to fetch announcement data. Status code: ' . $response->getStatusCode());
             }
         } catch (\Exception $e) {
             // Log the error message
             \Log::error("Error fetching announcement data: " . $e->getMessage());
-            
+
             // Return error response
             return response()->json([
                 'status' => 422,
                 'message' => 'Error fetching announcement data: ' . $e->getMessage()
-                ], 422);
+            ], 422);
         }
     }
 
@@ -408,12 +402,12 @@ trait StudentLmsTrait
             'apikey' => 'c4f23d4c1164b4749d18d4e62929e5f1',
             'orgid' => '792',
         ])
-        ->get('https://lawsikho-api.edmingle.com/nuSource/api/v1/institution/user/unread/count');
-    
+            ->get('https://lawsikho-api.edmingle.com/nuSource/api/v1/institution/user/unread/count');
+
         return $response->json();
     }
 
-     protected function generateEdmingleStudentToken()
+    public function generateEdmingleStudentToken()
     {
         $student = Auth::user();
 
@@ -457,6 +451,7 @@ trait StudentLmsTrait
                     'message' => 'Error updating API key: ' . $data['error']['message']
                 ]);
             }
+
             // Extract relevant information
             $apiKey = $data['user']['apikey'];
             $expiresAt = $data['user']['expires_at'];
@@ -484,17 +479,22 @@ trait StudentLmsTrait
 
     public function checkEdmingleStudentToken()
     {
-        $student = Auth::user();   
-        
+        $student = Auth::user();
+        return $student;
+
         if (empty($student->edmingle_expire_at) || ($student->edmingle_expire_at < (time() * 1000))) {
             return $this->generateEdmingleStudentToken();
         }
-       
     }
 
-    public function InternalCurlGetRquest()
+
+    public function InternalCurlGetRequest(Request $request)
     {
-       $url = 'https://meeting.lawsikho.in/api/trpc/public/slots.getSchedule?input=%7B%22json%22%3A%7B%22isTeamEvent%22%3Afalse%2C%22usernameList%22%3A%5B%22suvankar%22%5D%2C%22eventTypeSlug%22%3A%2230min%22%2C%22startTime%22%3A%222024-02-29T18%3A30%3A00.000Z%22%2C%22endTime%22%3A%222024-03-31T18%3A29%3A59.999Z%22%2C%22timeZone%22%3A%22Asia%2FCalcutta%22%2C%22duration%22%3Anull%2C%22rescheduleUid%22%3Anull%2C%22orgSlug%22%3Anull%7D%2C%22meta%22%3A%7B%22values%22%3A%7B%22duration%22%3A%5B%22undefined%22%5D%2C%22orgSlug%22%3A%5B%22undefined%22%5D%7D%7D%7D';
+        $validatedData = $request->validate([
+            'url' => 'required',
+        ]);
+        $url = $request->input('url');
+
         $client = new Client();
 
         try {
@@ -512,7 +512,7 @@ trait StudentLmsTrait
                     'data' => $responseArray
                 ]);
             } else {
-                
+
                 return response()->json([
                     'status' => $response->getStatusCode(), // Return actual status code
                     'message' => 'Error occurred while Fetching the data. Please try again.',
@@ -524,13 +524,17 @@ trait StudentLmsTrait
             return response()->json([
                 'status' => 422,
                 'message' => $e->getMessage(),
-                ], 422);
+            ], 422);
         }
     }
 
-    public function InternalCurlPostRquest(Request $request)
+    public function InternalCurlPostRequest(Request $request)
     {
-       $url = 'https://meeting.lawsikho.in/api/trpc/public/slots.getSchedule?input=%7B%22json%22%3A%7B%22isTeamEvent%22%3Afalse%2C%22usernameList%22%3A%5B%22suvankar%22%5D%2C%22eventTypeSlug%22%3A%2230min%22%2C%22startTime%22%3A%222024-02-29T18%3A30%3A00.000Z%22%2C%22endTime%22%3A%222024-03-31T18%3A29%3A59.999Z%22%2C%22timeZone%22%3A%22Asia%2FCalcutta%22%2C%22duration%22%3Anull%2C%22rescheduleUid%22%3Anull%2C%22orgSlug%22%3Anull%7D%2C%22meta%22%3A%7B%22values%22%3A%7B%22duration%22%3A%5B%22undefined%22%5D%2C%22orgSlug%22%3A%5B%22undefined%22%5D%7D%7D%7D';
+        $validatedData = $request->validate([
+            'url' => 'required',
+        ]);
+        $url = $request->input('url');
+
         $client = new Client();
 
         try {
@@ -548,7 +552,7 @@ trait StudentLmsTrait
                     'data' => $responseArray
                 ]);
             } else {
-                
+
                 return response()->json([
                     'status' => $response->getStatusCode(), // Return actual status code
                     'message' => 'Error occurred while Fetching the data. Please try again.',
@@ -560,8 +564,7 @@ trait StudentLmsTrait
             return response()->json([
                 'status' => 422,
                 'message' => $e->getMessage(),
-                ], 422);
+            ], 422);
         }
     }
-    
 }
