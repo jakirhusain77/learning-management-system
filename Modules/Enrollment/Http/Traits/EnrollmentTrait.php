@@ -2261,9 +2261,15 @@ trait EnrollmentTrait
             ];
             // Convert the data array to a JSON string
             log::info('payload for edmingle create batch', $data);
-            $response = Http::withHeaders($headers)
-                ->asForm()
-                ->post($url, ["JSONString" => json_encode($data)]);
+            
+           // add withOptions method to disable SSL certificate verification
+            $response = Http::withOptions([
+                'verify' => false,
+                'allow_redirects' => true
+            ])
+            ->withHeaders($headers)
+            ->asForm()
+            ->post($url, ["JSONString" => json_encode($data)]);
 
             $response = json_decode($response, true);
             log::info($response);
@@ -2427,9 +2433,15 @@ trait EnrollmentTrait
         ];
         // Convert the data array to a JSON string
         // return $data;
-        $response = Http::withHeaders($headers)
-            ->asForm()
-            ->post($url, ["JSONString" => json_encode($data)]);
+
+        // add withOptions method to disable SSL certificate verification
+        $response = Http::withOptions([
+            'verify' => false,
+            'allow_redirects' => true
+        ])
+        ->withHeaders($headers)
+        ->asForm()
+        ->post($url, ["JSONString" => json_encode($data)]);
 
         $response = json_decode($response, true);
         log::info($response);
@@ -2505,9 +2517,15 @@ trait EnrollmentTrait
         ];
         // Convert the data array to a JSON string
         // return $data;
-        $response = Http::withHeaders($headers)
-            ->asForm()
-            ->post($url, ["JSONString" => json_encode($data)]);
+
+        // add withOptions method to disable SSL certificate verification
+        $response = Http::withOptions([
+            'verify' => false,
+            'allow_redirects' => true
+        ])
+        ->withHeaders($headers)
+        ->asForm()
+        ->post($url, ["JSONString" => json_encode($data)]);
 
         $response = json_decode($response, true);
         log::info($response);
@@ -2570,7 +2588,13 @@ trait EnrollmentTrait
             $formData = [
                 'JSONString' => json_encode(['class_id' => $classId]),
             ];
-            $response = Http::withHeaders([
+
+            // add withOptions method to disable SSL certificate verification
+            $response = Http::withOptions([
+                'verify' => false,
+                'allow_redirects' => true
+            ])
+            ->withHeaders([
                 'apikey' => $apiKey,
                 'ORGID' => $orgId,
                 'Content-Type' => 'application/x-www-form-urlencoded',
@@ -2628,11 +2652,16 @@ trait EnrollmentTrait
      // this method will return tutors data
     public function getTutors(Request $request)
     {
-
+        
         try {
             $search = $request['search']; // Get the value of 'search' from the request, or use an empty string if it's not provided.
             if(!empty($search)){
-            $response = Http::withHeaders([
+            // add withOptions method to disable SSL certificate verification
+            $response = Http::withOptions([
+                'verify' => false,
+                'allow_redirects' => true
+            ])
+            ->withHeaders([
                 'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
                 'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
             ])->get(env('EDMINGLE_API_ENDPOINT').'organization/tutors', [
@@ -2641,7 +2670,12 @@ trait EnrollmentTrait
                 'is_archived' => '0',
             ]);
             }else{
-            $response = Http::withHeaders([
+        // add withOptions method to disable SSL certificate verification
+            $response = Http::withOptions([
+                'verify' => false,
+                'allow_redirects' => true
+            ])
+            ->withHeaders([
                 'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
                 'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
             ])->get(env('EDMINGLE_API_ENDPOINT').'organization/tutors', [
