@@ -1546,6 +1546,8 @@ trait StudentTrait
                             "contact_number_country_id" => $edmingleCountry->country_code_id
                         ]),
                     ],
+                    'verify' => false,
+                    'allow_redirects' => true
                 ]);
                 $responseBody = $response->getBody()->getContents();
                 \Log::info($responseBody);
