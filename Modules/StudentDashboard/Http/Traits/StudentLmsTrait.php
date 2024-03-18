@@ -59,8 +59,7 @@ trait StudentLmsTrait
                 'ORGID' => $orgId,
                 'month' => $month,
                 'user_id' => $userId,
-                'verify' => false,
-                'allow_redirects' => true,
+                
             ]);
 
             // Get the JSON-decoded response body
@@ -85,11 +84,13 @@ trait StudentLmsTrait
         }
 
         try {
-            $response = Http::withHeaders([
-                'apikey' => config('app.edmingle_api_key', '3852d91791d0dddbd1f963b8581c9d19'),
-                'ORGID' => config('app.edmingle_api_orgid', 792),
+            $response = Http::withOptions([
                 'verify' => false,
                 'allow_redirects' => true
+            ])->withHeaders([
+                'apikey' => config('app.edmingle_api_key', '3852d91791d0dddbd1f963b8581c9d19'),
+                'ORGID' => config('app.edmingle_api_orgid', 792),
+                
             ])->get(config('app.edmingle_api_endpoint') . "admin/student/pushnotifications/{$lmsId}");
 
             if ($response->successful()) {
@@ -125,11 +126,13 @@ trait StudentLmsTrait
             $page = $request->has('page') ? $request['page'] : 1;
             $perPage = $request->has('perPage') ? $request['perPage'] : 10;
             // return $this->searchAndFilter($request);
-            $response = Http::withHeaders([
-                'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
-                'ORGID' => config('app.edmingle_api_orgid') ?? 792,
+            $response = Http::withOptions([
                 'verify' => false,
                 'allow_redirects' => true
+            ])->withHeaders([
+                'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
+                'ORGID' => config('app.edmingle_api_orgid') ?? 792,
+               
             ])->get(config('app.edmingle_api_endpoint') . "admin/student/announcement/{$lmsId}", [
                 'page' => $page,
                 'per_page' => $perPage,
@@ -279,12 +282,14 @@ trait StudentLmsTrait
 
     public function updateStatus($annoucementId)
     {
-        $response = Http::withHeaders([
+        $response = Http::withOptions([
+            'verify' => false,
+            'allow_redirects' => true
+        ])->withHeaders([
             'apikey' => 'c4f23d4c1164b4749d18d4e62929e5f1',
             'orgid' => '792',
             'Content-Type' => 'text/plain',
-            'verify' => false,
-            'allow_redirects' => true
+            
         ])
             ->post('https://lawsikho-api.edmingle.com/nuSource/api/v1/user/announcement/' . $annoucementId . '/status', [
                 'institution_announcement_id' => $annoucementId,
@@ -309,9 +314,10 @@ trait StudentLmsTrait
                 'headers' => [
                     'apikey' => $apikey,
                     'ORGID' => config('app.edmingle_api_orgid') ?? 792,
-                    'verify' => false,
-            'allow_redirects' => true
-                ]
+                   
+                ],
+                'verify' => false,
+                    'allow_redirects' => true
             ]);
 
 
@@ -372,14 +378,15 @@ trait StudentLmsTrait
                 'headers' => [
                     'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
                     'ORGID' => config('app.edmingle_api_orgid') ?? 792,
-                    'verify' => false,
-            'allow_redirects' => true
+                    
                 ],
                 'form_params' => [
                     'JSONString' => $jsonData,
                     'page' => $page,
                     'per_page' => $perPage
-                ]
+                ],
+                'verify' => false,
+                    'allow_redirects' => true
 
             ]);
 
@@ -410,11 +417,13 @@ trait StudentLmsTrait
 
     public function getUnreadCount()
     {
-        $response = Http::withHeaders([
-            'apikey' => 'c4f23d4c1164b4749d18d4e62929e5f1',
-            'orgid' => '792',
+        $response = Http::withOptions([
             'verify' => false,
             'allow_redirects' => true
+        ])->withHeaders([
+            'apikey' => 'c4f23d4c1164b4749d18d4e62929e5f1',
+            'orgid' => '792',
+            
         ])
             ->get('https://lawsikho-api.edmingle.com/nuSource/api/v1/institution/user/unread/count');
 
