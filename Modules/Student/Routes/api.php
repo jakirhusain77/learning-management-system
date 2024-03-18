@@ -24,6 +24,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'search'
         ])->name('students.search');
+          Route::get('/search/city', [
+            StudentController::class,
+            'searchCity'
+        ])->name('students.city');
+        
         Route::get('/search/specific-students', [
             StudentController::class,
             'searchStudentsWithArray'

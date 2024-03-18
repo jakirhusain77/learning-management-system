@@ -48,7 +48,7 @@ use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
 use Illuminate\Support\Facades\Log;
-
+use Modules\Student\Http\Resources\SearchCityResource;
 
 trait StudentTrait
 {
@@ -1546,6 +1546,8 @@ trait StudentTrait
                             "contact_number_country_id" => $edmingleCountry->country_code_id
                         ]),
                     ],
+                    'verify' => false,
+                    'allow_redirects' => true
                 ]);
                 $responseBody = $response->getBody()->getContents();
                 \Log::info($responseBody);
@@ -1706,4 +1708,15 @@ trait StudentTrait
 
     }
 
+     /**
+     * @return AnonymousResourceCollection
+     */
+    public function searchCity(): AnonymousResourceCollection
+    {
+        return SearchCityResource::collection(
+            $this->studentRepo->searchcities()
+        )->additional([
+            'meta' => ['total' => $this->studentRepo->searchCitiesCount()]
+        ]);
+    }
 }
