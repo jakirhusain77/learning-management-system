@@ -54,7 +54,10 @@ trait StudentLmsTrait
             $orgId = config('app.edmingle_api_orgid') ?? 792;
             $userId = auth()->user()->lms_id;
 
-            $response = Http::get($apiUrl, [
+            $response = Http::withOptions([
+                'verify' => false,
+                'allow_redirects' => true
+            ])->get($apiUrl, [
                 'apikey' => $apiKey,
                 'ORGID' => $orgId,
                 'month' => $month,
