@@ -59,6 +59,8 @@ trait StudentLmsTrait
                 'ORGID' => $orgId,
                 'month' => $month,
                 'user_id' => $userId,
+                'verify' => false,
+                'allow_redirects' => true,
             ]);
 
             // Get the JSON-decoded response body
@@ -86,6 +88,8 @@ trait StudentLmsTrait
             $response = Http::withHeaders([
                 'apikey' => config('app.edmingle_api_key', '3852d91791d0dddbd1f963b8581c9d19'),
                 'ORGID' => config('app.edmingle_api_orgid', 792),
+                'verify' => false,
+                'allow_redirects' => true
             ])->get(config('app.edmingle_api_endpoint') . "admin/student/pushnotifications/{$lmsId}");
 
             if ($response->successful()) {
@@ -124,6 +128,8 @@ trait StudentLmsTrait
             $response = Http::withHeaders([
                 'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
                 'ORGID' => config('app.edmingle_api_orgid') ?? 792,
+                'verify' => false,
+                'allow_redirects' => true
             ])->get(config('app.edmingle_api_endpoint') . "admin/student/announcement/{$lmsId}", [
                 'page' => $page,
                 'per_page' => $perPage,
@@ -277,6 +283,8 @@ trait StudentLmsTrait
             'apikey' => 'c4f23d4c1164b4749d18d4e62929e5f1',
             'orgid' => '792',
             'Content-Type' => 'text/plain',
+            'verify' => false,
+            'allow_redirects' => true
         ])
             ->post('https://lawsikho-api.edmingle.com/nuSource/api/v1/user/announcement/' . $annoucementId . '/status', [
                 'institution_announcement_id' => $annoucementId,
@@ -301,6 +309,8 @@ trait StudentLmsTrait
                 'headers' => [
                     'apikey' => $apikey,
                     'ORGID' => config('app.edmingle_api_orgid') ?? 792,
+                    'verify' => false,
+            'allow_redirects' => true
                 ]
             ]);
 
@@ -362,6 +372,8 @@ trait StudentLmsTrait
                 'headers' => [
                     'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
                     'ORGID' => config('app.edmingle_api_orgid') ?? 792,
+                    'verify' => false,
+            'allow_redirects' => true
                 ],
                 'form_params' => [
                     'JSONString' => $jsonData,
@@ -401,6 +413,8 @@ trait StudentLmsTrait
         $response = Http::withHeaders([
             'apikey' => 'c4f23d4c1164b4749d18d4e62929e5f1',
             'orgid' => '792',
+            'verify' => false,
+            'allow_redirects' => true
         ])
             ->get('https://lawsikho-api.edmingle.com/nuSource/api/v1/institution/user/unread/count');
 
