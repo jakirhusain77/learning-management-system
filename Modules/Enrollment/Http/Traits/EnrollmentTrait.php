@@ -2709,10 +2709,10 @@ trait EnrollmentTrait
     {
         $validated = $request->validate([
             'batch_title' => 'required',
-            'course_id' => 'required|exists:courses,id|integer',
+            'course' => 'required|exists:courses,id|integer',
         ]);
         $batchName = $validated['batch_title'];
-        $courseId = $validated['course_id'];
+        $courseId = $validated['course'];
         $batch = CourseBatch::where('batch_date', $batchName)->first();
         // return $batch;
 
