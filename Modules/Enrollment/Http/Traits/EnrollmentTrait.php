@@ -2763,10 +2763,10 @@ else{
     {
         $validated = $request->validate([
             'batch_title' => 'required',
-            'course' => 'required|exists:courses,id|integer',
+            'course_id' => 'required|exists:courses,id|integer',
         ]);
         $batchName = $validated['batch_title'];
-        $courseId = $validated['course'];
+        $courseId = $validated['course_id'];
         $batch = CourseBatch::where('batch_date', $batchName)->first();
         // return $batch;
 
