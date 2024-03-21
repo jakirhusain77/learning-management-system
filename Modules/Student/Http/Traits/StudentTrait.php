@@ -305,13 +305,12 @@ trait StudentTrait
     protected function studentPackageEnrollmentPackageNames(Student $student): mixed
     {
         return $student
-            ->enrollments()
+            ->enrollments // Accessing the enrollments relationship directly
             ->whereNotNull('package_id')
             ->whereNull('bootcamp_id')
             ->whereNull('bootcamp_name')
             ->whereNull('batch_id')
-            ->with('package:id,name,image_path')
-            ->get(['package_id', 'created_at'])
+            ->load('package:id,name,image_path') // Using load() to eager load package relationship
             ->unique('package_id')
             ->map(function ($enrollment) {
                 return [
@@ -334,11 +333,10 @@ trait StudentTrait
     protected function studentBootcampsEnrollmentBootcampNames(Student $student): mixed
     {
         return $student
-            ->enrollments()
+            ->enrollments
             ->whereNotNull('bootcamp_id')
             ->whereNull('package_id')
-            ->distinct('bootcamp_id')
-            ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
+            ->unique('bootcamp_id')
             ->map(function ($enrollment) {
                 return [
                     'bootcamp_id' => $enrollment->bootcamp_id,
