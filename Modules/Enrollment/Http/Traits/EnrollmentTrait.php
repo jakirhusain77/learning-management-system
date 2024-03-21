@@ -1723,46 +1723,37 @@ else{
 
 
                 // Create the activity log
-                if($request->shift_batch == 1 && $request->shift_assignment == 0){
-                    Activity::create([
-                        'log_name' => 'Batch Migrated to ' . $new_batch_date,
-                        'description' => 'The batch has been successfully migrated to the ' . $new_batch_date . ' batch',
-                        'subject_type' => Enrollment::class,
-                        'event' => 'Batch is migrated to other Batch',
-                        'subject_id' => $secondLatestEnrollment->id,
-                        'causer_id' => $enrollment->created_by,
-                    ]);
-                    $activity_changes = Activity::create([
-                        'log_name' => 'Batch Migration',
-                        'description' => 'Batch migration successfully completed from the ' . $old_batch_date . ' batch , with all assignments in this batch assigned to this student',
-                        'subject_type' => Enrollment::class,
-                        'event' =>  'Batch is migrated',
-                        'subject_id' => $newEnrollment->id,
-                        'causer_type' => null,
-                        'causer_id' =>  $enrollment->created_by,
-                        'properties' => null,
-                    ]);
-                }
-                else{
-                    Activity::create([
-                        'log_name' => 'Batch Migrated to ' . $new_batch_date,
-                        'description' => 'The batch migration to the ' . $new_batch_date . ' batch',
-                        'subject_type' => Enrollment::class,
-                        'event' => 'Batch is migrated to other Batch',
-                        'subject_id' => $secondLatestEnrollment->id,
-                        'causer_id' => $enrollment->created_by,
-                    ]);
-                    $activity_changes = Activity::create([
-                        'log_name' => 'Batch Migration',
-                        'description' => 'Batch migration from the ' . $old_batch_date . ' batch completed successfully, All assignments from previous batches have been assigned to this student',
-                        'subject_type' => Enrollment::class,
-                        'event' =>  'Batch is migrated',
-                        'subject_id' => $newEnrollment->id,
-                        'causer_type' => null,
-                        'causer_id' =>  $enrollment->created_by,
-                        'properties' => null,
-                    ]);
-                }
+                            // Common activity creation for batch migration
+            Activity::create([
+                'log_name' => 'Batch Migrated to ' . $new_batch_date,
+                'description' => 'The batch migration to the ' . $new_batch_date . ' batch',
+                'subject_type' => Enrollment::class,
+                'event' => 'Batch is migrated to other Batch',
+                'subject_id' => $secondLatestEnrollment->id,
+                'causer_id' => $enrollment->created_by,
+            ]);
+
+            // Determine the description based on conditions
+            if ($request->shift_batch == 1 && $request->shift_assignment == 0) {
+                $description = 'Batch migration successfully completed from the ' . $old_batch_date . ' batch, with all assignments in this batch assigned to this student';
+            } elseif ($request->shift_batch == 0 && $request->shift_assignment == 1) {
+                $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully, All assignments from previous batches have been assigned to this student';
+            } else {
+                $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully';
+            }
+
+            // Create activity for batch migration with dynamic description
+            $activity_changes = Activity::create([
+                'log_name' => 'Batch Migration',
+                'description' => $description,
+                'subject_type' => Enrollment::class,
+                'event' => 'Batch is migrated',
+                'subject_id' => $newEnrollment->id,
+                'causer_type' => null,
+                'causer_id' =>  $enrollment->created_by,
+                'properties' => null, // You can modify this if needed
+            ]);
+
             }
 
             /**
