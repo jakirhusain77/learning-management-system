@@ -165,7 +165,32 @@ trait EnrollmentTrait
             if($request->shift_assignments == 'true'){
             $userId = auth()->user()->id ?? 1;
             BatchsAssignmentsJob::dispatch($request?->all(), $enrollment->id, $userId, $student->email);
+            // Log::info('success');
+            $activity_changes = Activity::create([
+                'log_name'=> 'Enrollment Created',
+                'description' => 'Enrollment created successfully with all assignments in this batch added to this student',
+                'subject_type' => Enrollment::class,
+                'subject_id' => $enrollment->id,
+                'event' =>  'Enrollment is created',
+                'causer_type' => null,
+                'causer_id' =>  auth()->user()->id,
+                'properties' => null  ,
+            ]);
             }
+            else{
+                $activity_changes = Activity::create([
+                    'log_name'=> 'Enrollment Created',
+                    'description' => 'Enrollment created successfully',
+                    'subject_type' => Enrollment::class,
+                    'subject_id' => $enrollment->id,
+                    'event' =>  'Enrollment is created',
+                    'causer_type' => null,
+                    'causer_id' =>  auth()->user()->id,
+                    'properties' => null  ,
+                ]);
+            }
+
+
              // if status == 1 then update enrollment edmingle batch id
              if($request['batch_status'] == 1){
                 $edmingleBatch_id =  EdmingleBatch::where('batch_id', $request['batch_id'])
@@ -950,6 +975,30 @@ trait EnrollmentTrait
             BatchsAssignmentsJob::dispatch($request?->all(), $dbEnrollment->id, $userId, $studentEmail)->onQueue('default_medium');
             }
             }
+            if($request->shift_batch == 'true'){
+                $activity_changes = Activity::create([
+                'log_name'=> 'Batch Added',
+                'description' => 'Batch Added Successfully with all assignments in this batch added to this student',
+                'subject_type' => Enrollment::class,
+                'event' =>  'Batch is added ' ,
+                'subject_id' => $dbEnrollment->id,
+                'causer_type' => null,
+                'causer_id' =>  auth()->user()->id,
+                'properties' => null  ,
+            ]);
+            }
+else{
+            $activity_changes = Activity::create([
+                'log_name'=> 'Batch Added',
+                'description' => 'Batch Added Successfully',
+                'subject_type' => Enrollment::class,
+                'event' =>  'Batch is added' ,
+                'subject_id' => $dbEnrollment->id,
+                'causer_type' => null,
+                'causer_id' =>  auth()->user()->id,
+                'properties' => null  ,
+            ]);
+        }
             // if status == 1 then update enrollment edmingle batch id
             if ($request['status'] == 1) {
                 if($count_enrollment > 1){
@@ -1674,25 +1723,46 @@ trait EnrollmentTrait
 
 
                 // Create the activity log
-                Activity::create([
-                    'log_name' => 'Batch Migrated to ' . $new_batch_date,
-                    'description' => 'Batch has been Migrated to ' . $new_batch_date . ' batch',
-                    'subject_type' => Enrollment::class,
-                    'event' => 'Batch is migrated to other Batch',
-                    'subject_id' => $secondLatestEnrollment->id,
-                    'causer_id' => $enrollment->created_by,
-                ]);
-
-                $activity_changes = Activity::create([
-                    'log_name' => 'Batch Migration',
-                    'description' => 'Batch Migration Successfully from ' . $old_batch_date . ' batch',
-                    'subject_type' => Enrollment::class,
-                    'event' =>  'Batch is migrated',
-                    'subject_id' => $newEnrollment->id,
-                    'causer_type' => null,
-                    'causer_id' =>  $enrollment->created_by,
-                    'properties' => null,
-                ]);
+                if($request->shift_batch == 1 && $request->shift_assignment == 0){
+                    Activity::create([
+                        'log_name' => 'Batch Migrated to ' . $new_batch_date,
+                        'description' => 'The batch has been successfully migrated to the ' . $new_batch_date . ' batch',
+                        'subject_type' => Enrollment::class,
+                        'event' => 'Batch is migrated to other Batch',
+                        'subject_id' => $secondLatestEnrollment->id,
+                        'causer_id' => $enrollment->created_by,
+                    ]);
+                    $activity_changes = Activity::create([
+                        'log_name' => 'Batch Migration',
+                        'description' => 'Batch migration successfully completed from the ' . $old_batch_date . ' batch , with all assignments in this batch assigned to this student',
+                        'subject_type' => Enrollment::class,
+                        'event' =>  'Batch is migrated',
+                        'subject_id' => $newEnrollment->id,
+                        'causer_type' => null,
+                        'causer_id' =>  $enrollment->created_by,
+                        'properties' => null,
+                    ]);
+                }
+                else{
+                    Activity::create([
+                        'log_name' => 'Batch Migrated to ' . $new_batch_date,
+                        'description' => 'The batch migration to the ' . $new_batch_date . ' batch',
+                        'subject_type' => Enrollment::class,
+                        'event' => 'Batch is migrated to other Batch',
+                        'subject_id' => $secondLatestEnrollment->id,
+                        'causer_id' => $enrollment->created_by,
+                    ]);
+                    $activity_changes = Activity::create([
+                        'log_name' => 'Batch Migration',
+                        'description' => 'Batch migration from the ' . $old_batch_date . ' batch completed successfully, All assignments from previous batches have been assigned to this student',
+                        'subject_type' => Enrollment::class,
+                        'event' =>  'Batch is migrated',
+                        'subject_id' => $newEnrollment->id,
+                        'causer_type' => null,
+                        'causer_id' =>  $enrollment->created_by,
+                        'properties' => null,
+                    ]);
+                }
             }
 
             /**
