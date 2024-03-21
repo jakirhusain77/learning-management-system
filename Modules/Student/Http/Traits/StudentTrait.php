@@ -207,7 +207,7 @@ trait StudentTrait
             ]
         ];
         array_push($question_answer, $qstn);
-    /************************************************************************ */
+        /************************************************************************ */
 
 
         // check if logged in user has data
@@ -289,12 +289,12 @@ trait StudentTrait
                 'package',
                 'referencePackage',
                 'creator',
-                'updater'
+                'updater',
+                'studentAssignments' => function ($query) {
+                    $query->selectRaw('enrollment_id, sum(number_of_exercises) as total_exercises')
+                        ->groupBy('enrollment_id');
+                }
             ])
-            ->withSum(
-                'studentAssignments as total_exercises',
-                'number_of_exercises'
-            )
             ->get();
     }
 
@@ -302,42 +302,42 @@ trait StudentTrait
      * @param Student $student
      * @return mixed
      */
-    protected function studentPackageEnrollmentPackageNames(
-        Student $student
-    ): mixed {
+    protected function studentPackageEnrollmentPackageNames(Student $student): mixed
+    {
         return $student
             ->enrollments()
             ->whereNotNull('package_id')
             ->whereNull('bootcamp_id')
             ->whereNull('bootcamp_name')
             ->whereNull('batch_id')
+            ->with('package:id,name,image_path')
             ->get(['package_id', 'created_at'])
+            ->unique('package_id')
             ->map(function ($enrollment) {
                 return [
                     'package_name' => $enrollment->package->name,
-                    'package_id' => $enrollment->package->id,
-                    'package_img' => $enrollment->package->image_path
-                        ? $enrollment->package->image_path
-                        : 'https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?crop=entropy&cs=tinysrgb&fm=jpg&ixlib=rb-1.2.1&q=80&raw_url=true&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374',
+                    'package_id' => $enrollment->package_id,
+                    'package_img' => $enrollment->package->image_path ? $enrollment->package->image_path : 'https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?crop=entropy&cs=tinysrgb&fm=jpg&ixlib=rb-1.2.1&q=80&raw_url=true&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374',
                     'package_assign_date' => $enrollment->created_at
                 ];
             })
-            ->unique('package_name')
             ->values()
             ->all();
     }
+
+
 
     /**
      * @param Student $student
      * @return mixed
      */
-    protected function studentBootcampsEnrollmentBootcampNames(
-        Student $student
-    ): mixed {
+    protected function studentBootcampsEnrollmentBootcampNames(Student $student): mixed
+    {
         return $student
             ->enrollments()
             ->whereNotNull('bootcamp_id')
             ->whereNull('package_id')
+            ->distinct('bootcamp_id')
             ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
             ->map(function ($enrollment) {
                 return [
@@ -346,7 +346,6 @@ trait StudentTrait
                     'bootcamp_assign_date' => $enrollment->created_at
                 ];
             })
-            ->unique('bootcamp_id')
             ->values()
             ->all();
     }
@@ -1153,8 +1152,8 @@ trait StudentTrait
         // Deactivate Enrollments of the student
         $data2 = $this->enrollmentRepo->deactivate($studentIds);
 
-         // remove students from edmingle side mapped with enrollement batches
-         DeactivateStudentEdmingleBatches::dispatch($request?->all())->onQueue('default_medium');
+        // remove students from edmingle side mapped with enrollement batches
+        DeactivateStudentEdmingleBatches::dispatch($request?->all())->onQueue('default_medium');
 
         $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
         foreach ($emails as $email) {
@@ -1405,7 +1404,8 @@ trait StudentTrait
             return apiResponse([], 'Student Not Found', 'error', 404);
         }
         return $this->logOfStudent(
-            $id,['id', 'description', 'causer_id', 'event', 'created_at']
+            $id,
+            ['id', 'description', 'causer_id', 'event', 'created_at']
 
         );
     }
@@ -1578,8 +1578,8 @@ trait StudentTrait
             ->event('Student Record Upated!')
             ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
 
-         // update student profile at lawsikho side
-          $this->updateLawsikhoProfile($student, $validatedData);
+        // update student profile at lawsikho side
+        $this->updateLawsikhoProfile($student, $validatedData);
 
         // Student Record Update
         $student->update([
@@ -1663,37 +1663,35 @@ trait StudentTrait
             $countryCode = Country::whereId($validatedData['country_id'])->value('phone_code');
 
             $client = new Client();
-            if($studentDashboard){
-                $response = $client->request('POST', env('MAIN_APP_URL').'/myprofile/update_user', [
+            if ($studentDashboard) {
+                $response = $client->request('POST', env('MAIN_APP_URL') . '/myprofile/update_user', [
                     'headers' => [
                         'Content-Type' => 'application/x-www-form-urlencoded',
                     ],
                     'form_params' => [
-                            "email" => $student->email,
-                            "new_email" => '',
-                            "name" => $validatedData['name'],
-                            "phone_number" => $validatedData['phone'],
-                            "country_code" => $countryCode ? $countryCode : ''
-                     ],
+                        "email" => $student->email,
+                        "new_email" => '',
+                        "name" => $validatedData['name'],
+                        "phone_number" => $validatedData['phone'],
+                        "country_code" => $countryCode ? $countryCode : ''
+                    ],
                 ]);
                 $responseBody = $response->getBody()->getContents();
-
-            }else{
-                $response = $client->request('POST', env('MAIN_APP_URL').'/myprofile/update_user', [
+            } else {
+                $response = $client->request('POST', env('MAIN_APP_URL') . '/myprofile/update_user', [
                     'headers' => [
                         'Content-Type' => 'application/x-www-form-urlencoded',
                     ],
                     'form_params' => [
-                            "email" => $student->email,
-                            "new_email" => $validatedData['email'],
-                            "name" => $validatedData['full_name'],
-                            "phone_number" => $validatedData['phone'],
-                            "country_code" => $countryCode ? $countryCode : ''
+                        "email" => $student->email,
+                        "new_email" => $validatedData['email'],
+                        "name" => $validatedData['full_name'],
+                        "phone_number" => $validatedData['phone'],
+                        "country_code" => $countryCode ? $countryCode : ''
                     ],
                 ]);
                 $responseBody = $response->getBody()->getContents();
             }
-
         } catch (Exception $e) {
             if (app()->bound('sentry')) {
                 app('sentry')->captureException($e);
@@ -1705,10 +1703,9 @@ trait StudentTrait
                 422
             );
         }
-
     }
 
-     /**
+    /**
      * @return AnonymousResourceCollection
      */
     public function searchCity(): AnonymousResourceCollection
