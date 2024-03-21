@@ -165,16 +165,32 @@ trait EnrollmentTrait
             if($request->shift_assignments == 'true'){
             $userId = auth()->user()->id ?? 1;
             BatchsAssignmentsJob::dispatch($request?->all(), $enrollment->id, $userId, $student->email);
+            // Log::info('success');
             $activity_changes = Activity::create([
                 'log_name'=> 'Enrollment Created',
                 'description' => 'Enrollment created successfully with all assignments in this batch added to this student',
                 'subject_type' => Enrollment::class,
+                'subject_id' => $enrollment->id,
                 'event' =>  'Enrollment is created',
                 'causer_type' => null,
                 'causer_id' =>  auth()->user()->id,
                 'properties' => null  ,
             ]);
             }
+            else{
+                $activity_changes = Activity::create([
+                    'log_name'=> 'Enrollment Created',
+                    'description' => 'Enrollment created successfully',
+                    'subject_type' => Enrollment::class,
+                    'subject_id' => $enrollment->id,
+                    'event' =>  'Enrollment is created',
+                    'causer_type' => null,
+                    'causer_id' =>  auth()->user()->id,
+                    'properties' => null  ,
+                ]);
+            }
+
+
              // if status == 1 then update enrollment edmingle batch id
              if($request['batch_status'] == 1){
                 $edmingleBatch_id =  EdmingleBatch::where('batch_id', $request['batch_id'])
