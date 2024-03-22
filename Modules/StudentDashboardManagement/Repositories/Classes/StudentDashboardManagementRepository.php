@@ -70,65 +70,65 @@ class StudentDashboardManagementRepository extends BaseRepository implements
      * @param array $relations
      * @return Builder|mixed
      */
-    // public function searchQuery($relations)
-    // {
-    //     return $this->studentDashboardJourneyStepsMappingModel
-    //         ->query()
-    //         ->select('sdjsm.id', 'sdjsm.student_id', 'sdjsm.status', 'sdjsm.subject_type', 'sdjsm.subject_id', 'sdjsm.step_id')
-    //         ->from('student_dashboard_journey_steps_mapping AS sdjsm')
-    //         ->join(DB::raw('(SELECT MAX(step_id) AS max_step_id, student_id, subject_type, subject_id 
-    //                         FROM student_dashboard_journey_steps_mapping 
-    //                         WHERE status = 1
-    //                         GROUP BY student_id, subject_type, subject_id) AS max_steps'), function($join) {
-    //             $join->on('sdjsm.student_id', '=', 'max_steps.student_id')
-    //                 ->on('sdjsm.subject_type', '=', 'max_steps.subject_type')
-    //                 ->on('sdjsm.subject_id', '=', 'max_steps.subject_id')
-    //                 ->on('sdjsm.step_id', '=', 'max_steps.max_step_id');
-    //         })
-    //         ->searchandFilter(request()->all())
-    //         ->with($relations)
-    //         ->latest('sdjsm.id');
-    // }
-
     public function searchQuery($relations)
     {
         return $this->studentDashboardJourneyStepsMappingModel
             ->query()
             ->select('sdjsm.id', 'sdjsm.student_id', 'sdjsm.status', 'sdjsm.subject_type', 'sdjsm.subject_id', 'sdjsm.step_id')
             ->from('student_dashboard_journey_steps_mapping AS sdjsm')
-            ->leftJoin(DB::raw('(SELECT MAX(step_id) AS max_step_id, student_id, subject_type, subject_id 
+            ->join(DB::raw('(SELECT MAX(step_id) AS max_step_id, student_id, subject_type, subject_id 
                             FROM student_dashboard_journey_steps_mapping 
                             WHERE status = 1
                             GROUP BY student_id, subject_type, subject_id) AS max_steps'), function($join) {
                 $join->on('sdjsm.student_id', '=', 'max_steps.student_id')
                     ->on('sdjsm.subject_type', '=', 'max_steps.subject_type')
-                    ->on('sdjsm.subject_id', '=', 'max_steps.subject_id');
-            })
-            ->where(function ($query) {
-                $query->where('sdjsm.status', '=', 1)
-                    ->orWhereNull('max_steps.student_id');
-            })
-            ->where(function ($query) {
-                $query->where('sdjsm.status', '=', 1)
-                    ->orWhere(function ($subQuery) {
-                        $subQuery->where('sdjsm.status', '=', 0)
-                                ->where('sdjsm.step_id', function ($innerQuery) {
-                                    $innerQuery->selectRaw('COALESCE(
-                                                CASE 
-                                                    WHEN MAX(status) = 0 THEN MIN(step_id) 
-                                                    ELSE MAX(step_id) 
-                                                END, 0)')
-                                                ->from('student_dashboard_journey_steps_mapping')
-                                                ->whereRaw('student_id = sdjsm.student_id')
-                                                ->whereRaw('subject_type = sdjsm.subject_type')
-                                                ->whereRaw('subject_id = sdjsm.subject_id');
-                                });
-                    });
+                    ->on('sdjsm.subject_id', '=', 'max_steps.subject_id')
+                    ->on('sdjsm.step_id', '=', 'max_steps.max_step_id');
             })
             ->searchandFilter(request()->all())
             ->with($relations)
             ->latest('sdjsm.id');
     }
+
+    // public function searchQuery($relations)
+    // {
+    //     return $this->studentDashboardJourneyStepsMappingModel
+    //         ->query()
+    //         ->select('sdjsm.id', 'sdjsm.student_id', 'sdjsm.status', 'sdjsm.subject_type', 'sdjsm.subject_id', 'sdjsm.step_id')
+    //         ->from('student_dashboard_journey_steps_mapping AS sdjsm')
+    //         ->leftJoin(DB::raw('(SELECT MAX(step_id) AS max_step_id, student_id, subject_type, subject_id 
+    //                         FROM student_dashboard_journey_steps_mapping 
+    //                         WHERE status = 1
+    //                         GROUP BY student_id, subject_type, subject_id) AS max_steps'), function($join) {
+    //             $join->on('sdjsm.student_id', '=', 'max_steps.student_id')
+    //                 ->on('sdjsm.subject_type', '=', 'max_steps.subject_type')
+    //                 ->on('sdjsm.subject_id', '=', 'max_steps.subject_id');
+    //         })
+    //         ->where(function ($query) {
+    //             $query->where('sdjsm.status', '=', 1)
+    //                 ->orWhereNull('max_steps.student_id');
+    //         })
+    //         ->where(function ($query) {
+    //             $query->where('sdjsm.status', '=', 1)
+    //                 ->orWhere(function ($subQuery) {
+    //                     $subQuery->where('sdjsm.status', '=', 0)
+    //                             ->where('sdjsm.step_id', function ($innerQuery) {
+    //                                 $innerQuery->selectRaw('COALESCE(
+    //                                             CASE 
+    //                                                 WHEN MAX(status) = 0 THEN MIN(step_id) 
+    //                                                 ELSE MAX(step_id) 
+    //                                             END, 0)')
+    //                                             ->from('student_dashboard_journey_steps_mapping')
+    //                                             ->whereRaw('student_id = sdjsm.student_id')
+    //                                             ->whereRaw('subject_type = sdjsm.subject_type')
+    //                                             ->whereRaw('subject_id = sdjsm.subject_id');
+    //                             });
+    //                 });
+    //         })
+    //         ->searchandFilter(request()->all())
+    //         ->with($relations)
+    //         ->latest('sdjsm.id');
+    // }
 
     /**
      * @param array $relations
