@@ -884,7 +884,8 @@ trait StudentDashboardTrait
         ->with(['comments' => function ($query) {
             // $query->select('id', 'feedback', 'created_at', 'type', 'step_id')
                 $query->where('type', StudentDashboardJourneyComment::FEEDBACK)
-                ->orderBy('created_at', 'desc');
+                ->orderBy('created_at', 'desc')
+                ->limit(1);
         }])
         ->get();
        
@@ -1120,7 +1121,10 @@ trait StudentDashboardTrait
         // return $stepExistInMapping;
         if(!$stepExistInMapping->isEmpty()){
 
-        $lastStep = $stepExistInMapping->last();
+        $lastStep = $stepExistInMapping->where('status', 1)->last();
+        if(!$lastStep){
+            $lastStep = $stepExistInMapping->first();
+        }
         $lastStepId = $lastStep->step_id;
         $lastStepStatus = $lastStep->status;
 
