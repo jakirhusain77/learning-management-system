@@ -847,6 +847,10 @@ trait StudentDashboardTrait
     }
 
     
+    /**
+     * @param Request $request
+     * This method will return all the steps with status for perticular enrollment
+     */
     public function studentJourneyStpes(Request $request)
     {   
         $validated = $request->validate([
@@ -885,7 +889,7 @@ trait StudentDashboardTrait
             // $query->select('id', 'feedback', 'created_at', 'type', 'step_id')
                 $query->where('type', StudentDashboardJourneyComment::FEEDBACK)
                 ->orderBy('created_at', 'desc')
-                ->limit(1);
+                ->first();
         }])
         ->get();
        
@@ -924,7 +928,7 @@ trait StudentDashboardTrait
     protected function stepsFormate($steps, $parentId)
     {
         $formattedSteps = [];
-
+        
         foreach ($steps as $step) {
             if ($step->parent_id === $parentId) {
                 $formattedStep = [
@@ -935,25 +939,31 @@ trait StudentDashboardTrait
                 // Format subSteps if they exist
                 $subSteps = $this->stepsFormate($steps, $step->id);
                 if (!empty($subSteps)) {
+                    $subStepsStatus = collect($subSteps)->pluck('status');
+                    $mainStepStatus = $subStepsStatus->contains(0) ? 0 : 1;
+                     $formattedStep['status'] = $mainStepStatus;
+
                     $formattedStep['subSteps'] = $subSteps;
+                    
                 }
 
-                // Include status if parent_id is not null
+                // Include status and rating for substeps if they exist for child step
                 if ($step->parent_id != null) {
                     $formattedStep['imageUrl'] = $step->image;
                     $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
                     $formattedStep['rating'] = property_exists($step, 'rating') ? $step->rating : null;
 
                  // Add comments
-                if (isset($step->comments)) {
-                    $formattedStep['comments'] = $step->comments->map(function ($comment) {
-                        return [
-                            'id' => $comment->id,
-                            'feedback' => $comment->feedback,
-                            'created_at' => $comment->created_at,
-                            'updated_at' => $comment->created_at != $comment->updated_at ? $comment->updated_at : null
+                if (isset($step->comments) && $step->comments->isNotEmpty()) {
+                    // $formattedStep['comments'] = $step->comments->map(function ($comment) {
+                    $latestComment = $step->comments->first();
+                        $formattedStep['comments'] = [
+                            'id' => $latestComment->id,
+                            'feedback' => $latestComment->feedback,
+                            'created_at' => $latestComment->created_at,
+                            'updated_at' => $latestComment->created_at != $latestComment->updated_at ? $latestComment->updated_at : null
                         ];
-                    })->toArray();
+                    // })->toArray();
                 } else {
                     $formattedStep['comments'] = null;
                 }
