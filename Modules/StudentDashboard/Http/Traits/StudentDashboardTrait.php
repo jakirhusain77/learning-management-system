@@ -1133,22 +1133,31 @@ trait StudentDashboardTrait
                 'status' => StudentDashboardJourneyStepsMapping::NOT_COMPLETED
             ]);
 
-            $getAllBiggerStep = StudentDashboardJourneyStepsMapping::where('step_id', '>', $mappedStep->step_id)
-                ->where('student_id', $mappedStep->student_id)
-                ->where('subject_id', $mappedStep->subject_id)
-                ->where('subject_type', $mappedStep->subject_type)
-                ->update([
-                    'status' => StudentDashboardJourneyStepsMapping::NOT_COMPLETED
-                ]);
-
             $feedback = new StudentDashboardJourneyComment();
             $feedback->step_mapping_id = $mappedStep->id;
             $feedback->feedback = $request->reason;
             $feedback->type = StudentDashboardJourneyComment::REASON;
             $feedback->save();
-            
-            $this->addActivityLog($request, $mappedStep->id, 'mark uncompleted');
 
+            $this->addActivityLog($request, $mappedStep->id, 'mark uncompleted');
+            
+            
+            $getAllBiggerStepIds = StudentDashboardJourneyStepsMapping::where('step_id', '>', $mappedStep->step_id)
+            ->where('student_id', $mappedStep->student_id)
+            ->where('subject_id', $mappedStep->subject_id)
+            ->where('subject_type', $mappedStep->subject_type)
+            ->pluck('id');
+
+            // if there are bigger steps are exist then mark uncomplte all of them and add activity log for them
+
+            if($getAllBiggerStepIds){
+                $updatedRows = StudentDashboardJourneyStepsMapping::whereIn('id', $getAllBiggerStepIds)
+                     ->update(['status' => StudentDashboardJourneyStepsMapping::NOT_COMPLETED]);
+
+                     foreach($getAllBiggerStepIds as $mappedStepId){
+                        $this->addActivityLog($request, $mappedStepId, 'mark uncompleted');       
+                     }
+            }
             return response()->json([
                 'status' => 'success',
                 'message' => 'Step marked as uncompleted successfully.',
