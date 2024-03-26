@@ -241,16 +241,12 @@ trait StudentMyCoursesTrait
 
     public function all_enrollments()
     {
-        // regular course
         $total_result_per_page = 20;
-        if (!is_null(request('page'))) {
-            $count =
-                request('page') * $total_result_per_page -
-                $total_result_per_page;
-            $offset = $count;
-        } else {
-            $offset = 0;
-        }
+
+        // Calculate pagination offset
+        $offset = request('page') ? ($total_result_per_page * (request('page') - 1)) : 0;
+
+        // Stand-alone course enrollments
         $data = StandAloneEnrollmentResource::collection(
             $this->studentMyCoursesRepo->getStandAloneEnrollments(
                 auth()->user()->id,
@@ -259,22 +255,15 @@ trait StudentMyCoursesTrait
             )
         );
 
-        // package
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-
-        $query = auth('student')
+        // Package enrollments
+        $packageQuery = auth('student')
             ->user()
             ?->enrollments()
             ->where('status', '=', Enrollment::ACTIVE)
             ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
             ->when(
                 !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function (
-                    Builder $query
-                ) {
+                fn (Builder $builder) => $builder->where(function (Builder $query) {
                     $query
                         ->orWhereRelation(
                             'package',
@@ -298,13 +287,8 @@ trait StudentMyCoursesTrait
             ])
             ->groupBy(['package_id']);
 
-        // bootcamp
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-
-        $queryy = auth('student')
+        // Bootcamp enrollments
+        $bootcampQuery = auth('student')
             ->user()
             ?->enrollments()
             ->where('status', '=', Enrollment::ACTIVE)
@@ -332,17 +316,15 @@ trait StudentMyCoursesTrait
             'status' => 'success',
             'course' => $data,
             'library' => EnrollmentPackagesResource::collection(
-                $query->paginate($rows)
-            )
-                ->response()
-                ->getData()->data,
+                $packageQuery->paginate(request('rows', 15))
+            )->response()->getData()->data,
             'bootcamp' => EnrollmentBootcampResource::collection(
-                $queryy->paginate($rows)
-            )
-                ->response()
-                ->getData()->data
+                $bootcampQuery->paginate(request('rows', 15))
+            )->response()->getData()->data
         ];
     }
+
+
 
     public function get_all_enrollments()
     {
