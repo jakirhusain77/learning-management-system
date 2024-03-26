@@ -145,7 +145,6 @@ trait StudentLmsTrait
                 }
                 return  $data;
             } else {
-                $this->generateEdmingleStudentToken();
                 // Handle the case where the request was not successful
                 $errorCode = $response->status();
                 $errorMessage = $response->body();
@@ -153,7 +152,6 @@ trait StudentLmsTrait
 
             }
         } catch (\Exception $e) {
-            $this->generateEdmingleStudentToken();
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
