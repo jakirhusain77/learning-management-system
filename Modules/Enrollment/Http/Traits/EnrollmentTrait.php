@@ -1677,7 +1677,7 @@ else{
                 'enrollment_code_created_at' => now(),
                 'enrollment_expire_at' => $expiry_date,
                 'ls_order_id' => $enrollment->ls_order_id,
-                'created_by' => $enrollment->created_by,
+                'created_by' => auth()->user()->id,
                 'package_id' => $enrollment->package_id,
             ]);
 
@@ -1730,7 +1730,7 @@ else{
                 'subject_type' => Enrollment::class,
                 'event' => 'Batch is migrated to other Batch',
                 'subject_id' => $secondLatestEnrollment->id,
-                'causer_id' => $enrollment->created_by,
+                'causer_id' => auth()->user()->id,
             ]);
 
             // Determine the description based on conditions
@@ -1750,7 +1750,7 @@ else{
                 'event' => 'Batch is migrated',
                 'subject_id' => $newEnrollment->id,
                 'causer_type' => null,
-                'causer_id' =>  $enrollment->created_by,
+                'causer_id' =>  auth()->user()->id,
                 'properties' => null, // You can modify this if needed
             ]);
 
@@ -1950,7 +1950,7 @@ else{
                     : null,
                 'enrollment_expire_at' => $expiry_date,
                 'ls_order_id' => $enrollment->ls_order_id,
-                'created_by' => $enrollment->created_by
+                'created_by' => auth()->user()->id
             ]);
 
             if (array_key_exists('batch_id', $validated)) {
@@ -2032,7 +2032,7 @@ else{
                     'subject_type' => Enrollment::class,
                     'event' => 'Course is migrated to other Batch',
                     'subject_id' => $secondLatestEnrollment->id,
-                    'causer_id' => $enrollment->created_by,
+                    'causer_id' => auth()->user()->id,
                 ]);
 
                 $activity_changes = Activity::create([
@@ -2042,7 +2042,7 @@ else{
                     'event' =>  'Course is migrated',
                     'subject_id' => $newEnrollment->id,
                     'causer_type' => null,
-                    'causer_id' =>  $enrollment->created_by,
+                    'causer_id' =>  auth()->user()->id,
                     'properties' => null,
 
                 ]);
