@@ -1300,14 +1300,13 @@ trait StudentDashboardTrait
             
         // Prepare filter parameters internally
             $params = $this->prepareFilter();
-            // return $params;
+            $page = $request->has('page') ? $request['page'] : 1;
+            $perPage = $request->has('perPage') ? $request['perPage'] : 4;
 
             // $url = config('app.edmingle_api_endpoint') . "admin/student/announcement/{$lmsId}?" . http_build_query($params);
             // return $url;
 
-            // return $params;
             // $encodedFilter = "%255B%257B%2522placements_5%2522%253A%255B%2522Job%2BOpportunities%2522%252C%2522Legal%2BFreelancing%2522%252C%2522Non%2BLegal%2BFreelancing%2522%252C%2522Legal%2BJobs%2522%252C%2522Internships%2522%252C%2522Non-legal%2BJobs%2522%252C%2522Daily%2BOpportunities%2522%252C%2522Contest%2Bmessage%2522%252C%2522Internship-Legal%2522%252C%2522Internship-non-legal%2522%252C%2522Upwork%2BOpportunity%2522%252C%2522Internships-International%2522%252C%2522Referral%2522%252C%2522Upwork%2BSession%2522%252C%2522Session%2522%255D%257D%255D";
-
 
             $response = Http::withOptions([
                 'verify' => false,
@@ -1315,7 +1314,7 @@ trait StudentDashboardTrait
             ])->withHeaders([
                 'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
                 'ORGID' => config('app.edmingle_api_orgid') ?? 792,
-            ])->get(config('app.edmingle_api_endpoint') . "admin/student/announcement/{$lmsId}?" . 'cf_filter=' . $params);
+            ])->get(config('app.edmingle_api_endpoint') . "admin/student/announcement/{$lmsId}?" . 'cf_filter=' . $params . '&page=' . $page . '&per_page=' . $perPage);
 
 
             if ($response->successful()) {
