@@ -43,6 +43,10 @@ use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyComment;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 use Spatie\Activitylog\Models\Activity;
+use Illuminate\Support\Facades\Http; 
+use Carbon\Carbon;
+
+
 
 trait StudentDashboardTrait
 {
@@ -1160,10 +1164,79 @@ trait StudentDashboardTrait
         ];
     }
 
-    
+    public function getOpportunities(Request $request)
+    {
+        $user = auth()->user();
+        $lmsId = $user->lms_id;
 
-    
-    
+        if ($lmsId === null) {
+            return response()->json([
+                'message' => 'Student does not have LMS ID',
+                'code' => 200
+            ]);
+        }
+
+        try {
+            
+        // Prepare filter parameters internally
+            $params = $this->prepareFilter();
+            // return $params;
+
+            // $url = config('app.edmingle_api_endpoint') . "admin/student/announcement/{$lmsId}?" . http_build_query($params);
+            // return $url;
+
+            // return $params;
+            // $encodedFilter = "%255B%257B%2522placements_5%2522%253A%255B%2522Job%2BOpportunities%2522%252C%2522Legal%2BFreelancing%2522%252C%2522Non%2BLegal%2BFreelancing%2522%252C%2522Legal%2BJobs%2522%252C%2522Internships%2522%252C%2522Non-legal%2BJobs%2522%252C%2522Daily%2BOpportunities%2522%252C%2522Contest%2Bmessage%2522%252C%2522Internship-Legal%2522%252C%2522Internship-non-legal%2522%252C%2522Upwork%2BOpportunity%2522%252C%2522Internships-International%2522%252C%2522Referral%2522%252C%2522Upwork%2BSession%2522%252C%2522Session%2522%255D%257D%255D";
+
+
+            $response = Http::withOptions([
+                'verify' => false,
+                'allow_redirects' => true
+            ])->withHeaders([
+                'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
+                'ORGID' => config('app.edmingle_api_orgid') ?? 792,
+            ])->get(config('app.edmingle_api_endpoint') . "admin/student/announcement/{$lmsId}?" . 'cf_filter=' . $params);
+
+
+            if ($response->successful()) {
+                $data = $response->json();
+                foreach ($data['announcements'] as &$announcement) {
+                    // Format created_at
+                    $announcement['created_at'] = Carbon::createFromTimestamp($announcement['created_at'])
+                        ->toIso8601String();
+                    // Format updated_at
+                    $announcement['updated_at'] = Carbon::createFromTimestamp($announcement['updated_at'])
+                        ->toIso8601String();
+                }
+                return $data;
+            } else {  
+                //  Handle the case where the request was not successful
+                $errorCode = $response->status();
+                $errorMessage = $response->body();
+                return $errorMessage;
+            }
+        } catch (\Exception $e) {
+        \Log::error($e->getMessage());
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    private function prepareFilter()
+    {
+        // Prepare filter parameters 
+       
+        $cfFilter = [
+                ["placements_5" => 
+                        [
+                            "Daily Opportunities","Job Opportunities","Legal Freelancing","General Freelancing","Legal Jobs","Other Jobs","International Job","HR-Jobs","IPR-Jobs","CA/CS Opportunities","Data Privacy-Jobs","Internships","Internship-Legal","IPR Internships","Other Internships","Internships-International","Contest message","Upwork Opportunity","Referral","Upwork Session","Session"
+                        ]
+                ]        
+            ];
+        
+        $cfFilter = json_encode($cfFilter);
+        return $cfFilter;
+
+    }
 
 
 }
