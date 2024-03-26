@@ -5,9 +5,11 @@ namespace Modules\StudentDashboardManagement\Entities;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Modules\StudentDashboardManagement\Database\factories\StudentDashboardJourneyCommentFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
 class StudentDashboardJourneyComment extends Model
 {
-    use HasFactory;
+    use HasFactory , SoftDeletes;
 
     protected $fillable = [];
     protected $guarded = [];

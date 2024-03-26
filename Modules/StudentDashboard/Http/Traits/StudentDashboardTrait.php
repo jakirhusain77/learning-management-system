@@ -989,6 +989,7 @@ trait StudentDashboardTrait
     public function updateStep(Request $request, $stepId)
     {
         try{
+
             $subjectType = $this->getSubjectType($request->subjectType);
         
             $mappedStep = StudentDashboardJourneyStepsMapping::firstOrCreate([
@@ -1000,19 +1001,8 @@ trait StudentDashboardTrait
                 'status' => $request->status ?? 0,
                 'enrollment_id' => $request->enrollmentId ?? null,
             ]);
-        
-            if ($request->has('status')) {
-                $this->changeStatus($request, $mappedStep);
-            } elseif ($request->has('feedback')) {
-                $this->addFeedback($request, $mappedStep, 'feedback');
-            } elseif($request->has('rating')){
-                $mappedStep->update([
-                    'rating' => $request->rating
-                ]);
-                $this->addActivityLog($request, $mappedStep->id, 'rating');
-            }
+            return $mappedStep;
 
-            return apiResponse(200, 'Step updated successfully');
        }catch(Exception $e){
            \Log::error($e->getMessage());
            return response()->json([
@@ -1027,34 +1017,41 @@ trait StudentDashboardTrait
      * @param Collection $mappedStep
      * This method will change the status of step
      */
-    public function changeStatus($request, $mappedStep)
+    public function markCompleted(Request $request, $stepId)
     {
         try{
-            $status = $request->status == StudentDashboardJourneyStepsMapping::NOT_COMPLETED ?
-                StudentDashboardJourneyStepsMapping::NOT_COMPLETED :
-                StudentDashboardJourneyStepsMapping::COMPLETED;
-        
+
+            $mappedStep = $this->updateStep($request, $stepId);
+            $status = StudentDashboardJourneyStepsMapping::COMPLETED;
+            // change status 
             $mappedStep->update(['status' => $status]);
-        
-            if ($status == StudentDashboardJourneyStepsMapping::NOT_COMPLETED) {
-                $this->addFeedback($request, $mappedStep, 'reason');
-            } else {
-                $this->addActivityLog($request, $mappedStep->id, 'mark completed');
-            }
+            // add activity logs for update status
+            $this->addActivityLog($request, $mappedStep->id, 'mark completed');
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Step marked as completed successfully.',
+            ], 200);
         }catch(Exception $e){
             \Log::error('Error changing status: ' . $e->getMessage());
-            throw $e;
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while updating step.'
+            ], 500);
         }
     }
+
     
     /**
      * @param Request $request
      * @param Collection $mappedStep
      * This methode add comments in studentDashboardJourneyComment table
      */
-    public function addFeedback($request, $mappedStep, $feedbackType)
+    public function addUpdateFeedback(Request $request, $stepId)
     {
         try{
+            $mappedStep = $this->updateStep($request, $stepId);
+           
             if($request->has('id')){
                 $feedback = StudentDashboardJourneyComment::find($request->id);
                 if(!$feedback){
@@ -1064,21 +1061,128 @@ trait StudentDashboardTrait
                         'feedback' => $request->feedback 
                     ]);
                 }
+                $feedbackType = 'update feedback';
+
             }else{
-            $feedback = new StudentDashboardJourneyComment();
-            $feedback->step_mapping_id = $mappedStep->id;
-            $feedback->feedback = $feedbackType == 'feedback' ? $request->feedback : $request->reason;
-            $feedback->type = $feedbackType == 'feedback' ?
-                StudentDashboardJourneyComment::FEEDBACK :
-                StudentDashboardJourneyComment::REASON;
-            $feedback->save();
-            $this->addActivityLog($request, $mappedStep->id, $feedbackType);
+                $feedback = new StudentDashboardJourneyComment();
+                $feedback->step_mapping_id = $mappedStep->id;
+                $feedback->feedback = $request->feedback;
+                $feedback->type = StudentDashboardJourneyComment::FEEDBACK;
+                $feedback->save();
+                $feedbackType = 'add feedback';
             }
+
+            $this->addActivityLog($request, $mappedStep->id, $feedbackType);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Feedback added to step successfully.',
+            ], 200);
+
         }catch(Exception $e){
             \Log::error('Error adding feedback: ' . $e->getMessage());
-            throw $e;
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while updating step.'
+            ], 500);
         }
     }
+
+    /**
+     * @param Request $request
+     * @param int $stepId
+     * This method will be used to add rating to step
+     */
+
+    public function addRating(Request $request, $stepId)
+    {
+        try{
+            $mappedStep = $this->updateStep($request, $stepId);
+
+            $mappedStep->update([
+                'rating' => $request->rating
+            ]);
+            $this->addActivityLog($request, $mappedStep->id, 'rating');
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Rating added to step successfully.',
+            ], 200);
+
+        }catch(Exception $e){
+            \Log::error('Error adding feedback: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while updating step.'
+            ], 500);
+        }
+    }
+
+    /**
+     * @param Request $request
+     * @param int $stepId
+     * This method will be used to mark-uncompleted step with reason
+     */
+
+    public function markUncompleted(Request $request, $stepId)
+    {
+        try{
+            $mappedStep = $this->updateStep($request, $stepId);
+
+            $mappedStep->update([
+                'status' => StudentDashboardJourneyStepsMapping::NOT_COMPLETED
+            ]);
+
+            $getAllBiggerStep = StudentDashboardJourneyStepsMapping::where('step_id', '>', $mappedStep->step_id)
+                ->where('student_id', $mappedStep->student_id)
+                ->where('subject_id', $mappedStep->subject_id)
+                ->where('subject_type', $mappedStep->subject_type)
+                ->update([
+                    'status' => StudentDashboardJourneyStepsMapping::NOT_COMPLETED
+                ]);
+
+            $feedback = new StudentDashboardJourneyComment();
+            $feedback->step_mapping_id = $mappedStep->id;
+            $feedback->feedback = $request->reason;
+            $feedback->type = StudentDashboardJourneyComment::REASON;
+            $feedback->save();
+            
+            $this->addActivityLog($request, $mappedStep->id, 'mark uncompleted');
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Step marked as uncompleted successfully.',
+            ], 200);
+
+        } catch(Exception $e){
+            \Log::error('Error adding feedback: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while updating step.'
+            ], 500);
+        }
+    }
+
+    /**
+     * @param Request $request
+     * @param int $stepId
+     * This method will be used to delete feedback
+     */
+
+    public function deleteFeedback(Request $request, $stepId)
+    {
+        $mappedStep = $this->updateStep($request, $stepId);
+        if($request->has('id')){
+            $feedback = StudentDashboardJourneyComment::find($request->id);
+            if(!$feedback){
+                throw new Exception('Feedback not found');
+            }else{
+                $feedback->delete();
+            }
+        }
+        $this->addActivityLog($request, $mappedStep->id, 'delete feedback');
+    }
+
 
     /**
      * @param Request $request
@@ -1089,22 +1193,25 @@ trait StudentDashboardTrait
     {
         try{
             $logName = "user added $activityType on step";
-            $description = $request->$activityType;
+            // $description = $request->$activityType;
+            $description = $activityType;
+
+            // return $description;
         
             if ($activityType == 'mark completed') {
                 $description = 'completed';
             }
-            if ($activityType == 'reason') {
-                $activityType = 'mark uncompleted';
+            if ($activityType == 'mark uncompleted') {
+                $description = $request->reason;
             }
-            if ($activityType == 'feedback') {
-                $activityType = 'add feedback';
+            if ($activityType == 'add feedback' || $activityType == 'update feedback') {
+                $description = $request->feedback;
             }
 
             if ($activityType == 'rating') {
                 $description = $request->rating;
             }
-        
+          
             Activity::create([
                 'log_name' => $logName,
                 'description' => $description,
