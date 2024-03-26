@@ -85,7 +85,7 @@ Route::middleware(['auth:student', 'json.response'])
         Route::patch('/student-dashboard/mark-unCompleted/{stepId}' , [StudentDashboardController::class, 'markUnCompleted'])
         ->name('student-dashboard.mark-unCompleted');
 
-        Route::delete('/student-dashboard/delete-feedback/{stepId}' , [StudentDashboardController::class, 'deleteFeedback'])
+        Route::patch('/student-dashboard/delete-feedback/{stepId}' , [StudentDashboardController::class, 'deleteFeedback'])
         ->name('student-dashboard.delete-feedback');
 
     });
