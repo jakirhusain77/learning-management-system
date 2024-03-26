@@ -14,7 +14,7 @@ class StoreJourneyStepRequest extends FormRequest
     public function rules()
     {
         return [
-            'type' => 'required|string',
+            'type' => 'required|',
             'is_draft' => 'required|integer',
             'steps' => 'required|array',
             'steps.*.title' => 'required|string',

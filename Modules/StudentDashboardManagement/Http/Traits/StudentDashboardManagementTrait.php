@@ -170,6 +170,7 @@ trait StudentDashboardManagementTrait
      */
     public function createJourneySteps(array $data)
     {   
+        // return $data;
         // Check for courseId and set type and subjectId accordingly
         if(isset($data['courseId']) && $data['courseId'] !== '') {
             $data['type'] = 2;
@@ -268,28 +269,28 @@ trait StudentDashboardManagementTrait
                                     'created_by' => auth()->user()->id ?? 1,
                                     'updated_by' => auth()->user()->id ?? 1,
                                 ]);
-                                if(isset($substeps['imageFile'])){
-                                    $file = $substeps['imageFile'];
-                                    // $fileName = 'file_' . auth()->user()->id() .
-                                    //  '_' . time() . '.' . 
-                                    //  $file->getClientOriginalExtension();
-                                     $fileName = 'file_' . auth()->user()->id .
-                                      '_' . time() . '.' . 
-                                      $file->getClientOriginalExtension();
+                                // if(isset($substeps['imageFile'])){
+                                //     $file = $substeps['imageFile'];
+                                //     // $fileName = 'file_' . auth()->user()->id() .
+                                //     //  '_' . time() . '.' . 
+                                //     //  $file->getClientOriginalExtension();
+                                //      $fileName = 'file_' . auth()->user()->id .
+                                //       '_' . time() . '.' . 
+                                //       $file->getClientOriginalExtension();
 
 
-                                    $originalFileName = $file->getClientOriginalName();
+                                //     $originalFileName = $file->getClientOriginalName();
                             
-                                        $file->storeAs('uploads/result/feedback', $fileName, 's3');
+                                //         $file->storeAs('uploads/result/feedback', $fileName, 's3');
                             
-                                        $path = Storage::disk('s3')->url(
-                                            "uploads/result/feedback/{$fileName}"
-                                        );
-                                        $substeps['image'] = $path;
-                                    $substepExist->update([
-                                    'image' => $substeps['image']
-                                    ]);
-                                }        
+                                //         $path = Storage::disk('s3')->url(
+                                //             "uploads/result/feedback/{$fileName}"
+                                //         );
+                                //         $substeps['image'] = $path;
+                                //     $substepExist->update([
+                                //     'image' => $substeps['image']
+                                //     ]);
+                                // }        
                                 //  $substepExist->refresh();
                             }
                         }else{
@@ -429,27 +430,27 @@ trait StudentDashboardManagementTrait
                                 'updated_by' => auth()->user()->id ?? 1,
                             ];
      
-                                if (isset($substeps['imageFile'])) {
-                                    $file = $substeps['imageFile'];
-                                    // dd($file);
-                                        // Generate a file name with extension
-                                    $fileName =
-                                            'file_' .
-                                            auth()->user()->id .
-                                            time() .
-                                            '.' .
-                                            $file->getClientOriginalExtension();
+                                // if (isset($substeps['imageFile'])) {
+                                //     $file = $substeps['imageFile'];
+                                //     // dd($file);
+                                //         // Generate a file name with extension
+                                //     $fileName =
+                                //             'file_' .
+                                //             auth()->user()->id .
+                                //             time() .
+                                //             '.' .
+                                //             $file->getClientOriginalExtension();
                             
-                                        // Save the file
-                                        $originalFileName = $file->getClientOriginalName();
+                                //         // Save the file
+                                //         $originalFileName = $file->getClientOriginalName();
                             
-                                        $file->storeAs('uploads/result/feedback', $fileName, 's3');
+                                //         $file->storeAs('uploads/result/feedback', $fileName, 's3');
                             
-                                        $path = Storage::disk('s3')->url(
-                                            "uploads/result/feedback/{$fileName}"
-                                        );
-                                        $substepData['image'] = $path;
-                                }
+                                //         $path = Storage::disk('s3')->url(
+                                //             "uploads/result/feedback/{$fileName}"
+                                //         );
+                                //         $substepData['image'] = $path;
+                                // }
                                 
      
                             $createdSubStep = StudentDashboardJourneyStep::create($substepData);
@@ -468,24 +469,24 @@ trait StudentDashboardManagementTrait
                                'created_by' => auth()->user()->id ?? 1,
                                'updated_by' => auth()->user()->id ?? 1,
                            ]);
-                           if(isset($substeps['imageFile'])){
-                               $file = $substeps['imageFile'];
-                               $fileName = 'file_' . auth()->user()->id .
-                                      '_' . time() . '.' . 
-                                      $file->getClientOriginalExtension();
+                        //    if(isset($substeps['imageFile'])){
+                        //        $file = $substeps['imageFile'];
+                        //        $fileName = 'file_' . auth()->user()->id .
+                        //               '_' . time() . '.' . 
+                        //               $file->getClientOriginalExtension();
 
-                               $originalFileName = $file->getClientOriginalName();
+                        //        $originalFileName = $file->getClientOriginalName();
                        
-                                   $file->storeAs('uploads/result/feedback', $fileName, 's3');
+                        //            $file->storeAs('uploads/result/feedback', $fileName, 's3');
                        
-                                   $path = Storage::disk('s3')->url(
-                                       "uploads/result/feedback/{$fileName}"
-                                   );
-                                   $substeps['image'] = $path;
-                               $substepExist->update([
-                                 'image' => $substeps['image']
-                               ]);
-                           }        
+                        //            $path = Storage::disk('s3')->url(
+                        //                "uploads/result/feedback/{$fileName}"
+                        //            );
+                        //            $substeps['image'] = $path;
+                        //        $substepExist->update([
+                        //          'image' => $substeps['image']
+                        //        ]);
+                        //    }        
                            //  $substepExist->refresh();
                         }
                        }
@@ -505,27 +506,27 @@ trait StudentDashboardManagementTrait
                            'updated_by' => auth()->user()->id ?? 1,
                        ];
 
-                           if (isset($substeps['imageFile'])) {
-                               $file = $substeps['imageFile'];
-                               // dd($file);
-                                   // Generate a file name with extension
-                               $fileName =
-                                       'file_' .
-                                       auth()->user()->id .
-                                       time() .
-                                       '.' .
-                                       $file->getClientOriginalExtension();
+                        //    if (isset($substeps['imageFile'])) {
+                        //        $file = $substeps['imageFile'];
+                        //        // dd($file);
+                        //            // Generate a file name with extension
+                        //        $fileName =
+                        //                'file_' .
+                        //                auth()->user()->id .
+                        //                time() .
+                        //                '.' .
+                        //                $file->getClientOriginalExtension();
                        
-                                   // Save the file
-                                   $originalFileName = $file->getClientOriginalName();
+                        //            // Save the file
+                        //            $originalFileName = $file->getClientOriginalName();
                        
-                                   $file->storeAs('uploads/result/feedback', $fileName, 's3');
+                        //            $file->storeAs('uploads/result/feedback', $fileName, 's3');
                        
-                                   $path = Storage::disk('s3')->url(
-                                       "uploads/result/feedback/{$fileName}"
-                                   );
-                                   $substepData['image'] = $path;
-                           }
+                        //            $path = Storage::disk('s3')->url(
+                        //                "uploads/result/feedback/{$fileName}"
+                        //            );
+                        //            $substepData['image'] = $path;
+                        //    }
                            
 
                        $createdSubStep = StudentDashboardJourneyStep::create($substepData);
