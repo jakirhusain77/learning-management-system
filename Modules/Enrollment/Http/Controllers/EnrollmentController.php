@@ -1572,7 +1572,9 @@ class EnrollmentController extends Controller
             $student = Student::find($enrollment->student_id);
             $studentLmsId = $student->lms_id;
             if ($studentLmsId) {
-                $edmingleBatchId = EdmingleBatch::where('batch_id', $enrollment->batch_id)->first();
+                $edmingleBatchId = EdmingleBatch::where('batch_id', $enrollment->batch_id)
+                ->where('course_id', $enrollment->course_id)
+                ->first();
                 if ($edmingleBatchId) {
                     // if doing enrollment active then addStuden else remove student
                     $response =  ($request->status == Enrollment::ACTIVE && $student->status == Student::ACTIVE) ? $this->assignStudentToEdmingleBatch($request, $edmingleBatchId->edmingle_batch_id, $enrollment, studentId: $studentLmsId) : $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
