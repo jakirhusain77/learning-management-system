@@ -717,6 +717,9 @@ trait StudentDashboardManagementTrait
                 // Format subSteps if they exist
                 $subSteps = $this->formatSteps($steps, $step->id);
                 if (!empty($subSteps)) {
+                    $subStepsStatus = collect($subSteps)->pluck('status');
+                    $mainStepStatus = $subStepsStatus->contains(0) ? 0 : 1;
+                    $formattedStep['status'] = $mainStepStatus;
                     $formattedStep['subSteps'] = $subSteps;
                 }
 
@@ -727,20 +730,19 @@ trait StudentDashboardManagementTrait
                     $formattedStep['stepMappingId'] = property_exists($step, 'stepMappingId') ? $step->stepMappingId : 0;
                     $formattedStep['rating'] = property_exists($step, 'rating') ? $step->rating : null;
 
-                    
-
-                    
-                    // Format comments
-                    // Format comments
-                if (isset($step->comments)) {
-                    $formattedStep['comments'] = $step->comments->map(function ($comment) {
-                        return [
+                if (isset($step->comments) && $step->comments->isNotEmpty()) {
+                    // $formattedStep['comment'] = $step->comments->map(function ($comment) {
+                        $comment = $step->comments->first();
+                        $formatedSteps['comments'] = [
+                            'id' => $comment->id,
                             'feedback' => $comment->feedback,
                             'created_at' => $comment->created_at,
+                            'updated_at' => $comment->updated_at,              
                         ];
-                    })->toArray();
+                
+                    // })->toArray();
                 } else {
-                    $formattedStep['comments'] = null;
+                    $formattedStep['comment'] = null;
                 }
 
                 }

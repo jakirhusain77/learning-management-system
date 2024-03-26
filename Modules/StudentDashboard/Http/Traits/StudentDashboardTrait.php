@@ -961,7 +961,7 @@ trait StudentDashboardTrait
                 if (isset($step->comments) && $step->comments->isNotEmpty()) {
                     // $formattedStep['comments'] = $step->comments->map(function ($comment) {
                     $latestComment = $step->comments->first();
-                        $formattedStep['comments'] = [
+                        $formattedStep['comment'] = [
                             'id' => $latestComment->id,
                             'feedback' => $latestComment->feedback,
                             'created_at' => $latestComment->created_at,
@@ -969,7 +969,7 @@ trait StudentDashboardTrait
                         ];
                     // })->toArray();
                 } else {
-                    $formattedStep['comments'] = null;
+                    $formattedStep['comment'] = null;
                 }
 
                 }
@@ -1171,16 +1171,29 @@ trait StudentDashboardTrait
 
     public function deleteFeedback(Request $request, $stepId)
     {
-        $mappedStep = $this->updateStep($request, $stepId);
-        if($request->has('id')){
-            $feedback = StudentDashboardJourneyComment::find($request->id);
-            if(!$feedback){
-                throw new Exception('Feedback not found');
-            }else{
-                $feedback->delete();
+        try{
+            $mappedStep = $this->updateStep($request, $stepId);
+            if($request->has('id')){
+                $feedback = StudentDashboardJourneyComment::find($request->id);
+                if(!$feedback){
+                    throw new Exception('Feedback not found');
+                }else{
+                    $feedback->delete();
+                }
             }
+            $this->addActivityLog($request, $mappedStep->id, 'delete feedback');
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Feedback deleted successfully.',
+            ], 200);
+
+        } catch(Exception $e){
+            \Log::error('Error adding feedback: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while updating step.'
+            ], 500);
         }
-        $this->addActivityLog($request, $mappedStep->id, 'delete feedback');
     }
 
 
