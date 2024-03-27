@@ -731,20 +731,19 @@ trait StudentDashboardManagementTrait
                     $formattedStep['stepMappingId'] = property_exists($step, 'stepMappingId') ? $step->stepMappingId : 0;
                     $formattedStep['rating'] = property_exists($step, 'rating') ? $step->rating : null;
 
-                if (isset($step->comments) && $step->comments->isNotEmpty()) {
-                    // $formattedStep['comment'] = $step->comments->map(function ($comment) {
-                        $comment = $step->comments->first();
-                        $formatedSteps['comments'] = [
-                            'id' => $comment->id,
-                            'feedback' => $comment->feedback,
-                            'created_at' => $comment->created_at,
-                            'updated_at' => $comment->updated_at,              
-                        ];
-                
-                    // })->toArray();
-                } else {
-                    $formattedStep['comment'] = null;
-                }
+                    if (isset($step->comments) && $step->comments->isNotEmpty()) {
+                        // $formattedStep['comments'] = $step->comments->map(function ($comment) {
+                        $latestComment = $step->comments->first();
+                            $formattedStep['comment'] = [
+                                'id' => $latestComment->id,
+                                'feedback' => $latestComment->feedback,
+                                'created_at' => $latestComment->created_at,
+                                'updated_at' => $latestComment->created_at != $latestComment->updated_at ? $latestComment->updated_at : null
+                            ];
+                        // })->toArray();
+                    } else {
+                        $formattedStep['comment'] = null;
+                    }
 
                 }
 
