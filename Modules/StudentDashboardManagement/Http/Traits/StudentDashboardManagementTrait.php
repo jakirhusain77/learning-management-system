@@ -630,6 +630,12 @@ trait StudentDashboardManagementTrait
         $typeId = $validated['subjectType'] . '_id';
 
         $subjectType = $this->getSubjectType($validated['subjectType']);
+
+        if($request->enrollmentId){
+            $studentJourneySteps = Enrollment::where('id' , $request->enrollmentId)
+            ->pluck('dashboard_journey_steps')
+            ->first();
+        } else{
         
         $studentJourneySteps = Enrollment::where('student_id' , $validated['studentId'])
             ->where('status', '!=', Enrollment::PENDING)
@@ -637,6 +643,7 @@ trait StudentDashboardManagementTrait
             ->latest('id') // Use latest() method
             ->pluck('dashboard_journey_steps')
             ->first();
+        }
         // return $studentJourneySteps;
 
         // Decode the JSON string to a PHP array
@@ -669,12 +676,11 @@ trait StudentDashboardManagementTrait
 
         $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
         $subStepName = $this->getSubStepName($studentJourneySteps, $lastStepId , $lastStepStatus);
-
-
-        
-        // return $stepExistInMapping;
        
         $totalParentSteps = $this->calculateTotalParentSteps($decodedData);
+
+        $completed = $current - 1;
+        $percentage = $completed > 0 ? $completed * 100 / $totalParentSteps : 0;
 
         if($stepExistInMapping->isEmpty()){     
         $formatData = $this->formatSteps($decodedData, null);
@@ -694,13 +700,17 @@ trait StudentDashboardManagementTrait
             $formatData = $this->formatSteps($decodedData, null); 
         }
         $student = Student::where('id', $validated['studentId'])->select('id', 'full_name')->first();
+
+
         return response()->json([
             'status' => 'success',
             'data' => $formatData,
             'student' => $student,
             'totalSteps' => $totalParentSteps,
             'current' => $current,
-            'subStepName' => $subStepName
+            'subStepName' => $subStepName,
+            'completed' => $completed,
+            'percentage' => $percentage
         ]);
     }
 
