@@ -656,7 +656,7 @@ trait StudentDashboardManagementTrait
             // $query->select('id', 'feedback', 'created_at', 'type', 'step_id')
                 $query->where('type', StudentDashboardJourneyComment::FEEDBACK)
                 ->orderBy('created_at', 'desc')
-                ->first();
+                ->get();
         }])
         ->get();
 
