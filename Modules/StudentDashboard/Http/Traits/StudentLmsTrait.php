@@ -62,7 +62,7 @@ trait StudentLmsTrait
                 'ORGID' => $orgId,
                 'month' => $month,
                 'user_id' => $userId,
-                
+
             ]);
 
             // Get the JSON-decoded response body
@@ -93,7 +93,7 @@ trait StudentLmsTrait
             ])->withHeaders([
                 'apikey' => config('app.edmingle_api_key', '3852d91791d0dddbd1f963b8581c9d19'),
                 'ORGID' => config('app.edmingle_api_orgid', 792),
-                
+
             ])->get(config('app.edmingle_api_endpoint') . "admin/student/pushnotifications/{$lmsId}");
 
             if ($response->successful()) {
@@ -135,7 +135,7 @@ trait StudentLmsTrait
             ])->withHeaders([
                 'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
                 'ORGID' => config('app.edmingle_api_orgid') ?? 792,
-               
+
             ])->get(config('app.edmingle_api_endpoint') . "admin/student/announcement/{$lmsId}", [
                 'page' => $page,
                 'per_page' => $perPage,
@@ -290,7 +290,7 @@ trait StudentLmsTrait
             'apikey' => 'c4f23d4c1164b4749d18d4e62929e5f1',
             'orgid' => '792',
             'Content-Type' => 'text/plain',
-            
+
         ])
             ->post('https://lawsikho-api.edmingle.com/nuSource/api/v1/user/announcement/' . $annoucementId . '/status', [
                 'institution_announcement_id' => $annoucementId,
@@ -315,10 +315,10 @@ trait StudentLmsTrait
                 'headers' => [
                     'apikey' => $apikey,
                     'ORGID' => config('app.edmingle_api_orgid') ?? 792,
-                   
+
                 ],
                 'verify' => false,
-                    'allow_redirects' => true
+                'allow_redirects' => true
             ]);
 
 
@@ -333,14 +333,12 @@ trait StudentLmsTrait
                     'data' => $responseArray
                 ]);
             } else {
-                $this->generateEdmingleStudentToken();
                 return response()->json([
                     'status' => $response->getStatusCode(), // Return actual status code
                     'message' => 'Error occurred while joining the class. Please try again.',
                 ], $response->getStatusCode());
             }
         } catch (\Exception $e) {
-            $this->generateEdmingleStudentToken();
             \Log::error($e->getMessage());
 
             return response()->json([
@@ -379,7 +377,7 @@ trait StudentLmsTrait
                 'headers' => [
                     'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
                     'ORGID' => config('app.edmingle_api_orgid') ?? 792,
-                    
+
                 ],
                 'form_params' => [
                     'JSONString' => $jsonData,
@@ -387,7 +385,7 @@ trait StudentLmsTrait
                     'per_page' => $perPage
                 ],
                 'verify' => false,
-                    'allow_redirects' => true
+                'allow_redirects' => true
 
             ]);
 
@@ -424,7 +422,7 @@ trait StudentLmsTrait
         ])->withHeaders([
             'apikey' => 'c4f23d4c1164b4749d18d4e62929e5f1',
             'orgid' => '792',
-            
+
         ])
             ->get('https://lawsikho-api.edmingle.com/nuSource/api/v1/institution/user/unread/count');
 
@@ -497,17 +495,6 @@ trait StudentLmsTrait
                 'success' => false,
                 'message' => 'Error updating API key: ' . $e->getMessage()
             ]);
-        }
-    }
-
-
-    public function checkEdmingleStudentToken()
-    {
-        $student = Auth::user();
-        return $student;
-
-        if (empty($student->edmingle_expire_at) || ($student->edmingle_expire_at < (time() * 1000))) {
-            return $this->generateEdmingleStudentToken();
         }
     }
 
