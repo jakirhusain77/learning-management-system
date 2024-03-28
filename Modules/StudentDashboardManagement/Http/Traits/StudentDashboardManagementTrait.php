@@ -678,9 +678,16 @@ trait StudentDashboardManagementTrait
         $subStepName = $this->getSubStepName($studentJourneySteps, $lastStepId , $lastStepStatus);
        
         $totalParentSteps = $this->calculateTotalParentSteps($decodedData);
-
+        
+        $completed = null;
+        $percentage = null;
+        if(gettype($current) == 'string'){
+            $completed = $current;
+            $percentage = 100;
+        }else{
         $completed = $current - 1;
         $percentage = $completed > 0 ? $completed * 100 / $totalParentSteps : 0;
+        }
 
         if($stepExistInMapping->isEmpty()){     
         $formatData = $this->formatSteps($decodedData, null);
