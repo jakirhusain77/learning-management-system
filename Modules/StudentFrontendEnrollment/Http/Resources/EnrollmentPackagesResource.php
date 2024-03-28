@@ -17,10 +17,10 @@ class EnrollmentPackagesResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'packageId' => $this->package->id,
-            'packageName' => $this->package->name,
-            'packageImage' => $this->package->image_path,
-            'NumberOfCourse' => (int) $this->package->courses_count
+            'packageId' => $this->package->id ?? null,
+            'packageName' => $this->package->name ?? null,
+            'packageImage' => $this->package->image_path ?? null,
+            'NumberOfCourse' => (int) ($this->package->courses_count ?? 0)
         ];
     }
 }

@@ -47,6 +47,7 @@ use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
 use Modules\Student\Http\Resources\SearchCityResource;
 
@@ -1549,6 +1550,14 @@ trait StudentTrait
                 ]);
                 $responseBody = $response->getBody()->getContents();
                 \Log::info($responseBody);
+            } catch (QueryException $e) {
+                if ($e->getCode() === 1062) {
+                    // Handle unique constraint violation error
+                    return apiResponse([], 'This email is already taken.', 'error', 422);
+                } else {
+                    // Handle other database errors
+                    return apiResponse([], 'Database error occurred.', 'error', 500);
+                }
             } catch (Exception $e) {
                 if (app()->bound('sentry')) {
                     app('sentry')->captureException($e);
