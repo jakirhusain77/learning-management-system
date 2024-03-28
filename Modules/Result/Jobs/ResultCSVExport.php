@@ -16,6 +16,7 @@ use Illuminate\Support\LazyCollection;
 use Illuminate\Validation\Rule;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Emails\EnrollmentCSVCompletedMail;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
 use Modules\Result\Notifications\ResultsCsvCompletedNotification;
 
@@ -83,7 +84,8 @@ class ResultCSVExport implements ShouldQueue
             'Evaluation Date',
             'Mark Deduction',
             
-            'Student’s availability for taking calls'
+            'Student’s availability for taking calls',
+            'Enrollment Status'
         ];
 
         // CHECK MAX SCORES NUMBER FOR RESULT TABLE
@@ -127,7 +129,8 @@ class ResultCSVExport implements ShouldQueue
                 
                 getStudentWeeklyAvailability(
                     $result->student->weekdayAvailability
-                )
+                ),
+                $result->student_assignment->enrollment->status ==Enrollment::ACTIVE ?  'Enrollment Active' : 'Enrollment Deactivated',
             ];
 
             // GET RESULT EXERCISES SCORE & PUT IT IN CSV'S COLUMN

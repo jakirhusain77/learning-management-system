@@ -86,7 +86,8 @@ class ResultResource extends JsonResource
             'result_scores' => ResultExerciseScoresResource::collection(
                 $this->resultExerciseScores
             ),
-            'edmingle_batch_name' => $this->student_assignment?->enrollment?->edmingleBatch?->edmingle_batch_name
+            'edmingle_batch_name' => $this->student_assignment?->enrollment?->edmingleBatch?->edmingle_batch_name,
+           'enrollment_status' => $this->student_assignment->enrollment->status == Enrollment::ACTIVE ? 'Enrollment Active' : 'Enrollment Deactivated'
         ];
     }
 

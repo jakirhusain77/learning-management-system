@@ -20,6 +20,7 @@ use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\BookDeliveryLog\Entities\BookDeliveryLog;
+use Illuminate\Support\Facades\Validator;
 use Modules\Class\Entities\ClassParticipants;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\Country\Entities\Country;
@@ -786,6 +787,10 @@ class Student extends Authenticatable
                         }
                     )
         )
+        
+        ->when(!is_null($filters['city']?? null),
+            fn(Builder $builder) => $builder->whereIn('city',$filters['city'])
+        )
             ->when(
                 !is_null($filters['package_id'] ?? null) &&
                     $this->checkPackageIds($filters['package_id']),
@@ -929,6 +934,64 @@ class Student extends Authenticatable
         );
     }
 
+     public function scopeSearchForReferral(
+        Builder $query,
+        array $filters
+    ): Builder {
+        return $query->when(
+            !is_null($filters['search'] ?? null),
+            fn (Builder $builder) => $builder->where(function ($query) use (
+                $filters
+            ) {
+                $query
+                    ->Where(
+                        'full_name',
+                        'LIKE',
+                        '%' . $filters['search'] . '%'
+                    )
+                    ->orWhere('email', 'LIKE', '%' . $filters['search'] . '%')
+                    ->orWhere('phone', 'LIKE', '%' . $filters['search'] . '%');
+            })
+        );
+    }
+
+    public function scopeSearchAndFilterForReferral(Builder $query, array $filterData): Builder
+    {
+        return
+            $query
+            ->when(
+                !is_null($filterData['name'] ?? null),
+                fn (Builder $builder) => $builder->where(function ($query) use (
+                    $filterData
+                ) {
+                    $query->where('full_name', $filterData['name']);
+                })
+            )
+            ->when(
+                array_key_exists('addedStartDate', $filterData) &&
+                array_key_exists('addedEndDate', $filterData) &&
+                $this->checkDateFormat($filterData),
+                function (Builder $builder) use ($filterData) {
+                    $startDate = Carbon::make($filterData['addedStartDate'])->startOfDay();
+                    $endDate = Carbon::make($filterData['addedEndDate'])->endOfDay();
+
+                    return $builder->whereNotNull('created_at')
+                        ->whereBetween('created_at', [$startDate, $endDate]);
+                }
+            )
+
+           ->searchForReferral($filterData);
+    }
+    
+      private function checkDateFormat($data): array
+    {
+        return Validator::make($data, [
+            'addedStartDate' => ['required', 'date_format:Y-m-d'],
+            'addedEndDate' => ['required', 'date_format:Y-m-d'],
+        ])->validate();
+    }
+
+     
     /**
      * @return BelongsTo
      */
@@ -937,3 +1000,4 @@ class Student extends Authenticatable
         return $this->belongsTo(Country::class, 'country_id');
     }
 }
+

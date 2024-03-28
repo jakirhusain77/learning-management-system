@@ -106,39 +106,20 @@ class EnrollmentController extends Controller
                             'status'
                         ]),
                     'studentAssignments' => function ($query) {
-                        $query
-                            ->with([
-                                'assignment' => function ($query) {
-                                    $query->select(['id', 'assignment_type']);
-                                },
-                                'results' => function ($query) {
-                                    $query
-                                        ->with([
-                                            'resultExerciseScores' => fn (
-                                                $query
-                                            ) => $query->select([
-                                                'id',
-                                                'result_id',
-                                                'obtain_marks'
-                                            ])
-                                        ])
-                                        ->select([
-                                            'id',
-                                            'assignment_id',
-                                            'student_id',
-                                            'latest',
-                                            'is_review_done'
-                                        ]);
-                                }
-                            ])
-                            ->select([
-                                'id',
-                                'assignment_id',
-                                'enrollment_id',
-                                'number_of_exercises'
-                            ]);
+                        $query->with([
+                            'assignment:id,assignment_type',
+                            'results' => function ($query) {
+                                $query->with(['resultExerciseScores:id,result_id,obtain_marks'])
+                                    ->select('id', 'assignment_id', 'student_id', 'latest', 'is_review_done');
+                            }
+                        ])->select(
+                            'id',
+                            'assignment_id',
+                            'enrollment_id',
+                            'number_of_exercises'
+                        );
                     },
-                    'edmingleBatch' => fn ($query) => $query->select(['id','edmingle_batch_name']),
+                    'edmingleBatch' => fn ($query) => $query->select(['id', 'edmingle_batch_name']),
                 ],
                 $rows
             )
@@ -1526,14 +1507,13 @@ class EnrollmentController extends Controller
             );
         }
         // check if same course, batch exist for same student
-        if($request->status == Enrollment::ACTIVE && $enrollment->batch_id && $enrollment->course_id){
-        $existEnrollment = Enrollment::
-        where('course_id', $enrollment->course_id)
-        ->where('batch_id', $enrollment->batch_id)
-        ->where('student_id', $enrollment->student_id)
-        ->where('status', '!=', Enrollment::PENDING)
-        ->first();
-            if($existEnrollment){
+        if ($request->status == Enrollment::ACTIVE && $enrollment->batch_id && $enrollment->course_id) {
+            $existEnrollment = Enrollment::where('course_id', $enrollment->course_id)
+                ->where('batch_id', $enrollment->batch_id)
+                ->where('student_id', $enrollment->student_id)
+                ->where('status', '!=', Enrollment::PENDING)
+                ->first();
+            if ($existEnrollment) {
                 return $this->apiResponse(
                     [],
                     'You cannot activate this enrollment as this student is already Enrolled with same batch for this course with active enrollment',
@@ -1541,7 +1521,6 @@ class EnrollmentController extends Controller
                     422
                 );
             }
-
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
 
@@ -1560,20 +1539,20 @@ class EnrollmentController extends Controller
         if ($request->status == Enrollment::ACTIVE) {
             $event = 'Enrollment Activated';
         }
-         if ($request->status == Enrollment::PENDING) {
-        $apiUrl = config('app.REVENUE_API_GATEWAY').'/student/batch/assign';     // Retrieve API URL from .env or use a direct value
-        $params = [
-            'order_id' => $enrollment->ls_order_id,
-            'batch_id' => null,
-            'batch_name' => null,
-            'student_email' => $enrollment->student->email,
-            'brand_id' => 1,
-        ];
+        if ($request->status == Enrollment::PENDING) {
+            $apiUrl = config('app.REVENUE_API_GATEWAY') . '/student/batch/assign';     // Retrieve API URL from .env or use a direct value
+            $params = [
+                'order_id' => $enrollment->ls_order_id,
+                'batch_id' => null,
+                'batch_name' => null,
+                'student_email' => $enrollment->student->email,
+                'brand_id' => 1,
+            ];
 
-        Http::post($apiUrl,$params);
+            Http::post($apiUrl, $params);
 
-        // Handle the response and errors...
-    }
+            // Handle the response and errors...
+        }
         $actionBy = auth()->user();
         activity()
             ->on($enrollment)
@@ -1588,23 +1567,25 @@ class EnrollmentController extends Controller
             new EnrollmentUpdated($request->get('status'))
         );
 
-         // if enrollnment has student and batch then check if batch exsit at edmingle then add student to batch at edmingle on activationa and remove student on deactivation
-         if($enrollment->student_id && $enrollment->batch_id){
+        // if enrollnment has student and batch then check if batch exsit at edmingle then add student to batch at edmingle on activationa and remove student on deactivation
+        if ($enrollment->student_id && $enrollment->batch_id) {
             $student = Student::find($enrollment->student_id);
             $studentLmsId = $student->lms_id;
-            if($studentLmsId){
-            $edmingleBatchId = EdmingleBatch::where('batch_id', $enrollment->batch_id)->first();
-            if($edmingleBatchId){
-               // if doing enrollment active then addStuden else remove student
-                $response =  ($request->status == Enrollment::ACTIVE && $student->status == Student::ACTIVE) ? $this->assignStudentToEdmingleBatch($request, $edmingleBatchId->edmingle_batch_id, $enrollment, studentId: $studentLmsId) : $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
-                //return $response;
-                if ($response && $response['status'] === 'error') {
-                    return $this->apiResponse(
-                        ['error' => 'studnet is not added or removed at edmingle'],
-                        400
-                    );
+            if ($studentLmsId) {
+                $edmingleBatchId = EdmingleBatch::where('batch_id', $enrollment->batch_id)
+                ->where('course_id', $enrollment->course_id)
+                ->first();
+                if ($edmingleBatchId) {
+                    // if doing enrollment active then addStuden else remove student
+                    $response =  ($request->status == Enrollment::ACTIVE && $student->status == Student::ACTIVE) ? $this->assignStudentToEdmingleBatch($request, $edmingleBatchId->edmingle_batch_id, $enrollment, studentId: $studentLmsId) : $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
+                    //return $response;
+                    if ($response && $response['status'] === 'error') {
+                        return $this->apiResponse(
+                            ['error' => 'studnet is not added or removed at edmingle'],
+                            400
+                        );
+                    }
                 }
-            }
             }
         }
 

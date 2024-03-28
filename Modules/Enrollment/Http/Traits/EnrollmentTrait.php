@@ -165,7 +165,32 @@ trait EnrollmentTrait
             if($request->shift_assignments == 'true'){
             $userId = auth()->user()->id ?? 1;
             BatchsAssignmentsJob::dispatch($request?->all(), $enrollment->id, $userId, $student->email);
+            // Log::info('success');
+            $activity_changes = Activity::create([
+                'log_name'=> 'Enrollment Created',
+                'description' => 'Enrollment created successfully with all assignments in this batch added to this student',
+                'subject_type' => Enrollment::class,
+                'subject_id' => $enrollment->id,
+                'event' =>  'Enrollment is created',
+                'causer_type' => null,
+                'causer_id' =>  auth()->user()->id,
+                'properties' => null  ,
+            ]);
             }
+            else{
+                $activity_changes = Activity::create([
+                    'log_name'=> 'Enrollment Created',
+                    'description' => 'Enrollment created successfully',
+                    'subject_type' => Enrollment::class,
+                    'subject_id' => $enrollment->id,
+                    'event' =>  'Enrollment is created',
+                    'causer_type' => null,
+                    'causer_id' =>  auth()->user()->id,
+                    'properties' => null  ,
+                ]);
+            }
+
+
              // if status == 1 then update enrollment edmingle batch id
              if($request['batch_status'] == 1){
                 $edmingleBatch_id =  EdmingleBatch::where('batch_id', $request['batch_id'])
@@ -950,6 +975,30 @@ trait EnrollmentTrait
             BatchsAssignmentsJob::dispatch($request?->all(), $dbEnrollment->id, $userId, $studentEmail)->onQueue('default_medium');
             }
             }
+            if($request->shift_batch == 'true'){
+                $activity_changes = Activity::create([
+                'log_name'=> 'Batch Added',
+                'description' => 'Batch Added Successfully with all assignments in this batch added to this student',
+                'subject_type' => Enrollment::class,
+                'event' =>  'Batch is added ' ,
+                'subject_id' => $dbEnrollment->id,
+                'causer_type' => null,
+                'causer_id' =>  auth()->user()->id,
+                'properties' => null  ,
+            ]);
+            }
+else{
+            $activity_changes = Activity::create([
+                'log_name'=> 'Batch Added',
+                'description' => 'Batch Added Successfully',
+                'subject_type' => Enrollment::class,
+                'event' =>  'Batch is added' ,
+                'subject_id' => $dbEnrollment->id,
+                'causer_type' => null,
+                'causer_id' =>  auth()->user()->id,
+                'properties' => null  ,
+            ]);
+        }
             // if status == 1 then update enrollment edmingle batch id
             if ($request['status'] == 1) {
                 if($count_enrollment > 1){
@@ -1628,7 +1677,7 @@ trait EnrollmentTrait
                 'enrollment_code_created_at' => now(),
                 'enrollment_expire_at' => $expiry_date,
                 'ls_order_id' => $enrollment->ls_order_id,
-                'created_by' => $enrollment->created_by,
+                'created_by' => auth()->user()->id,
                 'package_id' => $enrollment->package_id,
             ]);
 
@@ -1674,25 +1723,37 @@ trait EnrollmentTrait
 
 
                 // Create the activity log
-                Activity::create([
-                    'log_name' => 'Batch Migrated to ' . $new_batch_date,
-                    'description' => 'Batch has been Migrated to ' . $new_batch_date . ' batch',
-                    'subject_type' => Enrollment::class,
-                    'event' => 'Batch is migrated to other Batch',
-                    'subject_id' => $secondLatestEnrollment->id,
-                    'causer_id' => $enrollment->created_by,
-                ]);
+                            // Common activity creation for batch migration
+            Activity::create([
+                'log_name' => 'Batch Migrated to ' . $new_batch_date,
+                'description' => 'The batch migration to the ' . $new_batch_date . ' batch',
+                'subject_type' => Enrollment::class,
+                'event' => 'Batch is migrated to other Batch',
+                'subject_id' => $secondLatestEnrollment->id,
+                'causer_id' => auth()->user()->id,
+            ]);
 
-                $activity_changes = Activity::create([
-                    'log_name' => 'Batch Migration',
-                    'description' => 'Batch Migration Successfully from ' . $old_batch_date . ' batch',
-                    'subject_type' => Enrollment::class,
-                    'event' =>  'Batch is migrated',
-                    'subject_id' => $newEnrollment->id,
-                    'causer_type' => null,
-                    'causer_id' =>  $enrollment->created_by,
-                    'properties' => null,
-                ]);
+            // Determine the description based on conditions
+            if ($request->shift_batch == 1 && $request->shift_assignment == 0) {
+                $description = 'Batch migration successfully completed from the ' . $old_batch_date . ' batch, with all assignments in this batch assigned to this student';
+            } elseif ($request->shift_batch == 0 && $request->shift_assignment == 1) {
+                $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully, All assignments from previous batches have been assigned to this student';
+            } else {
+                $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully';
+            }
+
+            // Create activity for batch migration with dynamic description
+            $activity_changes = Activity::create([
+                'log_name' => 'Batch Migration',
+                'description' => $description,
+                'subject_type' => Enrollment::class,
+                'event' => 'Batch is migrated',
+                'subject_id' => $newEnrollment->id,
+                'causer_type' => null,
+                'causer_id' =>  auth()->user()->id,
+                'properties' => null, // You can modify this if needed
+            ]);
+
             }
 
             /**
@@ -1889,7 +1950,7 @@ trait EnrollmentTrait
                     : null,
                 'enrollment_expire_at' => $expiry_date,
                 'ls_order_id' => $enrollment->ls_order_id,
-                'created_by' => $enrollment->created_by
+                'created_by' => auth()->user()->id
             ]);
 
             if (array_key_exists('batch_id', $validated)) {
@@ -1971,7 +2032,7 @@ trait EnrollmentTrait
                     'subject_type' => Enrollment::class,
                     'event' => 'Course is migrated to other Batch',
                     'subject_id' => $secondLatestEnrollment->id,
-                    'causer_id' => $enrollment->created_by,
+                    'causer_id' => auth()->user()->id,
                 ]);
 
                 $activity_changes = Activity::create([
@@ -1981,7 +2042,7 @@ trait EnrollmentTrait
                     'event' =>  'Course is migrated',
                     'subject_id' => $newEnrollment->id,
                     'causer_type' => null,
-                    'causer_id' =>  $enrollment->created_by,
+                    'causer_id' =>  auth()->user()->id,
                     'properties' => null,
 
                 ]);
@@ -2001,7 +2062,9 @@ trait EnrollmentTrait
                 $student = Student::find($enrollment->student_id);
                 $studentLmsId = $student->lms_id;
                 $edmingleBatchId = EdmingleBatch::where('id', $enrollment->edmingle_batch_id)->first();
+                if($edmingleBatchId->edmingle_batch_id){
                 $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
+                }
             }
         });
 
@@ -2220,6 +2283,8 @@ trait EnrollmentTrait
 
             $course = Course::find($enrollment->course_id);
             $courseEdmingleId = $course->edmingle_id;
+            $courseCurriculumId = $course->curriculum_id;
+            $courseName = $course->course_name;
             if($edminglId){
                 $courseEdmingleId = $edminglId;
             }
@@ -2237,8 +2302,8 @@ trait EnrollmentTrait
                 'end_date' => $request['date_of_compilation'] ?? null,
                 'courses_array' => [
                     [
-                        'course_id' => $courseEdmingleId,
-                        'batch_name' => $request['edmingle_batch_name'],
+                        'course_id' => $courseCurriculumId ? $courseCurriculumId : $courseEdmingleId,
+                        'batch_name' => $courseName,
                         'tutor_id' => $request['tutor_id'],
                         'is_live' => '',
                         'zoom_room_waiting' => '',
@@ -2246,7 +2311,7 @@ trait EnrollmentTrait
                         'display_index' => '',
                     ],
                 ],
-                'bundle_id' => '',
+                'bundle_id' => $courseEdmingleId,
                 'individual_batch_attendance' => '',
             ];
 
@@ -2257,9 +2322,15 @@ trait EnrollmentTrait
             ];
             // Convert the data array to a JSON string
             log::info('payload for edmingle create batch', $data);
-            $response = Http::withHeaders($headers)
-                ->asForm()
-                ->post($url, ["JSONString" => json_encode($data)]);
+            
+           // add withOptions method to disable SSL certificate verification
+            $response = Http::withOptions([
+                'verify' => false,
+                'allow_redirects' => true
+            ])
+            ->withHeaders($headers)
+            ->asForm()
+            ->post($url, ["JSONString" => json_encode($data)]);
 
             $response = json_decode($response, true);
             log::info($response);
@@ -2423,9 +2494,15 @@ trait EnrollmentTrait
         ];
         // Convert the data array to a JSON string
         // return $data;
-        $response = Http::withHeaders($headers)
-            ->asForm()
-            ->post($url, ["JSONString" => json_encode($data)]);
+
+        // add withOptions method to disable SSL certificate verification
+        $response = Http::withOptions([
+            'verify' => false,
+            'allow_redirects' => true
+        ])
+        ->withHeaders($headers)
+        ->asForm()
+        ->post($url, ["JSONString" => json_encode($data)]);
 
         $response = json_decode($response, true);
         log::info($response);
@@ -2501,9 +2578,15 @@ trait EnrollmentTrait
         ];
         // Convert the data array to a JSON string
         // return $data;
-        $response = Http::withHeaders($headers)
-            ->asForm()
-            ->post($url, ["JSONString" => json_encode($data)]);
+
+        // add withOptions method to disable SSL certificate verification
+        $response = Http::withOptions([
+            'verify' => false,
+            'allow_redirects' => true
+        ])
+        ->withHeaders($headers)
+        ->asForm()
+        ->post($url, ["JSONString" => json_encode($data)]);
 
         $response = json_decode($response, true);
         log::info($response);
@@ -2566,7 +2649,13 @@ trait EnrollmentTrait
             $formData = [
                 'JSONString' => json_encode(['class_id' => $classId]),
             ];
-            $response = Http::withHeaders([
+
+            // add withOptions method to disable SSL certificate verification
+            $response = Http::withOptions([
+                'verify' => false,
+                'allow_redirects' => true
+            ])
+            ->withHeaders([
                 'apikey' => $apiKey,
                 'ORGID' => $orgId,
                 'Content-Type' => 'application/x-www-form-urlencoded',
@@ -2624,11 +2713,16 @@ trait EnrollmentTrait
      // this method will return tutors data
     public function getTutors(Request $request)
     {
-
+        
         try {
             $search = $request['search']; // Get the value of 'search' from the request, or use an empty string if it's not provided.
             if(!empty($search)){
-            $response = Http::withHeaders([
+            // add withOptions method to disable SSL certificate verification
+            $response = Http::withOptions([
+                'verify' => false,
+                'allow_redirects' => true
+            ])
+            ->withHeaders([
                 'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
                 'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
             ])->get(env('EDMINGLE_API_ENDPOINT').'organization/tutors', [
@@ -2637,7 +2731,12 @@ trait EnrollmentTrait
                 'is_archived' => '0',
             ]);
             }else{
-            $response = Http::withHeaders([
+        // add withOptions method to disable SSL certificate verification
+            $response = Http::withOptions([
+                'verify' => false,
+                'allow_redirects' => true
+            ])
+            ->withHeaders([
                 'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
                 'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
             ])->get(env('EDMINGLE_API_ENDPOINT').'organization/tutors', [

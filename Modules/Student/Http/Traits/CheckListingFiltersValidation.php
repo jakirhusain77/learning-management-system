@@ -27,6 +27,7 @@ trait CheckListingFiltersValidation
         return true;
     }
 
+
     /**
      * @param $packageIds
      * @return bool

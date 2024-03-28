@@ -399,6 +399,8 @@ trait StudentProfileTrait
                             "contact_number_country_id" => $edmingleCountry->country_code_id
                         ]),
                     ],
+                    'verify' => false,
+                    'allow_redirects' => true
                 ]);
                 $responseBody = $response->getBody()->getContents();
             } catch (\Exception $e) {
@@ -548,6 +550,8 @@ trait StudentProfileTrait
                             "contact_number_country_id" => $edmingleCountry->country_code_id
                         ]),
                     ],
+                    'verify' => false,
+                    'allow_redirects' => true
                 ]);
                 $responseBody = $response->getBody()->getContents();
 

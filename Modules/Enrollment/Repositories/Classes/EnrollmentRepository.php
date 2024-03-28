@@ -44,7 +44,7 @@ class EnrollmentRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'batch_id',
                     request('course_batch_id')
                 )
@@ -68,7 +68,7 @@ class EnrollmentRepository extends BaseRepository implements
                 request('date_to') &&
                     request('date_to') !== '' &&
                     !request('date_from'),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'created_at',
                     '<',
                     Carbon::make(request('date_to'))?->addDays()
@@ -76,28 +76,28 @@ class EnrollmentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'course_id',
                     request('course_id')
                 )
             )
             ->when(
                 !is_null(request('package_id')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'package_id',
                     request('package_id')
                 )
             )
             ->when(
                 !is_null(request('status')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'status',
                     request('status')
                 )
             )
             ->when(
                 !is_null(request('bootcamp_name')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'bootcamp_id',
                     request('bootcamp_name')
                 )
@@ -105,7 +105,7 @@ class EnrollmentRepository extends BaseRepository implements
             ->when(
                 !is_null(request('enrollment_type')) &&
                     request('enrollment_type') == Enrollment::NORMAL_ENROLLMENT,
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNull('bootcamp_id')
                     ->whereNull('bootcamp_name')
@@ -113,8 +113,8 @@ class EnrollmentRepository extends BaseRepository implements
             ->when(
                 !is_null(request('enrollment_type')) &&
                     request('enrollment_type') ==
-                        Enrollment::PACKAGE_ENROLLMENT,
-                fn(Builder $builder) => $builder
+                    Enrollment::PACKAGE_ENROLLMENT,
+                fn (Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNull('batch_id')
                     ->whereNull('bootcamp_id')
@@ -123,8 +123,8 @@ class EnrollmentRepository extends BaseRepository implements
             ->when(
                 !is_null(request('enrollment_type')) &&
                     request('enrollment_type') ==
-                        Enrollment::PACKAGE_BATCH_ENROLLMENT,
-                fn(Builder $builder) => $builder
+                    Enrollment::PACKAGE_BATCH_ENROLLMENT,
+                fn (Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNotNull('batch_id')
                     ->whereNull('bootcamp_id')
@@ -133,47 +133,35 @@ class EnrollmentRepository extends BaseRepository implements
             ->when(
                 !is_null(request('enrollment_type')) &&
                     request('enrollment_type') ==
-                        Enrollment::BOOTCAMP_ENROLLMENT,
-                fn(Builder $builder) => $builder
+                    Enrollment::BOOTCAMP_ENROLLMENT,
+                fn (Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNotNull('bootcamp_id')
                     ->whereNotNull('bootcamp_name')
             )
             ->when(
+                !is_null(request('batch_migrate')),
+                function (Builder $builder) {
+                    return $builder->where('is_batch_migrated', request('batch_migrate'));
+                }
+            )
+            ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
+                    $searchTerm = '%' . request('search') . '%';
                     $query
-                        ->where(
-                            'enrollment_code',
-                            'like',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'package',
-                            'name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                        ->where('enrollment_code', 'like', $searchTerm)
+                        ->orWhereHas('student', function ($query) use ($searchTerm) {
+                            $query->where('full_name', 'like', $searchTerm)
+                                ->orWhere('email', 'like', $searchTerm)
+                                ->orWhere('phone', 'like', $searchTerm);
+                        })
+                        ->orWhereHas('package', function ($query) use ($searchTerm) {
+                            $query->where('name', 'like', $searchTerm);
+                        });
                 })
             )
+
             ->with($relations)
             ->withSum(
                 'studentAssignments as total_exercises',
@@ -416,7 +404,7 @@ class EnrollmentRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
@@ -442,7 +430,7 @@ class EnrollmentRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
@@ -539,7 +527,7 @@ class EnrollmentRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
@@ -568,7 +556,7 @@ class EnrollmentRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
@@ -596,7 +584,7 @@ class EnrollmentRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'bootcamp_id',
                     request('search')
                 )
@@ -618,7 +606,7 @@ class EnrollmentRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'id',
                     request('search')
                 )

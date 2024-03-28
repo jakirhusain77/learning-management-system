@@ -30,6 +30,7 @@ class CourseCompletionMasterResource extends JsonResource
                     'mcq_score'
                 ])
             ),
+            'enrollment_status' => $this->status,
             'enrollment_type' => $this->get_enrollment_type($this),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'enrollment_at' => $this->enrollment_code_created_at,

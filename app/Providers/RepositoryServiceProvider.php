@@ -119,6 +119,9 @@ use Modules\ProjectManagement\Repositories\Interfaces\ProjectCategoryRepositoryI
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectMentorRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectTaskStudentFilesRepositoryInterface;
+use Modules\ReferralSystem\Repositories\Classes\ReferralSystemInterface;
+use Modules\ReferralSystem\Repositories\Classes\ReferralSystemRepository;
+use Modules\ReferralSystem\Repositories\Interfaces\ReferralSystemInterfaceRepository;
 use Modules\Result\Repositories\Classes\CourseFeaturedAssignmentMappingRepository;
 use Modules\Result\Repositories\Classes\ResultExerciseScoreRepository;
 use Modules\Result\Repositories\Classes\ResultRepository;
@@ -512,6 +515,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             PerformanceCoachCallRepositoryInterface::class,
             PerformanceCoachCallRepository::class
+        );
+
+         $this->app->bind(
+            ReferralSystemInterfaceRepository::class,
+            ReferralSystemRepository::class
         );
     }
 

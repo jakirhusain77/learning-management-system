@@ -14,7 +14,7 @@ class AddEdmingleIdToCoursesTable extends Migration
     public function up()
     {
         Schema::table('courses', function (Blueprint $table) {
-                $table->bigInteger('edmingle_id')->after('course_type')->nullable();
+            //$table->bigInteger('edmingle_id')->after('course_type')->nullable();
         });
     }
 
@@ -26,7 +26,6 @@ class AddEdmingleIdToCoursesTable extends Migration
     public function down()
     {
         Schema::table('courses', function (Blueprint $table) {
-
         });
     }
 }

@@ -117,6 +117,20 @@ interface StudentRepositoryInterface
         array $columns = ['id', 'full_name']
     ): Collection;
 
+        /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchCities(
+        array $columns = ['id', 'full_name']
+    ): Collection;
+
+     /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchCitiesCount(array $columns = []): int;
+    
     /**
      * @param array $columns
      * @return Collection
