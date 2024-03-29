@@ -1592,7 +1592,7 @@ trait EnrollmentTrait
     public function migrateBatch(
         Request $request,
         Enrollment $enrollment
-    ): JsonResponse {
+    ) {
         try {
             $request->request->add(['added_by' => auth()->user()->id]);
             if ($request['status'] == 3) {
