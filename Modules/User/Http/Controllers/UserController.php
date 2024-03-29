@@ -5,7 +5,6 @@ namespace Modules\User\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
 use App\Models\User;
-use App\Models\UserEmail;
 use Firebase\JWT\JWT;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -20,7 +19,6 @@ use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserEmailRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Throwable;
-use Tymon\JWTAuth\Facades\JWTFactory;
 
 class UserController extends Controller
 {
@@ -91,7 +89,7 @@ class UserController extends Controller
         $request->request->add(['created_by' => auth()->user()->id]);
         $request->request->add([
             'full_name' =>
-                $request->title .
+            $request->title .
                 ' ' .
                 $request->first_name .
                 ' ' .
@@ -166,8 +164,7 @@ class UserController extends Controller
         $request->request->add(['updated_by' => auth()->user()->id]);
 
         $request->request->add([
-            'full_name' =>
-                ($request->title ?? $user->title) .
+            'full_name' => ($request->title ?? $user->title) .
                 ' ' .
                 ($request->first_name ?? $user->first_name) .
                 ' ' .
@@ -194,7 +191,7 @@ class UserController extends Controller
                     'updated_by'
                 ])
             );
-          
+
             if (!is_null($request['alternativeEmail'])) {
                 $del = $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id
