@@ -2836,7 +2836,7 @@ trait EnrollmentTrait
         if($dashboardJourneyStep->isEmpty()){
             $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
             ->where('is_published', 1)
-            ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+            ->where('type', StudentDashboardJourneyStep::TYPE_CATEGORY)
             ->where('stepable_id', $course->course_category_id)
             ->get();
         }
