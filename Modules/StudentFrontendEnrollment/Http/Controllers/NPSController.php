@@ -349,7 +349,12 @@ class NPSController extends Controller
         ->orderBy('created_at', 'asc')
         ->first();
 
-        $response = $this->createNewNps($request, $enrollment->id);
+         $this->createNewNps($request, $enrollment->id);
+
+         return response()->json([
+            'status' => 'success',
+            'message' => 'Nps submitted successful'
+        ]);
     }
 
     /**
@@ -365,7 +370,7 @@ class NPSController extends Controller
                 return DB::transaction(static function () use ($request , $enrollmentId) {
                     $nps = NPSFormV2::create([
                         'student_id' => auth('student')->user()->id,
-                        'enrollment_id' => $enrollmentId,
+                        // 'enrollment_id' => $enrollmentId,
                         'survey_type' => $request['survey_type'],
                         'rating' => $request['rating'],
                         'reason' => $request['reason'] ? NPSFormV2::REASON_YES : NPSFormV2::REASON_NO,
@@ -373,7 +378,7 @@ class NPSController extends Controller
                     ]);
                     if ($request->has('reasons')) {
                         foreach ($request->input('reasons') as $reason) {
-                            $nps?->NPSFormReasonsMapping()->create([
+                            $nps?->NPSFormReasonsMappingV2()->create([
                                 'reason_id' => $reason
                             ]);
                         }
@@ -381,6 +386,28 @@ class NPSController extends Controller
                     return $nps;
                     
                 });
+            }
+
+            return DB::transaction(static function () use ($request , $enrollmentId) {
+                $nps = NPSFormV2::create([
+                    'student_id' => auth('student')->user()->id,
+                    // 'enrollment_id' => $enrollmentId,
+                    'survey_type' => $request['survey_type'],
+                    'rating' => $request['rating'],
+                    'reason' => $request['reason'] ? NPSFormV2::REASON_YES : NPSFormV2::REASON_NO,
+                    'suggestions' => $request['suggestions'],
+                ]);
+                if ($request->has('reasons')) {
+                    foreach ($request->input('reasons') as $reason) {
+                        $nps?->NPSFormReasonsMappingV2()->create([
+                            'reason_id' => $reason
+                        ]);
+                    }
+                }
+                return $nps;
+                
+            });
+
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',

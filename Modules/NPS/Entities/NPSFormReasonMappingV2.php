@@ -27,9 +27,9 @@ class NPSFormReasonMapingV2 extends Model
     /**
      * @return BelongsTo
      */
-    public function NPSForm(): BelongsTo
+    public function NPSFormV2(): BelongsTo
     {
-        return $this->belongsTo(NPSForm::class,'nps_id');
+        return $this->belongsTo(NPSFormV2::class,'nps_id');
     }
 
     /**

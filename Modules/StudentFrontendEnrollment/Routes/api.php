@@ -322,6 +322,6 @@ Route::middleware(['auth:student', 'json.response','last.login'])
 
        Route::post('/nps/submit', [
             NPSController::class,
-                    'submit'
+                    'submitNps'
        ]);
 });

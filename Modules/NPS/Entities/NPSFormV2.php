@@ -32,14 +32,7 @@ class NPSFormV2 extends Model
         return NPSFormFactory::new();
     }
 
-    /**
-     * @return BelongsTo
-     */
-    public function course(): BelongsTo
-    {
-        return $this->belongsTo(Course::class);
-    }
-
+   
     /**
      * @return BelongsTo
      */
@@ -48,13 +41,6 @@ class NPSFormV2 extends Model
         return $this->belongsTo(Student::class);
     }
 
-    /**
-     * @return BelongsTo
-     */
-    public function batch(): BelongsTo
-    {
-        return $this->belongsTo(CourseBatch::class);
-    }
 
     /**
      * @return BelongsTo
@@ -67,8 +53,8 @@ class NPSFormV2 extends Model
     /**
      * @return HasMany
      */
-    public function NPSFormReasonsMapping(): HasMany
+    public function NPSFormReasonsMappingV2(): HasMany
     {
-        return $this->hasMany(NPSFormReasonMaping::class, 'nps_id');
+        return $this->hasMany(NPSFormReasonMapingV2::class, 'nps_id');
     }
 }
