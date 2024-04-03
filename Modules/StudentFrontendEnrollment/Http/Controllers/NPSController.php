@@ -284,7 +284,7 @@ class NPSController extends Controller
 
         // get the days from now to oldest active enrollment
             $days = now()->diffInDays($oldestActiveEnrollmentCreatedAt);
-            return $days;
+            // return $days;
 
         // if days is greater than 44 then check if nps is due or not
         if ($days > 44) {
@@ -323,7 +323,8 @@ class NPSController extends Controller
         ->get()->count();
 
         // get how many nps should be submiited from created at to now divided by 44
-        $npsCount = $days / 44; 
+        $npsCount = intval($days / 44); 
+       
 
         // if no nps is submit then send 45 days nps id due
         if($submittedNpsCount < 1){
@@ -334,6 +335,61 @@ class NPSController extends Controller
             return $dueNps;
         }
     }
+
+    /**
+     * @param Request $request
+     * This method will be used to save nps in nps_form_v2 table with reasons
+    */
+
+    public function submitNps(SubmitStudentNpsRequest $request)
+    {
+        $enrollment = auth('student')->user()
+        ->enrollments()
+        ->where('status', Enrollment::ACTIVE)
+        ->orderBy('created_at', 'asc')
+        ->first();
+
+        $response = $this->createNewNps($request, $enrollment->id);
+    }
+
+    /**
+     * @param Request $request
+     * This method will be used to save nps in nps_form_v2 table with reasons
+     */
+
+    private function createNewNps($request, $enrollmentId)
+    {
+        try {
+
+            if($request['rating'] <= 8) {
+                return DB::transaction(static function () use ($request , $enrollmentId) {
+                    $nps = NPSFormV2::create([
+                        'student_id' => auth('student')->user()->id,
+                        'enrollment_id' => $enrollmentId,
+                        'survey_type' => $request['survey_type'],
+                        'rating' => $request['rating'],
+                        'reason' => $request['reason'] ? NPSFormV2::REASON_YES : NPSFormV2::REASON_NO,
+                        'experience' => $request['experience'],
+                    ]);
+                    if ($request->has('reasons')) {
+                        foreach ($request->input('reasons') as $reason) {
+                            $nps?->NPSFormReasonsMapping()->create([
+                                'reason_id' => $reason
+                            ]);
+                        }
+                    }
+                    return $nps;
+                    
+                });
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ]);
+        }
+    }
+
+    
 
 
 }
