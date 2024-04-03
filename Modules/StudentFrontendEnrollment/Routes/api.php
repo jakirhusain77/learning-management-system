@@ -311,3 +311,17 @@ Route::middleware(['json.response','last.login'])
             'download_attachment'
         ])->name('student.projects.tasks.download_attachment');
     });
+
+    // This is version 2 for NPS Routes
+Route::middleware(['auth:student', 'json.response','last.login'])
+    ->prefix('student/v2')
+    ->group(function () {
+        Route::get('/nps-questions', [NPSController::class, 'checkNpsDue'])
+        ->name('student.nps.show')
+        ->where('enrollment', '[0-9]+');
+
+       Route::post('/nps/submit', [
+            NPSController::class,
+                    'submit'
+       ]);
+});

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
 use Modules\NPS\Entities\NPSFormReason;
+use Modules\NPS\Entities\NPSFormV2;
 use Modules\StudentFrontendEnrollment\Http\Requests\SubmitStudentNpsRequest;
 use Modules\StudentFrontendEnrollment\Http\Traits\NPSTrait;
 use Throwable;
@@ -267,4 +268,72 @@ class NPSController extends Controller
             return $nps;
         });
     }
+
+    /**
+     * @return mixed
+     * This method will check if NPS is due for student or not if it is due then sent nps type and question
+    */
+    public function checkNpsDue()
+    {
+        $oldestActiveEnrollmentCreatedAt = Enrollment::where('student_id', auth('student')->user()->id)
+            ->where('status', Enrollment::ACTIVE)
+            ->orderBy('created_at', 'asc')
+            ->pluck('created_at')
+            ->first();
+        
+
+        // get the days from now to oldest active enrollment
+            $days = now()->diffInDays($oldestActiveEnrollmentCreatedAt);
+            return $days;
+
+        // if days is greater than 44 then check if nps is due or not
+        if ($days > 44) {
+            $dueNps = $this->getDueNps($days);
+
+            if($dueNps == 0) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' =>
+                        'No assignment is assigned to this student against this Enrollment yet',
+                    'data' => null
+                ]);               
+            } else {
+                return response()->json([
+                    'status' => 'success',
+                    'data' => [
+                        'type' => $dueNps,
+                        'reason' => [
+                            'question' =>
+                                'We request you to select the reason where you had bad experience',
+                            'options' => NPSFormReason::all([
+                                'id',
+                                'question as name'
+                            ])
+                        ]
+                    ]
+                ]);
+            }     
+        }
+    }
+
+    public function getDueNps($days)
+    {
+        // get how many nps should be submiited by this student
+        $submittedNpsCount = NPSFormV2::where('student_id', auth('student')->user()->id)
+        ->get()->count();
+
+        // get how many nps should be submiited from created at to now divided by 44
+        $npsCount = $days / 44; 
+
+        // if no nps is submit then send 45 days nps id due
+        if($submittedNpsCount < 1){
+            return $npsCount * 45;                 
+        }else{
+            // if submittedNpsCount is equal to npsCount then No Nps is due
+            $dueNps = $submittedNpsCount == $npsCount ? 0 : $npsCount * 45;
+            return $dueNps;
+        }
+    }
+
+
 }
