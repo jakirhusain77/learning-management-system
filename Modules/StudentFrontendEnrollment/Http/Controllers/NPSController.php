@@ -313,6 +313,14 @@ class NPSController extends Controller
                     ]
                 ]);
             }     
+        }else{
+            return response()->json([
+                'status' => 'success',
+                'message' =>
+                    'No assignment is assigned to this student against this Enrollment yet',
+                'data' => null
+            ]); 
+
         }
     }
 
