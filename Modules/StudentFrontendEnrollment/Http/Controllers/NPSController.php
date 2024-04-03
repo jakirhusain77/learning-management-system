@@ -371,13 +371,13 @@ class NPSController extends Controller
                     $nps = NPSFormV2::create([
                         'student_id' => auth('student')->user()->id,
                         // 'enrollment_id' => $enrollmentId,
-                        'survey_type' => $request['survey_type'],
+                        'survey_type' => $request['type'],
                         'rating' => $request['rating'],
                         'reason' => $request['reason'] ? NPSFormV2::REASON_YES : NPSFormV2::REASON_NO,
-                        'experience' => $request['experience'],
+                        'experience' => $request['description'],
                     ]);
-                    if ($request->has('reasons')) {
-                        foreach ($request->input('reasons') as $reason) {
+                    if ($request->has('reason')) {
+                        foreach ($request->input('reason') as $reason) {
                             $nps?->NPSFormReasonsMappingV2()->create([
                                 'reason_id' => $reason
                             ]);
@@ -392,13 +392,13 @@ class NPSController extends Controller
                 $nps = NPSFormV2::create([
                     'student_id' => auth('student')->user()->id,
                     // 'enrollment_id' => $enrollmentId,
-                    'survey_type' => $request['survey_type'],
+                    'survey_type' => $request['type'],
                     'rating' => $request['rating'],
                     'reason' => $request['reason'] ? NPSFormV2::REASON_YES : NPSFormV2::REASON_NO,
-                    'suggestions' => $request['suggestions'],
+                    'suggestions' => $request['description'],
                 ]);
-                if ($request->has('reasons')) {
-                    foreach ($request->input('reasons') as $reason) {
+                if ($request->has('reason')) {
+                    foreach ($request->input('reason') as $reason) {
                         $nps?->NPSFormReasonsMappingV2()->create([
                             'reason_id' => $reason
                         ]);
@@ -409,10 +409,13 @@ class NPSController extends Controller
             });
 
         } catch (\Exception $e) {
-            return response()->json([
-                'status' => 'error',
-                'message' => $e->getMessage()
-            ]);
+            \Log::info($e->getMessage());
+            throw $e;
+            // return response()->json([
+               
+            //     'status' => 'error',
+            //     'message' => $e->getMessage()
+            // ]);
         }
     }
 
