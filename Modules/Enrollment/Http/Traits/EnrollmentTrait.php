@@ -1803,13 +1803,14 @@ trait EnrollmentTrait
                     $this->firstAssignmentLogForBatchMigration($enrollment->id, $bootcampEnrollmentId);
                 }
 
-
                 // if batch is exist at edmingle then remove student from old batch
                 if ($enrollment->edmingle_batch_id  && $enrollment->student_id) {
                     $student = Student::find($enrollment->student_id);
                     $studentLmsId = $student->lms_id;
                     $edmingleBatchId = EdmingleBatch::where('id', $enrollment->edmingle_batch_id)->first();
-                    $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
+                    if ($edmingleBatchId->edmingle_batch_id) {
+                        $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
+                    }
                 }
                 // if status == 1 then update enrollment edmingle batch id
                 if ($request['status'] == 1) {
