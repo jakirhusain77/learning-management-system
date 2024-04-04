@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
+use Modules\NPS\Entities\NPSFormV2;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 
 class NPSFormRepository extends BaseRepository implements
@@ -20,7 +21,7 @@ class NPSFormRepository extends BaseRepository implements
      *
      * @param NPSForm $model
      */
-    public function __construct(NPSForm $model)
+    public function __construct(NPSFormV2 $model)
     {
         parent::__construct($model);
     }
@@ -203,19 +204,19 @@ class NPSFormRepository extends BaseRepository implements
                             'phone',
                             'LIKE',
                             '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'course',
-                            'course_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'batch',
-                            'batch_date',
-                            'LIKE',
-                            '%' . request('search') . '%'
                         );
+                        // ->orWhereRelation(
+                        //     'course',
+                        //     'course_name',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // )
+                        // ->orWhereRelation(
+                        //     'batch',
+                        //     'batch_date',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // );
                 })
             )
             ->when(
@@ -266,24 +267,24 @@ class NPSFormRepository extends BaseRepository implements
                     date('Y-m-d') . " 23:59:59"
                 ])
             )
-            ->when(
-                !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'batch_id',
-                    request('course_batch_id')
-                )
-            )
-            ->when(
-                !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'course_id',
-                    request('course_id')
-                )
-            )
+            // ->when(
+            //     !is_null(request('course_batch_id')),
+            //     fn(Builder $builder) => $builder->whereIn(
+            //         'batch_id',
+            //         request('course_batch_id')
+            //     )
+            // )
+            // ->when(
+            //     !is_null(request('course_id')),
+            //     fn(Builder $builder) => $builder->whereIn(
+            //         'course_id',
+            //         request('course_id')
+            //     )
+            // )
             ->when(
                 !is_null(request('reason_id')),
                 fn(Builder $builder) => $builder->whereRelation(
-                    'NPSFormReasonsMapping',
+                    'NPSFormReasonsMappingV2',
                     fn(Builder $builder) => $builder->whereIn(
                         'reason_id',
                         request('reason_id')

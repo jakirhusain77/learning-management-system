@@ -28,10 +28,10 @@ class NPSController extends Controller
                 ['*'],
                 [
                     'student',
-                    'enrollment',
-                    'course',
-                    'batch',
-                    'NPSFormReasonsMapping'
+                    // 'enrollment',
+                    // 'course',
+                    // 'batch',
+                    'NPSFormReasonsMappingV2'
                 ],
                 $rows
             )

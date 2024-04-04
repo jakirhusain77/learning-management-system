@@ -30,7 +30,9 @@ class NPSFormResource extends JsonResource
                     'created_at'
                 ])
             ),
-            'survey_type'   => $this->survey_type == 'one_month' ? 'one month' : $this->survey_type,
+            // 'survey_type'   => $this->survey_type == 'one_month' ? 'one month' : $this->survey_type,
+            'survey_duration'   => $this->survey_type - 45 . ' - ' . $this->survey_type - 1,
+
             // 'student'       => $this->student->only('id', 'full_name', 'email', 'phone'),
             'student' => [
                 'id' => $this->student->id,
@@ -39,26 +41,14 @@ class NPSFormResource extends JsonResource
                 'country_code' => $this->student?->countryRelation?->phone_code,
                 'phone' => $this->student->phone,
             ],
-            'enrollment'    => $this->enrollment->only('id', 'enrollment_code'),
-            'course'        => $this->course->only('id', 'course_name'),
-            'batch'         => $this->batch->only('id', 'batch_date'),
-            'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonsMapping),
+            // 'enrollment'    => $this->enrollment->only('id', 'enrollment_code'),
+            // 'course'        => $this->course->only('id', 'course_name'),
+            // 'batch'         => $this->batch->only('id', 'batch_date'),
+             'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonsMappingV2),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
-            'bootcamp'      => $this->getBootcamp($this->enrollment),
-            // 'submitted_date' => $this->getDate($this->enrollment)
+            // 'bootcamp'      => $this->getBootcamp($this->enrollment),
+            // 'submitted_date' => $this->created_at,
         ];
     }
 
-    private function getDate($enrollment){
-        return $this->studentAssignments?->only('id');
-    }
-
-    private function getBootcamp($enrollment){
-        $data = Enrollment::where('id', $enrollment->id)->select(['bootcamp_id', 'bootcamp_name'])->first();
-        if($data->bootcamp_id != 0 || $data->bootcamp_id != null){
-            return $data;
-        } else{
-            return null;
-        }
-    }
 }

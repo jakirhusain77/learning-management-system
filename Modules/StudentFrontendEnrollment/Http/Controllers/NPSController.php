@@ -294,7 +294,7 @@ class NPSController extends Controller
                 return response()->json([
                     'status' => 'success',
                     'message' =>
-                        'No assignment is assigned to this student against this Enrollment yet',
+                        'No Nps is Pending for this student',
                     'data' => null
                 ]);               
             } else {
@@ -317,7 +317,7 @@ class NPSController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' =>
-                    'No assignment is assigned to this student against this Enrollment yet',
+                    'Not eligible to submit nps as not completed 44 days',
                 'data' => null
             ]); 
 
