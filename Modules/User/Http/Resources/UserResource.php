@@ -20,8 +20,6 @@ class UserResource extends JsonResource
      */
     public function toArray($request)
     {
-        $roleNames = $this->getRoleNames();
-        $role = !empty($roleNames) ? $roleNames[0] : null;
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
@@ -35,16 +33,10 @@ class UserResource extends JsonResource
                     'calendly_link'
                 ])
             ),
-            'role' => $role,
+            'role' => $this->getRoleNames()[0],
             'job_roles' => JobRoleMappingResource::collection($this->job_roles),
             'country' => $this->country?->only('id', 'short', 'name', 'phone_code'),
             'alternativeEmail' => $this->emails?->pluck('email')->first(),
         ];
-    }
-
-    public function getRoleNames()
-    {
-        // Assuming $this refers to an object that has a role property
-        return $this->role ? [$this->role] : [];
     }
 }
