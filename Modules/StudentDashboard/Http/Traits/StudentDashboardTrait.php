@@ -1152,7 +1152,12 @@ trait StudentDashboardTrait
 
             if($getAllBiggerStepIds){
                 $updatedRows = StudentDashboardJourneyStepsMapping::whereIn('id', $getAllBiggerStepIds)
-                     ->update(['status' => StudentDashboardJourneyStepsMapping::NOT_COMPLETED]);
+                     ->update(
+                        [
+                         'status' => StudentDashboardJourneyStepsMapping::NOT_COMPLETED,
+                         'rating' => 0
+                        ]
+                );
 
                      foreach($getAllBiggerStepIds as $mappedStepId){
                         $this->addActivityLog($request, $mappedStepId, 'mark uncompleted');       
