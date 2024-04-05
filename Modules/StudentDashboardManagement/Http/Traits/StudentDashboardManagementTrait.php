@@ -819,6 +819,22 @@ trait StudentDashboardManagementTrait
     }
 
     /**
+     * @param $steps
+     * This mehtod is used to get total substeps for a student
+     */
+    protected function calcualteTotalSubSteps($steps)
+    {
+        $totalSubSteps = 0;
+        foreach ($steps as $step) {
+            if ($step->parent_id != null) {
+                $totalSubSteps++;
+            }
+        }
+
+        return $totalSubSteps;
+    }
+
+    /**
      * @param int $stepId
      * @return int
      * This method will return parent's step's  sequence id of step that student is currently on
@@ -926,6 +942,53 @@ trait StudentDashboardManagementTrait
             } elseif ($status == 0) {
                 // If status is 0, return the title of the current step
                 return $currentStep->title;
+            }
+        }
+
+        // return null; // or default value if necessary
+    }
+
+    /**
+     * @param int $stepId
+     * @return String
+     * This method will return current sub-step id
+     */
+    public function getSubStepId($studentStepps, $maxStepId, $status)
+    {
+        $dcodeData = json_decode($studentStepps);
+        // Find the step with $maxStepId
+        $currentStep = null;
+        foreach ($dcodeData as $journeyStep) {
+            if ($journeyStep->id == $maxStepId) {
+                $currentStep = $journeyStep;
+                break;
+            }
+        }
+
+        if ($currentStep) {
+            if ($status == 1) {
+
+                $currentSubstep = null;
+                foreach ($dcodeData as $journeyStep) {
+                    if ($journeyStep->parent_id === $currentStep->parent_id && $journeyStep->sequence_id > $currentStep->sequence_id) {
+                        $currentSubstep = $journeyStep->id;
+                        break;
+                    }else{
+                        if ($journeyStep->parent_id > $currentStep->parent_id) {
+                            $currentSubstep = $journeyStep->id;
+                            break;
+                        }
+                    }
+                }
+                if($currentSubstep == null){
+                    $currentSubstep = 'All Completed';
+                }
+                return $currentSubstep;
+            
+                
+            } elseif ($status == 0) {
+                // If status is 0, return the title of the current step
+                return $currentStep->id;
             }
         }
 

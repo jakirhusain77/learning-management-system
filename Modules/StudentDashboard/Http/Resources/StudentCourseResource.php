@@ -45,9 +45,12 @@ class StudentCourseResource extends JsonResource
     public function getSubmittedSteps($studentJourneySteps, $subjectId, $studentId, $type)
     {   
         $decodeData = json_decode($studentJourneySteps);
-        $totol = $this->calculateTotalParentSteps($decodeData);
+        // $total = $this->calculateTotalParentSteps($decodeData);
+
+        $total = $this->calcualteTotalSubSteps($decodeData);
         
         $subjectType = $this->getSubjectType($type);
+
 
         $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
         ->where('subject_id', $subjectId)
@@ -75,7 +78,7 @@ class StudentCourseResource extends JsonResource
         }else{
         $current = $current-1;   
         if($current > 0){
-        $percentage = ($current / $totol) * 100;
+        $percentage = ($current / $total) * 100;
         }else{
             $percentage = 0;
         }

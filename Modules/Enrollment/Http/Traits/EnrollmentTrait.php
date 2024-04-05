@@ -1683,6 +1683,7 @@ trait EnrollmentTrait
                     'ls_order_id' => $enrollment->ls_order_id,
                     'created_by' => auth()->user()->id,
                     'package_id' => $enrollment->package_id,
+                    'dashboard_journey_steps' => $enrollment->dashboard_journey_steps,
                 ]);
 
                 $apiData = Enrollment::where('batch_id', $validated['batch_id'])
