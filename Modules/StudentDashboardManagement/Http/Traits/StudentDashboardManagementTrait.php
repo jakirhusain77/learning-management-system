@@ -667,6 +667,10 @@ trait StudentDashboardManagementTrait
         }])
         ->get();
 
+        $total = $this->calcualteTotalSubSteps($decodedData);
+
+        $subStepsArray = $this->filterSubSteps($decodedData);
+
         $lastStep = $stepExistInMapping->where('status', 1)->last();
         if(!$lastStep){
             $lastStep = $stepExistInMapping->first();
@@ -674,20 +678,36 @@ trait StudentDashboardManagementTrait
         $lastStepId = $lastStep->step_id;
         $lastStepStatus = $lastStep->status;
 
+        if($lastStepStatus == 1){
+            $step = 0;
+            $i = 1;
+            foreach($subStepsArray as $subStep){
+                if($subStep->id == $lastStepId){
+                    $step = $i;
+                    break;
+                }
+                $i = $i+1;
+            }
+            $percentage = ($step / $total) * 100;
+        }else{
+            $percentage = 0;
+        }
+
+
         $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
         $subStepName = $this->getSubStepName($studentJourneySteps, $lastStepId , $lastStepStatus);
        
         $totalParentSteps = $this->calculateTotalParentSteps($decodedData);
         
-        $completed = null;
-        $percentage = null;
-        if(gettype($current) == 'string'){
-            $completed = $current;
-            $percentage = 100;
-        }else{
-        $completed = $current - 1;
-        $percentage = $completed > 0 ? $completed * 100 / $totalParentSteps : 0;
-        }
+        // $completed = null;
+        // $percentage = null;
+        // if(gettype($current) == 'string'){
+        //     $completed = $current;
+        //     $percentage = 100;
+        // }else{
+        // $completed = $current - 1;
+        // $percentage = $completed > 0 ? $completed * 100 / $totalParentSteps : 0;
+        // }
 
         if($stepExistInMapping->isEmpty()){     
         $formatData = $this->formatSteps($decodedData, null);
@@ -716,7 +736,7 @@ trait StudentDashboardManagementTrait
             'totalSteps' => $totalParentSteps,
             'current' => $current,
             'subStepName' => $subStepName,
-            'completed' => $completed,
+            // 'completed' => $completed,
             'percentage' => $percentage
         ]);
     }
@@ -830,9 +850,26 @@ trait StudentDashboardManagementTrait
                 $totalSubSteps++;
             }
         }
-
         return $totalSubSteps;
     }
+
+    /**
+     * @param $steps
+     * This method is used to get substeps as array of objects
+     */
+    function filterSubSteps($steps)
+    {
+        $subSteps = array_filter($steps, function ($step) {
+            return $step->parent_id !== null;
+        });
+
+        // Re-index the array to ensure consecutive integer keys
+        $subSteps = array_values($subSteps);
+
+        return $subSteps;
+    }
+
+
 
     /**
      * @param int $stepId

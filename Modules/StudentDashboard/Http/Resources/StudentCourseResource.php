@@ -48,6 +48,8 @@ class StudentCourseResource extends JsonResource
         // $total = $this->calculateTotalParentSteps($decodeData);
 
         $total = $this->calcualteTotalSubSteps($decodeData);
+
+        $subStepsArray = $this->filterSubSteps($decodeData);
         
         $subjectType = $this->getSubjectType($type);
 
@@ -67,26 +69,41 @@ class StudentCourseResource extends JsonResource
         }
         $lastStepId = $lastStep->step_id;
         $lastStepStatus = $lastStep->status;
-
-        $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
-        // dd($current);
-        // $current = $current-1;  
-        if(gettype($current) == 'string'){
-            $current = $current;
-            $percentage = 100;
-
-        }else{
-        $current = $current-1;   
-        if($current > 0){
-        $percentage = ($current / $total) * 100;
+    
+        if($lastStepStatus == 1){
+            $step = 0;
+            $i = 1;
+            foreach($subStepsArray as $subStep){
+                if($subStep->id == $lastStepId){
+                    $step = $i;
+                    break;
+                }
+                $i = $i+1;
+            }
+            $percentage = ($step / $total) * 100;
         }else{
             $percentage = 0;
         }
-        }
+
+        // $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
+        // dd($current);
+        // $current = $current-1;  
+        // if(gettype($current) == 'string'){
+        //     $current = $current;
+        //     $percentage = 100;
+
+        // }else{
+        // $current = $current-1;   
+        // if($current > 0){
+        // $percentage = ($current / $total) * 100;
+        // }else{
+        //     $percentage = 0;
+        // }
+        // }
         }
 
         return [
-            'completed' => $current,
+            // 'completed' => $current,
             'percentage' => $percentage,
         ];
     }
