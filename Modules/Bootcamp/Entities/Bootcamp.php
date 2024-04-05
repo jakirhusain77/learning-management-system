@@ -11,6 +11,8 @@ use Modules\Bootcamp\Database\factories\BootcampFactory;
 use Modules\Enrollment\Entities\Enrollment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
+
 
 class Bootcamp extends Model
 {
@@ -43,6 +45,14 @@ class Bootcamp extends Model
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class, 'bootcamp_id');
+    }
+
+    /**
+     * @param MorphMany
+     */
+    public function mappings()
+    {
+        return $this->morphMany('StudentDashboardJourneyStepsMapping::class', 'subject');
     }
 
     public function scopeWithSearchAndFilters(

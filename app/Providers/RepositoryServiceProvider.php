@@ -167,6 +167,11 @@ use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserEmailRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
+use Modules\StudentDashboardManagement\Repositories\Classes\StudentDashboardManagementRepository;
+use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
+
+
+
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -520,6 +525,11 @@ class RepositoryServiceProvider extends ServiceProvider
          $this->app->bind(
             ReferralSystemInterfaceRepository::class,
             ReferralSystemRepository::class
+        );
+        
+        $this->app->bind(
+            StudentDashboardManagementRepositoryInterface::class,
+            StudentDashboardManagementRepository::class
         );
     }
 

@@ -56,8 +56,7 @@ use Modules\Enrollment\Jobs\StudentAddJob;
 use Exception;
 use Modules\Assignment\Entities\Assignment;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
-
-
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 
 trait EnrollmentTrait
 {
@@ -114,6 +113,11 @@ trait EnrollmentTrait
     {
         $pass_criteria = $this->make_passing_criteria($request['course_id']);
 
+        // this will fetch student lawsikho journey steps for coruse or bootcamp
+        $dashboardJourneyStpes = $this->makeDashboardJourneySteps($request);
+        // $dashboardJourneyStep = json_encode($dashboardJourneyStpes);
+        $dashboardJourneyStep = $dashboardJourneyStpes->toJson();
+
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
 
         // get course_expiry_date
@@ -149,6 +153,7 @@ trait EnrollmentTrait
                 'enrollment_expire_at' => $expiry_date,
                 'enrollment_code_created_at' => now(),
                 'ls_order_id' => $request['ls_order_id'] ?? null,
+                'dashboard_journey_steps' => $dashboardJourneyStep,
                 'created_by' => $request['created_by'] ?? null
             ]);
             $this->enrollmentRepo->update($enrollment->id, [
@@ -241,6 +246,7 @@ trait EnrollmentTrait
                 'enrollment_expire_at' => $expiry_date,
                 'enrollment_code_created_at' => now(),
                 'ls_order_id' => $request['ls_order_id'] ?? null,
+                'dashboard_journey_steps' => $dashboardJourneyStep,
                 'created_by' => $request['created_by'] ?? null
             ]);
             $this->enrollmentRepo->update($enrollment->id, [
@@ -271,6 +277,7 @@ trait EnrollmentTrait
             'is_certified' => Enrollment::NOT_CERTIFIED,
             'course_expiry_date' => $expiry_date,
             'ls_order_id' => $request['ls_order_id'] ?? null,
+            'dashboard_journey_steps' => $dashboardJourneyStep,
             'created_by' => $request['created_by'] ?? null
         ]);
     }
@@ -1386,6 +1393,9 @@ trait EnrollmentTrait
         $courseId,
         $packageId
     ): void {
+        $dashboardJourneyStpes = $this->makeDashboardJourneySteps($request);
+        $dashboardJourneyStpe = $dashboardJourneyStpes->toJson();
+
         $pass_criteria = $this->make_passing_criteria($courseId);
 
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
@@ -1400,8 +1410,10 @@ trait EnrollmentTrait
             'is_passing_condition_added' => $is_passing_condition_added,
             'status' => Enrollment::ACTIVE,
             'is_certified' => Enrollment::NOT_CERTIFIED,
+            'dashboard_journey_steps' => $dashboardJourneyStpe,
             // 'country_id' =>$request['country_id'],
-            'created_by' => $request['created_by']
+            'created_by' => $request['created_by'],
+
         ]);
 
         $this->enrollmentRepo->update($enrollment->id, [
@@ -1448,13 +1460,13 @@ trait EnrollmentTrait
         $request->request->add([
             'created_by' => auth()->user()->id ?? 1
         ]);
+       
 
         // Getting all the course that are associated with the Package
 
         $packageCourses = $this->packageCourseMappingRepo->coursesWithSpecificPackage(
             $request['package_id']
         );
-
         foreach ($packageCourses as $course) {
             $this->createPackageEnrollment(
                 $request,
@@ -1897,6 +1909,8 @@ trait EnrollmentTrait
         $pass_criteria = $this->make_passing_criteria($enrollment->course_id);
 
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
+        $dashboardJourneyStpes = $this->makeDashboardJourneySteps($request);
+        $dashboardJourneyStep = $dashboardJourneyStpes->toJson();
 
         // get course_expiry_date
         $course = Course::query()
@@ -1911,7 +1925,8 @@ trait EnrollmentTrait
             $pass_criteria,
             $validated,
             $enrollment,
-            $request
+            $request,
+            $dashboardJourneyStep
         ) {
             $newEnrollment = $this->enrollmentRepo->create([
                 'course_id' => $validated['course_id'],
@@ -1939,7 +1954,8 @@ trait EnrollmentTrait
                     : null,
                 'enrollment_expire_at' => $expiry_date,
                 'ls_order_id' => $enrollment->ls_order_id,
-                'created_by' => auth()->user()->id
+                'dashboard_journey_steps' => $dashboardJourneyStep ?? null,
+                'created_by' => auth()->user()->id,
             ]);
 
             if (array_key_exists('batch_id', $validated)) {
@@ -2820,4 +2836,134 @@ trait EnrollmentTrait
             }
         }
     }
+    
+    /**
+     * @param Course $course
+     * @return jsonResponse
+     * This function is used to get dahboad journey steps based on course, bootcamp, package  to save
+     *  in enrollemt as json
+     */
+    public function makeDashboardJourneySteps($request)
+    {
+        // return $request;
+        
+        $type = '';
+        $dashboardJourneyStep = null;
+        $categoryId = '';        
+        if (!is_null($request['bootcamp_id'])) {
+            $dashboardJourneyStep = $this->getBootcampSteps($request['bootcamp_id']);
+            // $type = 'bootcamp';
+        } elseif (!is_null($request['package_id'])) {
+            $dashboardJourneyStep = $this->getPackageSteps($request['package_id']);
+            // $type = 'package';
+        } else {
+            $dashboardJourneyStep = $this->getCourseSteps($request['course_id']);
+            // $course = Course::findorFail($request['course_id']);
+            // if($course->course_category_id){
+            // $categoryId = $course->course_category_id;
+            // }
+            // $type = 'course';
+        }
+        return $dashboardJourneyStep;
+    }
+
+    public function getCourseSteps($courseId)
+    {
+        $course = Course::with('category')->findOrFail($courseId);
+        $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+            ->where('is_published', 1)
+            ->where('stepable_id', $courseId)
+            ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+             ->get();
+
+        if($dashboardJourneyStep->isEmpty()){
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+            ->where('is_published', 1)
+            ->where('type', StudentDashboardJourneyStep::TYPE_CATEGORY)
+            ->where('stepable_id', $course->course_category_id)
+            ->get();
+        }
+
+        if($dashboardJourneyStep->isEmpty()){
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+            ->where('is_published', 1)
+            ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+            ->whereNull('stepable_id')
+            ->get();
+        }
+
+        if($dashboardJourneyStep->isEmpty()){
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+            ->where('is_published', 1)
+            ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
+            ->get();
+        }
+
+        // $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($courseId, $course) {
+        //     $query->where('status', StudentDashboardJourneyStep::ACTIVE)
+        //         ->where('is_published', 1)
+        //         ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+        //         ->where(function ($query) use ($courseId, $course) {
+        //             $query->where('stepable_id', $courseId)
+        //                 ->orWhere('stepable_id', $course->course_category_id)
+        //                 ->orWhereNull('stepable_id');
+        //         });
+        // })->get();
+
+        // if ($dashboardJourneyStep->isEmpty()) {
+        //     $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+        //         ->where('is_published', 1)
+        //         ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
+        //         ->get();
+        // }
+        return $dashboardJourneyStep;
+    }
+
+    public function getBootcampSteps($bootcampId)
+    {
+        $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($bootcampId) {
+            $query->where('status', StudentDashboardJourneyStep::ACTIVE)
+                   ->where('is_published', 1)
+                   ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
+                   ->where( function ($query) use ($bootcampId) {
+                       $query->where('stepable_id', $bootcampId)
+                             ->orWhereNull('stepable_id');
+                   });
+        })->get();
+
+        if ($dashboardJourneyStep->isEmpty()) {
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
+                ->get();
+        }
+
+        return $dashboardJourneyStep;
+    }
+
+    public function getPackageSteps($packageId)
+    {
+        $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($packageId) {
+            $query->where('status', StudentDashboardJourneyStep::ACTIVE)
+                   ->where('is_published', 1)
+                   ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
+                   ->where( function ($query) use ($packageId) {
+                       $query->where('stepable_id', $packageId)
+                             ->orWhereNull('stepable_id');
+                   });
+        })->get();
+
+        if ($dashboardJourneyStep->isEmpty()) {
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
+                ->get();
+        }
+
+        return $dashboardJourneyStep;
+
+
+    }
+    
+    
 }

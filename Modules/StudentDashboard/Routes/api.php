@@ -75,15 +75,29 @@ Route::middleware(['auth:student', 'json.response', 'last.login'])
             ->name('updateStatus');
         Route::get('/student-dashboard/unread-count', [StudentLmsController::class, 'getUnreadCount'])
             ->name('getCount');
-        Route::get('/join-class', [StudentLmsController::class, 'joinClass'])
-            ->name('join.class');
-
+        Route::get('/student-dashboard/student-enrollments', [StudentDashboardController::class, 'studentEnrollments'])
+            ->name('student-dashboard.student-enrollments');
+        Route::get('/student-dashboard/student-joureny-steps', [StudentDashboardController::class, 'studentJourneyStpes'])
+            ->name('student-dashboard.student-joureny-stpes');
+        Route::get('/join-class', [StudentLmsController::class, 'joinClass'])->name('join.class');
         Route::post('/read-announcement', [StudentLmsController::class, 'readAnnouncement'])
             ->name('announcement');
-
         Route::get('/internal-get-curl', [StudentLmsController::class, 'InternalCurlGetRequest'])
             ->name('Internal.get.curl');
-
         Route::post('/internal-post-curl', [StudentLmsController::class, 'InternalCurlPostRequest'])
             ->name('Internal.post.curl');
+        Route::get('/student-dashboard/get-opportunities' , [StudentDashboardController::class, 'getOpportunities'])
+        ->name('student-dashboard.get-opportunities');
+        Route::patch('/student-dashboard/mark-completed/{stepId}' , [StudentDashboardController::class, 'markCompleted'])
+        ->name('student-dashboard.mark-completed');
+        Route::patch('/student-dashboard/add-update-feedback/{stepId}' , [StudentDashboardController::class, 'addUpdateFeedback'])
+        ->name('student-dashboard.update-feedback');
+        Route::patch('/student-dashboard/add-rating/{stepId}' , [StudentDashboardController::class, 'addRating'])
+        ->name('student-dashboard.add-rating');
+        Route::patch('/student-dashboard/mark-unCompleted/{stepId}' , [StudentDashboardController::class, 'markUnCompleted'])
+        ->name('student-dashboard.mark-unCompleted');
+        Route::patch('/student-dashboard/delete-feedback/{stepId}' , [StudentDashboardController::class, 'deleteFeedback'])
+        ->name('student-dashboard.delete-feedback');
     });
+
+
