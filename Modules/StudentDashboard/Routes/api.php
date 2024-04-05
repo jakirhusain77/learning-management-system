@@ -1,7 +1,10 @@
 <?php
 
-
+use Illuminate\Support\Facades\Route;
 use Modules\StudentDashboard\Http\Controllers\StudentDashboardController;
+use Modules\StudentDashboard\Http\Controllers\StudentLmsController;
+
+
 
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
@@ -55,4 +58,32 @@ Route::middleware(['auth:student', 'json.response'])
             'storeNPS'
         ])->name('storeNPS');
         Route::apiResource('student-dashboard', 'StudentDashboardController');
+    });
+
+Route::middleware(['auth:student', 'json.response', 'last.login'])
+    ->prefix('student/v1')
+    ->group(function () {
+        Route::get('/student-dashboard/calendar', [StudentLmsController::class, 'getStudentCalendar'])
+            ->name('studentCalendar');
+        Route::get('/student-dashboard/today-classes', [StudentLmsController::class, 'getTodayClass'])
+            ->name('todayClass');
+        Route::get('/student-dashboard/class-updates', [StudentLmsController::class, 'getClassUpdate'])
+            ->name('classUpdate');
+        Route::get('/student-dashboard/announcements', [StudentLmsController::class, 'getStudentAnnouncements'])
+            ->name('studentAnnouncements');
+        Route::post('/student-dashboard/read-annouscement', [StudentLmsController::class, 'readStudentAnnouscement'])
+            ->name('updateStatus');
+        Route::get('/student-dashboard/unread-count', [StudentLmsController::class, 'getUnreadCount'])
+            ->name('getCount');
+        Route::get('/join-class', [StudentLmsController::class, 'joinClass'])
+            ->name('join.class');
+
+        Route::post('/read-announcement', [StudentLmsController::class, 'readAnnouncement'])
+            ->name('announcement');
+
+        Route::get('/internal-get-curl', [StudentLmsController::class, 'InternalCurlGetRequest'])
+            ->name('Internal.get.curl');
+
+        Route::post('/internal-post-curl', [StudentLmsController::class, 'InternalCurlPostRequest'])
+            ->name('Internal.post.curl');
     });

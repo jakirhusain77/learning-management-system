@@ -131,6 +131,13 @@ return [
      */
     'allowed_ips' => env('ALLOWED_IP', '192.46.212.76'),
 
+    /**
+     * This are Edmingle/LMS Api keys
+     */
+    'edmingle_api_endpoint' => env('EDMINGLE_API_ENDPOINT', 'https://mycourses.lawsikho.in/nuSource/api/v1/'),
+    'edmingle_api_key' => env('EDMINGLE_API_KEY', '3852d91791d0dddbd1f963b8581c9d19'),
+    'edmingle_api_orgid' => env('EDMINGLE_API_ORGID', 792),
+
 
     /*
     |--------------------------------------------------------------------------
