@@ -165,7 +165,6 @@ trait EnrollmentTrait
             if ($request->shift_assignments == 'true') {
                 $userId = auth()->user()->id ?? 1;
                 BatchsAssignmentsJob::dispatch($request?->all(), $enrollment->id, $userId, $student->email);
-                // Log::info('success');
                 $activity_changes = Activity::create([
                     'log_name' => 'Enrollment Created',
                     'description' => 'Enrollment created successfully with all assignments in this batch added to this student',
@@ -1831,9 +1830,7 @@ trait EnrollmentTrait
                     $response = $this->createEdmingleBatch($request?->all(), $newEnrollment, null, migrate: 1,);
 
                     // Check if the response is an error and return it as the main API response.
-                    log::info($response);
                     if ($response && $response['status'] == 'error') {
-                        log::info('api-failed');
                         return apiResponse(
                             '',
                             'Batch is not added at edmingle, Please try again',
@@ -2312,9 +2309,6 @@ trait EnrollmentTrait
                 'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
                 'Content-Type: application/x-www-form-urlencoded',
             ];
-            // Convert the data array to a JSON string
-            log::info('payload for edmingle create batch', $data);
-
             // add withOptions method to disable SSL certificate verification
             $response = Http::withOptions([
                 'verify' => false,
@@ -2325,7 +2319,6 @@ trait EnrollmentTrait
                 ->post($url, ["JSONString" => json_encode($data)]);
 
             $response = json_decode($response, true);
-            log::info($response);
             if ($response['code'] === 200) {
                 $edmingleBatchId = $response['master_batch_id'];
                 if ($newEnrollment) {
@@ -2478,7 +2471,6 @@ trait EnrollmentTrait
             'class_ids' => $classIds,
             "force_add" => true,
         ];
-        log::info($data);
         $headers = [
             'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
             'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
@@ -2495,12 +2487,10 @@ trait EnrollmentTrait
             ->post($url, ["JSONString" => json_encode($data)]);
 
         $response = json_decode($response, true);
-        log::info($response);
         if (!is_null($response) && array_key_exists('code', $response) && $response['code'] === 200) {
-            // return response()->json(["message" => "Students added successfully", "response" => $response->json()]);
 
             // save api response and request in Activity Log Table
-            // convert in to json formate  the request and response data
+            // cnvert in to json formate  the request and response data
             $jsonRequest = json_encode($data);
             $jsonResponse = json_encode($response);
 
@@ -2559,7 +2549,6 @@ trait EnrollmentTrait
             'class_ids' => $classIds,
             "force_add" => true,
         ];
-        log::info($data);
         $headers = [
             'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
             'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
@@ -2578,7 +2567,6 @@ trait EnrollmentTrait
             ->post($url, ["JSONString" => json_encode($data)]);
 
         $response = json_decode($response, true);
-        log::info($response);
         if ($response['code'] === 200) {
             // return response()->json(["message" => "Students added successfully", "response" => $response->json()]);
 
