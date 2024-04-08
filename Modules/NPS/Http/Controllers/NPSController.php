@@ -27,7 +27,12 @@ class NPSController extends Controller
             $this->NPSFormRepository->allWithSearch(
                 ['*'],
                 [
-                    'student',
+                    'student' => function ($query) {
+                        $query
+                        ->with(['enrollments' => function ($query) {
+                            $query->select(['id', 'course_id','batch_id']);
+                        }]);
+                    },
                     // 'enrollment',
                     // 'course',
                     // 'batch',

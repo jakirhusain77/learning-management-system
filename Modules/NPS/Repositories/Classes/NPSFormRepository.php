@@ -267,20 +267,32 @@ class NPSFormRepository extends BaseRepository implements
                     date('Y-m-d') . " 23:59:59"
                 ])
             )
-            // ->when(
-            //     !is_null(request('course_batch_id')),
-            //     fn(Builder $builder) => $builder->whereIn(
-            //         'batch_id',
-            //         request('course_batch_id')
-            //     )
-            // )
-            // ->when(
-            //     !is_null(request('course_id')),
-            //     fn(Builder $builder) => $builder->whereIn(
-            //         'course_id',
-            //         request('course_id')
-            //     )
-            // )
+            ->when(
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'student',
+                    fn(Builder $query) => $query->whereHas(
+                        'enrollments',
+                        fn(Builder $query) => $query->whereIn(
+                            'course_id',
+                            request('course_id')
+                        )
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('course_batch_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'student',
+                    fn(Builder $query) => $query->whereHas(
+                        'enrollments',
+                        fn(Builder $query) => $query->whereIn(
+                            'batch_id',
+                            request('course_batch_id')
+                        )
+                    )
+                )
+            )
             ->when(
                 !is_null(request('reason_id')),
                 fn(Builder $builder) => $builder->whereRelation(
