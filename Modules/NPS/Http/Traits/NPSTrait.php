@@ -5,6 +5,7 @@ namespace Modules\NPS\Http\Traits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Excel;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\NPS\Entities\NPSForm;
 use Modules\NPS\Exports\NPSExport;
@@ -313,6 +314,8 @@ trait NPSTrait
 
         // $batch = $this->NPSFormRepository->batch_data();
 
+        $totalEnrolledStudents = $this->totalEnrolledStudents();
+
         $totalEligible = $con1 + $con2;
 
         $submittedPer =
@@ -330,7 +333,8 @@ trait NPSTrait
                 $promoter . '(' . number_format($promoterPer, 2) . '%)',
             'nps' => floor($nps),
             'responseCode' => 1,
-            'totalEligible' => $totalEligible ? $totalEligible : 0,
+            // 'totalEligible' => $totalEligible ? $totalEligible : 0,
+            'totalEnrolledStudents' => $totalEnrolledStudents,
             'totalSubmitted' =>
                 $no_of_response . '(' . number_format($submittedPer, 2) . '%)'
         ]);
@@ -355,5 +359,17 @@ trait NPSTrait
             ->chain([new NPSCSVDownload(request()?->user(), $data)]);
 
         return apiResponse('', 'NPS Csv file exporting started');
+    }
+
+
+    public function totalEnrolledStudents()
+    {
+        $staticDate = env('STATIC_ENROLLMENT_DATE');
+
+        return Enrollment::select('student_id', 'created_at')
+            ->where('created_at', '>', $staticDate)
+            ->groupBy('student_id')
+            ->get()
+            ->count();
     }
 }
