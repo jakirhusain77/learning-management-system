@@ -20,7 +20,6 @@ class UserResource extends JsonResource
      */
     public function toArray($request)
     {
-
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [

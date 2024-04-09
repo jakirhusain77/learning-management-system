@@ -19,6 +19,7 @@ use Modules\StudentProfile\Http\Requests\PersonalInformationRequest;
 use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
 use App\Models\EdmingleCountry;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\RequestException;
 use Illuminate\Validation\ValidationException;
 use Modules\Student\Http\Traits\StudentTrait;
 
@@ -31,8 +32,7 @@ trait StudentProfileTrait
 
     public function __construct(
         StudentProfileRepositoryInterface $studentProfileRepo
-    )
-    {
+    ) {
         $this->studentProfileRepo = $studentProfileRepo;
     }
 
@@ -61,7 +61,7 @@ trait StudentProfileTrait
             'data' => [
                 'id' => $student?->id,
                 'image' =>
-                    $student?->image ??
+                $student?->image ??
                     'https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/system/student/profile/profile.png',
                 'name' => $student?->full_name,
                 'email' => $student?->email,
@@ -73,7 +73,7 @@ trait StudentProfileTrait
                 'city' => $student?->city,
                 'state' => $student?->state,
                 'country' => $student?->country,
-                'country_code' => $student->countryRelation?->only('id','name' , 'phone_code'),
+                'country_code' => $student->countryRelation?->only('id', 'name', 'phone_code'),
                 'gender' => $student?->gender,
                 'cv' => $student?->cv_title,
                 'Documents' => $student?->id_image
@@ -176,7 +176,7 @@ trait StudentProfileTrait
                 $kal->answer_id
             )->first();
 
-            if($question->question == 'Other'){
+            if ($question->question == 'Other') {
                 array_push($know_about_lawsikho, $kal->is_other);
             } else {
                 array_push($know_about_lawsikho, $question->question);
@@ -188,15 +188,15 @@ trait StudentProfileTrait
             'answer' => $know_about_lawsikho
         ];
         array_push($question_answer, $qstn);
-    /**************************************************** */
+        /**************************************************** */
 
         // check if logged in user has data
         if (count($data) > 0) {
             foreach ($data as $value) {
-                if($value->is_other){
+                if ($value->is_other) {
                     $array = $value->answer;
                     $newValue = $value->is_other;
-                    $array = array_map(function ($item) use ( $newValue ) {
+                    $array = array_map(function ($item) use ($newValue) {
                         return $item === 'Other' ? $newValue : $item;
                     }, $array);
 
@@ -208,7 +208,7 @@ trait StudentProfileTrait
                     'questionId' => $question->id,
                     'question' => $question->question,
                     'answer' => $value->answer,
-                    'is_other'=> $value->is_other
+                    'is_other' => $value->is_other
                 ];
 
                 array_push($question_answer, $qstn);
@@ -378,15 +378,15 @@ trait StudentProfileTrait
         /** Update LMS */
         if ($student->lms_id !== null) {
             $country = Country::find($request->country_id);
-            if($country){
-                $edmingleCountry = EdmingleCountry::where('dial_code' , '+'.$country->phone_code)->first();
+            if ($country) {
+                $edmingleCountry = EdmingleCountry::where('dial_code', '+' . $country->phone_code)->first();
             } else {
-                $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
+                $edmingleCountry = EdmingleCountry::where('dial_code', '+91')->first();
             }
 
             $client = new Client();
-            try{
-                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
+            try {
+                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT') . 'organization/students/' . $student->lms_id, [
                     'headers' => [
                         'apikey' => env('EDMINGLE_API_KEY'),
                         'ORGID' => env('EDMINGLE_API_ORGID'),
@@ -394,24 +394,35 @@ trait StudentProfileTrait
                     ],
                     'form_params' => [
                         'JSONString' => json_encode([
-                            "email"=>$student->email,
+                            "email" => $student->email,
                             "contact_number" => $request->phone,
-                            "contact_number_country_id" => $edmingleCountry->country_code_id
+                            "contact_number_country_id" => $edmingleCountry?->country_code_id
                         ]),
                     ],
                     'verify' => false,
                     'allow_redirects' => true
                 ]);
                 $responseBody = $response->getBody()->getContents();
-            } catch (\Exception $e) {
-                if (app()->bound('sentry')) {
-                    app('sentry')->captureException($e);
+            } catch (RequestException $e) {
+                // Handle request exception
+                $response = $e->getResponse();
+                if ($response && $response->getStatusCode() === 1062) {
+                    // Handle the case where the email is already taken
+                    return response()->json([
+                        'error' => 'This email is already taken.',
+                    ], 422);
+                } else {
+                    // Log the exception and return a generic error message
+                    if (app()->bound('sentry')) {
+                        app('sentry')->captureException($e);
+                    }
+                    return apiResponse(
+                        [],
+                        'Please try after sometime. We are facing problem to update in Edmingle: ' . getEdmingleMessasge($e->getMessage()),
+                        'error',
+                        422
+                    );
                 }
-                return apiResponse([],
-                    'Please try after sometime. We are faceing problem to update in Edmingle: ' . getEdmingleMessasge($e->getMessage()),
-                    'error',
-                    422
-                );
             }
         }
 
@@ -424,7 +435,7 @@ trait StudentProfileTrait
                 'address' => $student->address,
                 'country' => $student->country,
                 'country_id' => $student->country_id,
-                'state'=>$request->state ? $request->state : null,
+                'state' => $request->state ? $request->state : null,
                 'city' => $student->city,
                 'pin_code' => $student->pincode
             ])
@@ -454,8 +465,7 @@ trait StudentProfileTrait
      */
     public function savePersonalInformation(
         PersonalInformationRequest $request
-    ): mixed
-    {
+    ): mixed {
         $student = auth('student')->user();
         if (!$student) {
             return response()->json([
@@ -527,16 +537,16 @@ trait StudentProfileTrait
         /** Update LMS */
         if ($student->lms_id !== null) {
             $country = Country::find($request->country_id);
-            if($country){
-                $edmingleCountry = EdmingleCountry::where('dial_code' , '+'.$country->phone_code)->first();
+            if ($country) {
+                $edmingleCountry = EdmingleCountry::where('dial_code', '+' . $country->phone_code)->first();
             } else {
-                $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
+                $edmingleCountry = EdmingleCountry::where('dial_code', '+91')->first();
             }
 
             $client = new Client();
             $responseBody = null;
-            try{
-                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
+            try {
+                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT') . 'organization/students/' . $student->lms_id, [
                     'headers' => [
                         'apikey' => env('EDMINGLE_API_KEY'),
                         'ORGID' => env('EDMINGLE_API_ORGID'),
@@ -544,7 +554,7 @@ trait StudentProfileTrait
                     ],
                     'form_params' => [
                         'JSONString' => json_encode([
-                            "email"=> $student->email,
+                            "email" => $student->email,
                             "name" => $request->name,
                             "contact_number" => $request->phone,
                             "contact_number_country_id" => $edmingleCountry->country_code_id
@@ -554,12 +564,12 @@ trait StudentProfileTrait
                     'allow_redirects' => true
                 ]);
                 $responseBody = $response->getBody()->getContents();
-
             } catch (\Exception $e) {
                 if (app()->bound('sentry')) {
                     app('sentry')->captureException($e);
                 }
-                return apiResponse([],
+                return apiResponse(
+                    [],
                     'Please try after sometime. We are faceing problem to update in Edmingle: ' . getEdmingleMessasge($e->getMessage()),
                     'error',
                     422
@@ -587,7 +597,7 @@ trait StudentProfileTrait
             ->log('Student Profile updated by student himself.');
 
         // update student profile at lawsikho side
-            $this->updateLawsikhoProfile($student, $request, 1);
+        $this->updateLawsikhoProfile($student, $request, 1);
 
         // Student Record Update
         $student->update([
@@ -722,7 +732,7 @@ trait StudentProfileTrait
 
     public function get_country_code()
     {
-        $countries = Country::select('id', 'common_name' ,'phone_code')->get();
+        $countries = Country::select('id', 'common_name', 'phone_code')->get();
         if ($countries) {
             $res = ['status' => 'success', 'data' => $countries];
         } else {
@@ -734,6 +744,4 @@ trait StudentProfileTrait
         }
         return $res;
     }
-
-
 }
