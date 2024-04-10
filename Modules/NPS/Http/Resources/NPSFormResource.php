@@ -31,7 +31,7 @@ class NPSFormResource extends JsonResource
                 ])
             ),
             // 'survey_type'   => $this->survey_type == 'one_month' ? 'one month' : $this->survey_type,
-            'survey_duration'   => $this->survey_type - 45 . ' - ' . $this->survey_type - 1,
+            'survey_duration'   => $this->survey_type - 45 . ' - ' . $this->survey_type - 1 . ' days',
 
             // 'student'       => $this->student->only('id', 'full_name', 'email', 'phone'),
             'student' => [

@@ -364,7 +364,7 @@ trait NPSTrait
 
     public function totalEnrolledStudents()
     {
-        $staticDate = env('STATIC_ENROLLMENT_DATE' ?? '2024-01-01 00:00:00');
+        $staticDate = env('STATIC_ENROLLMENT_DATE' ?? '2024-01-01');
 
         return Enrollment::select('student_id', 'created_at')
             ->where('created_at', '>', $staticDate)

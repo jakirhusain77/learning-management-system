@@ -10,6 +10,7 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Modules\NPS\Entities\NPSForm;
+use Modules\NPS\Entities\NPSFormV2;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 
 class NPSExport implements
@@ -31,7 +32,7 @@ class NPSExport implements
      */
     public function collection(): Collection
     {
-        return NPSForm::query()
+        return NPSFormV2::query()
             ->when(
                 !is_null(request('search')),
                 fn (Builder $builder) => $builder->where(function ($query) {
@@ -53,19 +54,19 @@ class NPSExport implements
                             'phone',
                             'LIKE',
                             '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'course',
-                            'course_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'batch',
-                            'batch_date',
-                            'LIKE',
-                            '%' . request('search') . '%'
                         );
+                        // ->orWhereRelation(
+                        //     'course',
+                        //     'course_name',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // )
+                        // ->orWhereRelation(
+                        //     'batch',
+                        //     'batch_date',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // );
                 })
             )
             ->when(
@@ -117,20 +118,20 @@ class NPSExport implements
                     date('Y-m-d') . " 23:59:59"
                 ])
             )
-            ->when(
-                !is_null(request('course_batch_id')),
-                fn (Builder $builder) => $builder->whereIn(
-                    'batch_id',
-                    request('course_batch_id')
-                )
-            )
-            ->when(
-                !is_null(request('course_id')),
-                fn (Builder $builder) => $builder->whereIn(
-                    'course_id',
-                    request('course_id')
-                )
-            )
+            // ->when(
+            //     !is_null(request('course_batch_id')),
+            //     fn (Builder $builder) => $builder->whereIn(
+            //         'batch_id',
+            //         request('course_batch_id')
+            //     )
+            // )
+            // ->when(
+            //     !is_null(request('course_id')),
+            //     fn (Builder $builder) => $builder->whereIn(
+            //         'course_id',
+            //         request('course_id')
+            //     )
+            // )
             ->when(
                 !is_null(request('reason_id')),
                 fn (Builder $builder) => $builder->whereRelation(
@@ -154,8 +155,8 @@ class NPSExport implements
             'Country Code',
             'Survey Type',
             'Rating',
-            'Course',
-            'Batch',
+            // 'Course',
+            // 'Batch',
             'Experience',
             'Suggestion',
             'Reasons',
@@ -167,7 +168,7 @@ class NPSExport implements
     public function map($nps): array
     {
         $data = [];
-        $reasons = $nps->NPSFormReasonsMapping->map(fn ($NPSFormReasonsMapping) => $NPSFormReasonsMapping->NPSFormReason->question);
+        $reasons = $nps->NPSFormReasonsMappingV2->map(fn ($NPSFormReasonsMapping) => $NPSFormReasonsMapping->NPSFormReason->question);
         foreach ($reasons as $reason) {
             $data[] = $reason;
         }
@@ -180,8 +181,8 @@ class NPSExport implements
             $nps->student?->countryRelation?->phone_code,
             $nps->survey_type,
             $nps->rating,
-            $nps->course->course_name,
-            $nps->batch->batch_date,
+            // $nps->course->course_name,
+            // $nps->batch->batch_date,
             $nps->experience,
             $nps->suggestions,
             $data1,
