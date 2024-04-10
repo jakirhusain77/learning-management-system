@@ -154,7 +154,7 @@ class CourseFaqController extends Controller
             'subject_id' => $subject_id->id,
             'causer_id' => auth()->user()->id,
         ]);
-        //end Add logs 
+        //end Add logs
         return $this->apiResponse([], 'Course Faq deleted successfully');
     }
 }

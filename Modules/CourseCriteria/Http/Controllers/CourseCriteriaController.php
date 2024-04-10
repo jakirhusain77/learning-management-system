@@ -81,7 +81,7 @@ class CourseCriteriaController extends Controller
             'subject_id' => $subject_id,
             'causer_id' => auth()->user()->id,
         ]);
-        //end Add logs 
+        //end Add logs
         return apiResponse([], 'Course Criteria deleted successfully');
     }
 }
