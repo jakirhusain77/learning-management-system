@@ -165,7 +165,7 @@ trait EnrollmentTrait
             if ($request->shift_assignments == 'true') {
                 $userId = auth()->user()->id ?? 1;
                 BatchsAssignmentsJob::dispatch($request?->all(), $enrollment->id, $userId, $student->email);
-                $activity_changes = Activity::create([
+                Activity::create([
                     'log_name' => 'Enrollment Created',
                     'description' => 'Enrollment created successfully with all assignments in this batch added to this student',
                     'subject_type' => Enrollment::class,
@@ -176,7 +176,7 @@ trait EnrollmentTrait
                     'properties' => null,
                 ]);
             } else {
-                $activity_changes = Activity::create([
+                Activity::create([
                     'log_name' => 'Enrollment Created',
                     'description' => 'Enrollment created successfully',
                     'subject_type' => Enrollment::class,
@@ -974,7 +974,7 @@ trait EnrollmentTrait
                     }
                 }
                 if ($request->shift_batch == 'true') {
-                    $activity_changes = Activity::create([
+                    Activity::create([
                         'log_name' => 'Batch Added',
                         'description' => 'Batch Added Successfully with all assignments in this batch added to this student',
                         'subject_type' => Enrollment::class,
@@ -985,7 +985,7 @@ trait EnrollmentTrait
                         'properties' => null,
                     ]);
                 } else {
-                    $activity_changes = Activity::create([
+                    Activity::create([
                         'log_name' => 'Batch Added',
                         'description' => 'Batch Added Successfully',
                         'subject_type' => Enrollment::class,
@@ -1726,7 +1726,7 @@ trait EnrollmentTrait
 
                     // Determine the description based on conditions
                     if ($request->shift_batch == 1 && $request->shift_assignment == 0) {
-                        $description = 'Batch migration successfully completed from the ' . $old_batch_date . ' batch, with all assignments in this batch assigned to this student';
+                        $description = 'Batch migration successfull from the ' . $old_batch_date . ' batch, with all assignments in this batch assigned to this student';
                     } elseif ($request->shift_batch == 0 && $request->shift_assignment == 1) {
                         $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully, All assignments from previous batches have been assigned to this student';
                     } else {
@@ -1734,7 +1734,7 @@ trait EnrollmentTrait
                     }
 
                     // Create activity for batch migration with dynamic description
-                    $activity_changes = Activity::create([
+                    Activity::create([
                         'log_name' => 'Batch Migration',
                         'description' => $description,
                         'subject_type' => Enrollment::class,
@@ -2022,7 +2022,7 @@ trait EnrollmentTrait
                     'causer_id' => auth()->user()->id,
                 ]);
 
-                $activity_changes = Activity::create([
+                Activity::create([
                     'log_name' => 'Course Migration',
                     'description' => 'Course Migration Successfully from ' . $old_course_date . ' course',
                     'subject_type' => Enrollment::class,
