@@ -941,6 +941,7 @@ trait StudentDashboardTrait
                 $formattedStep = [
                     'id' => $step->id,
                     'title' => $step->title,
+                    'description' => $step->description,
                 ];
 
                 // Format subSteps if they exist

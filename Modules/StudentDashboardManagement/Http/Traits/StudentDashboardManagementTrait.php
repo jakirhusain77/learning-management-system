@@ -123,13 +123,13 @@ trait StudentDashboardManagementTrait
         $formattedStep = [
             'id' => $step->id,
             'title' => $step->title,
+            'description' => $step->description,
             'subSteps' => [],
             'isVisible' => $step->status,
             'sequenceId' => $step->sequence_id,
             'image' => $step->image,
             'old_id' => $step->old_id ?? null,
             'idDeletable' => ($step->is_published == 0 && $step->old_id == null) ? 'Yes' : 'No',
-            'imageFile' => null,
         ];
     
         // Check if the current step is a root step (parent_id is null)
@@ -211,6 +211,7 @@ trait StudentDashboardManagementTrait
                         if($stepExist){
                             $stepExist->update([
                                 'title' => $step['title'] ?? null,
+                                'description' => $step['description'] ?? null,
                                 'status' => 1,
                                 'parent_id' =>   null,
                                 'sequence_id' => $step['stepId'] ?? null,
@@ -231,6 +232,7 @@ trait StudentDashboardManagementTrait
                     }else{
                     $parentStep = StudentDashboardJourneyStep::create([
                         'title' => $step['title'] ?? null,
+                        'description' => $step['description'] ?? null,
                         'status' => 1,
                         'parent_id' =>   null,
                         'sequence_id' => $step['stepId'] ?? null,
@@ -362,6 +364,7 @@ trait StudentDashboardManagementTrait
                     if($stepExist->is_published == StudentDashboardJourneyStep::IS_PUBLISHED){
                         $parentStep = StudentDashboardJourneyStep::create([
                             'title' => $step['title'] ?? null,
+                            'description' => $step['description'] ?? null,
                             'status' => 1,
                             'parent_id' =>   null,
                             'sequence_id' => $step['stepId'] ?? null,
@@ -377,6 +380,7 @@ trait StudentDashboardManagementTrait
                     }else{
                        $stepExist->update([
                            'title' => $step['title'] ?? null,
+                           'description' => $step['description'] ?? null,
                            'status' => 1,
                            'parent_id' =>   null,
                            'sequence_id' => $step['stepId'] ?? null,
@@ -397,6 +401,7 @@ trait StudentDashboardManagementTrait
                }else{
                $parentStep = StudentDashboardJourneyStep::create([
                    'title' => $step['title'] ?? null,
+                   'description' => $step['description'] ?? null,
                    'status' => 1,
                    'parent_id' =>   null,
                    'sequence_id' => $step['stepId'] ?? null,
@@ -750,6 +755,7 @@ trait StudentDashboardManagementTrait
                 $formattedStep = [
                     'id' => $step->id,
                     'title' => $step->title,
+                    'description' => $step->description,
                 ];
 
                 // Format subSteps if they exist
