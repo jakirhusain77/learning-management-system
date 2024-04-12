@@ -20,7 +20,7 @@ use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInter
 use App\Models\EdmingleCountry;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Http;
 use Modules\Student\Http\Traits\StudentTrait;
 
 
@@ -374,59 +374,70 @@ trait StudentProfileTrait
     public function addressSave(AddressRequest $request)
     {
         $student = Student::find(auth('student')->user()->id);
+        // Update LMS if necessary
+        $this->updateLms($student, $request);
 
-        /** Update LMS */
+        // Log activity
+        $this->logActivity($student, $request);
+
+        // Update student record
+        $this->updateStudentRecord($student, $request);
+
+        return ['message' => 'Address submit successful', 'status' => 'success'];
+    }
+
+    private function updateLms(Student $student, AddressRequest $request)
+    {
         if ($student->lms_id !== null) {
             $country = Country::find($request->country_id);
-            if ($country) {
-                $edmingleCountry = EdmingleCountry::where('dial_code', '+' . $country->phone_code)->first();
-            } else {
-                $edmingleCountry = EdmingleCountry::where('dial_code', '+91')->first();
-            }
+            $edmingleCountry = $country ?
+                EdmingleCountry::where('dial_code', '+' . $country->phone_code)->first() :
+                EdmingleCountry::where('dial_code', '+91')->first();
 
-            $client = new Client();
             try {
-                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT') . 'organization/students/' . $student->lms_id, [
-                    'headers' => [
-                        'apikey' => env('EDMINGLE_API_KEY'),
-                        'ORGID' => env('EDMINGLE_API_ORGID'),
-                        'Content-Type' => 'application/x-www-form-urlencoded',
-                    ],
-                    'form_params' => [
-                        'JSONString' => json_encode([
-                            "email" => $student->email,
-                            "contact_number" => $request->phone,
-                            "contact_number_country_id" => $edmingleCountry?->country_code_id
-                        ]),
-                    ],
+                $response = Http::withHeaders([
+                    'apikey' => env('EDMINGLE_API_KEY'),
+                    'ORGID' => env('EDMINGLE_API_ORGID'),
+                    'Content-Type' => 'application/x-www-form-urlencoded',
+                ])->withOptions([
                     'verify' => false,
                     'allow_redirects' => true
+                ])->post(env('EDMINGLE_API_ENDPOINT') . 'organization/students/' . $student->lms_id, [
+                    'JSONString' => json_encode([
+                        "email" => $student->email,
+                        "contact_number" => $request->phone,
+                        "contact_number_country_id" => $edmingleCountry?->country_code_id
+                    ]),
                 ]);
-                $responseBody = $response->getBody()->getContents();
+
+                $responseBody = $response->body();
             } catch (RequestException $e) {
-                // Handle request exception
+                // Log the exception
+                if (app()->bound('sentry')) {
+                    app('sentry')->captureException($e);
+                }
+
+                // Get the response from the exception
                 $response = $e->getResponse();
+
+                // Check if the response exists and the status code is 1062 (Duplicate entry)
                 if ($response && $response->getStatusCode() === 1062) {
-                    // Handle the case where the email is already taken
+                    // Return a response indicating that the email is already taken
                     return response()->json([
                         'error' => 'This email is already taken.',
                     ], 422);
                 } else {
-                    // Log the exception and return a generic error message
-                    if (app()->bound('sentry')) {
-                        app('sentry')->captureException($e);
-                    }
-                    return apiResponse(
-                        [],
-                        'Please try after sometime. We are facing problem to update in Edmingle: ' . getEdmingleMessasge($e->getMessage()),
-                        'error',
-                        422
-                    );
+                    // Return a generic error message
+                    return response()->json([
+                        'error' => 'Please try again later. We are facing a problem updating in Edmingle.',
+                    ], 422);
                 }
             }
         }
+    }
 
-        // Activity Store
+    private function logActivity(Student $student, AddressRequest $request)
+    {
         activity()
             ->on($student)
             ->by($student)
@@ -441,8 +452,10 @@ trait StudentProfileTrait
             ])
             ->event('Student profile updated')
             ->log('Student information edited by student himself.');
+    }
 
-        // Update Student Record in AP
+    private function updateStudentRecord(Student $student, AddressRequest $request)
+    {
         $student->address = $request->address;
         $student->country = $request->country;
         $student->phone = $request->phone;
@@ -451,13 +464,8 @@ trait StudentProfileTrait
         $student->state = $request->state ? $request->state : null;
         $student->pin_code = $request->pincode;
         $student->save();
-
-        $res = [
-            'message' => 'Address submit successful',
-            'status' => 'success'
-        ];
-        return $res;
     }
+
 
     /**
      * @param PersonalInformationRequest $request

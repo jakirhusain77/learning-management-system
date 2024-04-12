@@ -140,21 +140,21 @@ class CourseFaqController extends Controller
         if (!$this->courseFaqRepo->findById($id)) {
             return $this->apiResponse([], 'Course Faq Not Found', 'error', 404);
         }
-         
+
         $subject_id = $this->courseFaqRepo->findById($id);
-        
+
         $this->courseFaqRepo->delete($id);
-          // Create the activity log
-                Activity::create([
-                    'log_name' => 'Course Faq deleted',
-                    'description' => 'Course Faq  deleted by ' . auth()->user()->first_name .' '.auth()->user()->last_name,
-                    'subject_type' => CourseFaq::class,
-                    'event' => 'Course Faq deleted successfully',
-                    'causer_type' => User::class,
-                    'subject_id' => $subject_id->id,
-                    'causer_id' => auth()->user()->id,
-                ]);
-        //end Add logs 
+        // Create the activity log
+        Activity::create([
+            'log_name' => 'Course Faq deleted',
+            'description' => 'Course Faq deleted by ' . auth()->user()->first_name . ' ' . auth()->user()->last_name,
+            'subject_type' => CourseFaq::class,
+            'event' => 'Course Faq deleted successfully',
+            'causer_type' => User::class,
+            'subject_id' => $subject_id->id,
+            'causer_id' => auth()->user()->id,
+        ]);
+        //end Add logs
         return $this->apiResponse([], 'Course Faq deleted successfully');
     }
 }
