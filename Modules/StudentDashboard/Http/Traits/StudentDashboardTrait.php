@@ -45,8 +45,7 @@ use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapp
 use Spatie\Activitylog\Models\Activity;
 use Illuminate\Support\Facades\Http; 
 use Carbon\Carbon;
-
-
+use Illuminate\Support\Facades\Log;
 
 trait StudentDashboardTrait
 {
@@ -788,7 +787,6 @@ trait StudentDashboardTrait
         }
         return $res;
     }
-    
     /**
      * @return JsonResponse
      * This will return all active packages of login student for dashboard journey
@@ -912,7 +910,6 @@ trait StudentDashboardTrait
                     $step->markStatus = $matchingStep->status;
                     $step->comments = $matchingStep->comments;
                     $step->rating = $matchingStep->rating;
-
                 }
             }
             // return $decodedData;
@@ -937,11 +934,12 @@ trait StudentDashboardTrait
         $formattedSteps = [];
         
         foreach ($steps as $step) {
+            
             if ($step->parent_id === $parentId) {
                 $formattedStep = [
                     'id' => $step->id,
                     'title' => $step->title,
-                    'description' => null,
+                    'description' => isset($step->description) ? $step->description : null,
                 ];
 
                 // Format subSteps if they exist
@@ -1242,8 +1240,8 @@ trait StudentDashboardTrait
             if ($activityType == 'rating') {
                 $description = $request->rating;
             }
-          
-            Activity::create([
+       
+             Activity::create([
                 'log_name' => $logName,
                 'description' => $description,
                 'subject_type' => StudentDashboardJourneyStepsMapping::class,

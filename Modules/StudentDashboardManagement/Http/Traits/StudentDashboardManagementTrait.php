@@ -755,7 +755,7 @@ trait StudentDashboardManagementTrait
                 $formattedStep = [
                     'id' => $step->id,
                     'title' => $step->title,
-                    'description' => null,
+                    'description' => isset($step->description) ? $step->description : null,
                 ];
 
                 // Format subSteps if they exist
