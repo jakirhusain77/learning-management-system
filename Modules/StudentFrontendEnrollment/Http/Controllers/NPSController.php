@@ -353,14 +353,32 @@ class NPSController extends Controller
 
     public function submitNps(SubmitStudentNpsRequest $request)
     {
-        // Creaete NPS
-        $this->createNewNps($request);
+        // Check if NPS is already submitted
+        $isNPSalreadySubmitted = NPSFormV2::where([
+            'student_id' => auth('student')->user()->id,
+            'survey_type' => $request['type']
+        ])->exists();
 
-        // Return Success Response
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Nps submitted successful'
-        ]);
+        if ($isNPSalreadySubmitted) {
+            return response()->json([
+                'status' => 'error',
+                'message' => "You have already responded"
+            ]);
+        } else {
+            // Create NPS
+            if ($this->createNewNps($request)) {
+                // Return Success Response
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Thank you for your responses.'
+                ]);
+            } else {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => "We are currently unable to save your responses. Please try again later."
+                ]);
+            }
+        }
     }
 
     /**
@@ -383,6 +401,7 @@ class NPSController extends Controller
                 ]);
 
                 // Add reasons if provided
+
                 $reasonFields = ['reason', 'reason2'];
                 foreach ($reasonFields as $field) {
                     if ($request->has($field)) {
@@ -390,14 +409,13 @@ class NPSController extends Controller
                             if ($npsReason = NPSFormReason::find($reason)) {
                                 $nps->NPSFormReasonsMappingV2()->create([
                                     'reason_id' => $npsReason->id,
-                                    'reason_parent_id' => $npsReason->reason_parent_id,
+                                    'reason_parent_id' => $npsReason->parent_id,
                                 ]);
                             }
                         }
                     }
                 }
-
-                return $nps;
+                return true;
             });
         } catch (\Exception $e) {
             return response()->json([
