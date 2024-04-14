@@ -389,7 +389,7 @@ class NPSController extends Controller
                             $npsReason = NPSFormReason::find($reason);
                             $nps?->NPSFormReasonsMappingV2()->create([
                                 'reason_id' => $npsReason->id,
-                                'reason_id' => $npsReason->reason_parent_id,
+                                'reason_parent_id' => $npsReason->reason_parent_id,
                             ]);
                         }
                     }
