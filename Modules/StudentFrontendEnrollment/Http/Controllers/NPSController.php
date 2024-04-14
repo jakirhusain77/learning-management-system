@@ -378,7 +378,8 @@ class NPSController extends Controller
                     'survey_type' => $request['type'],
                     'rating' => $request['rating'],
                     'reason' => $request['reason'] ? NPSFormV2::REASON_YES : NPSFormV2::REASON_NO,
-                    'experience' => $request['description'],
+                    'experience' => $request['rating'] <= 8 ? $request['description'] : null,
+                    'suggestions' => $request['rating'] > 8 ? $request['description'] : null,
                 ]);
 
                 // Add reasons if provided
@@ -386,14 +387,16 @@ class NPSController extends Controller
                 foreach ($reasonFields as $field) {
                     if ($request->has($field)) {
                         foreach ($request->input($field) as $reason) {
-                            $npsReason = NPSFormReason::find($reason);
-                            $nps?->NPSFormReasonsMappingV2()->create([
-                                'reason_id' => $npsReason->id,
-                                'reason_parent_id' => $npsReason->reason_parent_id,
-                            ]);
+                            if ($npsReason = NPSFormReason::find($reason)) {
+                                $nps->NPSFormReasonsMappingV2()->create([
+                                    'reason_id' => $npsReason->id,
+                                    'reason_parent_id' => $npsReason->reason_parent_id,
+                                ]);
+                            }
                         }
                     }
                 }
+
                 return $nps;
             });
         } catch (\Exception $e) {
