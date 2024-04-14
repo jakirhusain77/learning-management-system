@@ -353,14 +353,10 @@ class NPSController extends Controller
 
     public function submitNps(SubmitStudentNpsRequest $request)
     {
-        $enrollment = auth('student')->user()
-            ->enrollments()
-            ->where('status', Enrollment::ACTIVE)
-            ->orderBy('created_at', 'asc')
-            ->first();
+        // Creaete NPS
+        $this->createNewNps($request);
 
-        $this->createNewNps($request, $enrollment->id);
-
+        // Return Success Response
         return response()->json([
             'status' => 'success',
             'message' => 'Nps submitted successful'
@@ -372,57 +368,39 @@ class NPSController extends Controller
      * This method will be used to save nps in nps_form_v2 table with reasons
      */
 
-    private function createNewNps($request, $enrollmentId)
+    private function createNewNps($request)
     {
         try {
-
-            if ($request['rating'] <= 8) {
-                return DB::transaction(static function () use ($request, $enrollmentId) {
-                    $nps = NPSFormV2::create([
-                        'student_id' => auth('student')->user()->id,
-                        // 'enrollment_id' => $enrollmentId,
-                        'survey_type' => $request['type'],
-                        'rating' => $request['rating'],
-                        'reason' => $request['reason'] ? NPSFormV2::REASON_YES : NPSFormV2::REASON_NO,
-                        'experience' => $request['description'],
-                    ]);
-                    if ($request->has('reason')) {
-                        foreach ($request->input('reason') as $reason) {
-                            $nps?->NPSFormReasonsMappingV2()->create([
-                                'reason_id' => $reason
-                            ]);
-                        }
-                    }
-                    return $nps;
-                });
-            }
-
-            return DB::transaction(static function () use ($request, $enrollmentId) {
+            return DB::transaction(static function () use ($request) {
+                // Create NPS Form
                 $nps = NPSFormV2::create([
                     'student_id' => auth('student')->user()->id,
-                    // 'enrollment_id' => $enrollmentId,
                     'survey_type' => $request['type'],
                     'rating' => $request['rating'],
                     'reason' => $request['reason'] ? NPSFormV2::REASON_YES : NPSFormV2::REASON_NO,
-                    'suggestions' => $request['description'],
+                    'experience' => $request['description'],
                 ]);
-                if ($request->has('reason')) {
-                    foreach ($request->input('reason') as $reason) {
-                        $nps?->NPSFormReasonsMappingV2()->create([
-                            'reason_id' => $reason
-                        ]);
+
+                // Add reasons if provided
+                $reasonFields = ['reason', 'reason2'];
+                foreach ($reasonFields as $field) {
+                    if ($request->has($field)) {
+                        foreach ($request->input($field) as $reason) {
+                            $npsReason = NPSFormReason::find($reason);
+                            $nps?->NPSFormReasonsMappingV2()->create([
+                                'reason_id' => $npsReason->id,
+                                'reason_id' => $npsReason->reason_parent_id,
+                            ]);
+                        }
                     }
                 }
                 return $nps;
             });
         } catch (\Exception $e) {
-            \Log::info($e->getMessage());
-            throw $e;
-            // return response()->json([
-
-            //     'status' => 'error',
-            //     'message' => $e->getMessage()
-            // ]);
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ]);
         }
     }
 }
