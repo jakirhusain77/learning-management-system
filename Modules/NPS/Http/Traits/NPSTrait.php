@@ -316,6 +316,8 @@ trait NPSTrait
 
         $totalEnrolledStudents = $this->totalEnrolledStudents();
 
+        $totalStudents = $data->groupBy('student_id')->count();
+
         $totalEligible = $con1 + $con2;
 
         $submittedPer =
@@ -335,6 +337,7 @@ trait NPSTrait
             'responseCode' => 1,
             // 'totalEligible' => $totalEligible ? $totalEligible : 0,
             'totalEnrolledStudents' => $totalEnrolledStudents,
+            'totalStudents' => $totalStudents,
             'totalSubmitted' =>
                 $no_of_response . '(' . number_format($submittedPer, 2) . '%)'
         ]);
@@ -364,7 +367,7 @@ trait NPSTrait
 
     public function totalEnrolledStudents()
     {
-        $staticDate = env('STATIC_ENROLLMENT_DATE' ?? '2024-01-01');
+        $staticDate = env('STATIC_ENROLLMENT_DATE' ?? '2024-01-01 00:00:00');
 
         return Enrollment::select('student_id', 'created_at')
             ->where('created_at', '>', $staticDate)

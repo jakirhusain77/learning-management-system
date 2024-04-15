@@ -2,53 +2,43 @@
 
 namespace Modules\NPS\Http\Resources;
 
-use Illuminate\Contracts\Support\Arrayable;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Arr;
-use JsonSerializable;
-use Modules\Enrollment\Entities\Enrollment;
 
 class NPSFormResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
      *
-     * @param Request $request
-     * @return array|Arrayable|JsonSerializable
+     * @param \Illuminate\Http\Request $request
+     * @return array
      */
     public function toArray($request)
     {
+        $reasonGroups = collect($this->NPSFormReasonsMappingV2)->groupBy('reason_parent_id');
+
+        $reasonData = [];
+        $counter = 1;
+        foreach ($reasonGroups as $reasonGroup) {
+            $key = 'reason' . $counter;
+            $reasonData[$key] = NPSFormReasonMapingResource::collection($reasonGroup)->toArray($request);
+            $counter++;
+        }
 
         return [
-            $this->merge(
-                Arr::only(parent::toArray($request), [
-                    'id',
-                    'suggestions',
-                    'experience',
-                    'rating',
-                    'created_at'
-                ])
-            ),
-            // 'survey_type'   => $this->survey_type == 'one_month' ? 'one month' : $this->survey_type,
-            'survey_duration'   => $this->survey_type - 45 . ' - ' . $this->survey_type - 1 . ' days',
-
-            // 'student'       => $this->student->only('id', 'full_name', 'email', 'phone'),
+            'id' => $this->id,
+            'rating' => $this->rating,
+            'experience' => $this->experience,
+            'suggestions' => $this->suggestions,
+            'created_at' => $this->created_at->toISOString(),
+            'survey_duration' => $this->survey_type - 45 . ' - ' . $this->survey_type - 1 . ' days',
             'student' => [
                 'id' => $this->student->id,
                 'full_name' => $this->student->full_name,
                 'email' => $this->student->email,
-                'country_code' => $this->student?->countryRelation?->phone_code,
+                'country_code' => optional($this->student->countryRelation)->phone_code,
                 'phone' => $this->student->phone,
             ],
-            // 'enrollment'    => $this->enrollment->only('id', 'enrollment_code'),
-            // 'course'        => $this->course->only('id', 'course_name'),
-            // 'batch'         => $this->batch->only('id', 'batch_date'),
-             'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonsMappingV2),
-            'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
-            // 'bootcamp'      => $this->getBootcamp($this->enrollment),
-            // 'submitted_date' => $this->created_at,
-        ];
+            'submitted_date' => $this->created_at->format('Y-m-d H:i:s'),
+        ] + $reasonData;
     }
-
 }

@@ -294,6 +294,19 @@ class NPSFormRepository extends BaseRepository implements
                 )
             )
             ->when(
+                !is_null(request('course_batch_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'student',
+                    fn(Builder $query) => $query->whereHas(
+                        'enrollments',
+                        fn(Builder $query) => $query->whereIn(
+                            'bootcamp_id',
+                            request('bootcamp_id')
+                        )
+                    )
+                )
+            )
+            ->when(
                 !is_null(request('reason_id')),
                 fn(Builder $builder) => $builder->whereRelation(
                     'NPSFormReasonsMappingV2',
