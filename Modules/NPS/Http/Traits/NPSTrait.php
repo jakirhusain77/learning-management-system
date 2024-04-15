@@ -338,8 +338,9 @@ trait NPSTrait
             // 'totalEligible' => $totalEligible ? $totalEligible : 0,
             'totalEnrolledStudents' => $totalEnrolledStudents,
             'totalStudents' => $totalStudents,
-            'totalSubmitted' =>
-                $no_of_response . '(' . number_format($submittedPer, 2) . '%)'
+            // 'totalSubmitted' =>
+            //     $no_of_response . '(' . number_format($submittedPer, 2) . '%)'
+            'totalNpsSubmitted' => $no_of_response,
         ]);
     }
 
