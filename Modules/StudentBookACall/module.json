@@ -1,0 +1,13 @@
+{
+    "name": "StudentBookACall",
+    "alias": "studentbookacall",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\StudentBookACall\\Providers\\StudentBookACallServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
