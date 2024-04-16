@@ -51,6 +51,7 @@ class CourseController extends Controller
                 [
                     'evaluators.user',
                     'mentors.user',
+                    'instructors.user',
                     'category',
                     'defaultEvaluator',
                     'defaultWritingEvaluator',

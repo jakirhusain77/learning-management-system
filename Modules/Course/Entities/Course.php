@@ -53,6 +53,11 @@ class Course extends Model
         return $this->hasMany(CourseEvaluatorMapping::class);
     }
 
+    public function instructors(): HasMany
+    {
+        return $this->hasMany(CourseInstructorMapping::class);
+    }
+
     public function courseEvaluators(): BelongsToMany
     {
         return $this->belongsToMany(

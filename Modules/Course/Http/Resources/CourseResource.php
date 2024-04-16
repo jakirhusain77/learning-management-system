@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\Course\Entities\CourseInstructorMapping;
 use Modules\CourseCategory\Http\Resources\CourseCategoryResponse;
 use Modules\CourseCriteria\Http\Resources\CourseCriteriaResourse;
 
@@ -49,6 +50,7 @@ class CourseResource extends JsonResource
                     'criteria',
                     'evaluators',
                     'mentors',
+                    'instructors',
                     'assignments_count',
                     'enrollments_count',
                     'image_path',
@@ -65,6 +67,17 @@ class CourseResource extends JsonResource
             'evaluators' => CourseEvaluatorsMappingResource::collection(
                 $this->evaluators
             ),
+
+            'instructors' => $this->when($this->instructors->isNotEmpty(), function () {
+                return $this->instructors->map(function ($instructor) {
+                    return [
+                        'id' => $instructor->user->id,
+                        'first_name' => $instructor->user->first_name,
+                        'last_name' => $instructor->user->last_name,
+                    ];
+                });
+            }, []),
+
             'mentors' => CourseMentorsMappingResource::collection(
                 $this->mentors
             ),
@@ -74,11 +87,7 @@ class CourseResource extends JsonResource
                 'first_name',
                 'last_name'
             ),
-            'default_instructor' => $this->defaultInstructor?->only(
-                'id',
-                'first_name',
-                'last_name'
-            ),
+
             'default_written_evaluator' => $this->defaultWritingEvaluator?->only(
                 'id',
                 'first_name',

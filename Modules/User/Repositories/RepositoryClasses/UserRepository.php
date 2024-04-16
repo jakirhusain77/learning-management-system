@@ -163,6 +163,11 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             )
             ->when(
                 !is_null(request('type')) &&
+                    request('type') === 'instructor',
+                fn (Builder $builder) => $builder->role('instructor')
+            )
+            ->when(
+                !is_null(request('type')) &&
                     request('type') === 'writing-coach',
                 fn (Builder $builder) => $builder->role('writing coach')
             )
@@ -226,6 +231,10 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 fn (Builder $builder) => $builder->role('Performance Coach')
             )
             ->when(
+                !is_null(request('type')) && request('type') === 'instructor',
+                fn (Builder $builder) => $builder->role('instructor')
+            )
+            ->when(
                 !is_null(request('type')) && request('type') === 'mentor',
                 fn (Builder $builder) => $builder->role('mentor')
             )
@@ -280,6 +289,11 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 !is_null(request('type')) && request('type') === 'mentor',
                 fn (Builder $builder) => $builder->role('mentor')
             )
+            ->when(
+                !is_null(request('type')) && request('type') === 'instructor',
+                fn (Builder $builder) => $builder->role('instructor')
+            )
+
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'placements-team',
