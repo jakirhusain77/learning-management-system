@@ -18,13 +18,13 @@ class NPSFormResource extends JsonResource
         $reasonGroups = collect($this->NPSFormReasonsMappingV2)->groupBy('reason_parent_id');
 
         $reasonData = [];
-        $counter = 1;
+        $i = 1;
         foreach ($reasonGroups as $reasonGroup) {
-            $question = NPSFormReason::where('id', $reasonGroup->first()->reason_parent_id)->pluck('question')->first();
-            $key = $question;
-            // $key = 'reason' . $counter;
+            // $question = NPSFormReason::where('id', $reasonGroup->first()->reason_parent_id)->pluck('question')->first();
+            // $key = $question;
+            $key = 'reason' . $i;
             $reasonData[$key] = NPSFormReasonMapingResource::collection($reasonGroup)->toArray($request);
-            $counter++;
+            $i++;
         }
 
         return [
