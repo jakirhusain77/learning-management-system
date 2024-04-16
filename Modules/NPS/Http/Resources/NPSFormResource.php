@@ -25,7 +25,7 @@ class NPSFormResource extends JsonResource
             $options = [];
             foreach ($reasonGroup as $reason) {
                 $options[] = [
-                    'id' => $reason->id,
+                    'id' => $reason->reason_id,
                     'name' => $reason->question,
                 ];
             }
