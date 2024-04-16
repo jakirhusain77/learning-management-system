@@ -16,6 +16,8 @@ class NPSFormResource extends JsonResource
     public function toArray($request)
     {
         $reasonGroups = collect($this->NPSFormReasonsMappingV2)->groupBy('reason_parent_id');
+
+        
     
         $reasonData = [];
         $i = 1;
@@ -24,9 +26,11 @@ class NPSFormResource extends JsonResource
     
             $options = [];
             foreach ($reasonGroup as $reason) {
+                $option = NPSFormReason::where('id', $reason->reason_id)->pluck('question')->first();
+
                 $options[] = [
                     'id' => $reason->reason_id,
-                    'name' => $reason->question,
+                    'name' => $option,
                 ];
             }
             
