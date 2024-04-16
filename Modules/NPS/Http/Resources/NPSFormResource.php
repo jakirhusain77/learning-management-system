@@ -16,24 +16,40 @@ class NPSFormResource extends JsonResource
     public function toArray($request)
     {
         $reasonGroups = collect($this->NPSFormReasonsMappingV2)->groupBy('reason_parent_id');
-
+    
         $reasonData = [];
         $i = 1;
         foreach ($reasonGroups as $reasonGroup) {
-            // $question = NPSFormReason::where('id', $reasonGroup->first()->reason_parent_id)->pluck('question')->first();
-            // $key = $question;
-            $key = 'reason' . $i;
-            $reasonData[$key] = NPSFormReasonMapingResource::collection($reasonGroup)->toArray($request);
+            $question = NPSFormReason::where('id', $reasonGroup->first()->reason_parent_id)->pluck('question')->first();
+    
+            $options = [];
+            foreach ($reasonGroup as $reason) {
+                $options[] = [
+                    'id' => $reason->id,
+                    'name' => $reason->question,
+                ];
+            }
+            
+            if($i == 1) {
+                $key = 'reason';
+            } else {
+                $key = 'reason' . $i;        
+            }
+            $reasonData[$key] = [
+                'question' => $question,
+                'options' => $options,
+            ];
+    
             $i++;
         }
-
+    
         return [
             'id' => $this->id,
             'rating' => $this->rating,
             'experience' => $this->experience,
             'suggestions' => $this->suggestions,
             'created_at' => $this->created_at->toISOString(),
-            'survey_duration' => $this->survey_type - 45 . ' - ' . $this->survey_type - 1 . ' days',
+            'survey_duration' => ($this->survey_type - 45) . ' - ' . ($this->survey_type - 1) . ' days',
             'student' => [
                 'id' => $this->student->id,
                 'full_name' => $this->student->full_name,
@@ -44,4 +60,6 @@ class NPSFormResource extends JsonResource
             'submitted_date' => $this->created_at->format('Y-m-d H:i:s'),
         ] + $reasonData;
     }
+    
+
 }
