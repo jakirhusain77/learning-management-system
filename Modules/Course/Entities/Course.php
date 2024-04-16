@@ -114,6 +114,14 @@ class Course extends Model
     /**
      * @return BelongsTo
      */
+    public function defaultInstructor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'instructor_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
     public function defaultWritingEvaluator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'default_written_evaluator_id');
