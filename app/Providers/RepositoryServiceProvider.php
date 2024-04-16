@@ -38,9 +38,11 @@ use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
 use Modules\Country\Repositories\Classes\CountryRepository;
 use Modules\Country\Repositories\Interfaces\CountryRepositoryInterface;
 use Modules\Course\Repositories\Classes\CourseEvaluatorMappingRepository;
+use Modules\Course\Repositories\Classes\CourseInstructorMappingRepository;
 use Modules\Course\Repositories\Classes\CourseMentorMappingRepository;
 use Modules\Course\Repositories\Classes\CourseRepository;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
+use Modules\Course\Repositories\Interfaces\CourseInstructorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseBatch\Repositories\Classes\CourseBatchesRepository;
@@ -188,7 +190,7 @@ class RepositoryServiceProvider extends ServiceProvider
             UserEmailRepositoryInterface::class,
             UserEmailRepository::class
         );
-    
+
 
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(
@@ -517,9 +519,14 @@ class RepositoryServiceProvider extends ServiceProvider
             PerformanceCoachCallRepository::class
         );
 
-         $this->app->bind(
+        $this->app->bind(
             ReferralSystemInterfaceRepository::class,
             ReferralSystemRepository::class
+        );
+        $this->app->bind(
+            CourseInstructorMappingRepositoryInterface::class,
+            CourseInstructorMappingRepository::class
+
         );
     }
 

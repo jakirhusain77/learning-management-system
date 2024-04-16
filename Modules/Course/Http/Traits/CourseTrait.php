@@ -165,8 +165,8 @@ trait CourseTrait
         // If the course is related to Enrollments then we will transfer it
         if (
             $this->courseRepo
-                ->findById($request->current_id)
-                ?->enrollments->count() > 0
+            ->findById($request->current_id)
+            ?->enrollments->count() > 0
         ) {
             $this->enrollmentRepo->updateTheCourseIdToNewId(
                 $request->current_id,
@@ -294,6 +294,14 @@ trait CourseTrait
                     ]);
                 }
             }
+            if ($request->has('instructors')) {
+                foreach ($request->instructors as $instructor) {
+                    $this->courseInstructorMappingRepo->create([
+                        'course_id' => $course->id,
+                        'instructor_id' => $instructor
+                    ]);
+                }
+            }
 
             return $course;
         });
@@ -347,6 +355,28 @@ trait CourseTrait
                     $course->id
                 );
             }
+            // Start mapping, Delete instructor mapping if already exists and then create new mapping
+            if (
+                $request->has('instructors') &&
+                $request->has('remove_instructors') === false
+            ) {
+                $this->courseInstructorMappingRepo->deleteAllRecordsWithSpecificCourseID(
+                    $course->id
+                );
+                foreach ($request->instructors as $instructor) {
+                    $this->courseInstructorMappingRepo->create([
+                        'course_id' => $course->id,
+                        'instructor_id' => $instructor
+                    ]);
+                }
+            }
+            if ($request->has('remove_instructors')) {
+                $this->courseInstructorMappingRepo->deleteAllRecordsWithSpecificCourseID(
+                    $course->id
+                );
+            }
+
+            // End mapping
             if (
                 $request->has('mentors') &&
                 $request->has('remove_mentors') === false
@@ -459,7 +489,7 @@ trait CourseTrait
             ->whereIn('id', $batchIds)
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'batch_date',
                     'LIKE',
                     '%' . request('search') . '%'
@@ -718,7 +748,7 @@ trait CourseTrait
         $query = Course::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function (
+                fn (Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
                     $query->where(

@@ -12,6 +12,7 @@ use Modules\Course\Http\Resources\CourseResource;
 use Modules\Course\Http\Traits\CourseTrait;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
+use Modules\Course\Repositories\Interfaces\CourseInstructorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
@@ -31,6 +32,7 @@ class CourseController extends Controller
         protected CourseRepositoryInterface $courseRepo,
         protected CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo,
         protected CourseMentorMappingRepositoryInterface $courseMentorMappingRepo,
+        protected CourseInstructorMappingRepositoryInterface $courseInstructorMappingRepo,
         protected EnrollmentRepositoryInterface $enrollmentRepo,
         protected StudentAssignmentRepositoryInterface $studentAssignmentRepo
     ) {
