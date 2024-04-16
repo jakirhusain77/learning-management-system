@@ -3,6 +3,7 @@
 namespace Modules\NPS\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\NPS\Entities\NPSFormReason;
 
 class NPSFormResource extends JsonResource
 {
@@ -19,7 +20,9 @@ class NPSFormResource extends JsonResource
         $reasonData = [];
         $counter = 1;
         foreach ($reasonGroups as $reasonGroup) {
-            $key = 'reason' . $counter;
+            $question = NPSFormReason::where('id', $reasonGroup->first()->reason_parent_id)->pluck('question')->first();
+            $key = $question;
+            // $key = 'reason' . $counter;
             $reasonData[$key] = NPSFormReasonMapingResource::collection($reasonGroup)->toArray($request);
             $counter++;
         }
