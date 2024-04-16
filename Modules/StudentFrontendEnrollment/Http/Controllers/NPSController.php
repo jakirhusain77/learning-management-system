@@ -286,7 +286,7 @@ class NPSController extends Controller
         $days = now()->diffInDays($oldestActiveEnrollmentCreatedAt);
 
         // if days is greater than 44 then check if nps is due or not
-        if ($days > 44) {
+        if ($days > env('NPS_DUE_DAYS')) {
             $dueNps = $this->getDueNps($days);
 
             if ($dueNps == 0) {
@@ -333,15 +333,16 @@ class NPSController extends Controller
             ->get()->count();
 
         // get how many nps should be submiited from created at to now divided by 44
-        $npsCount = intval($days / 44);
+        $npsCount = intval($days / env('NPS_DUE_DAYS'));
 
-
+        $npsDuesDays = env('NPS_DUE_DAYS') + 1;
+        
         // if no nps is submit then send 45 days nps id due
         if ($submittedNpsCount < 1) {
-            return $npsCount * 45;
+            return $npsCount * $npsDuesDays;
         } else {
             // if submittedNpsCount is equal to npsCount then No Nps is due
-            $dueNps = $submittedNpsCount == $npsCount ? 0 : $npsCount * 45;
+            $dueNps = $submittedNpsCount == $npsCount ? 0 : $npsCount * $npsDuesDays;
             return $dueNps;
         }
     }
