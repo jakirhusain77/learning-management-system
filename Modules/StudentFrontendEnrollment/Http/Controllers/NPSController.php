@@ -10,6 +10,7 @@ use Modules\NPS\Entities\NPSForm;
 use Modules\NPS\Entities\NPSFormReason;
 use Modules\NPS\Entities\NPSFormV2;
 use Modules\NPS\Transformers\NPSFormReasonResource;
+use Modules\Student\Entities\Student;
 use Modules\StudentFrontendEnrollment\Http\Requests\SubmitStudentNpsRequest;
 use Modules\StudentFrontendEnrollment\Http\Traits\NPSTrait;
 use Throwable;
@@ -278,9 +279,8 @@ class NPSController extends Controller
     {
         $staticDate = env('STATIC_ENROLLMENT_DATE' ?? '2023-01-01 00:00:00');
 
-        $oldestActiveEnrollmentCreatedAt = Enrollment::where('student_id', auth('student')->user()->id)
+        $oldestActiveEnrollmentCreatedAt = Student::where('id', auth('student')->user()->id)
             ->where('created_at', '>', $staticDate)
-            ->orderBy('created_at', 'asc')
             ->pluck('created_at')
             ->first();
 
