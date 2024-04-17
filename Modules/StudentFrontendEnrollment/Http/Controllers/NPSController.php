@@ -276,11 +276,22 @@ class NPSController extends Controller
      */
     public function checkNpsDue()
     {
+        $staticDate = env('STATIC_ENROLLMENT_DATE' ?? '2023-01-01 00:00:00');
+
         $oldestActiveEnrollmentCreatedAt = Enrollment::where('student_id', auth('student')->user()->id)
-            // ->where('created_at', '>', env('STATIC_ENROLLMENT_DATE') )
+            ->where('created_at', '>', $staticDate)
             ->orderBy('created_at', 'asc')
             ->pluck('created_at')
             ->first();
+
+        if(!$oldestActiveEnrollmentCreatedAt){
+            return response()->json([
+                'status' => 'success',
+                'message' =>
+                'Student is enrolled in old date, Not eligible for NPS',
+                'data' => null
+            ]);
+        }
 
         // get the days from now to oldest active enrollment
         $days = now()->diffInDays($oldestActiveEnrollmentCreatedAt);
