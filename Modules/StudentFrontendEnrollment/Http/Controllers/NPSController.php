@@ -277,7 +277,7 @@ class NPSController extends Controller
     public function checkNpsDue()
     {
         $oldestActiveEnrollmentCreatedAt = Enrollment::where('student_id', auth('student')->user()->id)
-            ->where('status', Enrollment::ACTIVE)
+            ->where('created_at', '>', env('STATIC_ENROLLMENT_DATE') )
             ->orderBy('created_at', 'asc')
             ->pluck('created_at')
             ->first();
@@ -336,7 +336,7 @@ class NPSController extends Controller
         $npsCount = intval($days / env('NPS_DUE_DAYS'));
 
         $npsDuesDays = env('NPS_DUE_DAYS') + 1;
-        
+
         // if no nps is submit then send 45 days nps id due
         if ($submittedNpsCount < 1) {
             return $npsCount * $npsDuesDays;
