@@ -277,7 +277,7 @@ class NPSController extends Controller
     public function checkNpsDue()
     {
         $oldestActiveEnrollmentCreatedAt = Enrollment::where('student_id', auth('student')->user()->id)
-            ->where('created_at', '>', env('STATIC_ENROLLMENT_DATE') )
+            // ->where('created_at', '>', env('STATIC_ENROLLMENT_DATE') )
             ->orderBy('created_at', 'asc')
             ->pluck('created_at')
             ->first();
