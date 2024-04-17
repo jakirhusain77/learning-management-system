@@ -5,9 +5,11 @@ namespace Modules\StudentBookACall\Http\Controllers;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Modules\StudentBookACall\Http\Traits\EventsTrait;
 
 class StudentBookACallController extends Controller
 {
+    use EventsTrait;
     /**
      * Display a listing of the resource.
      * @return Renderable
@@ -21,11 +23,11 @@ class StudentBookACallController extends Controller
      * Show the form for creating a new resource.
      * @return Renderable
      */
-    public function create()
-    {
-        return view('studentbookacall::create');
-    }
 
+    public function createEvent(Request $request)
+    {
+        return $this->createInstructorEvent($request);
+    }
     /**
      * Store a newly created resource in storage.
      * @param Request $request

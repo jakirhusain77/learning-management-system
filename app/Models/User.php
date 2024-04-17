@@ -39,6 +39,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Modules\StudentBookACall\Entities\BookACallUserEvent;
 
 class User extends Authenticatable
 {
@@ -274,6 +275,14 @@ class User extends Authenticatable
         return $this->hasMany(StudentResultVideoMapping::class, 'evaluator_id');
     }
 
+    /**
+     * @return HasMany
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(BookACallUserEvent::class, 'event_id');
+    }
+
     // customizing the log name
 
     public function getActivitylogOptions(): LogOptions
@@ -367,7 +376,7 @@ class User extends Authenticatable
                 !is_null($filters['search'] ?? null),
                 fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
                     $query->where('full_name', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('email', 'like', '%' . $filters['search'] . '%');
+                        ->orWhere('email', 'like', '%' . $filters['search'] . '%');
                 })
             )
             ->when(
@@ -382,6 +391,5 @@ class User extends Authenticatable
                     });
                 }
             );
-        
     }
 }

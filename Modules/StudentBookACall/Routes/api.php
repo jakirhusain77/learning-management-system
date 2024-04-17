@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\Request;
+use Modules\StudentBookACall\Http\Controllers\StudentBookACallController;
 
 /*
 |--------------------------------------------------------------------------
@@ -13,6 +14,12 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::middleware('auth:api')->get('/studentbookacall', function (Request $request) {
-    return $request->user();
-});
+// Route::middleware('auth:api')->get('/studentbookacall', function (Request $request) {
+//     return $request->user();
+// });
+
+Route::middleware(['auth:sanctum', 'json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        Route::post('/event/create', [StudentBookACallController::class, 'createEvent']);
+    });

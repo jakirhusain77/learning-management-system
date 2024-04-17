@@ -41,10 +41,7 @@ class Kernel extends ConsoleKernel
             ->timezone(env('APP_TIMEZONE'))
             ->hourly();
 
-        $schedule
-            ->command(FeedUserData::class)
-            ->timezone(env('APP_TIMEZONE'))
-            ->everyMinute();
+
 
         //        $schedule
         //            ->command(SyncDashboardApiData::class)
