@@ -69,7 +69,6 @@ class FeedUserData extends Command
             'apiKey' => $apiKey,
             'email' => $user->email
         ]);
-
         if (isset($response['users'][0]['id'])) {
             $this->updateUserMeetingId($user, $response->json());
         } else {
@@ -132,7 +131,7 @@ class FeedUserData extends Command
             $user->update(['meeting_id' => $insertedUserData['user']['id']]);
             $this->info("User inserted successfully. Meeting ID updated for user {$user->id}");
         } else {
-            $this->updateInsertedUserMeetingId($user, $response->json());
+            $this->error("Failed to get user ID from the inserted data for user {$user->id}");
         }
     }
     /**
