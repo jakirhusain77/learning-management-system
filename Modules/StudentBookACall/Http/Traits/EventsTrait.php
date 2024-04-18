@@ -2,6 +2,7 @@
 
 namespace Modules\StudentBookACall\Http\Traits;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -16,7 +17,7 @@ trait EventsTrait
         try {
             $apiKey = env('API_KEY');
             $response = Http::post(
-                'https://meeting-api.lawsikho.in/v1/event-types?apiKey=' . $apiKey,
+                env('MEETING_API_BASE_URL') . 'event-types?apiKey=' . $apiKey,
                 [
                     "title" => $request->event_title,
                     "slug" => Str::slug($request->event_title),
@@ -37,7 +38,7 @@ trait EventsTrait
                 // Request failed
                 $errorCode = $response->status();
                 $errorBody = $response->body();
-                \Log::error('Error occurred while creating instructor event. Status code: ' . $errorCode . ' Response body: ' . $errorBody);
+                \Log::error('Error occurred while creating event. Response body: ' . $errorBody);
                 return response()->json(['error' => 'Something went wrong'], $errorCode);
             }
         } catch (\Exception $e) {
@@ -47,10 +48,17 @@ trait EventsTrait
         }
     }
 
+    /**
+     * Funtion Will Return All the Events of Specific User
+     */
     public function getSpecificUserEvent($userId)
     {
         $userEvents = BookACallUserEvent::where('user_id', $userId)->get();
-
-        return SpecificUserEventResource::collection($userEvents);
+        $meta = [
+            'total_events' => $userEvents->count(),
+        ];
+        return SpecificUserEventResource::collection($userEvents)->additional([
+            'meta' => $meta
+        ]);
     }
 }
