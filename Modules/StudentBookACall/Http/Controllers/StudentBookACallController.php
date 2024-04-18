@@ -40,12 +40,12 @@ class StudentBookACallController extends Controller
 
     /**
      * Show the specified resource.
-     * @param int $id
+     * @param int $userId
      * @return Renderable
      */
-    public function show($id)
+    public function getUserEvent($userId)
     {
-        return view('studentbookacall::show');
+        return $this->getSpecificUserEvent($userId);
     }
 
     /**

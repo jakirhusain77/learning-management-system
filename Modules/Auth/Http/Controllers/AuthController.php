@@ -106,7 +106,7 @@ class AuthController extends Controller
 
         // activity log
         $std = new User();
-        $activity = activity()
+        activity()
             ->causedBy($std)
             ->performedOn($std)
             ->tap(function (Activity $activity) use ($user) {
@@ -128,7 +128,7 @@ class AuthController extends Controller
                             $user->email
                         );
                         if (count($getUser['tutors']) > 0) {
-                            $update = User::where('id', $user->id)->update([
+                            User::where('id', $user->id)->update([
                                 'edmingle_id' => $getUser['tutors'][0]['user_id']
                             ]);
                         }

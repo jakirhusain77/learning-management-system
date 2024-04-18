@@ -33,40 +33,47 @@ class InsertBookACallUserEventJob implements ShouldQueue
      */
     public function handle()
     {
-        $eventTypeData = $this->eventTypeData;
-        $userId = $this->userId;
-
         try {
-            // Retrieve event data from the third-party API
-            $eventData1 = $this->checkUserInThirdPartyApi($eventTypeData['id']);
-            $eventData = json_decode($eventData1, true);
+            $eventData = $this->retrieveEventData($this->eventTypeData['id']);
 
-            // Check if the 'event_type' key exists in the event data
-            if (isset($eventData['event_type'])) {
-                // Access the link attribute if it exists
-                $link = $eventData['event_type']['link'] ?? null;
-
-                $bookACallUserEvent = new BookACallUserEvent();
-                $bookACallUserEvent->event_id = $eventTypeData['id'];
-                $bookACallUserEvent->event_title = $eventTypeData['title'];
-                $bookACallUserEvent->event_slug = $eventTypeData['slug'];
-                $bookACallUserEvent->event_link = $link;
-                $bookACallUserEvent->user_id = $userId;
-
-                $bookACallUserEvent->save();
+            if ($eventData && isset($eventData['event_type']['link'])) {
+                $this->createBookACallUserEvent($eventData);
                 \Log::info("BookACallUserEvent created successfully.");
-            } else {
-                \Log::error("Failed to retrieve event data from the third-party API.");
             }
         } catch (\Exception $e) {
             \Log::error("Error occurred while handling the job: " . $e->getMessage());
         }
     }
 
+    private function retrieveEventData($eventId)
+    {
+        $eventData = json_decode($this->checkUserInThirdPartyApi($eventId), true);
+        return $eventData ?: [];
+    }
+
+    private function createBookACallUserEvent($eventData)
+    {
+        $link = $eventData['event_type']['link'];
+
+        $bookACallUserEvent = new BookACallUserEvent();
+        $bookACallUserEvent->fill([
+            'event_id' => $this->eventTypeData['id'],
+            'event_title' => $this->eventTypeData['title'],
+            'event_slug' => $this->eventTypeData['slug'],
+            'event_link' => $link,
+            'user_id' => $this->userId
+        ]);
+        $bookACallUserEvent->save();
+    }
+
+
     private function checkUserInThirdPartyApi($id)
     {
+        // Retrieve the API key from the .env file
+        $apiKey = env('API_KEY');
+
         // Send a request to the third-party API to check if the user exists
-        return Http::get('meeting-api.lawsikho.in/v1/event-types/' . $id . '?apiKey=cal_fcc47d1f373027ea874b7abdff1d1bc1')
+        return Http::get("meeting-api.lawsikho.in/v1/event-types/{$id}?apiKey={$apiKey}")
             ->throw(); // Throw an exception for non-2xx responses
     }
 }

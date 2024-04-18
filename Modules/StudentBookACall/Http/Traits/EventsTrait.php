@@ -5,7 +5,9 @@ namespace Modules\StudentBookACall\Http\Traits;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Modules\StudentBookACall\Entities\BookACallUserEvent;
 use Modules\StudentBookACall\Jobs\InsertBookACallUserEventJob;
+use Modules\StudentBookACall\Transformers\SpecificUserEventResource;
 
 trait EventsTrait
 {
@@ -43,5 +45,12 @@ trait EventsTrait
             \Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
+    }
+
+    public function getSpecificUserEvent($userId)
+    {
+        $userEvents = BookACallUserEvent::where('user_id', $userId)->get();
+
+        return SpecificUserEventResource::collection($userEvents);
     }
 }
