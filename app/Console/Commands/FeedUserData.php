@@ -44,10 +44,14 @@ class FeedUserData extends Command
         // Fetch users where meeting_id is null
         $users = User::whereNull('meeting_id')->get();
 
+        // Define API endpoint and parameters
+        $apiUrl = 'https://meeting-api.lawsikho.in/v1/users';
+        $apiKey = 'cal_fcc47d1f373027ea874b7abdff1d1bc1';
+
         // Iterate over each user
-        foreach ($users as $user) {
-            // Send user data to the external API
-            $response = Http::post('https://meeting-api.lawsikho.in/v1/users?apiKey=cal_fcc47d1f373027ea874b7abdff1d1bc1', [
+        $users->each(function ($user) use ($apiUrl, $apiKey) {
+            // Prepare user data for API request
+            $userData = [
                 "email" => $user->email,
                 "username" => $user->full_name,
                 "weekStart" => "Monday",
@@ -57,32 +61,28 @@ class FeedUserData extends Command
                 "theme" => "dark",
                 "timeFormat" => 12,
                 "locale" => "en"
-            ]);
+            ];
+
+            // Send user data to the external API
+            $response = Http::post($apiUrl . '?apiKey=' . $apiKey, $userData);
 
             // Handle the API response
             if ($response->successful()) {
-                // Decode the JSON response
                 $responseData = $response->json();
 
                 // Check if the response contains the 'user' key
-                if (isset($responseData['user'])) {
-                    // Get the user data from the response
-                    $userData = $responseData['user'];
-
-                    // Check if the user data contains the 'id' key
-                    if (isset($userData['id'])) {
-                        // Update the user's meeting_id with the 'id' from the response
-                        $user->update(['meeting_id' => $userData['id']]);
-                        $this->info('User data sent successfully. Meeting ID updated for user ' . $user->id);
-                    } else {
-                        $this->error('Failed to get meeting ID: Meeting ID not found in user data for user ' . $user->id);
-                    }
+                if (isset($responseData['user']['id'])) {
+                    // Update the user's meeting_id with the 'id' from the response
+                    $user->update(['meeting_id' => $responseData['user']['id']]);
+                    $this->info('User data sent successfully. Meeting ID updated for user ' . $user->id);
                 } else {
-                    $this->error('Failed to get user data: User data not found in response for user ' . $user->id);
+                    $this->error('Failed to get meeting ID: Meeting ID not found in user data for user ' . $user->id);
                 }
             } else {
                 $this->error('Failed to send user data for user ' . $user->id . ': ' . $response->status());
             }
-        }
+        });
+
+        $this->info('Command completed.');
     }
 }
