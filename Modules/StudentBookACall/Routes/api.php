@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Modules\StudentBookACall\Http\Controllers\InstructorController;
+use Modules\StudentBookACall\Http\Controllers\MeetingBookingController;
 use Modules\StudentBookACall\Http\Controllers\StudentBookACallController;
 
 /*
@@ -22,7 +23,22 @@ use Modules\StudentBookACall\Http\Controllers\StudentBookACallController;
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
+
+        /**
+         * Routes For Events
+         */
         Route::post('/event/create', [StudentBookACallController::class, 'createEvent']);
         Route::get('/event/{userId}', [StudentBookACallController::class, 'getUserEvent']);
+
+        /**
+         * Routes For Instructor
+         */
+
         Route::get('/instructors', [InstructorController::class, 'index']);
+
+        /**
+         * Routes For Booking
+         */
+
+        Route::post('/booking/create', [MeetingBookingController::class, 'createBooking']);
     });
