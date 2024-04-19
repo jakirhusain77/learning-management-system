@@ -103,7 +103,7 @@ class FeedUserData extends Command
     {
         $response = Http::post($apiUrl . '?apiKey=' . $apiKey, [
             'email' => $user->email,
-            'username' => $user->email,
+            'username' => $user->first_name . '' . $user->id,
             'weekStart' => 'Monday',
             'brandColor' => '#555555',
             'darkBrandColor' => '#111111',
