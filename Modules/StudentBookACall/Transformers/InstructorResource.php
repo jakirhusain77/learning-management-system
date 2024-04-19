@@ -3,6 +3,7 @@
 namespace Modules\StudentBookACall\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
 
 class InstructorResource extends JsonResource
 {
@@ -15,13 +16,9 @@ class InstructorResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'id' => $this->id,
-            'full_name' => $this->full_name,
-            'email' => $this->email,
-            'calendly_link' => $this->calendly_link,
-            'meeting_id' => $this->meeting_id,
-            'phone' => $this->phone,
-            'status' => $this->status,
+            $this->merge(
+                Arr::only(parent::toArray($request), ['id', 'full_name', 'email', 'status'])
+            )
         ];
     }
 }

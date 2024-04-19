@@ -8,11 +8,24 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class MeetingBooking extends Model
 {
     use HasFactory;
-
-    protected $fillable = [];
-
-    // protected static function newFactory()
-    // {
-    //     return \Modules\StudentBookACall\Database\factories\MeetingBookingFactory::new();
-    // }
+    protected $fillable = [
+        'email',
+        'name',
+        'notes',
+        'guests',
+        'phone',
+        'start',
+        'end',
+        'eventTypeId',
+        'timeZone',
+        'language',
+        'location',
+        'metadata'
+    ];
+    protected $casts = [
+        'start' => 'datetime',
+        'end' => 'datetime',
+        'guests' => 'json',
+        'metadata' => 'json',
+    ];
 }

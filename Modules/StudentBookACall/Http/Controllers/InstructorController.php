@@ -8,26 +8,43 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\StudentBookACall\Transformers\InstructorResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-
+use Maatwebsite\Excel\Excel;
+use Modules\StudentBookACall\Http\Traits\InstructorTrait;
+use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
 
 class InstructorController extends Controller
 {
+    use InstructorTrait;
+
+    public function __construct(
+        protected InstructorRepositoryInterface $instructorRepository,
+        protected Excel $excel
+    ) {
+    }
     /**
      * Display a listing of the resource.
      * @return Renderable
      */
     public function index(): AnonymousResourceCollection
     {
-        $instructors = User::whereHas('roles', function ($query) {
-            $query->where('name', 'instructor');
-        })->get();
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        return InstructorResource::collection(
+            $this->instructorRepository->allWithSearch(
+                ['*'],
+                ['instructor_results'],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                'total_instructor' => $this->instructorRepository->totalInstructors(),
+                'total_active_instructor' => $this->instructorRepository->totalActiveInstructors(),
+                'total_deactive_instructor' => $this->instructorRepository->totalDeactiveInstructors(),
 
-        $meta = [
-            'total_instructors' => $instructors->count(),
-        ];
-
-        return InstructorResource::collection($instructors)->additional([
-            'meta' => $meta
+                'range' => $this->calculateRangeForCursor($rows)
+            ]
         ]);
     }
 

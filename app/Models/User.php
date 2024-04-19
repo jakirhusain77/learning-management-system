@@ -39,6 +39,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Modules\Course\Entities\CourseInstructorMapping;
 use Modules\StudentBookACall\Entities\BookACallUserEvent;
 
 class User extends Authenticatable
@@ -364,6 +365,14 @@ class User extends Authenticatable
     public function emails(): HasMany
     {
         return $this->hasMany(UserEmail::class, 'user_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function instructor_results(): HasMany
+    {
+        return $this->hasMany(CourseInstructorMapping::class, 'instructor_id');
     }
 
     public function scopeWithSearchAndFilters(
