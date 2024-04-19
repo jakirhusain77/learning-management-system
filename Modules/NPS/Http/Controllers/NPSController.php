@@ -30,7 +30,7 @@ class NPSController extends Controller
                     'student' => function ($query) {
                         $query
                         ->with(['enrollments' => function ($query) {
-                            $query->select(['id', 'course_id','batch_id']);
+                            $query->select(['id', 'course_id','batch_id', 'bootcamp_id', 'package_id']);
                         }]);
                     },
                     // 'enrollment',
