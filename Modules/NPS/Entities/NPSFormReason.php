@@ -21,7 +21,7 @@ class NPSFormReason extends Model
     protected $table = 'nps_form_reason';
 
     public const LikeQuestionId = 1;
-    public const DisLikeQuestionId = 2;
+    public const DisLikeQuestionId = 10;
 
     protected static function newFactory()
     {

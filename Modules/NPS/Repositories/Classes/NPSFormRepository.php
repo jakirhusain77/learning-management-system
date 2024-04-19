@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
+use Modules\NPS\Entities\NPSFormReason;
 use Modules\NPS\Entities\NPSFormV2;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 
@@ -328,6 +329,32 @@ class NPSFormRepository extends BaseRepository implements
                         request('reason_id')
                     )
                 )
+            )
+            ->when(
+                !is_null(request('liked')),
+                function (Builder $builder) {
+                    $builder->whereHas('NPSFormReasonsMappingV2', function ($query) {
+                        if (!is_null(request('liked'))) {
+                            $likedIds = NPSFormReason::where('parent_id', NPSFormReason::LikeQuestionId)
+                                ->whereIn('question', request('liked'))
+                                ->pluck('id');
+                            $query->whereIn('reason_id', $likedIds);
+                        }                
+                    });
+                }
+            )  
+            ->when(
+                !is_null(request('disliked')),
+                function (Builder $builder) {
+                    $builder->whereHas('NPSFormReasonsMappingV2', function ($query) {
+                        if (!is_null(request('disliked'))) {
+                            $dislikedIds = NPSFormReason::where('parent_id', NPSFormReason::DisLikeQuestionId)
+                                ->whereIn('question', request('disliked'))
+                                ->pluck('id');
+                            $query->whereIn('reason_id', $dislikedIds);
+                        }                
+                    });
+                }
             )
             ->with($relations)
             ->latest('id');
