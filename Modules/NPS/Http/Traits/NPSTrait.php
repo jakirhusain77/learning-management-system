@@ -8,6 +8,7 @@ use Maatwebsite\Excel\Excel;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\NPS\Entities\NPSForm;
+use Modules\NPS\Entities\NPSFormReason;
 use Modules\NPS\Exports\NPSExport;
 use Modules\NPS\Http\Resources\ListingNPSFormReasonResource;
 use Modules\NPS\Http\Resources\NPSSurveyResource;
@@ -16,6 +17,8 @@ use Modules\NPS\Repositories\Interfaces\NPSFormReasonMapinRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Illuminate\Database\Eloquent\Builder;
+
 
 trait NPSTrait
 {
@@ -89,6 +92,35 @@ trait NPSTrait
             $this->NPSFormReasonRepository->searchNPSReasonsWithArray()
         );
     }
+
+    /**
+     * @param $search
+     * @return JsonResponse
+     */
+
+     public function searchNPSReasons(): JsonResponse
+     {
+         $optionsQuery = NPSFormReason::whereNotNull('parent_id')
+             ->groupBy('question');
+     
+         // Check if search parameter is provided
+         if (!is_null(request('search'))) {
+             $optionsQuery->where('question', 'LIKE', '%' . request('search') . '%');
+         }
+     
+         // Check if questions to exclude are provided
+         if (!is_null(request('exclude_questions'))) {
+             $optionsQuery->whereNotIn('question', request('exclude_questions'));
+         }
+     
+         $options = $optionsQuery->pluck('question');
+     
+         return response()->json([
+             'status' => 'success',
+             'options' => $options,
+         ]);
+     }
+     
 
     /**
      * @param $id

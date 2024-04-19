@@ -21,4 +21,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/nps/survey-data/{id}', [ NPSController::class, 'getSurveyData'])->name('nps.survey-data');
 
         Route::apiResource('nps', 'NPSController');
+
+        Route::get('/nps-filter-options' , [NPSController::class, 'searchNPSReasons'])->name('nps.options');
+
     });
