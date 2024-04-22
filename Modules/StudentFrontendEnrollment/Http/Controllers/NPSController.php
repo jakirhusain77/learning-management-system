@@ -348,6 +348,16 @@ class NPSController extends Controller
 
         $npsDuesDays = env('NPS_DUE_DAYS') + 1;
 
+        $dueNps = $npsCount * $npsDuesDays;
+
+        $submitedNps = NPSFormV2::where('student_id', auth('student')->user()->id)
+                ->pluck('survey_type')
+                ->toArray();
+        
+        if(in_array($dueNps,$submitedNps)){
+            return 0;
+        }
+
         // if no nps is submit then send 45 days nps id due
         if ($submittedNpsCount < 1) {
             return $npsCount * $npsDuesDays;
