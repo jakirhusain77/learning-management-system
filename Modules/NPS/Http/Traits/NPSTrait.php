@@ -117,7 +117,7 @@ trait NPSTrait
      
          return response()->json([
              'status' => 'success',
-             'options' => $options,
+             'data' => $options,
          ]);
      }
      
