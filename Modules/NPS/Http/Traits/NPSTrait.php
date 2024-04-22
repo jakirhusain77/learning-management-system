@@ -113,7 +113,7 @@ trait NPSTrait
              $optionsQuery->whereNotIn('question', request('exclude_questions'));
          }
      
-         $options = $optionsQuery->pluck('question');
+         $options = $optionsQuery->select('id', 'question')->get();
      
          return response()->json([
              'status' => 'success',
