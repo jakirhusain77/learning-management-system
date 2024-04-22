@@ -24,4 +24,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('/nps-filter-options' , [NPSController::class, 'searchNPSReasons'])->name('nps.options');
 
+        Route::get('/nps-filter-search' , [NPSController::class, 'searchOptions'])->name('search.options');
+
+
     });

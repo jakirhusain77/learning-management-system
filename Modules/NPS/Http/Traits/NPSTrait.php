@@ -19,7 +19,6 @@ use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Illuminate\Database\Eloquent\Builder;
 
-
 trait NPSTrait
 {
     private NPSFormRepositoryInterface $NPSFormRepository;
@@ -120,6 +119,30 @@ trait NPSTrait
              'data' => $options,
          ]);
      }
+    /**
+     * @param $question
+     * @return JsonResponse
+     * get filtered options as object array
+     */
+    public function searchOptions(): JsonResponse
+    {
+        $data = NPSFormReason::query()
+                ->when(
+                    !is_null(request('question')),
+                    fn (Builder $builder) => $builder->where(
+                        'question',
+                        request('question')
+                    )
+                )
+            ->groupBy('question')
+            ->select('id', 'question')
+            ->get();
+        
+            return response()->json([
+                'status' => 'success',
+                'data' => $data
+            ]);           
+    }
      
 
     /**
