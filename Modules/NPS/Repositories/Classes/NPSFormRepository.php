@@ -356,6 +356,16 @@ class NPSFormRepository extends BaseRepository implements
                     });
                 }
             )
+            ->when(
+                !is_null(request('npsType')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'NPSFormReasonsMappingV2',
+                    fn(Builder $builder) => $builder->whereIn(
+                        'survey_type',
+                        request('npsType')
+                    )
+                )
+            )
             ->with($relations)
             ->latest('id');
     }
