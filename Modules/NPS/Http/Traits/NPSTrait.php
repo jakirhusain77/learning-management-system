@@ -172,8 +172,8 @@ trait NPSTrait
     public function searchnpsTypeFilter(): JsonResponse
     {
         $data = [];
-                   if(!is_null(request('npsType'))) {
-                    $days = request('npsType');
+                   if(!is_null(request('search'))) {
+                    $days = request('search');
 
                     foreach($days as $day) {
                         $data [] = [
