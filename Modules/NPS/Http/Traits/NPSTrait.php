@@ -129,7 +129,7 @@ trait NPSTrait
         $data = NPSFormReason::query()
                 ->when(
                     !is_null(request('question')),
-                    fn (Builder $builder) => $builder->where(
+                    fn (Builder $builder) => $builder->whereIn(
                         'question',
                         request('question')
                     )
