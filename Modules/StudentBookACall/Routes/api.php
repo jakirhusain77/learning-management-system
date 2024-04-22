@@ -27,18 +27,23 @@ Route::middleware(['auth:sanctum', 'json.response'])
         /**
          * Routes For Events
          */
-        Route::post('/event/create', [StudentBookACallController::class, 'createEvent']);
-        Route::get('/event/{userId}', [StudentBookACallController::class, 'getUserEvent']);
+        Route::post('event/create', [StudentBookACallController::class, 'createEvent']);
+        Route::get('event/{userId}', [StudentBookACallController::class, 'getUserEvent']);
 
         /**
          * Routes For Instructor
          */
 
-        Route::get('/instructors', [InstructorController::class, 'index']);
+        Route::get('instructors', [InstructorController::class, 'index']);
+        Route::get('export/instructors', [InstructorController::class, 'export']);
+
+
 
         /**
          * Routes For Booking
          */
 
-        Route::post('/booking/create', [MeetingBookingController::class, 'createBooking']);
+        Route::post('booking/create', [MeetingBookingController::class, 'createBooking']);
+        Route::get('my-meetings/{userId}', [MeetingBookingController::class, 'myMeetings']);
+        Route::get('export/meetings/{userId}', [MeetingBookingController::class, 'export']);
     });

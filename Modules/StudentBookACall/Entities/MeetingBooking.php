@@ -2,30 +2,38 @@
 
 namespace Modules\StudentBookACall\Entities;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MeetingBooking extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'email',
-        'name',
+        'user_id',
+        'meeting_user_id',
         'notes',
-        'guests',
-        'phone',
-        'start',
-        'end',
-        'eventTypeId',
-        'timeZone',
-        'language',
+        'title',
+        'response',
+        'description',
+        'event_id',
+        'start_time',
+        'end_time',
         'location',
         'metadata'
     ];
+
     protected $casts = [
-        'start' => 'datetime',
-        'end' => 'datetime',
-        'guests' => 'json',
+        'start_time' => 'datetime',
+        'end_time' => 'datetime',
         'metadata' => 'json',
+        'location' => 'json',
+        'response' => 'json'
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

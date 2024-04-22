@@ -2,7 +2,8 @@
 
 namespace Modules\StudentBookACall\Http\Traits;
 
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\JsonResponse;
+use Modules\StudentBookACall\Jobs\InstructorCsvExportJob;
 
 trait InstructorTrait
 {
@@ -45,5 +46,19 @@ trait InstructorTrait
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+
+
+    public function export(): JsonResponse
+    {
+        $request = request();
+
+        InstructorCsvExportJob::dispatch(
+            $request?->user(),
+            $request?->all()
+        );
+
+        return apiResponse('', 'Instructor Csv file exporting started');
     }
 }

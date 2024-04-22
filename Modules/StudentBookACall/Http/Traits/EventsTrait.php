@@ -2,7 +2,7 @@
 
 namespace Modules\StudentBookACall\Http\Traits;
 
-use App\Models\User;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;

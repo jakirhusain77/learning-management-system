@@ -170,7 +170,9 @@ use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserEmailRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
 use Modules\StudentBookACall\Repositories\Classes\InstructorRepository;
+use Modules\StudentBookACall\Repositories\Classes\MeetingRepository;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\MeetingRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -534,6 +536,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             InstructorRepositoryInterface::class,
             InstructorRepository::class
+        );
+
+        $this->app->bind(
+            MeetingRepositoryInterface::class,
+            MeetingRepository::class
         );
     }
 

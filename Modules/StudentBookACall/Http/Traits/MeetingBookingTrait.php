@@ -3,12 +3,12 @@
 namespace Modules\StudentBookACall\Http\Traits;
 
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 use Modules\StudentBookACall\Entities\BookACallUserEvent;
-use Modules\StudentBookACall\Jobs\InsertBookACallUserEventJob;
-use Modules\StudentBookACall\Transformers\SpecificUserEventResource;
+use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
+use Modules\StudentBookACall\Transformers\MeetingResouce;
 
 trait MeetingBookingTrait
 {
@@ -81,5 +81,84 @@ trait MeetingBookingTrait
             \Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
+    }
+
+    public function myMeetings(Request $request, int $userId)
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        return MeetingResouce::collection(
+            $this->meetingRepository->allWithSearch(
+                ['*'],
+                ['user' => function ($query) use ($userId) {
+                    $query->where('id', $userId);
+                }],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                'total_meeting' => $this->meetingRepository->totalMeetings([
+                    'meetings' => function ($query) use ($userId) {
+                        $query->where('user_id', $userId);
+                    }
+                ]),
+                'range' => $this->calculateRangeForCursor($rows)
+            ]
+        ]);
+    }
+
+
+    public function export(): JsonResponse
+    {
+        $request = request();
+
+        MeetingsCsvExportJob::dispatch(
+            $request?->user(),
+            $request?->all()
+        );
+
+        return apiResponse('', 'Performance Coach Csv file exporting started');
+    }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->meetingRepository->allWithSearchWithOutPaginationCount();
+        $from = 1;
+        $to = min($totalRecordsCount, $rows);
+
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->meetingRepository->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                $from = $totalBeforeCursor + 1;
+                $to = min($totalRecordsCount, $rows + $totalBeforeCursor);
+            } else {
+                $totalAfterCursor = $this->meetingRepository->allWithSearchCountWithPreviousPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                $from = $totalRecordsCount - ($rows + $totalAfterCursor - 1);
+                $to = $totalRecordsCount - $totalAfterCursor;
+            }
+        }
+
+        return [
+            'from' => $from,
+            'to' => $to,
+            'total' => $totalRecordsCount
+        ];
     }
 }

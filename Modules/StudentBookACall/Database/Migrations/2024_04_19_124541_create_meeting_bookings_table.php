@@ -15,24 +15,22 @@ class CreateMeetingBookingsTable extends Migration
     {
         Schema::create('meeting_bookings', function (Blueprint $table) {
             $table->id();
-            $table->string('email')->nullable();
-            $table->string('name')->nullable();
+            $table->unsignedBigInteger('user_id');
+            $table->string('meeting_user_id');
             $table->text('notes')->nullable();
-            $table->json('guests')->nullable();  // Store guests as JSON array
-            $table->string('phone')->nullable();
-            $table->dateTime('start')->nullable();
-            $table->dateTime('end')->nullable();
-            $table->unsignedBigInteger('eventTypeId')->nullable();
-            $table->string('timeZone')->nullable();
-            $table->string('language')->nullable();
-            $table->string('location')->nullable();
-            $table->json('metadata')->nullable();  // Store metadata as JSON object
-            $table->timestamps();
-
-            // Foreign key constraint if needed
-            // $table->foreign('eventTypeId')->references('id')->on('event_types')->onDelete('cascade');
+            $table->text('title');
+            $table->text('description')->nullable();
+            $table->json('response')->nullable();
+            $table->dateTime('start_time')->nullable();
+            $table->dateTime('end_time')->nullable();
+            $table->unsignedBigInteger('event_id');
+            $table->json('location')->nullable();
+            $table->json('metadata')->nullable();
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+            $table->timestamps(); // Corrected syntax for timestamps
         });
     }
+
 
     /**
      * Reverse the migrations.

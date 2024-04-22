@@ -41,6 +41,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Modules\Course\Entities\CourseInstructorMapping;
 use Modules\StudentBookACall\Entities\BookACallUserEvent;
+use Modules\StudentBookACall\Entities\MeetingBooking;
 
 class User extends Authenticatable
 {
@@ -281,9 +282,17 @@ class User extends Authenticatable
      */
     public function events(): HasMany
     {
-        return $this->hasMany(BookACallUserEvent::class, 'event_id');
+        return $this->hasMany(BookACallUserEvent::class, 'user_id');
     }
 
+
+    /**
+     * @return HasMany
+     */
+    public function meetings(): HasMany
+    {
+        return $this->hasMany(MeetingBooking::class, 'user_id');
+    }
     // customizing the log name
 
     public function getActivitylogOptions(): LogOptions
