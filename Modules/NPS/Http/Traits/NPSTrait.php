@@ -18,6 +18,8 @@ use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Illuminate\Database\Eloquent\Builder;
+use Modules\NPS\Entities\NPSFormReasonMaping;
+use Modules\NPS\Entities\NPSFormV2;
 
 trait NPSTrait
 {
@@ -152,20 +154,22 @@ trait NPSTrait
     public function npsTypeFilter() : JsonResponse
     {
         $day = env('NPS_DUE_DAYS') + 1;
-        $data = [];
 
-        for($i = 1; $i <=20; $i++) {
-            $days = $i * $day;
-            $data [] = [
-                'id' => $days,
-                'duration' => ($days - 45) . ' - ' . ($days - 1) . ' days'
+        $npsTypes = NPSFormV2::select('survey_type')
+                            ->groupBy('survey_type')
+                            ->get()
+                            ->pluck('survey_type');
+
+        $data = $npsTypes->map(function ($npsType) use ($day) {
+            return [
+                'id' => $npsType,
+                'duration' => ($npsType - $day) . ' - ' . ($npsType - 1) . ' days'
             ];
-        }
+        });
 
         return response()->json([
             'status' => 'success',
             'data' => $data
-
         ]);
     }
 
