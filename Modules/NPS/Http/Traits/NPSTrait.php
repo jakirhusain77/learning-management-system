@@ -143,6 +143,50 @@ trait NPSTrait
                 'data' => $data
             ]);           
     }
+
+    /**
+     * @param $id
+     * @return JsonResponse
+     * get nps survey duration for filter dropdown 
+     */
+    public function npsTypeFilter() : JsonResponse
+    {
+        $day = env('NPS_DUE_DAYS') + 1;
+        $data = [];
+
+        for($i = 1; $i <=20; $i++) {
+            $days = $i * $day;
+            $data [] = [
+                'id' => $days,
+                'duration' => ($days - 45) . ' - ' . ($days - 1) . ' days'
+            ];
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $data
+
+        ]);
+    }
+
+    public function searchnpsTypeFilter(): JsonResponse
+    {
+                   if(!is_null(request('npsType'))) {
+                    $days = request('npsType');
+
+                    foreach($days as $day) {
+                        $data [] = [
+                            'id' => $day,
+                            'duration' => ($day - 45) . ' - ' . ($day - 1) . ' days'
+                        ];
+                    }              
+                   }
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $data
+            ]);           
+    }
      
 
     /**
