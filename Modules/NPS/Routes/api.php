@@ -26,9 +26,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('/nps-filter-search' , [NPSController::class, 'searchOptions'])->name('search.options');
 
-        Route::get('/nps-type-filter' , [NPSController::class, 'npsTypeFilter'])->name('nps.type.filter');
+        Route::get('/search/nps-type-filter' , [NPSController::class, 'npsTypeFilter'])->name('nps.type.filter');
 
-        Route::get('/nps-search-filter' , [NPSController::class, 'searchnpsTypeFilter'])->name('search.nps.type.filter');
-
-
+        Route::get('/search/specific-nps-type-filter' , [NPSController::class, 'searchnpsTypeFilter'])->name('search.nps.type.filter');
     });
