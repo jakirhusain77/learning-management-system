@@ -16,11 +16,9 @@ class MeetingCsvCompletedNotification extends Notification
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(protected $fileLink, protected $user)
     {
-        //
     }
-
     /**
      * Get the notification's delivery channels.
      *
@@ -29,22 +27,9 @@ class MeetingCsvCompletedNotification extends Notification
      */
     public function via($notifiable)
     {
-        return ['mail'];
+        return ['database'];
     }
 
-    /**
-     * Get the mail representation of the notification.
-     *
-     * @param mixed $notifiable
-     * @return \Illuminate\Notifications\Messages\MailMessage
-     */
-    public function toMail($notifiable)
-    {
-        return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', 'https://laravel.com')
-                    ->line('Thank you for using our application!');
-    }
 
     /**
      * Get the array representation of the notification.
@@ -55,7 +40,17 @@ class MeetingCsvCompletedNotification extends Notification
     public function toArray($notifiable)
     {
         return [
-            //
+            'title'         => 'Meeting CSV exporting completed',
+            'description'   => 'Meeting CSV exporting completed',
+            'action_by'     => [
+                'name'  => $this->user->full_name,
+                'email' => $this->user->email,
+                'phone' => $this->user->phone
+            ],
+            'fileLink' => $this->fileLink,
+            'action_at'     => date('Y-m-d H:i:s'),
+            'color'         => '',
+            'type'          => 'Meeting'
         ];
     }
 }

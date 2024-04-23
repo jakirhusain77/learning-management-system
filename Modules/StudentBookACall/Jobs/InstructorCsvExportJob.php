@@ -67,15 +67,6 @@ class InstructorCsvExportJob implements ShouldQueue
                 $instructor->phone ?? '', // Handle cases where phone number is null
                 $instructor->events->count(),
             ]);
-
-            // Write students details to CSV
-            foreach ($instructor->pcAllocatedStudents as $student) {
-                fputcsv($handle, [
-                    '',
-                    $student->full_name,
-                    $student->phone ?? '', // Handle cases where phone number is null
-                ]);
-            }
         }
 
         // Store file in S3

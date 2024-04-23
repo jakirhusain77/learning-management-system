@@ -16,6 +16,7 @@ use Modules\StudentBookACall\Notifications\MeetingCsvCompletedNotification;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\LazyCollection;
+use Modules\StudentBookACall\Entities\MeetingBooking;
 
 class MeetingsCsvExportJob implements ShouldQueue
 {
@@ -38,8 +39,8 @@ class MeetingsCsvExportJob implements ShouldQueue
      */
     public function handle()
     {
-        $filename = 'instructors-' . time() . $this->user->id . '.csv';
-        $fileS3Path = 'exports/tmp/instructor';
+        $filename = 'meetings-' . time() . $this->user->id . '.csv';
+        $fileS3Path = 'exports/tmp/meetings';
 
         // Use Laravel's Storage facade
         $storageInstance = Storage::disk('s3');
@@ -50,32 +51,28 @@ class MeetingsCsvExportJob implements ShouldQueue
 
         // Write CSV header
         fputcsv($handle, [
-            'Instructor Name',
-            'Email',
-            'Phone Number',
-            'Events Count'
+            'Notes',
+            'Title',
+            'Description',
+            'Start Time',
+            'End Time',
+            'Event Id'
         ]);
 
         // Fetch instructors
-        $instructors = $this->getInsructor();
+        $meetings = $this->getMeeting();
         // Write data to CSV
-        foreach ($instructors as $instructor) {
+        foreach ($meetings as $meeting) {
             // Write instructor details and event count to CSV
             fputcsv($handle, [
-                $instructor->full_name,
-                $instructor->email,
-                $instructor->phone ?? '', // Handle cases where phone number is null
-                $instructor->events->count(),
-            ]);
+                $meeting->notes,
+                $meeting->title,
+                $meeting->description,
+                $meeting->start_time,
+                $meeting->end_time,
+                $meeting->event_id
 
-            // Write students details to CSV
-            foreach ($instructor->pcAllocatedStudents as $student) {
-                fputcsv($handle, [
-                    '',
-                    $student->full_name,
-                    $student->phone ?? '', // Handle cases where phone number is null
-                ]);
-            }
+            ]);
         }
 
         // Store file in S3
@@ -96,7 +93,7 @@ class MeetingsCsvExportJob implements ShouldQueue
         // Send email
         $data = [
             'user_name' => $this->user->full_name,
-            'csv_from_listing' => 'Instructor',
+            'csv_from_listing' => 'Meeting',
             'subject1' => 'Meeting CSV Export Started',
             'subject2' => 'Meeting CSV Export file Download',
             'file_name' => $filename,
@@ -115,51 +112,22 @@ class MeetingsCsvExportJob implements ShouldQueue
     /**
      * @return LazyCollection
      */
-    private function getInsructor(): LazyCollection
+    private function getMeeting(): LazyCollection
     {
-        return User::query()
-            ->where('status', '!=', User::USER_DISABLED)
+        return MeetingBooking::query()
+            ->where('user_id', $this->user->id)
             ->when(
                 Arr::has($this->request, 'search'),
                 fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where(
-                            'full_name',
-                            'LIKE',
-                            '%' . $this->request['search'] . '%'
-                        )
-                        ->orWhere(
-                            'id',
-                            'LIKE',
-                            '%' . $this->request['search'] . '%'
-                        )
-                        ->orWhere(
-                            'first_name',
-                            'LIKE',
-                            '%' . $this->request['search'] . '%'
-                        )
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            '%' . $this->request['search'] . '%'
-                        )
-                        ->orWhere(
-                            'phone',
-                            'LIKE',
-                            '%' . $this->request['search'] . '%'
-                        )
-                        ->orWhere(
-                            'last_name',
+                            'user_id',
                             'LIKE',
                             '%' . $this->request['search'] . '%'
                         );
                 })
             )
 
-            ->with('roles')
-            ->whereHas('roles', function ($q) {
-                $q->where('name', 'instructor');
-            })
             ->latest('id')
             ->lazy();
     }
