@@ -37,6 +37,7 @@ class StudentDashboardResource extends JsonResource
                 'type' => strtolower($this->getType($this->subject_type)),
                 'subStepName' => $enrollment?->dashboard_journey_steps ?  $this->getSubStepName($enrollment?->dashboard_journey_steps, $currentStepAndStatus['lastStepId'], $currentStepAndStatus['lastStepStatus']) : null,
                 'enrollmentId' => $enrollment ? $enrollment->id : null,
+                'batch' => $enrollment ? $enrollment->batch->batch_date : null,
                 'status' => $enrollment ? $enrollment->status : null,
                
                 // 'accept' => $this->getMappedSteps($this->student_id, $this->subject_id, 1),
@@ -61,6 +62,7 @@ class StudentDashboardResource extends JsonResource
         $type = $this->getType($this->subject_type);
 
         return $this->students->enrollments()
+            ->with('batch')
             ->when($type == 'Course', function ($query) {
                 return $query->where('course_id', $this->subject?->id)
                             ->where('type', 1);

@@ -124,6 +124,28 @@ class StudentDashboardJourneyStepsMapping extends Model
                         $query->whereIn('id', $filters['bootcamp_id']);
                     });  
                 }
+            )
+            ->when(
+                isset($filters['course_batch_id']) && $filters['course_batch_id'] != '',
+                function (Builder $query) use ($filters) {
+                    return $query->whereHas(
+                        'students',
+                        function ($query) use ($filters) {
+                            $query->whereHas(
+                                'enrollment',
+                                function ($query) use ($filters) {
+                                    $query->whereHas(
+                                        'batch',
+                                        function ($query) use ($filters) {
+                                            $query->whereIn(
+                                                'id',
+                                                $filters['course_batch_id']);
+                                        });
+                                }
+                            );
+                        }
+                    );
+                }
             );
     }
     
