@@ -126,27 +126,23 @@ class StudentDashboardJourneyStepsMapping extends Model
                 }
             )
             ->when(
-                isset($filters['course_batch_id']) && $filters['course_batch_id'] != '',
+                isset($filters['batch_id']) && $filters['batch_id'] != '',
                 function (Builder $query) use ($filters) {
-                    return $query->whereHas(
-                        'students',
-                        function ($query) use ($filters) {
-                            $query->whereHas(
-                                'enrollment',
-                                function ($query) use ($filters) {
-                                    $query->whereHas(
-                                        'batch',
-                                        function ($query) use ($filters) {
-                                            $query->whereIn(
-                                                'id',
-                                                $filters['course_batch_id']);
-                                        });
-                                }
-                            );
-                        }
+                    return $query->whereHas(  
+                        'enrollment',
+                            function ($query) use ($filters) {
+                                $query->whereHas(
+                                    'batch',
+                                    function ($query) use ($filters) {
+                                        $query->whereIn(
+                                            'id',
+                                            $filters['batch_id']);
+                                });
+                            }
                     );
                 }
             );
+
     }
     
 }
