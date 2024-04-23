@@ -75,7 +75,7 @@ class StudentDashboardManagementRepository extends BaseRepository implements
     {
         return $this->studentDashboardJourneyStepsMappingModel
         ->query()
-        ->select('id', 'student_id', 'status', 'subject_type', 'subject_id', 'step_id')
+        ->select('id', 'student_id', 'status', 'subject_type', 'subject_id', 'step_id', 'enrollment_id')
         ->groupBy('student_id', 'subject_type', 'subject_id')
         ->searchandFilter(request()->all())
         ->with($relations)

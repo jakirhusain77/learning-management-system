@@ -28,17 +28,17 @@ class StudentDashboardResource extends JsonResource
                 'email' => $this->students?->email,
                 'phone' => $this->students?->phone,
                 'reg_code' => $this->students?->reg_code,
-                'current' => $enrollment?->dashboard_journey_steps ? $this->getCurrentParentStep($enrollment?->dashboard_journey_steps, $currentStepAndStatus['lastStepId'], $currentStepAndStatus['lastStepStatus']) : 0,
+                'current' => $this->enrollment?->dashboard_journey_steps ? $this->getCurrentParentStep($this->enrollment?->dashboard_journey_steps, $currentStepAndStatus['lastStepId'], $currentStepAndStatus['lastStepStatus']) : 0,
             
                 ''.$this->getType($this->subject_type).'' => [
                     'id' => $this->subject?->id,
                     'name' => $this->getType($this->subject_type) == 'Course' ? $this->subject?->course_name : $this->subject?->name,
                 ],
                 'type' => strtolower($this->getType($this->subject_type)),
-                'subStepName' => $enrollment?->dashboard_journey_steps ?  $this->getSubStepName($enrollment?->dashboard_journey_steps, $currentStepAndStatus['lastStepId'], $currentStepAndStatus['lastStepStatus']) : null,
-                'enrollmentId' => $enrollment ? $enrollment->id : null,
-                'batch' => $enrollment ? $enrollment->batch->batch_date : null,
-                'status' => $enrollment ? $enrollment->status : null,
+                'subStepName' => $this->enrollment?->dashboard_journey_steps ?  $this->getSubStepName($this->enrollment?->dashboard_journey_steps, $currentStepAndStatus['lastStepId'], $currentStepAndStatus['lastStepStatus']) : null,
+                'enrollmentId' => $this->enrollment ? $this->enrollment->id : null,
+                'batch' => $this->enrollment ? $this->enrollment->batch->batch_date : null,
+                'status' => $this->enrollment ? $this->enrollment->status : null,
                
                 // 'accept' => $this->getMappedSteps($this->student_id, $this->subject_id, 1),
                 // 'reject' => $this->getMappedSteps($this->student_id, $this->subject_id, 0),
@@ -78,7 +78,8 @@ class StudentDashboardResource extends JsonResource
             ->orderBy('id','DESC')
             ->first();
     }
-    
+
+
     /**
      * This method is used to get perticular students current completed step and status 
      */

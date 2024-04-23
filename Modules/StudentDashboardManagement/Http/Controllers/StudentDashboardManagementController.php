@@ -41,18 +41,21 @@ class StudentDashboardManagementController extends Controller
     {
         $rows = (int) request('rows', 15);
 
+
              $data = $this->studentDashboardManagementRepo->allWithSearch(
                 [
                    '*'
                 ],
                 ['students' => function($query) {
                     $query->select('id', 'full_name', 'email', 'phone', 'reg_code');
+                    //->with('enrollments');
                 },
+                'enrollment',
                 'subject'
                 ],
                 $rows
             );
-            //  return $data;
+            // return $data;
 
             return StudentDashboardResource::collection($data)->additional([
             'meta' => [
