@@ -57,6 +57,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->name('dashboard-management.bootcamps');
     Route::get('/get-packages', [PackageController::class, 'search'])
     ->name('dashboard-management.packages');
+    Route::delete('/dashboard-management/delete-drafted', [StudentDashboardManagementController::class, 'deleteDraftedSteps'])
+    ->name('dashboard-management.delete-drafted');
     // Route::put('/dashboard-management/update-journey-steps/{}', [StudentDashboardManagementController::class,
     // 'updateJourneySteps'])
     // ->name('dashboard-management.update-journey-steps');
