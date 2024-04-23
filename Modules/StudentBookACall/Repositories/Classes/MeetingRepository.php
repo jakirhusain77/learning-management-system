@@ -50,7 +50,7 @@ class MeetingRepository extends BaseRepository implements
             // ->when(
             //     !is_null(request('course_id')),
             //     function (Builder $builder) {
-            //         $builder->whereHas('mettings.course', function ($query) {
+            //         $builder->whereHas('bookMeetings.course', function ($query) {
             //             $query->where('id', '=', request('course_id'));
             //         });
             //     }
@@ -58,7 +58,7 @@ class MeetingRepository extends BaseRepository implements
             // ->when(
             //     !is_null(request('current_date_range')),
             //     function (Builder $builder) {
-            //         $builder->whereHas('meetings', function ($query) {
+            //         $builder->whereHas('bookMeetings', function ($query) {
             //             $query->whereBetween('created_at', [
             //                 date(
             //                     'Y-m-d',
