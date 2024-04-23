@@ -40,8 +40,10 @@ use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Modules\Course\Entities\CourseInstructorMapping;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
 use Modules\StudentBookACall\Entities\BookACallUserEvent;
-use Modules\StudentBookACall\Entities\MeetingBooking;
+
 
 class User extends Authenticatable
 {
@@ -289,9 +291,17 @@ class User extends Authenticatable
     /**
      * @return HasMany
      */
+    public function bookMeetings(): HasMany
+    {
+        return $this->hasMany(BookACallMeetingBooking::class, 'user_id');
+    }
+
+    /**
+     * @return HasMany
+     */
     public function meetings(): HasMany
     {
-        return $this->hasMany(MeetingBooking::class, 'user_id');
+        return $this->hasMany(BookACallMeeting::class, 'user_id');
     }
     // customizing the log name
 

@@ -2,14 +2,13 @@
 
 namespace Modules\StudentBookACall\Repositories\Classes;
 
-use Modules\StudentBookACall\Entities\MeetingBooking;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
 use Modules\StudentBookACall\Repositories\Interfaces\MeetingRepositoryInterface;
-use Modules\Result\Entities\Result;
 
 class MeetingRepository extends BaseRepository implements
     MeetingRepositoryInterface
@@ -19,7 +18,7 @@ class MeetingRepository extends BaseRepository implements
      *
      * @param User $model
      */
-    public function __construct(MeetingBooking $model)
+    public function __construct(BookACallMeetingBooking $model)
     {
         $this->model = $model;
     }

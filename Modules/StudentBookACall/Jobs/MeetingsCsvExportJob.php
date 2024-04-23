@@ -16,7 +16,7 @@ use Modules\StudentBookACall\Notifications\MeetingCsvCompletedNotification;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\LazyCollection;
-use Modules\StudentBookACall\Entities\MeetingBooking;
+use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
 
 class MeetingsCsvExportJob implements ShouldQueue
 {
@@ -114,7 +114,7 @@ class MeetingsCsvExportJob implements ShouldQueue
      */
     private function getMeeting(): LazyCollection
     {
-        return MeetingBooking::query()
+        return BookACallMeetingBooking::query()
             ->where('user_id', $this->user->id)
             ->when(
                 Arr::has($this->request, 'search'),

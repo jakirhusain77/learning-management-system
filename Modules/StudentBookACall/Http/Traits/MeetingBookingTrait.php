@@ -100,7 +100,7 @@ trait MeetingBookingTrait
         )->additional([
             'meta' => [
                 'total_meeting' => $this->meetingRepository->totalMeetings([
-                    'meetings' => function ($query) use ($userId) {
+                    'bookMeetings' => function ($query) use ($userId) {
                         $query->where('user_id', $userId);
                     }
                 ]),

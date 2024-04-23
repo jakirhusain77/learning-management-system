@@ -41,6 +41,7 @@ use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\Student\Database\factories\StudentFactory;
 use Modules\Student\Http\Traits\CheckListingFiltersValidation;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\Topic\Entities\StudentAssignmentVideoMapping;
 use Spatie\Tags\HasTags;
 
@@ -79,6 +80,15 @@ class Student extends Authenticatable
             PerformanceCoachStartAndPause::class,
             'student_id'
         );
+    }
+
+
+    /**
+     * @return HasMany
+     */
+    public function meetings(): HasMany
+    {
+        return $this->hasMany(BookACallMeeting::class, 'student_id');
     }
 
     public function scopeWithSearchAndFilters(
@@ -774,23 +784,24 @@ class Student extends Authenticatable
         array $filters
     ): Builder {
         return $query
-        ->when(
-        !is_null($filters['course_id'] ?? null) &&
-                        is_null($filters['batch_id'] ?? null) &&
-                        $this->checkCourseIds($filters['course_id']),
-                    fn (Builder $builder) => $builder->whereHas(
-                        'enrollments',
-                        function (Builder $builder) use ($filters) {
-                            $builder
-                                ->whereNull('package_id')
-                                ->whereIn('course_id', $filters['course_id']);
-                        }
-                    )
-        )
-        
-        ->when(!is_null($filters['city']?? null),
-            fn(Builder $builder) => $builder->whereIn('city',$filters['city'])
-        )
+            ->when(
+                !is_null($filters['course_id'] ?? null) &&
+                    is_null($filters['batch_id'] ?? null) &&
+                    $this->checkCourseIds($filters['course_id']),
+                fn (Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) use ($filters) {
+                        $builder
+                            ->whereNull('package_id')
+                            ->whereIn('course_id', $filters['course_id']);
+                    }
+                )
+            )
+
+            ->when(
+                !is_null($filters['city'] ?? null),
+                fn (Builder $builder) => $builder->whereIn('city', $filters['city'])
+            )
             ->when(
                 !is_null($filters['package_id'] ?? null) &&
                     $this->checkPackageIds($filters['package_id']),
@@ -826,7 +837,7 @@ class Student extends Authenticatable
                             ->whereIn('batch_id', $filters['batch_id']);
                     }
                 )
-            ) 
+            )
             ->when(
                 !is_null($filters['course_id'] ?? null) &&
                     !is_null($filters['batch_id'] ?? null) &&
@@ -934,7 +945,7 @@ class Student extends Authenticatable
         );
     }
 
-     public function scopeSearchForReferral(
+    public function scopeSearchForReferral(
         Builder $query,
         array $filters
     ): Builder {
@@ -969,8 +980,8 @@ class Student extends Authenticatable
             )
             ->when(
                 array_key_exists('addedStartDate', $filterData) &&
-                array_key_exists('addedEndDate', $filterData) &&
-                $this->checkDateFormat($filterData),
+                    array_key_exists('addedEndDate', $filterData) &&
+                    $this->checkDateFormat($filterData),
                 function (Builder $builder) use ($filterData) {
                     $startDate = Carbon::make($filterData['addedStartDate'])->startOfDay();
                     $endDate = Carbon::make($filterData['addedEndDate'])->endOfDay();
@@ -980,10 +991,10 @@ class Student extends Authenticatable
                 }
             )
 
-           ->searchForReferral($filterData);
+            ->searchForReferral($filterData);
     }
-    
-      private function checkDateFormat($data): array
+
+    private function checkDateFormat($data): array
     {
         return Validator::make($data, [
             'addedStartDate' => ['required', 'date_format:Y-m-d'],
@@ -991,7 +1002,7 @@ class Student extends Authenticatable
         ])->validate();
     }
 
-     
+
     /**
      * @return BelongsTo
      */
@@ -1000,4 +1011,3 @@ class Student extends Authenticatable
         return $this->belongsTo(Country::class, 'country_id');
     }
 }
-

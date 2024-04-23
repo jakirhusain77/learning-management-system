@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-class CreateMeetingBookingsTable extends Migration
+class CreateBookACallMeetingBookingsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class CreateMeetingBookingsTable extends Migration
      */
     public function up()
     {
-        Schema::create('meeting_bookings', function (Blueprint $table) {
+        Schema::create('book_a_call_meeting_bookings', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id');
             $table->string('meeting_user_id');
@@ -31,7 +31,6 @@ class CreateMeetingBookingsTable extends Migration
         });
     }
 
-
     /**
      * Reverse the migrations.
      *
@@ -39,6 +38,6 @@ class CreateMeetingBookingsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('meeting_bookings');
+        Schema::dropIfExists('book_a_call_meeting_bookings');
     }
 }
