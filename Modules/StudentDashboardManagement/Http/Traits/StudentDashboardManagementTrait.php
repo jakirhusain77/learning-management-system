@@ -88,17 +88,10 @@ trait StudentDashboardManagementTrait
                 $isDrafted = $this->isDraftedCheck($filters);
                 $isDrafted = $isDrafted > 0 ? 'Yes' : 'No';
                 
-                // Filter out steps without substeps
-                $formatData  = array_filter($formatedSteps, function($step){
-                    return isset($step['subSteps']) && !empty($step['subSteps']);
-
-                });
-
                 $data = [
                     'type' => $this->stepType($filters['type']),
                     'is_draft' => (int)$filters['is_draft'],
-                    // 'steps' => $formatedSteps,
-                    'steps' => array_values($formatData),
+                    'steps' => $formatedSteps,
                     'isDraftData' => $isDrafted,
                 ];
     
@@ -131,7 +124,7 @@ trait StudentDashboardManagementTrait
             'id' => $step->id,
             'title' => $step->title,
             'description' => $step->description,
-            'subSteps' => [],
+            'subSteps' => null,
             'isVisible' => $step->status,
             'sequenceId' => $step->sequence_id,
             'image' => $step->image,
