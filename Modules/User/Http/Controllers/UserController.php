@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
 use App\Models\User;
 use Firebase\JWT\JWT;
+use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Modules\StudentBookACall\Jobs\AddUserToMeetingsAPI;
 use Modules\User\Http\Requests\Store;
 use Modules\User\Http\Requests\Update;
 use Modules\User\Http\Resources\UserResource;
@@ -135,8 +137,17 @@ class UserController extends Controller
             // Assigning the request role to user
             $user->assignRole($request->only('role'));
             $this->log($user, auth()->user(), 'user created');
+
             return $user;
         });
+        // Dispatch the job after the transaction
+        if ($request->enable_meeting == 1) {
+            try {
+                AddUserToMeetingsAPI::dispatch($user);
+            } catch (RequestException $exception) {
+                return response()->json(['error' => $exception->getMessage()], 500);
+            }
+        }
         return $this->apiResponse(
             ['user' => UserResource::make($user->fresh())],
             'User Created Successfully',
@@ -217,6 +228,13 @@ class UserController extends Controller
             $user->fresh()?->syncRoles([$request->only('role')]);
         });
 
+        if ($request->enable_meeting == 1) {
+            try {
+                AddUserToMeetingsAPI::dispatch($user);
+            } catch (RequestException $exception) {
+                return response()->json(['error' => $exception->getMessage()], 500);
+            }
+        }
         return $this->apiResponse(
             ['user' => UserResource::make($user->fresh())],
             'User updated successfully'

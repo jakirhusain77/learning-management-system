@@ -35,7 +35,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
          */
 
         Route::get('instructors', [InstructorController::class, 'index']);
-        Route::get('export/instructors', [InstructorController::class, 'export']);
+        Route::get('instructors/export', [InstructorController::class, 'export']);
 
 
 
@@ -44,6 +44,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
          */
 
         Route::post('booking/create', [MeetingBookingController::class, 'createBooking']);
-        Route::get('my-meetings/{userId}', [MeetingBookingController::class, 'myMeetings']);
+        Route::get('meetings/{userId}', [MeetingBookingController::class, 'myMeetings']);
         Route::get('export/meetings/{userId}', [MeetingBookingController::class, 'export']);
     });
