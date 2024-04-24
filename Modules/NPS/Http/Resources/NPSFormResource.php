@@ -53,7 +53,7 @@ class NPSFormResource extends JsonResource
             'experience' => $this->experience,
             'suggestions' => $this->suggestions,
             'created_at' => $this->created_at->toISOString(),
-            'survey_duration' => ($this->survey_type - 45) . ' - ' . ($this->survey_type - 1) . ' days',
+            'survey_duration' => $this->survey_type . ' days',
             'student' => [
                 'id' => $this->student->id,
                 'full_name' => $this->student->full_name,

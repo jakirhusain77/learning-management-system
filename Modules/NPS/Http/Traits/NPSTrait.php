@@ -153,23 +153,13 @@ trait NPSTrait
      */
     public function npsTypeFilter() : JsonResponse
     {
-        $day = env('NPS_DUE_DAYS') + 1;
-
         $npsTypes = NPSFormV2::select('survey_type')
                             ->groupBy('survey_type')
-                            ->get()
-                            ->pluck('survey_type');
-
-        $data = $npsTypes->map(function ($npsType) use ($day) {
-            return [
-                'id' => $npsType,
-                'duration' => ($npsType - $day) . ' - ' . ($npsType - 1) . ' days'
-            ];
-        });
+                            ->get();
 
         return response()->json([
             'status' => 'success',
-            'data' => $data
+            'data' => $npsTypes
         ]);
     }
 
@@ -181,8 +171,7 @@ trait NPSTrait
 
                     foreach($days as $day) {
                         $data [] = [
-                            'id' => $day,
-                            'duration' => ($day - 45) . ' - ' . ($day - 1) . ' days'
+                            'survey_type' => $day,
                         ];
                     }              
                    }
