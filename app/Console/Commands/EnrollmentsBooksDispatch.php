@@ -60,7 +60,7 @@ class EnrollmentsBooksDispatch extends Command
 
         $this->updateTheBookDeliveryLogsWithStandAloneEnrollments();
         $this->updateTheBookDeliveryLogsWithBootcampEnrollments();
-        $this->updateTheBookDeliveryLogsWithBootcampAdditionalEnrollments();
+       // $this->updateTheBookDeliveryLogsWithBootcampAdditionalEnrollments();
 
         $logs = BookDeliveryLog::query()
             ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
