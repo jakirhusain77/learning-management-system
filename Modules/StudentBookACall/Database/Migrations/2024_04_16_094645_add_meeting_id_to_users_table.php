@@ -26,6 +26,7 @@ class AddMeetingIdToUsersTable extends Migration
     public function down()
     {
         Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('meeting_id');
         });
     }
 }
