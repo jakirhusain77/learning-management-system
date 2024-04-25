@@ -6,62 +6,54 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
 use Modules\StudentBookACall\Entities\BookACallUserEvent;
 use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
 use Modules\StudentBookACall\Transformers\MeetingResouce;
 
 trait MeetingBookingTrait
 {
-    public function createBooking(Request $request)
+    public function createBooking(Request $request, $userId)
     {
         try {
             $apiKey = env('API_KEY');
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
-            // Define the POST body
-            $postData = [
-                "eventTypeId" => 2323232,
-                "start" => "2023-05-24T13:00:00.000Z",
-                "end" => "2023-05-24T13:30:00.000Z",
-                "responses" => [
-                    [
-                        "name" => "Rajdeep Rangra",
-                        "email" => "hello@gmail.com",
-                        "metadata" => [],
-                        "location" => "Calcom HQ"
-                    ]
-                ],
-                "timeZone" => "Europe/London",
-                "language" => "en",
-                "title" => "Debugging between Syed Ali Shahbaz and Hello Hello",
-                "description" => null,
-                "status" => "PENDING",
-                "smsReminderNumber" => null
-            ];
+            $getUser = BookACallUserEvent::where('user_id', $userId)
+                ->where('event_id', $request->eventTypeId)->first();
+
+            $requestData = $request->all();
+
+            $requestData = array_merge($requestData, ['metadata' => (object) []]);
 
             $response = Http::withHeaders([
                 // Add any custom headers if required
-            ])->post($meetingApiBaseUrl . 'bookings?apiKey=' . $apiKey, $postData);
-
-            // Log request headers if available
-            if ($response->collect()->has('request')) {
-                \Log::info('Request Headers: ' . json_encode($response->collect()['request']->headers()));
-            } else {
-                \Log::info('Request Headers: N/A');
-            }
+            ])->post($meetingApiBaseUrl . 'bookings?apiKey=' . $apiKey, $requestData);
 
             if ($response->successful()) {
                 // Request was successful
                 $responseData = $response->json();
-                // Check if 'event_type' key exists in the response
-                if (isset($responseData['event_type'])) {
-                    // $eventTypeData = $responseData['event_type'];
-                    // InsertBookACallUserEventJob::dispatch($eventTypeData, $request->user_id);
-                    return $responseData;
-                } else {
-                    // 'event_type' key not found in the response
-                    \Log::error('Error: Missing "event_type" key in the response.');
-                    return response()->json(['error' => 'Unexpected response from the server'], 500);
+                // \Log::info($responseData);
+                // return $responseData;
+                // Check if required properties exist before accessing them
+                // $meetingUserId = isset($responseData->uid) ? $responseData->uid : null;
+                if ($response->successful()) {
+                    // Parse the response JSON
+                    $responseData = $response->json();
+
+                    // Create a new BookACallMeetingBooking record
+                    BookACallMeetingBooking::create([
+                        'user_id' => $userId,
+                        'meeting_user_id' => $responseData['uid'],
+                        'title' => $responseData['title'],
+                        'description' => $responseData['description'],
+                        'start_time' => $responseData['startTime'],
+                        'end_time' => $responseData['endTime'],
+                        'event_id' => $responseData['eventTypeId'],
+                        'location' => $responseData['location'],
+                        'metadata' => $responseData['metadata'],
+                    ]);
+                    return response()->json(['message' => 'Booking has been created'], 201);
                 }
             } else {
                 // Request failed
