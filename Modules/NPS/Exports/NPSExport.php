@@ -181,9 +181,9 @@ class NPSExport implements
 
         $groupData = [];
 
-        foreach($reasons as $parentReasonId => $groupedReasons){
+        foreach ($reasons as $parentReasonId => $groupedReasons) {
             $groupData[$parentReasonId === NPSFormReason::LikeQuestionId 
-            ? 'like' : 'dislike'] = implode(',', $groupedReasons);
+            ? 'like' : 'dislike'] = implode(',', $groupedReasons->toArray());
         }
         
         return [
