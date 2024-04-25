@@ -160,8 +160,8 @@ class NPSExport implements
             // 'Batch',
             'Experience',
             'Suggestion',
-            'Liked Options',
-            'Disliked Options',
+            'What features do you value most in our products and service',
+            'What features do you value least in our products and service',
             'Created Date',
             'Student’s availability for taking calls'
         ];
