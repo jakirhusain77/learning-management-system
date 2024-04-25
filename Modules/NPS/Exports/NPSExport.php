@@ -10,6 +10,7 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Modules\NPS\Entities\NPSForm;
+use Modules\NPS\Entities\NPSFormReason;
 use Modules\NPS\Entities\NPSFormV2;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 
@@ -159,7 +160,8 @@ class NPSExport implements
             // 'Batch',
             'Experience',
             'Suggestion',
-            'Reasons',
+            'Liked Options',
+            'Disliked Options',
             'Created Date',
             'Student’s availability for taking calls'
         ];
@@ -168,10 +170,17 @@ class NPSExport implements
     public function map($nps): array
     {
         $data = [];
-        $reasons = $nps->NPSFormReasonsMappingV2->map(fn ($NPSFormReasonsMapping) => $NPSFormReasonsMapping->NPSFormReason->question);
-        foreach ($reasons as $reason) {
-            $data[] = $reason;
+        $reasons = $nps->NPSFormReasonsMappingV2->groupBY('parent_reason_id')->map(function ($groupedReasons) {
+            return $groupedReasons->map->NPSFormReason->question->toArray();
+        });
+
+        $groupData = [];
+
+        foreach($reasons as $parentReasonId => $groupedReasons){
+            $groupData[$parentReasonId === NPSFormReason::LikeQuestionId 
+            ? 'like' : 'dislike'] = implode(',', $groupedReasons);
         }
+        
         $data1 = implode(',', $data);
 
         return [
@@ -185,7 +194,8 @@ class NPSExport implements
             // $nps->batch->batch_date,
             $nps->experience,
             $nps->suggestions,
-            $data1,
+            $groupData['like'],
+            $groupData['dislike'],
             $nps->created_at,
             getStudentWeeklyAvailability($nps->student->weekdayAvailability)
         ];
