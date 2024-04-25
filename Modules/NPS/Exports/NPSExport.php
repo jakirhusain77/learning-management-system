@@ -168,7 +168,7 @@ class NPSExport implements
     public function map($nps): array
     {
         $data = [];
-        $reasons = $nps->NPSFormReasonsMappingV2->map(fn ($NPSFormReasonsMapping) => $NPSFormReasonsMapping->NPSFormReason->question);
+        $reasons = $nps->NPSFormReasonsMappingV2->groupBy('reason_parent_id')->map(fn ($NPSFormReasonsMapping) => $NPSFormReasonsMapping->NPSFormReason->question);
         foreach ($reasons as $reason) {
             $data[] = $reason;
         }
