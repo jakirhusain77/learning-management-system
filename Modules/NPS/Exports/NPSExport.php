@@ -10,6 +10,7 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Modules\NPS\Entities\NPSForm;
+use Modules\NPS\Entities\NPSFormReason;
 use Modules\NPS\Entities\NPSFormV2;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 
@@ -159,7 +160,8 @@ class NPSExport implements
             // 'Batch',
             'Experience',
             'Suggestion',
-            'Reasons',
+            'Liked Options',
+            'Disliked Options',
             'Created Date',
             'Student’s availability for taking calls'
         ];
@@ -168,12 +170,22 @@ class NPSExport implements
     public function map($nps): array
     {
         $data = [];
-        $reasons = $nps->NPSFormReasonsMappingV2->groupBy('reason_parent_id')->map(fn ($NPSFormReasonsMapping) => $NPSFormReasonsMapping->NPSFormReason->question);
-        foreach ($reasons as $reason) {
-            $data[] = $reason;
-        }
-        $data1 = implode(',', $data);
+        $reasons = $nps->NPSFormReasonsMappingV2
+        ->groupBy('reason_parent_id')
+        ->map(function ($groupedReasons) {
+            return $groupedReasons->map(function ($reason) {
+                return $reason->NPSFormReason->question;
+            });
+        });   
+        
 
+        $groupData = [];
+
+        foreach($reasons as $parentReasonId => $groupedReasons){
+            $groupData[$parentReasonId === NPSFormReason::LikeQuestionId 
+            ? 'like' : 'dislike'] = implode(',', $groupedReasons);
+        }
+        
         return [
             $nps->student->full_name,
             $nps->student->email,
@@ -185,7 +197,8 @@ class NPSExport implements
             // $nps->batch->batch_date,
             $nps->experience,
             $nps->suggestions,
-            $data1,
+            $groupData['like'],
+            $groupData['dislike'],
             $nps->created_at,
             getStudentWeeklyAvailability($nps->student->weekdayAvailability)
         ];
