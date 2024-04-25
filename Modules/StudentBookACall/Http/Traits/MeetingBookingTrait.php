@@ -30,31 +30,24 @@ trait MeetingBookingTrait
                 // Add any custom headers if required
             ])->post($meetingApiBaseUrl . 'bookings?apiKey=' . $apiKey, $requestData);
 
-            if ($response->successful()) {
-                // Request was successful
-                $responseData = $response->json();
-                // \Log::info($responseData);
-                // return $responseData;
-                // Check if required properties exist before accessing them
-                // $meetingUserId = isset($responseData->uid) ? $responseData->uid : null;
-                if ($response->successful()) {
-                    // Parse the response JSON
-                    $responseData = $response->json();
 
-                    // Create a new BookACallMeetingBooking record
-                    BookACallMeetingBooking::create([
-                        'user_id' => $userId,
-                        'meeting_user_id' => $responseData['uid'],
-                        'title' => $responseData['title'],
-                        'description' => $responseData['description'],
-                        'start_time' => $responseData['startTime'],
-                        'end_time' => $responseData['endTime'],
-                        'event_id' => $responseData['eventTypeId'],
-                        'location' => $responseData['location'],
-                        'metadata' => $responseData['metadata'],
-                    ]);
-                    return response()->json(['message' => 'Booking has been created'], 201);
-                }
+            if ($response->successful()) {
+                // Parse the response JSON
+                $responseData = $response->json();
+
+                // Create a new BookACallMeetingBooking record
+                BookACallMeetingBooking::create([
+                    'user_id' => $userId,
+                    'meeting_user_id' => $responseData['uid'],
+                    'title' => $responseData['title'],
+                    'description' => $responseData['description'],
+                    'start_time' => $responseData['startTime'],
+                    'end_time' => $responseData['endTime'],
+                    'event_id' => $responseData['eventTypeId'],
+                    'location' => $responseData['location'],
+                    'metadata' => $responseData['metadata'],
+                ]);
+                return response()->json(['message' => 'Booking has been created'], 201);
             } else {
                 // Request failed
                 $errorCode = $response->status();

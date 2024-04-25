@@ -35,7 +35,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
      */
     public function handle()
     {
-        $apiUrl = $this->apiUrl . '/users';
+        $apiUrl = $this->apiUrl . 'users';
         $this->processUser($this->user, $apiUrl, $this->apiKey);
     }
     /**
@@ -135,7 +135,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
     }
     public function getSchedule($meeting_id)
     {
-        $apiUrl = $this->apiUrl . "/schedules";
+        $apiUrl = $this->apiUrl . "schedules";
         $response = Http::get($apiUrl, [
             'apiKey' => $this->apiKey,
             'userId' => $meeting_id
@@ -144,7 +144,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
     }
     public function AddSchedule($meeting_id)
     {
-        $apiUrl = $this->apiUrl . "/schedules";
+        $apiUrl = $this->apiUrl . "schedules";
         $response = Http::post($apiUrl . '?apiKey=' . $this->apiKey, [
             'name' => "User Timezone",
             'timeZone' => "Asia/Kolkata",

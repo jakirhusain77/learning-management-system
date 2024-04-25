@@ -37,7 +37,7 @@ class FeedUserData extends Command
     public function handle()
     {
         $users = $this->getUsersToFeed();
-        $apiUrl = env('MEETING_API_BASE_URL') . '/users';
+        $apiUrl = env('MEETING_API_BASE_URL') . 'users';
         $apiKey = env('API_KEY');
         $users->each(function ($user) use ($apiUrl, $apiKey) {
             $this->processUser($user, $apiUrl, $apiKey);
