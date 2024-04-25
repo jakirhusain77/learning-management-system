@@ -143,6 +143,42 @@ class NPSExport implements
                     )
                 )
             )
+            ->when(
+                !is_null(request('liked')),
+                function (Builder $builder) {
+                    $builder->whereHas('NPSFormReasonsMappingV2', function ($query) {
+                        if (!is_null(request('liked'))) {
+                            $likedIds = NPSFormReason::where('parent_id', NPSFormReason::LikeQuestionId)
+                                ->whereIn('question', request('liked'))
+                                ->pluck('id');
+                            $query->whereIn('reason_id', $likedIds);
+                        }                
+                    });
+                }
+            )  
+            ->when(
+                !is_null(request('disliked')),
+                function (Builder $builder) {
+                    $builder->whereHas('NPSFormReasonsMappingV2', function ($query) {
+                        if (!is_null(request('disliked'))) {
+                            $dislikedIds = NPSFormReason::where('parent_id', NPSFormReason::DisLikeQuestionId)
+                                ->whereIn('question', request('disliked'))
+                                ->pluck('id');
+                            $query->whereIn('reason_id', $dislikedIds);
+                        }                
+                    });
+                }
+            )
+            ->when(
+                !is_null(request('nps_type_id')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'NPSFormReasonsMappingV2',
+                    fn(Builder $builder) => $builder->whereIn(
+                        'survey_type',
+                        request('nps_type_id')
+                    )
+                )
+            )
             ->latest()
             ->get();
     }
