@@ -170,9 +170,9 @@ class NPSExport implements
     public function map($nps): array
     {
         $data = [];
-        $reasons = $nps->NPSFormReasonsMappingV2->groupBY('parent_reason_id')->map(function ($groupedReasons) {
-            return $groupedReasons->map->NPSFormReason->question->toArray();
-        });
+        $reasons = $nps->NPSFormReasonsMappingV2->groupBY('parent_reason_id')
+        ->map(fn ($NpsFormReasonsMapping) => $NpsFormReasonsMapping->NPSFormReason->question);
+        
 
         $groupData = [];
 
