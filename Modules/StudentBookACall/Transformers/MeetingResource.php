@@ -18,24 +18,6 @@ class MeetingResource extends JsonResource
      */
     public function toArray($request)
     {
-        return [
-            'id' => $this->id,
-            'event_id' => $this->event_id,
-            'today_meeting' => $this->todayMeetings($this->user_id),
-            'upcomming_meeting' => $this->futureMeetings($this->user_id),
-        ];
-    }
-    public static function todayMeetings($userId)
-    {
-        $today = Carbon::today()->toDateString();
-        return BookACallMeetingBooking::whereDate('start_time', $today)
-            ->where('user_id', $userId)
-            ->get();
-    }
-    public static function futureMeetings($userId)
-    {
-        $tomorrow = Carbon::tomorrow()->toDateString();
-        return BookACallMeetingBooking::whereDate('start_time', '>=', $tomorrow)
-            ->where('user_id', $userId)->get();
+        return array_merge(parent::toArray($request));
     }
 }

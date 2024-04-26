@@ -3,13 +3,16 @@
 namespace Modules\StudentBookACall\Http\Traits;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Http;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
 use Modules\StudentBookACall\Entities\BookACallUserEvent;
 use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
-use Modules\StudentBookACall\Transformers\MeetingResouce;
+use Modules\StudentBookACall\Transformers\MeetingResource;
 
 trait MeetingBookingTrait
 {
@@ -32,20 +35,31 @@ trait MeetingBookingTrait
 
 
             if ($response->successful()) {
-                // Parse the response JSON
                 $responseData = $response->json();
 
-                // Create a new BookACallMeetingBooking record
-                BookACallMeetingBooking::create([
-                    'user_id' => $userId,
-                    'meeting_user_id' => $responseData['uid'],
-                    'title' => $responseData['title'],
-                    'description' => $responseData['description'],
-                    'start_time' => $responseData['startTime'],
-                    'end_time' => $responseData['endTime'],
-                    'event_id' => $responseData['eventTypeId'],
-                    'location' => $responseData['location'],
-                    'metadata' => $responseData['metadata'],
+                $instructor_id = User::where('meeting_id', $responseData['userId'])->pluck('id')->first();
+
+                $meetingId = $responseData['id'];
+                $title = $responseData['title'];
+                $description = $responseData['description'];
+                $startTime = $responseData['startTime'];
+                $endTime = $responseData['endTime'];
+                $eventTypeId = $responseData['eventTypeId'];
+                $status = $responseData['status'];
+
+                BookACallMeeting::create([
+                    'meeting_id' => $meetingId,
+                    'meeting_title' => $title,
+                    'event_id' => $eventTypeId,
+                    'meeting_date' => date('Y-m-d', strtotime($startTime)),
+                    'start_time' => $startTime,
+                    'end_time' => $endTime,
+                    'meeting_status' => $status,
+                    'meeting_description' => $description,
+                    'student_id' => $userId,
+                    'student_option' => '',
+                    'instructor_id' => $instructor_id,
+                    'instructor_option' => '',
                 ]);
                 return response()->json(['message' => 'Booking has been created'], 201);
             } else {
@@ -68,13 +82,19 @@ trait MeetingBookingTrait
         }
     }
 
-    public function myMeetings(Request $request, int $userId)
+
+
+    public function myMeetings(Request $request, int $userId): AnonymousResourceCollection
     {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-        return MeetingResouce::collection(
+        $rows = $request->has('rows') ? (int) $request->rows : 15;
+
+        $request->merge(['user_id' => $userId]);
+
+        $passedCalls = BookACallMeeting::whereDate('start_time', '<', today())->where('instructor_id', $request->user_id)->get();
+        $todaysCalls = BookACallMeeting::whereDate('start_time', today())->where('instructor_id', $request->user_id)->get();
+        $upcomingCalls = BookACallMeeting::where('start_time', '>=', Carbon::tomorrow('Asia/Kolkata'))->where('instructor_id', $request->user_id)->get();
+
+        return MeetingResource::collection(
             $this->meetingRepository->allWithSearch(
                 ['*'],
                 ['user' => function ($query) use ($userId) {
@@ -83,30 +103,38 @@ trait MeetingBookingTrait
                 $rows
             )
         )->additional([
+            'todaysCalls' => $todaysCalls,
+            'upcomingCalls' => $upcomingCalls,
+            'passedCalls' => $passedCalls,
             'meta' => [
                 'total_meeting' => $this->meetingRepository->totalMeetings([
-                    'bookMeetings' => function ($query) use ($userId) {
+                    'meetings' => function ($query) use ($userId) {
                         $query->where('user_id', $userId);
                     }
                 ]),
                 'range' => $this->calculateRangeForCursor($rows)
-            ]
+            ],
         ]);
     }
 
 
-    public function export(): JsonResponse
+
+    public function export(int $userId): JsonResponse
     {
         $request = request();
 
         MeetingsCsvExportJob::dispatch(
             $request?->user(),
-            $request?->all()
+            $userId
         );
 
-        return apiResponse('', 'Mettings Csv file exporting started');
+        return apiResponse('', 'Mettings CSV file exporting started');
     }
 
+    /**
+     * @param $rows
+     * @return array
+     */
     /**
      * @param $rows
      * @return array

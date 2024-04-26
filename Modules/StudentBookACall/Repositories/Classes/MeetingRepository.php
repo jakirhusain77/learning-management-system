@@ -7,6 +7,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
 use Modules\StudentBookACall\Repositories\Interfaces\MeetingRepositoryInterface;
 
@@ -16,9 +17,9 @@ class MeetingRepository extends BaseRepository implements
     /**
      * UserRepository constructor.
      *
-     * @param User $model
+     * @param BookACallMeeting $model
      */
-    public function __construct(BookACallMeetingBooking $model)
+    public function __construct(BookACallMeeting $model)
     {
         $this->model = $model;
     }
@@ -42,81 +43,34 @@ class MeetingRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
-                !is_null(request('meeting_id')),
+                !is_null(request('student_id')),
                 fn (Builder $builder) => $builder->where(function ($query) {
-                    $query->Where('id', request('meeting_id'));
+                    $query->Where('id', request('student_id'));
                 })
             )
-            // ->when(
-            //     !is_null(request('course_id')),
-            //     function (Builder $builder) {
-            //         $builder->whereHas('bookMeetings.course', function ($query) {
-            //             $query->where('id', '=', request('course_id'));
-            //         });
-            //     }
-            // )
-            // ->when(
-            //     !is_null(request('current_date_range')),
-            //     function (Builder $builder) {
-            //         $builder->whereHas('bookMeetings', function ($query) {
-            //             $query->whereBetween('created_at', [
-            //                 date(
-            //                     'Y-m-d',
-            //                     strtotime(
-            //                         '-' . request('current_date_range') . ' day'
-            //                     )
-            //                 ),
-            //                 date('Y-m-d') . ' 23:59:57'
-            //             ]);
-            //         });
-            //     }
-            // )
             ->when(
-                request('date_from') && request('date_from') !== '',
-                function (Builder $builder) {
-                    $dateFrom = Carbon::make(request('date_from'));
-                    if (request('date_to') && request('date_to') !== '') {
-                        $dateTo = Carbon::make(request('date_to'));
-                        return $builder->whereBetween('created_at', [
-                            $dateFrom,
-                            $dateTo?->addDays()
-                        ]);
-                    }
+                !is_null(request('user_id')), // Add condition for user_id filtering
+                fn (Builder $builder) => $builder->where('instructor_id', request('user_id')) // Filter by user_id
+            )
 
-                    return $builder->where('created_at', '>', $dateFrom);
-                }
-            )
-            ->when(
-                request('date_to') &&
-                    request('date_to') !== '' &&
-                    !request('date_from'),
-                fn (Builder $builder) => $builder->where(
-                    'created_at',
-                    '<',
-                    Carbon::make(request('date_to'))?->addDays()
-                )
-            )
-            ->when(
-                !is_null(request('status')),
-                fn (Builder $builder) => $builder->where(
-                    'status',
-                    request('status')
-                )
-            )
-            ->when(
-                !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
-                            'name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
             ->with($relations)
             ->latest('id');
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     /**
      * @param array $columns

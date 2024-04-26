@@ -16,20 +16,22 @@ use Modules\StudentBookACall\Notifications\MeetingCsvCompletedNotification;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\LazyCollection;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
 
 class MeetingsCsvExportJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
-
+    protected $userId;
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct(protected User $user, protected array $request)
+    public function __construct(protected User $user, $userId)
     {
-        //
+        $this->user = $user;
+        $this->userId = $userId;
     }
 
     /**
@@ -51,26 +53,27 @@ class MeetingsCsvExportJob implements ShouldQueue
 
         // Write CSV header
         fputcsv($handle, [
-            'Notes',
             'Title',
             'Description',
             'Start Time',
             'End Time',
-            'Event Id'
+            'Event Id',
+            'Student'
         ]);
 
         // Fetch instructors
-        $meetings = $this->getMeeting();
+
+        $meetings = BookACallMeeting::where('instructor_id', $this->userId)->get();
         // Write data to CSV
         foreach ($meetings as $meeting) {
-            // Write instructor details and event count to CSV
+
             fputcsv($handle, [
-                $meeting->notes,
-                $meeting->title,
-                $meeting->description,
+                $meeting->meeting_title,
+                $meeting->meeting_description,
                 $meeting->start_time,
                 $meeting->end_time,
-                $meeting->event_id
+                $meeting->event_id,
+                $meeting->student_id,
 
             ]);
         }
@@ -114,14 +117,14 @@ class MeetingsCsvExportJob implements ShouldQueue
      */
     private function getMeeting(): LazyCollection
     {
-        return BookACallMeetingBooking::query()
-            ->where('user_id', $this->user->id)
+        return BookACallMeeting::query()
+            ->where('instructor_id', $this->user->id)
             ->when(
                 Arr::has($this->request, 'search'),
                 fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where(
-                            'user_id',
+                            'instructor_id',
                             'LIKE',
                             '%' . $this->request['search'] . '%'
                         );

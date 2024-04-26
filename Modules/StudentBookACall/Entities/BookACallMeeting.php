@@ -25,13 +25,20 @@ class BookACallMeeting extends Model
         'instructor_option',
     ];
 
+    protected $casts = [
+        'start' => 'datetime',
+        'end' => 'datetime',
+        'metadata' => 'json',
+        'attendees' => 'json',
+    ];
+
     const STATUS_ON_SCHEDULE = 'On Schedule';
     const STATUS_INSTRUCTOR_MISSED = 'Instructor Missed';
     const STATUS_STUDENT_MISSED = 'Student Missed';
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function student(): BelongsTo

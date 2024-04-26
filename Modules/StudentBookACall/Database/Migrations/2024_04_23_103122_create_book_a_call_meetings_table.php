@@ -16,11 +16,13 @@ class CreateBookACallMeetingsTable extends Migration
         Schema::create('book_a_call_meetings', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('meeting_id');
-            $table->string('meeting_link');
+            $table->string('meeting_title');
+            $table->unsignedBigInteger('event_id');
             $table->date('meeting_date');
-            $table->enum('meeting_status', ['On Schedule', 'Instructor Missed', 'Student Missed']);
+            $table->dateTime('start_time')->nullable();
+            $table->dateTime('end_time')->nullable();
+            $table->enum('meeting_status', ['ACCEPTED', 'PENDING', 'REJECTED']);
             $table->unsignedBigInteger('student_id');
-            $table->unsignedBigInteger('instructor_id');
             $table->text('student_comment')->nullable();
             $table->enum('student_option', [
                 'Student/I have missed this meeting',
@@ -28,6 +30,7 @@ class CreateBookACallMeetingsTable extends Migration
                 'Technical Issue',
                 'Others'
             ]);
+            $table->unsignedBigInteger('instructor_id');
             $table->text('instructor_comment')->nullable();
             $table->enum('instructor_option', [
                 'Student have missed this meeting',
@@ -35,6 +38,9 @@ class CreateBookACallMeetingsTable extends Migration
                 'Technical Issue',
                 'Others'
             ]);
+            $table->string('meeting_link')->nullable();
+            $table->string('meeting_description')->nullable();
+            $table->json('metadata')->nullable();
             $table->timestamps();
 
 
