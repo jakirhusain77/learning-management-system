@@ -141,7 +141,7 @@ class UserController extends Controller
             return $user;
         });
         // Dispatch the job after the transaction
-        if ($request->enable_meeting == 1) {
+        if ($request->set_as_instructor == 1) {
             try {
                 AddUserToMeetingsAPI::dispatch($user);
             } catch (RequestException $exception) {
@@ -228,7 +228,7 @@ class UserController extends Controller
             $user->fresh()?->syncRoles([$request->only('role')]);
         });
 
-        if ($request->enable_meeting == 1) {
+        if ($request->set_as_instructor == 1) {
             try {
                 AddUserToMeetingsAPI::dispatch($user);
             } catch (RequestException $exception) {
