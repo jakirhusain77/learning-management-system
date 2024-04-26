@@ -41,7 +41,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
          * Routes For Booking
          */
 
-        Route::post('booking/create/{userId}', [MeetingBookingController::class, 'createBooking']);
+        Route::post('booking/create/{studentId}', [MeetingBookingController::class, 'createBooking']);
         Route::get('meetings/{userId}', [MeetingBookingController::class, 'myMeetings']);
         Route::get('export/meetings/{userId}', [MeetingBookingController::class, 'export']);
 

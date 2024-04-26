@@ -16,14 +16,11 @@ use Modules\StudentBookACall\Transformers\MeetingResource;
 
 trait MeetingBookingTrait
 {
-    public function createBooking(Request $request, $userId)
+    public function createBooking(Request $request, $studentId)
     {
         try {
             $apiKey = env('API_KEY');
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-
-            $getUser = BookACallUserEvent::where('user_id', $userId)
-                ->where('event_id', $request->eventTypeId)->first();
 
             $requestData = $request->all();
 
@@ -56,7 +53,7 @@ trait MeetingBookingTrait
                     'end_time' => $endTime,
                     'meeting_status' => $status,
                     'meeting_description' => $description,
-                    'student_id' => $userId,
+                    'student_id' => $studentId,
                     'student_option' => '',
                     'instructor_id' => $instructor_id,
                     'instructor_option' => '',
