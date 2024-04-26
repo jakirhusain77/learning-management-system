@@ -1,0 +1,170 @@
+<?php
+
+namespace Modules\StudentBookACall\Repositories\Classes;
+
+use Modules\StudentBookACall\Entities\Team;
+use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Modules\StudentBookACall\Repositories\Interfaces\TeamsRepositoryInterface;
+
+class TeamsRepository extends BaseRepository implements TeamsRepositoryInterface
+{
+    /**
+     * UserRepository constructor.
+     *
+     * @param Team $model
+     */
+    public function __construct(Team $model)
+    {
+        $this->model = $model;
+    }
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return CursorPaginator
+     */
+    public function allWithSearch(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): CursorPaginator {
+        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
+    }
+
+    private function searchQuery($relations)
+    {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('team_id')),
+                fn (Builder $builder) => $builder->where(function ($query) {
+                    $query->Where('id', request('team_id'));
+                })
+            )
+            ->when(
+                request('date_from') && request('date_from') !== '',
+                function (Builder $builder) {
+                    $dateFrom = Carbon::make(request('date_from'));
+                    if (request('date_to') && request('date_to') !== '') {
+                        $dateTo = Carbon::make(request('date_to'));
+                        return $builder->whereBetween('created_at', [
+                            $dateFrom,
+                            $dateTo?->addDays()
+                        ]);
+                    }
+
+                    return $builder->where('created_at', '>', $dateFrom);
+                }
+            )
+            ->when(
+                request('date_to') &&
+                    request('date_to') !== '' &&
+                    !request('date_from'),
+                fn (Builder $builder) => $builder->where(
+                    'created_at',
+                    '<',
+                    Carbon::make(request('date_to'))?->addDays()
+                )
+            )
+            ->when(
+                !is_null(request('status')),
+                fn (Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn (Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where(
+                            'title',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'type',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'subject_type',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->with($relations)
+            ->latest('id');
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->searchQuery($relations)->get($columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function totalTeams(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)->count();
+    }
+}

@@ -171,8 +171,10 @@ use Modules\User\Repositories\RepositoryClasses\UserEmailRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
 use Modules\StudentBookACall\Repositories\Classes\InstructorRepository;
 use Modules\StudentBookACall\Repositories\Classes\MeetingRepository;
+use Modules\StudentBookACall\Repositories\Classes\TeamsRepository;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
 use Modules\StudentBookACall\Repositories\Interfaces\MeetingRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\TeamsRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -541,6 +543,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             MeetingRepositoryInterface::class,
             MeetingRepository::class
+        );
+        $this->app->bind(
+            TeamsRepositoryInterface::class,
+            TeamsRepository::class
         );
     }
 
