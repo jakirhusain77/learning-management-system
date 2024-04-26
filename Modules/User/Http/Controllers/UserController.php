@@ -54,7 +54,8 @@ class UserController extends Controller
                     'email',
                     'phone',
                     'calendly_link',
-                    'country_id'
+                    'country_id',
+                    'meeting_id'
                 ],
                 ['country'],
                 $rows
