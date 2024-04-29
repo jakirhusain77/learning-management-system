@@ -16,8 +16,10 @@ use Modules\StudentBookACall\Notifications\MeetingCsvCompletedNotification;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\LazyCollection;
+use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
+use Modules\StudentBookACall\Entities\BookACallUserEvent;
 
 class MeetingsCsvExportJob implements ShouldQueue
 {
@@ -57,8 +59,12 @@ class MeetingsCsvExportJob implements ShouldQueue
             'Description',
             'Start Time',
             'End Time',
-            'Event Id',
-            'Student'
+            'Event Title',
+            'Event Link',
+            'Student Name',
+            'Student Email',
+            'Instructor Name',
+            'Instructor Email'
         ]);
 
         // Fetch instructors
@@ -66,14 +72,25 @@ class MeetingsCsvExportJob implements ShouldQueue
         $meetings = BookACallMeeting::where('instructor_id', $this->userId)->get();
         // Write data to CSV
         foreach ($meetings as $meeting) {
+            $student = Student::find($meeting->student_id);
+            $instructor = User::find($meeting->instructor_id);
+            $event = BookACallUserEvent::find($meeting->event_id);
 
+            \Log::info('Meeting:', $meeting->toArray());
+            \Log::info('Student:', $student->toArray());
+            \Log::info('Instructor:', $instructor->toArray());
+            \Log::info('Events:', $event->toArray());
             fputcsv($handle, [
                 $meeting->meeting_title,
                 $meeting->meeting_description,
                 $meeting->start_time,
                 $meeting->end_time,
-                $meeting->event_id,
-                $meeting->student_id,
+                ($event ? $event->event_title : ''),
+                ($event ? $event->event_link : ''),
+                ($student ? $student->full_name : ''),
+                ($student ? $student->email : ''),
+                ($instructor ? $instructor->full_name : ''),
+                ($instructor ? $instructor->email : ''),
 
             ]);
         }

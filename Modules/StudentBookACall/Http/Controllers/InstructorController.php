@@ -47,8 +47,8 @@ class InstructorController extends Controller
             )
         )->additional([
             'meta' => [
-                'today_calls' => $todaysCalls,
-                'upcomming_calls' => $upcomingCalls,
+                'todayCalls' => $todaysCalls,
+                'upcommingCalls' => $upcomingCalls,
                 'passedCalls' => $passedCalls,
                 'totalCalls' => $totalCalls,
                 'missedCall' => 0,
