@@ -3,12 +3,14 @@
 namespace Modules\StudentBookACall\Http\Controllers;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\StudentBookACall\Transformers\InstructorResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Maatwebsite\Excel\Excel;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Http\Traits\InstructorTrait;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
 
@@ -25,12 +27,17 @@ class InstructorController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $rows = 15;
+        $rows = 1;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
+
+        $passedCalls = BookACallMeeting::whereDate('start_time', '<', today())->count();
+        $todaysCalls = BookACallMeeting::whereDate('start_time', today())->count();
+        $upcomingCalls = BookACallMeeting::where('start_time', '>=', Carbon::tomorrow('Asia/Kolkata'))->count();
+
         return InstructorResource::collection(
             $this->instructorRepository->allWithSearch(
                 ['*'],
@@ -39,6 +46,9 @@ class InstructorController extends Controller
             )
         )->additional([
             'meta' => [
+                'today_calls' => $todaysCalls,
+                'upcomming_calls' => $upcomingCalls,
+                'passedCalls' => $passedCalls,
                 'total_instructor' => $this->instructorRepository->totalInstructors(),
                 'total_active_instructor' => $this->instructorRepository->totalActiveInstructors(),
                 'total_deactive_instructor' => $this->instructorRepository->totalDeactiveInstructors(),
