@@ -100,15 +100,16 @@ trait MeetingBookingTrait
                 $rows
             )
         )->additional([
-            'todaysCalls' => $todaysCalls,
-            'upcomingCalls' => $upcomingCalls,
-            'passedCalls' => $passedCalls,
+
             'meta' => [
                 'total_meeting' => $this->meetingRepository->totalMeetings([
                     'meetings' => function ($query) use ($userId) {
                         $query->where('user_id', $userId);
                     }
                 ]),
+                'todaysCalls' => $todaysCalls,
+                'upcomingCalls' => $upcomingCalls,
+                'passedCalls' => $passedCalls,
                 'range' => $this->calculateRangeForCursor($rows)
             ],
         ]);
