@@ -22,6 +22,8 @@ class InstructorResource extends JsonResource
         $onScheduleCount = BookACallMeeting::where('instructor_id', $instructorId)->onSchedule()->count();
         $instructorMissedCount = BookACallMeeting::where('instructor_id', $instructorId)->instructorMissed()->count();
         $studentMissedCount = BookACallMeeting::where('instructor_id', $instructorId)->studentMissed()->count();
+        $instructorTodayCount = BookACallMeeting::where('instructor_id', $instructorId)
+            ->where('meeting_date', today())->count();
 
         return [
             'id' => $this->id,
@@ -30,6 +32,7 @@ class InstructorResource extends JsonResource
             'on_schedule_count' => $onScheduleCount,
             'instructor_missed_count' => $instructorMissedCount,
             'student_missed_count' => $studentMissedCount,
+            'todayMeeting' => $instructorTodayCount,
         ];
     }
 }
