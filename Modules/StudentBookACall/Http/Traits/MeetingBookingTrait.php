@@ -85,9 +85,9 @@ trait MeetingBookingTrait
         $rows = $request->has('rows') ? (int) $request->rows : 15;
 
         $total_calls = BookACallMeeting::where('instructor_id', $userId)->count();
-        $passedCalls = BookACallMeeting::whereDate('start_time', '<', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->count();
-        $todaysCalls = BookACallMeeting::whereDate('start_time', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->count();
-        $upcomingCalls = BookACallMeeting::where('start_time', '>=', Carbon::tomorrow('Asia/Kolkata'))->where('instructor_id', $userId)->count();
+        $passedCalls = BookACallMeeting::whereDate('meeting_date', '<', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->count();
+        $todaysCalls = BookACallMeeting::whereDate('meeting_date', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->count();
+        $upcomingCalls = BookACallMeeting::where('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))->where('instructor_id', $userId)->count();
         return MeetingResource::collection(
             $this->meetingRepository->allWithSearch(
                 ['*'],

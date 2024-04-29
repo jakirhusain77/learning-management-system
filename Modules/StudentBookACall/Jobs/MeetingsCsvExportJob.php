@@ -76,10 +76,7 @@ class MeetingsCsvExportJob implements ShouldQueue
             $instructor = User::find($meeting->instructor_id);
             $event = BookACallUserEvent::find($meeting->event_id);
 
-            \Log::info('Meeting:', $meeting->toArray());
-            \Log::info('Student:', $student->toArray());
-            \Log::info('Instructor:', $instructor->toArray());
-            \Log::info('Events:', $event->toArray());
+
             fputcsv($handle, [
                 $meeting->meeting_title,
                 $meeting->meeting_description,

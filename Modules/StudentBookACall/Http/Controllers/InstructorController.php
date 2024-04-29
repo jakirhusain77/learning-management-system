@@ -29,15 +29,15 @@ class InstructorController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $rows = 1;
+        $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
 
         $totalCalls = BookACallMeeting::count();
-        $passedCalls = BookACallMeeting::whereDate('start_time', '<', Carbon::today('Asia/Kolkata'))->count();
-        $todaysCalls = BookACallMeeting::whereDate('start_time', Carbon::today('Asia/Kolkata'))->count();
-        $upcomingCalls = BookACallMeeting::where('start_time', '>=', Carbon::tomorrow('Asia/Kolkata'))->count();
+        $passedCalls = BookACallMeeting::whereDate('meeting_date', '<', Carbon::today('Asia/Kolkata'))->count();
+        $todaysCalls = BookACallMeeting::whereDate('meeting_date', Carbon::today('Asia/Kolkata'))->count();
+        $upcomingCalls = BookACallMeeting::where('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))->count();
 
         return InstructorResource::collection(
             $this->instructorRepository->allWithSearch(
