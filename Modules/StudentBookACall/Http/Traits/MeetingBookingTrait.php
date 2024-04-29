@@ -9,8 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Http;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
-use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
-use Modules\StudentBookACall\Entities\BookACallUserEvent;
 use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
 use Modules\StudentBookACall\Transformers\MeetingResource;
 
@@ -83,14 +81,13 @@ trait MeetingBookingTrait
 
     public function myMeetings(Request $request, int $userId): AnonymousResourceCollection
     {
+
         $rows = $request->has('rows') ? (int) $request->rows : 15;
 
-        $request->merge(['user_id' => $userId]);
-
-        $passedCalls = BookACallMeeting::whereDate('start_time', '<', today())->where('instructor_id', $request->user_id)->get();
-        $todaysCalls = BookACallMeeting::whereDate('start_time', today())->where('instructor_id', $request->user_id)->get();
-        $upcomingCalls = BookACallMeeting::where('start_time', '>=', Carbon::tomorrow('Asia/Kolkata'))->where('instructor_id', $request->user_id)->get();
-
+        $total_calls = BookACallMeeting::where('instructor_id', $userId)->count();
+        $passedCalls = BookACallMeeting::whereDate('start_time', '<', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->count();
+        $todaysCalls = BookACallMeeting::whereDate('start_time', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->count();
+        $upcomingCalls = BookACallMeeting::where('start_time', '>=', Carbon::tomorrow('Asia/Kolkata'))->where('instructor_id', $userId)->count();
         return MeetingResource::collection(
             $this->meetingRepository->allWithSearch(
                 ['*'],
@@ -100,13 +97,13 @@ trait MeetingBookingTrait
                 $rows
             )
         )->additional([
-
             'meta' => [
                 'total_meeting' => $this->meetingRepository->totalMeetings([
                     'meetings' => function ($query) use ($userId) {
                         $query->where('user_id', $userId);
                     }
                 ]),
+                'totalCalls' => $total_calls,
                 'todaysCalls' => $todaysCalls,
                 'upcomingCalls' => $upcomingCalls,
                 'passedCalls' => $passedCalls,

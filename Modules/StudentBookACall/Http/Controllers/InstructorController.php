@@ -34,8 +34,9 @@ class InstructorController extends Controller
             $rows = (int) request('rows');
         }
 
-        $passedCalls = BookACallMeeting::whereDate('start_time', '<', today())->count();
-        $todaysCalls = BookACallMeeting::whereDate('start_time', today())->count();
+        $totalCalls = BookACallMeeting::count();
+        $passedCalls = BookACallMeeting::whereDate('start_time', '<', Carbon::today('Asia/Kolkata'))->count();
+        $todaysCalls = BookACallMeeting::whereDate('start_time', Carbon::today('Asia/Kolkata'))->count();
         $upcomingCalls = BookACallMeeting::where('start_time', '>=', Carbon::tomorrow('Asia/Kolkata'))->count();
 
         return InstructorResource::collection(
@@ -49,6 +50,7 @@ class InstructorController extends Controller
                 'today_calls' => $todaysCalls,
                 'upcomming_calls' => $upcomingCalls,
                 'passedCalls' => $passedCalls,
+                'totalCalls' => $totalCalls,
                 'total_instructor' => $this->instructorRepository->totalInstructors(),
                 'total_active_instructor' => $this->instructorRepository->totalActiveInstructors(),
                 'total_deactive_instructor' => $this->instructorRepository->totalDeactiveInstructors(),
