@@ -88,9 +88,6 @@ trait EventsTrait
         }
     }
 
-
-
-
     /**
      * Funtion Will Return All the Events of Specific User
      */
@@ -113,11 +110,11 @@ trait EventsTrait
             return response()->json(['message' => 'Event not found'], 404);
         }
 
-        $url = rtrim(env('MEETING_API_BASE_URL'), '/') . '/event-types/' . $eventId . '?apiKey=' . urlencode(env('API_KEY'));
+        $url = env('MEETING_API_BASE_URL') . 'event-types/' . $eventId . '?apiKey=' . env('API_KEY');
 
         $payload = [
             'title' => $request->event_title,
-            'slug' => $request->event_slug
+            'slug' => Str::slug($request->event_title)
         ];
 
         try {
@@ -130,7 +127,6 @@ trait EventsTrait
                 ]);
 
                 return response()->json([
-                    'status' => 'success',
                     'eventData' => $eventData->fresh(),
                     'message' => 'Event updated successfully'
                 ], 200);

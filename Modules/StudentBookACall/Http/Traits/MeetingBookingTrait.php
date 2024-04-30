@@ -29,6 +29,7 @@ trait MeetingBookingTrait
             ])->post($meetingApiBaseUrl . 'bookings?apiKey=' . $apiKey, $requestData);
 
 
+
             if ($response->successful()) {
                 $responseData = $response->json();
 
