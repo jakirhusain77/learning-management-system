@@ -7,8 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\StudentBookACall\Http\Traits\EventsTrait;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\StudentBookACall\Entities\BookACallUserEvent;
+use Illuminate\Support\Facades\Http;
 
-class StudentBookACallController extends Controller
+class EventController extends Controller
 {
     use EventsTrait;
     /**
@@ -38,5 +40,19 @@ class StudentBookACallController extends Controller
     public function getUserEvent($userId)
     {
         return $this->getSpecificUserEvent($userId);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     * @param int $id
+     * @return Renderable
+     */
+
+
+    public function editEvent(Request $request, $eventId)
+    {
+        $response = $this->editEventType($request, $eventId);
+
+        return $response;
     }
 }

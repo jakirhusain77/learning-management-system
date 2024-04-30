@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BookACallUserEvent extends Model
 {
@@ -21,6 +22,14 @@ class BookACallUserEvent extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function meetings(): HasMany
+    {
+        return $this->hasMany(BookACallMeeting::class, 'event_id', 'event_id');
     }
     // protected static function newFactory()
     // {

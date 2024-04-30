@@ -42,9 +42,19 @@ class BookACallMeeting extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function student(): BelongsTo
+    public function student()
     {
-        return $this->belongsTo(Student::class);
+        return $this->belongsTo(Student::class, 'student_id');
+    }
+
+    public function instructor()
+    {
+        return $this->belongsTo(User::class, 'instructor_id');
+    }
+
+    public function event()
+    {
+        return $this->belongsTo(BookACallUserEvent::class, 'event_id', 'event_id');
     }
 
     /**

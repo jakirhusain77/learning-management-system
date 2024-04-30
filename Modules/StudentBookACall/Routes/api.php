@@ -3,7 +3,7 @@
 use Illuminate\Http\Request;
 use Modules\StudentBookACall\Http\Controllers\InstructorController;
 use Modules\StudentBookACall\Http\Controllers\MeetingBookingController;
-use Modules\StudentBookACall\Http\Controllers\StudentBookACallController;
+use Modules\StudentBookACall\Http\Controllers\EventController;
 
 
 /*
@@ -25,8 +25,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
         /**
          * Routes For Events
          */
-        Route::post('event/create', [StudentBookACallController::class, 'createEvent']);
-        Route::get('event/{userId}', [StudentBookACallController::class, 'getUserEvent']);
+        Route::post('event/create', [EventController::class, 'createEvent']);
+        Route::get('event/{userId}', [EventController::class, 'getUserEvent']);
+        Route::put('event/edit/{eventId}', [EventController::class, 'editEvent']);
+
 
         /**
          * Routes For Instructor

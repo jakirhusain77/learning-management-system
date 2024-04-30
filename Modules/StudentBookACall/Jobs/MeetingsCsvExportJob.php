@@ -67,15 +67,17 @@ class MeetingsCsvExportJob implements ShouldQueue
             'Instructor Email'
         ]);
 
-        // Fetch instructors
+        // Fetch meetings
+        $meetings = BookACallMeeting::with(['student', 'instructor', 'event'])
+            ->where('instructor_id', $this->userId)
+            ->get();
 
-        $meetings = BookACallMeeting::where('instructor_id', $this->userId)->get();
         // Write data to CSV
         foreach ($meetings as $meeting) {
-            $student = Student::find($meeting->student_id);
-            $instructor = User::find($meeting->instructor_id);
-            $event = BookACallUserEvent::find($meeting->event_id);
 
+            $student = $meeting->student;
+            $instructor = $meeting->instructor;
+            $event = $meeting->event;
 
             fputcsv($handle, [
                 $meeting->meeting_title,
@@ -88,7 +90,6 @@ class MeetingsCsvExportJob implements ShouldQueue
                 ($student ? $student->email : ''),
                 ($instructor ? $instructor->full_name : ''),
                 ($instructor ? $instructor->email : ''),
-
             ]);
         }
 

@@ -61,4 +61,48 @@ trait EventsTrait
             'meta' => $meta
         ]);
     }
+
+    public function editEventType($request, $eventId)
+    {
+        $eventData = BookACallUserEvent::where('event_id', $eventId)->first();
+
+        if (!$eventData) {
+            return response()->json(['message' => 'Event not found'], 404);
+        }
+
+        $url = rtrim(env('MEETING_API_BASE_URL'), '/') . '/event-types/' . $eventId . '?apiKey=' . urlencode(env('API_KEY'));
+
+        $payload = [
+            'title' => $request->event_title,
+            'slug' => $request->event_slug
+        ];
+
+        try {
+            $response = Http::patch($url, $payload);
+
+            if ($response->successful()) {
+                $eventData->update([
+                    'event_title' => $request->event_title,
+                    'event_slug' => $request->event_slug
+                ]);
+
+                return response()->json([
+                    'eventData' => $eventData->fresh(),
+                    'message' => 'Event updated successfully'
+                ], 200);
+            } else {
+                return response()->json([
+                    'message' => 'Failed to update event in the third-party API',
+                    'status' => $response->status(),
+                    'response' => $response->body()
+                ], $response->status());
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'An error occurred while updating event',
+                'status' => 500,
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 }

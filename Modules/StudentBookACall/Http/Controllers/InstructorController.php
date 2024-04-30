@@ -61,13 +61,4 @@ class InstructorController extends Controller
             ]
         ]);
     }
-
-    /**
-     * Show the form for creating a new resource.
-     * @return Renderable
-     */
-    public function create()
-    {
-        return view('studentbookacall::create');
-    }
 }
