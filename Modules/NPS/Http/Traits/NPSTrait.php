@@ -102,6 +102,7 @@ trait NPSTrait
      public function searchNPSReasons(): JsonResponse
      {
          $optionsQuery = NPSFormReason::whereNotNull('parent_id')
+             ->where('parent_id' , '!=', 0)
              ->groupBy('question');
      
          // Check if search parameter is provided
