@@ -20,8 +20,8 @@ class NPSFormReason extends Model
     protected $fillable = [];
     protected $table = 'nps_form_reason';
 
-    public const LikeQuestionId = 1;
-    public const DisLikeQuestionId = 10;
+    public const LikeQuestionId = 18;
+    public const DisLikeQuestionId = 27;
 
     protected static function newFactory()
     {
