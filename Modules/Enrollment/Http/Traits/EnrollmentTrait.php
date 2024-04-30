@@ -2239,7 +2239,7 @@ trait EnrollmentTrait
         $courseEnrollment->tags()->sync([$tag->id]);
 
         // fire an event that says that the additional enrollment is being added to the bootcamp
-        event(new BootcampAdditionalEnrollmentAdded($courseEnrollment));
+        // event(new BootcampAdditionalEnrollmentAdded($courseEnrollment));
 
         return $this->apiResponse(
             [],
