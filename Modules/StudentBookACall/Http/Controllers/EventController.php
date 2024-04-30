@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\StudentBookACall\Http\Traits\EventsTrait;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\StudentBookACall\Entities\BookACallUserEvent;
-use Illuminate\Support\Facades\Http;
 
 class EventController extends Controller
 {
@@ -54,5 +52,10 @@ class EventController extends Controller
         $response = $this->editEventType($request, $eventId);
 
         return $response;
+    }
+
+    public function deleteEvent($eventId)
+    {
+        return  $this->removeSpecificEvent($eventId);
     }
 }

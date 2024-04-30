@@ -92,7 +92,9 @@ class TeamController extends Controller
 
         $team->update(['title' => $request->title]); // Update the title
 
+        // Return response with updated team data and success message
         return response()->json([
+            'status' => 'success',
             'team' => $team->fresh(),
             'message' => 'Team updated successfully'
         ], 200);
