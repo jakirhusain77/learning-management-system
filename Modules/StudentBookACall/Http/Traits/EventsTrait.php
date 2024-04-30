@@ -123,7 +123,7 @@ trait EventsTrait
             if ($response->successful()) {
                 $eventData->update([
                     'event_title' => $request->event_title,
-                    'event_slug' => $request->event_slug
+                    'event_slug' => Str::slug($request->event_title)
                 ]);
 
                 return response()->json([
