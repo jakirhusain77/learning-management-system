@@ -10,7 +10,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->group(function () {
         Route::get('graph-index', [
             NPSController::class,
-            'graph_index'
+            'graph_index1'
         ])->name('nps.graph_index');
         Route::get('/nps/reasons', [ NPSController::class, 'getNPSFormReason'])->name('nps.reasons');
         Route::get('/search/specific-nps-reason', [
@@ -20,7 +20,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/nps/exports', [ NPSController::class, 'export'])->name('nps.exports');
         Route::get('/nps/survey-data/{id}', [ NPSController::class, 'getSurveyData'])->name('nps.survey-data');
 
-        Route::apiResource('nps', 'NPSController');
+        // Route::apiResource('nps', 'NPSController');
+
+        Route::get('nps', [NPSController::class, 'index1'])->name('nps.index1');
+
 
         Route::get('/nps-filter-options' , [NPSController::class, 'searchNPSReasons'])->name('nps.options');
 

@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\NPS\Http\Requests\StoreNPSRequest;
 use Modules\NPS\Http\Resources\NPSFormResource;
+use Modules\NPS\Http\Resources\NPSFormResource1;
 use Modules\NPS\Http\Traits\NPSTrait;
 
 class NPSController extends Controller
@@ -44,6 +45,33 @@ class NPSController extends Controller
             'meta' => [
                 'total' => $this->NPSFormRepository->allWithSearchTotal(),
                 'range' => $this->calculateRangeForCursor($rows)
+            ]
+        ]);
+    }
+
+
+    public function index1(): AnonymousResourceCollection
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        return NPSFormResource1::collection(
+            $this->NPSFormRepository->allWithSearch1(
+                ['*'],
+                [
+                    'student',
+                    'enrollment',
+                    'course',
+                    'batch',
+                    'NPSFormReasonsMapping'
+                ],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                'total' => $this->NPSFormRepository->allWithSearchTotal1(),
+                'range' => $this->calculateRangeForCursor1($rows)
             ]
         ]);
     }

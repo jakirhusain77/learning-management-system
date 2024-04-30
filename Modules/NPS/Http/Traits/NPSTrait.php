@@ -84,6 +84,47 @@ trait NPSTrait
         ];
     }
 
+     /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor1($rows): array
+    {
+        $totalRecordsCount = $this->NPSFormRepository->allWithSearchWithOutPaginationCount1();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->NPSFormRepository->allWithSearchCountWithNextPageCursor1(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->NPSFormRepository->allWithSearchCountWithPreviousPageCursor1(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+    }
+
     /**
      * @return JsonResponse
      */
@@ -435,6 +476,127 @@ trait NPSTrait
             // 'totalSubmitted' =>
             //     $no_of_response . '(' . number_format($submittedPer, 2) . '%)'
             'totalNpsSubmitted' => $no_of_response,
+        ]);
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function graph_index1(): mixed
+    {
+        $allData[] = [
+            'number',
+            'Count',
+            '{role: "annotation"}',
+            '{role: "style"}'
+        ];
+        $val = 0;
+
+        $promoter = 0;
+        $passive = 0;
+        $detractor = 0;
+
+        // allData for graph
+        $data = $this->NPSFormRepository->graphSearch1();
+
+        // generating allData array
+        for ($i = 0; $i <= 10; $i++) {
+            for ($j = 0; $j < count($data); $j++) {
+                if ($data[$j]->rating == $i) {
+                    $val = $val + 1;
+
+                    if ($data[$j]->rating < 7) {
+                        $detractor += 1;
+                    }
+                    if ($data[$j]->rating > 6 && $data[$j]->rating < 9) {
+                        $passive += 1;
+                    }
+                    if ($data[$j]->rating > 8 && $data[$j]->rating < 11) {
+                        $promoter += 1;
+                    }
+                }
+            }
+            if ($i == 0) {
+                $color = 'color:#ef7a88';
+            }
+            if ($i == 1) {
+                $color = 'color:#ef7a88';
+            }
+            if ($i == 2) {
+                $color = 'color:#ef7a88';
+            }
+            if ($i == 3) {
+                $color = 'color:#ef7a88';
+            }
+            if ($i == 4) {
+                $color = 'color:#ef7a88';
+            }
+            if ($i == 5) {
+                $color = 'color:#ef7a88';
+            }
+            if ($i == 6) {
+                $color = 'color:#ef7a88';
+            }
+            if ($i == 7) {
+                $color = 'color:#efd47b';
+            }
+            if ($i == 8) {
+                $color = 'color:#efd47b';
+            }
+            if ($i == 9) {
+                $color = 'color:#78e3a4';
+            }
+            if ($i == 10) {
+                $color = 'color:#78e3a4';
+            }
+
+            array_push($allData, [$i, $val, "$val", $color]); // main array generating from here
+            $val = 0;
+        }
+
+        // Calculation
+        $no_of_response = count($data); // total no. of responses
+        $promoterPer = $no_of_response
+            ? number_format(($promoter / $no_of_response) * 100, 2)
+            : 0; // promoter percentage
+        $detractorPer = $no_of_response
+            ? number_format(($detractor / $no_of_response) * 100, 2)
+            : 0; // detractor percentage
+        $passivePer = $no_of_response
+            ? number_format(($passive / $no_of_response) * 100, 2)
+            : 0; // passive percentage
+        $nps = $promoterPer - $detractorPer; // total nps
+
+        // complete condition for totalEligible
+        $con1 = $this->NPSFormRepository->completed_enrollment();
+
+        $con2 = $this->NPSFormRepository->historical_date_range();
+
+        // $course = $this->NPSFormRepository->course_data();
+        // return $course;
+
+        // $batch = $this->NPSFormRepository->batch_data();
+
+        $totalEligible = $con1 + $con2;
+
+        $submittedPer =
+            $totalEligible != 0 ? ($no_of_response / $totalEligible) * 100 : 0; // Submitted NPS percentage
+
+        // ($totalSubmitted > 0) ? $totalSubmitted . " (".(number_format(($totalSubmitted * 100)/$totalEligible , 2))."%)" : 0;
+
+        return $this->apiResponse([
+            'allData' => $allData,
+            'countDetractor' =>
+                $detractor . '(' . number_format($detractorPer, 2) . '%)',
+            'countPassive' =>
+                $passive . '(' . number_format($passivePer, 2) . '%)',
+            'countPro' =>
+                $promoter . '(' . number_format($promoterPer, 2) . '%)',
+            'nps' => floor($nps),
+            'responseCode' => 1,
+            'totalEligible' => $totalEligible ? $totalEligible : 0,
+            'totalSubmitted' =>
+                $no_of_response . '(' . number_format($submittedPer, 2) . '%)'
         ]);
     }
 
