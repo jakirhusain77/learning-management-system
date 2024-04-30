@@ -22,8 +22,8 @@ class CreateNpsFormV2Table extends Migration
             $table->string('survey_type');
             $table->integer('rating')->nullable();
             $table->string('reason')->nullable();
-            $table->string('experience')->nullable();
-            $table->string('suggestions')->nullable();
+            $table->text('experience')->nullable();
+            $table->text('suggestions')->nullable();
             $table->timestamps();
         });
     }
