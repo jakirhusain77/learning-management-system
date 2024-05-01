@@ -291,17 +291,9 @@ class User extends Authenticatable
     /**
      * @return HasMany
      */
-    public function bookMeetings(): HasMany
-    {
-        return $this->hasMany(BookACallMeetingBooking::class, 'user_id');
-    }
-
-    /**
-     * @return HasMany
-     */
     public function meetings(): HasMany
     {
-        return $this->hasMany(BookACallMeeting::class, 'user_id');
+        return $this->hasMany(BookACallMeeting::class, 'instructor_id');
     }
     // customizing the log name
 
