@@ -308,8 +308,9 @@ class NPSController extends Controller
                     'data' => null
                 ]);
             } else {
-                $parentQuestionsWithSubQuestions = NPSFormReason::where('parent_id' , 0)
+                $parentQuestionsWithSubQuestions = NPSFormReason::whereNull('parent_id')
                 ->with('NPSFormSubQuestions')->get();
+                // dd($parentQuestionsWithSubQuestions);
                 $npsQuestion = [
                     'type' => $dueNps,
                 ];
@@ -346,15 +347,15 @@ class NPSController extends Controller
 
         // get how many nps should be submiited from created at to now divided by 44
         $npsCount = intval($days / env('NPS_DUE_DAYS'));
-
+        
         $npsDuesDays = env('NPS_DUE_DAYS') + 1;
 
         $dueNps = $npsCount * $npsDuesDays;
-
+        
         $submitedNps = NPSFormV2::where('student_id', auth('student')->user()->id)
                 ->pluck('survey_type')
                 ->toArray();
-        
+                // dd($submitedNps);
         if(in_array($dueNps,$submitedNps)){
             return 0;
         }
