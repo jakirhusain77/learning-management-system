@@ -38,6 +38,7 @@ class InstructorController extends Controller
         $passedCalls = BookACallMeeting::whereDate('meeting_date', '<', Carbon::today('Asia/Kolkata'))->count();
         $todaysCalls = BookACallMeeting::whereDate('meeting_date', Carbon::today('Asia/Kolkata'))->count();
         $upcomingCalls = BookACallMeeting::where('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))->count();
+        $cancelledCalls = BookACallMeeting::where('meeting_status', "CANCELLED")->count();
 
         return InstructorResource::collection(
             $this->instructorRepository->allWithSearch(
@@ -52,7 +53,7 @@ class InstructorController extends Controller
                 'passedCalls' => $passedCalls,
                 'totalCalls' => $totalCalls,
                 'missedCall' => 0,
-                'cancelCall' => 0,
+                'cancelledCalls' => $cancelledCalls,
                 'total_instructor' => $this->instructorRepository->totalInstructors(),
                 'total_active_instructor' => $this->instructorRepository->totalActiveInstructors(),
                 'total_deactive_instructor' => $this->instructorRepository->totalDeactiveInstructors(),
