@@ -43,14 +43,16 @@ class MeetingRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
+                !is_null(request('userId')),
+                fn (Builder $builder) => $builder->where(function ($query) {
+                    $query->Where('id', request('userId'));
+                })
+            )
+            ->when(
                 !is_null(request('student_id')),
                 fn (Builder $builder) => $builder->where(function ($query) {
                     $query->Where('id', request('student_id'));
                 })
-            )
-            ->when(
-                !is_null(request('user_id')), // Add condition for user_id filtering
-                fn (Builder $builder) => $builder->where('instructor_id', request('user_id')) // Filter by user_id
             )
 
             ->with($relations)
