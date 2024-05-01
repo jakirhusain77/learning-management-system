@@ -308,7 +308,7 @@ class NPSController extends Controller
                     'data' => null
                 ]);
             } else {
-                $parentQuestionsWithSubQuestions = NPSFormReason::whereNull('parent_id')
+                $parentQuestionsWithSubQuestions = NPSFormReason::where('parent_id' , 0)
                 ->with('NPSFormSubQuestions')->get();
                 // dd($parentQuestionsWithSubQuestions);
                 $npsQuestion = [
