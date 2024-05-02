@@ -7,17 +7,42 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\StudentBookACall\Http\Traits\EventsTrait;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\StudentBookACall\Transformers\EventResource;
+use Modules\StudentBookACall\Repositories\Classes\EventRepository;
+use Modules\StudentBookACall\Repositories\Interfaces\EventRepositoryInterface;
 
 class EventController extends Controller
 {
     use EventsTrait;
+
+    public function __construct(
+        protected EventRepositoryInterface $eventRepository,
+    ) {
+    }
     /**
      * Display a listing of the resource.
      * @return Renderable
      */
-    public function index()
+    public function index(Request $request): AnonymousResourceCollection
     {
-        return view('studentbookacall::index');
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        return EventResource::collection(
+            $this->eventRepository->allWithSearch(
+                ['*'],
+                ['user'],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                'totalEvents' => $this->eventRepository->totalEvents(),
+
+                'range' => $this->calculateRangeForCursor($rows)
+            ]
+        ]);
     }
 
     /**

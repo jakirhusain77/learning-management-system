@@ -197,4 +197,44 @@ trait EventsTrait
             return 'An error occurred while processing the request.';
         }
     }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->eventRepository->allWithSearchWithOutPaginationCount();
+        $from = 1;
+        $to = min($totalRecordsCount, $rows);
+
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->eventRepository->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                $from = $totalBeforeCursor + 1;
+                $to = min($totalRecordsCount, $rows + $totalBeforeCursor);
+            } else {
+                $totalAfterCursor = $this->eventRepository->allWithSearchCountWithPreviousPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                $from = $totalRecordsCount - ($rows + $totalAfterCursor - 1);
+                $to = $totalRecordsCount - $totalAfterCursor;
+            }
+        }
+
+        return [
+            'from' => $from,
+            'to' => $to,
+            'total' => $totalRecordsCount
+        ];
+    }
 }
