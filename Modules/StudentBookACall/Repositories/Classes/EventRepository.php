@@ -42,34 +42,13 @@ class EventRepository extends BaseRepository implements EventRepositoryInterface
             ->when(
                 !is_null(request('event_id')),
                 fn (Builder $builder) => $builder->where(function ($query) {
-                    $query->Where('id', request('event_id'));
+                    $query->Where('event_id', request('event_id'));
                 })
             )
             ->when(
                 !is_null(request('user_id')),
                 fn (Builder $builder) => $builder->where(function ($query) {
                     $query->Where('user_id', request('user_id'));
-                })
-            )
-            ->when(
-                !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
-                            'title',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'type',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'subject_type',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
                 })
             )
             ->with($relations)
