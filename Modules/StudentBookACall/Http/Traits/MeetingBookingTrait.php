@@ -28,8 +28,6 @@ trait MeetingBookingTrait
                 // Add any custom headers if required
             ])->post($meetingApiBaseUrl . 'bookings?apiKey=' . $apiKey, $requestData);
 
-
-
             if ($response->successful()) {
                 $responseData = $response->json();
 
@@ -90,6 +88,7 @@ trait MeetingBookingTrait
         $todaysCalls = BookACallMeeting::whereDate('meeting_date', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->count();
         $upcomingCalls = BookACallMeeting::where('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))->where('instructor_id', $userId)->count();
         $cancelledCalls = BookACallMeeting::where('instructor_id', $userId)->where('meeting_status', "CANCELLED")->count();
+        $missedCalls = BookACallMeeting::where('instructor_id', $userId)->where('meeting_status', "MISSED")->count();
 
         $request->merge(['userId' => $userId]);
         return MeetingResource::collection(
@@ -112,6 +111,7 @@ trait MeetingBookingTrait
                 'upcomingCalls' => $upcomingCalls,
                 'passedCalls' => $passedCalls,
                 'cancelledCalls' => $cancelledCalls,
+                'missedCalls' => $missedCalls,
                 'range' => $this->calculateRangeForCursor($rows)
             ],
         ]);
@@ -119,16 +119,17 @@ trait MeetingBookingTrait
 
 
 
-    public function export(int $userId): JsonResponse
+    public function export(): JsonResponse
     {
         $request = request();
 
         MeetingsCsvExportJob::dispatch(
             $request?->user(),
-            $userId
+            $request?->all()
         );
 
-        return apiResponse('', 'Mettings CSV file exporting started');
+
+        return apiResponse('', 'Meetings CSV file exporting started');
     }
 
     /**
@@ -173,5 +174,44 @@ trait MeetingBookingTrait
             'to' => $to,
             'total' => $totalRecordsCount
         ];
+    }
+
+    public function cancelBooking($bookingId)
+    {
+        try {
+            $url = env('MEETING_API_BASE_URL') . 'bookings/' . $bookingId . '?apiKey=' . env('API_KEY');
+
+            $response = Http::delete($url);
+
+            if ($response->successful()) {
+
+                $booking = BookACallMeeting::where('meeting_id', $bookingId)->first();
+
+                if ($booking) {
+                    $booking->update(['meeting_status' => 'CANCELLED']);
+                }
+
+                return response()->json([
+                    'data' => [],
+                    'status' => 'success',
+                    'message' => 'Booking has been cancelled'
+                ], 200);
+            } else {
+                $statusCode = $response->status();
+                if ($statusCode === 404) {
+                    return response()->json(['error' => 'Booking not found'], $statusCode);
+                } else {
+                    return response()->json([
+                        'data' => [],
+                        'status' => $statusCode,
+                        'message' => 'Failed to cancel booking'
+                    ], 200);
+                }
+            }
+        } catch (\Exception $e) {
+            // Log any exceptions that occur
+            \Log::error('Exception occurred: ' . $e->getMessage());
+            return response()->json(['error' => 'Something went wrong'], 500);
+        }
     }
 }
