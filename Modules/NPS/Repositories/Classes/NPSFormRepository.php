@@ -10,6 +10,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
+use Modules\NPS\Entities\NPSFormReason;
+use Modules\NPS\Entities\NPSFormV2;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 
 class NPSFormRepository extends BaseRepository implements
@@ -20,7 +22,7 @@ class NPSFormRepository extends BaseRepository implements
      *
      * @param NPSForm $model
      */
-    public function __construct(NPSForm $model)
+    public function __construct(NPSFormV2 $model)
     {
         parent::__construct($model);
     }
@@ -95,6 +97,21 @@ class NPSFormRepository extends BaseRepository implements
     }
 
     /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return CursorPaginator
+     */
+    public function allWithSearch1(
+        array $columns = ['*'],
+        array $relations = [],
+        int   $count = 15
+    ): CursorPaginator
+    {
+        return $this->searchQuery1($relations)->cursorPaginate($count, $columns);
+    }
+
+    /**
      * @param array $columns
      * @param array $relations
      * @return int
@@ -105,6 +122,19 @@ class NPSFormRepository extends BaseRepository implements
     ): int
     {
         return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount1(
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery1($relations)->count($columns);
     }
 
     /**
@@ -120,6 +150,24 @@ class NPSFormRepository extends BaseRepository implements
     ): int
     {
         return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+
+     /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor1(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery1($relations)
             ->where('id', '>=', $id)
             ->count($columns);
     }
@@ -142,12 +190,39 @@ class NPSFormRepository extends BaseRepository implements
     }
 
     /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor1(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery1($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
      * @param array $relations
      * @return mixed
      */
     public function allWithSearchTotal(array $relations = []): mixed
     {
         return $this->searchQuery($relations)->count();
+    }
+
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotal1(array $relations = []): mixed
+    {
+        return $this->searchQuery1($relations)->count();
     }
 
 
@@ -178,9 +253,213 @@ class NPSFormRepository extends BaseRepository implements
         return $this->searchQuery($relations)->get($columns);
     }
 
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return mixed
+     */
+    public function graphSearch1(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed
+    {
+        return $this->searchQuery1($relations)->get($columns);
+    }
+
     private function searchQuery($relations)
     {
         return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->WhereRelation(
+                            'student',
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'student',
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'student',
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                        // ->orWhereRelation(
+                        //     'course',
+                        //     'course_name',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // )
+                        // ->orWhereRelation(
+                        //     'batch',
+                        //     'batch_date',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // );
+                })
+            )
+            ->when(
+                !is_null(request('reasons')),
+                fn(Builder $builder) => $builder->where(
+                    'reason',
+                    request('reasons')
+                )
+            )
+            ->when(
+                !is_null(request('has_reason')),
+                fn(Builder $builder) => $builder->where(
+                    'reason',
+                    '=',
+                    request('has_reason')
+                )
+            )
+            ->when(
+                !is_null(request('up_rating')) && !is_null(request('down_rating')),
+                fn(Builder $builder) => $builder->whereBetween(
+                    'rating',
+                    [
+                        request('down_rating'),
+                        request('up_rating')
+                    ]
+                )
+            )
+            ->when(
+                !is_null(request('historical_date_range')),
+                fn(Builder $builder) => $builder->where(
+                    'created_at',
+                    '<=',
+                    date(
+                        'Y-m-d',
+                        strtotime(
+                            '-' . request('historical_date_range') . ' day'
+                        )
+                    ) . ' 23:59:59'
+                )
+            )
+            ->when(
+                !is_null(request('current_date_range')),
+                fn(Builder $builder) => $builder->whereBetween('created_at', [
+                    date(
+                        'Y-m-d',
+                        strtotime('-' . request('current_date_range') . ' day')
+                    ),
+                    date('Y-m-d') . " 23:59:59"
+                ])
+            )
+            ->when(
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'student',
+                    fn(Builder $query) => $query->whereHas(
+                        'enrollments',
+                        fn(Builder $query) => $query->whereIn(
+                            'course_id',
+                            request('course_id')
+                        )
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('course_batch_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'student',
+                    fn(Builder $query) => $query->whereHas(
+                        'enrollments',
+                        fn(Builder $query) => $query->whereIn(
+                            'batch_id',
+                            request('course_batch_id')
+                        )
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('bootcamp_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'student',
+                    fn(Builder $query) => $query->whereHas(
+                        'enrollments',
+                        fn(Builder $query) => $query->whereIn(
+                            'bootcamp_id',
+                            request('bootcamp_id')
+                        )
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('package_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'student',
+                    fn(Builder $query) => $query->whereHas(
+                        'enrollments',
+                        fn(Builder $query) => $query->whereIn(
+                            'package_id',
+                            request('package_id')
+                        )
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('reason_id')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'NPSFormReasonsMappingV2',
+                    fn(Builder $builder) => $builder->whereIn(
+                        'reason_id',
+                        request('reason_id')
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('liked')),
+                function (Builder $builder) {
+                    $builder->whereHas('NPSFormReasonsMappingV2', function ($query) {
+                        if (!is_null(request('liked'))) {
+                            $likedIds = NPSFormReason::where('parent_id', NPSFormReason::LikeQuestionId)
+                                ->whereIn('question', request('liked'))
+                                ->pluck('id');
+                            $query->whereIn('reason_id', $likedIds);
+                        }                
+                    });
+                }
+            )  
+            ->when(
+                !is_null(request('disliked')),
+                function (Builder $builder) {
+                    $builder->whereHas('NPSFormReasonsMappingV2', function ($query) {
+                        if (!is_null(request('disliked'))) {
+                            $dislikedIds = NPSFormReason::where('parent_id', NPSFormReason::DisLikeQuestionId)
+                                ->whereIn('question', request('disliked'))
+                                ->pluck('id');
+                            $query->whereIn('reason_id', $dislikedIds);
+                        }                
+                    });
+                }
+            )
+            ->when(
+                !is_null(request('nps_type_id')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'NPSFormReasonsMappingV2',
+                    fn(Builder $builder) => $builder->whereIn(
+                        'survey_type',
+                        request('nps_type_id')
+                    )
+                )
+            )
+            ->with($relations)
+            ->latest('id');
+    }
+
+    private function searchQuery1($relations)
+    {
+        return NPSForm
             ::query()
             ->when(
                 !is_null(request('search')),

@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\NPS\Http\Requests\StoreNPSRequest;
 use Modules\NPS\Http\Resources\NPSFormResource;
+use Modules\NPS\Http\Resources\NPSFormResource1;
 use Modules\NPS\Http\Traits\NPSTrait;
 
 class NPSController extends Controller
@@ -27,6 +28,38 @@ class NPSController extends Controller
             $this->NPSFormRepository->allWithSearch(
                 ['*'],
                 [
+                    'student' => function ($query) {
+                        $query
+                        ->with(['enrollments' => function ($query) {
+                            $query->select(['id', 'course_id','batch_id', 'bootcamp_id', 'package_id']);
+                        }]);
+                    },
+                    // 'enrollment',
+                    // 'course',
+                    // 'batch',
+                    'NPSFormReasonsMappingV2'
+                ],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                'total' => $this->NPSFormRepository->allWithSearchTotal(),
+                'range' => $this->calculateRangeForCursor($rows)
+            ]
+        ]);
+    }
+
+
+    public function index1(): AnonymousResourceCollection
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        return NPSFormResource1::collection(
+            $this->NPSFormRepository->allWithSearch1(
+                ['*'],
+                [
                     'student',
                     'enrollment',
                     'course',
@@ -37,8 +70,8 @@ class NPSController extends Controller
             )
         )->additional([
             'meta' => [
-                'total' => $this->NPSFormRepository->allWithSearchTotal(),
-                'range' => $this->calculateRangeForCursor($rows)
+                'total' => $this->NPSFormRepository->allWithSearchTotal1(),
+                'range' => $this->calculateRangeForCursor1($rows)
             ]
         ]);
     }

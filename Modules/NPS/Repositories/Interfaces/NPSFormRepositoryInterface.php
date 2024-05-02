@@ -47,12 +47,37 @@ interface NPSFormRepositoryInterface
       int $count = 15
   ): CursorPaginator;
 
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return CursorPaginator
+     */
+    public function allWithSearch1(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): CursorPaginator;
+  
     /**
      * @param array $columns
      * @param array $relations
      * @return int
      */
     public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount1(
         array $columns = ['*'],
         array $relations = []
     ): int;
@@ -64,6 +89,18 @@ interface NPSFormRepositoryInterface
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor1(
         int   $id,
         array $columns = ['*'],
         array $relations = []
@@ -81,11 +118,29 @@ interface NPSFormRepositoryInterface
         array $relations = []
     ): int;
 
+     /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor1(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
     /**
      * @param array $relations
      * @return mixed
      */
     public function allWithSearchTotal(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotal1(array $relations = []): mixed;
 
     /**
      * @param array|string[] $columns
@@ -94,6 +149,18 @@ interface NPSFormRepositoryInterface
      * @return mixed
      */
     public function graphSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return mixed
+     */
+    public function graphSearch1(
         array $columns = ['*'],
         array $relations = []
     ): mixed;

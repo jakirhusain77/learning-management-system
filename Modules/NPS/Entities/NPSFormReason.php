@@ -20,6 +20,9 @@ class NPSFormReason extends Model
     protected $fillable = [];
     protected $table = 'nps_form_reason';
 
+    public const LikeQuestionId = 18;
+    public const DisLikeQuestionId = 27;
+
     protected static function newFactory()
     {
         return NPSFormReasonFactory::new();
@@ -30,6 +33,11 @@ class NPSFormReason extends Model
      */
     public function NPSFormReasonMaping(): HasMany
     {
-        return $this->hasMany(NPSFormReasonMaping::class,'reason_id');
+        return $this->hasMany(NPSFormReasonMaping::class, 'reason_id');
+    }
+
+    public function NPSFormSubQuestions()
+    {
+        return $this->hasMany(NPSFormReason::class, 'parent_id', 'id');
     }
 }
