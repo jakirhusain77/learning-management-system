@@ -4,7 +4,6 @@ use Illuminate\Http\Request;
 use Modules\StudentBookACall\Http\Controllers\InstructorController;
 use Modules\StudentBookACall\Http\Controllers\MeetingBookingController;
 use Modules\StudentBookACall\Http\Controllers\EventController;
-use Modules\StudentBookACall\Http\Controllers\TeamController;
 
 /*
 |--------------------------------------------------------------------------
