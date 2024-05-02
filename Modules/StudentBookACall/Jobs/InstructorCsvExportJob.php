@@ -36,19 +36,29 @@ class InstructorCsvExportJob implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(): void
     {
         $filename = 'instructors-' . time() . $this->user->id . '.csv';
         $fileS3Path = 'exports/tmp/instructor';
 
-        // Use Laravel's Storage facade
+        $data = [
+            'user_name' => $this->user->full_name,
+            'csv_from_listing' => 'Instructor',
+            'subject1' => 'Instructor CSV Export Started',
+            'subject2' => 'Instructor CSV Export file Download',
+            'file_name' => $filename
+        ];
+
         $storageInstance = Storage::disk('s3');
+
+        if (!File::exists(storage_path() . '/tmp')) {
+            File::makeDirectory(storage_path() . '/tmp', force: true);
+        }
+
         $localFileName = storage_path("tmp/{$filename}");
 
-        // Open file handle for writing
         $handle = fopen($localFileName, 'w');
 
-        // Write CSV header
         fputcsv($handle, [
             'Instructor Name',
             'Email',
@@ -56,57 +66,42 @@ class InstructorCsvExportJob implements ShouldQueue
             'Events Count'
         ]);
 
-        // Fetch instructors
-        $instructors = $this->getInsructor();
-        // Write data to CSV
-        foreach ($instructors as $instructor) {
-            // Write instructor details and event count to CSV
+        $this->getPerformanceCoaches()->each(function ($instructor) use (
+            $handle
+        ) {
             fputcsv($handle, [
                 $instructor->full_name,
                 $instructor->email,
                 $instructor->phone ?? '', // Handle cases where phone number is null
                 $instructor->events->count(),
             ]);
-        }
+        });
 
-        // Store file in S3
         $storageInstance->putFileAs(
             $fileS3Path,
             new \Illuminate\Http\File($localFileName),
             $filename
         );
 
-        // Get URL of stored file
         $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
+        $data['path'] = $s3FileUrl;
+
+        File::delete($localFileName);
 
         // Notify user
         $this->user->notifyNow(
             new InstructorCsvCompletedNotification($s3FileUrl, $this->user)
         );
 
-        // Send email
-        $data = [
-            'user_name' => $this->user->full_name,
-            'csv_from_listing' => 'Instructor',
-            'subject1' => 'Instructor CSV Export Started',
-            'subject2' => 'Instructor CSV Export file Download',
-            'file_name' => $filename,
-            'path' => $s3FileUrl
-        ];
-
         Mail::to($this->user->email)->send(
             new InstructorCSVCompletedMail($data)
         );
-
-        // Delete local temporary file
-        File::delete($localFileName);
     }
-
 
     /**
      * @return LazyCollection
      */
-    private function getInsructor(): LazyCollection
+    private function getPerformanceCoaches(): LazyCollection
     {
         return User::query()
             ->where('status', '!=', User::USER_DISABLED)

@@ -84,11 +84,11 @@ trait MeetingBookingTrait
         $rows = $request->has('rows') ? (int) $request->rows : 15;
 
         $total_calls = BookACallMeeting::where('instructor_id', $userId)->count();
-        $passedCalls = BookACallMeeting::whereDate('meeting_date', '<', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->count();
-        $todaysCalls = BookACallMeeting::whereDate('meeting_date', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->count();
-        $upcomingCalls = BookACallMeeting::where('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))->where('instructor_id', $userId)->count();
-        $cancelledCalls = BookACallMeeting::where('instructor_id', $userId)->where('meeting_status', "CANCELLED")->count();
-        $missedCalls = BookACallMeeting::where('instructor_id', $userId)->where('meeting_status', "MISSED")->count();
+        $passedCalls = BookACallMeeting::whereDate('meeting_date', '<', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->get();
+        $todaysCalls = BookACallMeeting::whereDate('meeting_date', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->get();
+        $upcomingCalls = BookACallMeeting::where('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))->where('instructor_id', $userId)->get();
+        $cancelledCalls = BookACallMeeting::where('instructor_id', $userId)->where('meeting_status', "CANCELLED")->get();
+        $missedCalls = BookACallMeeting::where('instructor_id', $userId)->where('meeting_status', "MISSED")->get();
 
         $request->merge(['userId' => $userId]);
         return MeetingResource::collection(
@@ -119,17 +119,16 @@ trait MeetingBookingTrait
 
 
 
-    public function export(): JsonResponse
+    public function export(int $userId): JsonResponse
     {
         $request = request();
 
         MeetingsCsvExportJob::dispatch(
             $request?->user(),
-            $request?->all()
+            $userId
         );
 
-
-        return apiResponse('', 'Meetings CSV file exporting started');
+        return apiResponse('', 'Mettings CSV file exporting started');
     }
 
     /**

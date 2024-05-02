@@ -24,14 +24,17 @@ use Modules\StudentBookACall\Entities\BookACallUserEvent;
 class MeetingsCsvExportJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    protected $userId;
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct(protected User $user)
+    public function __construct(protected User $user, $userId)
     {
         $this->user = $user;
+        $this->userId = $userId;
     }
 
     /**
@@ -57,36 +60,23 @@ class MeetingsCsvExportJob implements ShouldQueue
             'Description',
             'Start Time',
             'End Time',
-            'Event Title',
-            'Event Link',
-            'Student Name',
-            'Student Email',
-            'Instructor Name',
-            'Instructor Email'
+            'Event Id',
+            'Student'
         ]);
 
-        // Fetch meetings
-        $meetings = BookACallMeeting::with(['student', 'instructor', 'event'])
-            ->get();
-
+        // Fetch instructors
+        $meetings = BookACallMeeting::where('instructor_id', $this->userId)->get();
         // Write data to CSV
         foreach ($meetings as $meeting) {
-
-            $student = $meeting->student;
-            $instructor = $meeting->instructor;
-            $event = $meeting->event;
 
             fputcsv($handle, [
                 $meeting->meeting_title,
                 $meeting->meeting_description,
                 $meeting->start_time,
                 $meeting->end_time,
-                ($event ? $event->event_title : ''),
-                ($event ? $event->event_link : ''),
-                ($student ? $student->full_name : ''),
-                ($student ? $student->email : ''),
-                ($instructor ? $instructor->full_name : ''),
-                ($instructor ? $instructor->email : ''),
+                $meeting->event_id,
+                $meeting->student_id,
+
             ]);
         }
 

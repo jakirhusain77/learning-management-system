@@ -45,7 +45,7 @@ class MeetingRepository extends BaseRepository implements
             ->when(
                 !is_null(request('userId')),
                 fn (Builder $builder) => $builder->where(function ($query) {
-                    $query->Where('id', request('userId'));
+                    $query->Where('instructor_id', request('userId'));
                 })
             )
             ->when(
