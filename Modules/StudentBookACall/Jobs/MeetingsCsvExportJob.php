@@ -58,23 +58,37 @@ class MeetingsCsvExportJob implements ShouldQueue
             'Description',
             'Start Time',
             'End Time',
-            'Event Id',
-            'Student'
+            'Event Title',
+            'Event Link',
+            'Student Name',
+            'Student Email',
+            'Instructor Name',
+            'Instructor Email'
         ]);
 
-        // Fetch instructors
-        $meetings = BookACallMeeting::where('instructor_id', $this->userId)->get();
+        // Fetch meetings
+        $meetings = BookACallMeeting::with(['student', 'instructor', 'event'])
+            ->where('instructor_id', $this->userId)
+            ->get();
+
         // Write data to CSV
         foreach ($meetings as $meeting) {
+
+            $student = $meeting->student;
+            $instructor = $meeting->instructor;
+            $event = $meeting->event;
 
             fputcsv($handle, [
                 $meeting->meeting_title,
                 $meeting->meeting_description,
                 $meeting->start_time,
                 $meeting->end_time,
-                $meeting->event_id,
-                $meeting->student_id,
-
+                ($event ? $event->event_title : ''),
+                ($event ? $event->event_link : ''),
+                ($student ? $student->full_name : ''),
+                ($student ? $student->email : ''),
+                ($instructor ? $instructor->full_name : ''),
+                ($instructor ? $instructor->email : ''),
             ]);
         }
 
