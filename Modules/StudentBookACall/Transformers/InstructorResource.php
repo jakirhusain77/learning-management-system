@@ -32,6 +32,7 @@ class InstructorResource extends JsonResource
             'instructor_missed_count' => $instructorMissedCount,
             'student_missed_count' => $studentMissedCount,
             'todayMeeting' => $instructorTodayCount,
+            'meeting_connection' => "https://meeting-api.lawsikho.in/" . $this->first_name . "-" . $this->last_name . "-" . $this->id
         ];
     }
 }
