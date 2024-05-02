@@ -24,16 +24,14 @@ use Modules\StudentBookACall\Entities\BookACallUserEvent;
 class MeetingsCsvExportJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
-    protected $userId;
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct(protected User $user, $userId)
+    public function __construct(protected User $user)
     {
         $this->user = $user;
-        $this->userId = $userId;
     }
 
     /**
@@ -69,7 +67,6 @@ class MeetingsCsvExportJob implements ShouldQueue
 
         // Fetch meetings
         $meetings = BookACallMeeting::with(['student', 'instructor', 'event'])
-            ->where('instructor_id', $this->userId)
             ->get();
 
         // Write data to CSV
