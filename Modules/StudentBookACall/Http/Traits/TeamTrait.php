@@ -11,22 +11,6 @@ use Modules\StudentBookACall\Jobs\TeamCsvExportJob;
 
 trait TeamTrait
 {
-    public function export(Request $request): JsonResponse
-    {
-        // Get the currently authenticated user
-        $user = Auth::user();
-
-        // Dispatch the job to export team data for the authenticated user
-        if ($user) {
-            TeamCsvExportJob::dispatch($request->all(), $user);
-        } else {
-            return apiResponse('Unauthorized', '', 401);
-        }
-
-        // Return a response indicating that the export process has started
-        return apiResponse('', 'Team CSV file exporting started');
-    }
-
     /**
      * @param $rows
      * @return array
