@@ -29,6 +29,7 @@ use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Modules\Student\Entities\Student;
 
 class Course extends Model
 {
@@ -56,6 +57,11 @@ class Course extends Model
     public function instructors(): HasMany
     {
         return $this->hasMany(CourseInstructorMapping::class);
+    }
+
+    public function students()
+    {
+        return $this->belongsToMany(Student::class, 'enrollments', 'course_id', 'student_id');
     }
 
     public function courseEvaluators(): BelongsToMany

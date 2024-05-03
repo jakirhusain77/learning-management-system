@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Validator;
 use Modules\Class\Entities\ClassParticipants;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\Country\Entities\Country;
+use Modules\Course\Entities\Course;
 use Modules\EmailTemplate\Entities\EmailTemplate;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
@@ -91,6 +92,10 @@ class Student extends Authenticatable
         return $this->hasMany(BookACallMeeting::class, 'student_id');
     }
 
+    public function courses()
+    {
+        return $this->belongsToMany(Course::class, 'enrollments', 'student_id', 'course_id');
+    }
     public function scopeWithSearchAndFilters(
         Builder $query,
         array $filters,
