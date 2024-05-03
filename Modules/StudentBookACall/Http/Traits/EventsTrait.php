@@ -17,54 +17,20 @@ trait EventsTrait
     {
         try {
             $apiKey = env('API_KEY');
+            $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
-            // Initialize an empty array for booking fields
-            $bookingFields = [];
+            // Convert metadata to an object if it's an array
+            $metadata = $request->metadata ?? [];
+            $metadata = (object) $metadata;
 
-            // Check if booking fields are provided in the request
-            if ($request->has('bookingFields')) {
-                // Iterate through each booking field provided in the request
-                foreach ($request->bookingFields as $field) {
-                    // Validate booking field type
-                    $validFieldTypes = ['name', 'text', 'textarea', 'number', 'email', 'phone', 'address', 'multiemail', 'select', 'multiselect', 'checkbox', 'radio', 'radioInput', 'boolean'];
-                    if (!isset($field['type']) || !in_array($field['type'], $validFieldTypes)) {
-                        return response()->json(['error' => 'Invalid booking field type: ' . ($field['type'] ?? 'null')], 400);
-                    }
-
-                    // Create a new booking field array
-                    $bookingField = [
-                        "name" => $field['name'] ?? null,
-                        "type" => $field['type'] ?? null,
-                        "label" => $field['label'] ?? null,
-                        "placeholder" => $field['placeholder'] ?? null,
-                        "required" => $field['required'] ?? false,
-                        "editable" => $field['editable'] ?? null,
-                        "sources" => [
-                            [
-                                "id" => "user",
-                                "type" => "user",
-                                "label" => "User",
-                                "fieldRequired" => true
-                            ]
-                        ]
-                    ];
-
-                    // Add the booking field to the bookingFields array
-                    $bookingFields[] = $bookingField;
-                }
-            }
+            // Replace the metadata field in the request with the converted object
+            $requestData = $request->except('metadata');
+            $requestData['metadata'] = $metadata;
 
             // Make the POST request with the dynamically created booking fields
             $response = Http::post(
-                env('MEETING_API_BASE_URL') . 'event-types?apiKey=' . $apiKey,
-                [
-                    "title" => $request->event_title,
-                    "slug" => Str::slug($request->event_title),
-                    "userId" => $request->meeting_id,
-                    "length" => $request->event_length,
-                    "metadata" => $request->metadata,
-                    "bookingFields" => $bookingFields
-                ]
+                $meetingApiBaseUrl . 'event-types?apiKey=' . $apiKey,
+                $requestData
             );
 
             if ($response->successful()) {
@@ -72,7 +38,9 @@ trait EventsTrait
                 $responseData = $response->json();
                 $eventTypeData = $responseData['event_type'];
 
+                // Dispatch job to insert user event
                 InsertBookACallUserEventJob::dispatch($eventTypeData, $request->user_id);
+
                 return $responseData;
             } else {
                 // Request failed
@@ -87,6 +55,10 @@ trait EventsTrait
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
+
+
+
+
 
     /**
      * Funtion Will Return All the Events of Specific User
