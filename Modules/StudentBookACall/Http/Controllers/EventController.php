@@ -20,7 +20,7 @@ class EventController extends Controller
     ) {
     }
     /**
-     * Display a listing of the resource.
+     * Display a listing of the resource
      * @return Renderable
      */
     public function index(Request $request, $userId): AnonymousResourceCollection
@@ -62,9 +62,9 @@ class EventController extends Controller
      * @param int $userId
      * @return AnonymousResourceCollection
      */
-    public function getUserEvent($userId)
+    public function getUserEvent(Request $request, $userId)
     {
-        return $this->getSpecificUserEvent($userId);
+        return $this->getSpecificUserEvent($request, $userId);
     }
 
     /**

@@ -84,20 +84,22 @@ trait MeetingBookingTrait
         $rows = $request->has('rows') ? (int) $request->rows : 15;
 
         $request->merge(['userId' => $userId]);
-
-        if ($request->meeting_status == "upcoming_calls") {
-            $request->merge(['meeting_date' => Carbon::tomorrow('Asia/Kolkata')]);
+        $request->merge($request->except('meeting_date'));
+        if ($request->meeting_status == "missed_calls") {
+            $request->merge(['meeting_status' => "MISSED"]);
+        } else if ($request->meeting_status == "cancelled_calls") {
+            $request->merge($request->except('meeting_date'));
+            $request->merge(['meeting_status' => "CANCELLED"]);
+        } else if ($request->meeting_status == "today_calls") {
+            $request->merge(['meeting_date' => Carbon::today('Asia/Kolkata')->format('Y-m-d')]);
+        } else if ($request->meeting_status == "upcoming_calls") {
+            $request->merge(['meeting_date' => Carbon::tomorrow('Asia/Kolkata')->format('Y-m-d')]);
         } else if ($request->meeting_status == "passed_calls") {
             $today = Carbon::today('Asia/Kolkata');
             $yesterday = $today->subDay();
             $formattedYesterday = $yesterday->format('Y-m-d');
             $request->merge(['meeting_date' => $formattedYesterday]);
-        } else if ($request->meeting_status == "missed_calls") {
-            $request->merge(['meeting_status' => "MISSED"]);
-        } else if ($request->meeting_status == "cancelled_calls") {
-            $request->merge(['meeting_status' => "CANCELLED"]);
         }
-
 
         return MeetingResource::collection(
             $this->meetingRepository->allWithSearch(

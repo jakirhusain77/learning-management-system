@@ -43,20 +43,24 @@ class MeetingRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
-                request('meeting_date') && request('meeting_date') == Carbon::tomorrow('Asia/Kolkata'),
-                fn (Builder $builder) => $builder->whereDate('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))
-            )
-            ->when(
-                request('meeting_date') && request('meeting_date') < Carbon::tomorrow('Asia/Kolkata'),
-                fn (Builder $builder) => $builder->whereDate('meeting_date', '<', Carbon::today('Asia/Kolkata'))
-            )
-            ->when(
-                request('meeting_status') === "MISSED",
+                request('meeting_status') == "MISSED",
                 fn (Builder $builder) => $builder->where('meeting_status', "MISSED")
             )
             ->when(
-                request('meeting_status') === "CANCELLED",
+                request('meeting_status') == "CANCELLED",
                 fn (Builder $builder) => $builder->where('meeting_status', "CANCELLED")
+            )
+            ->when(
+                request('meeting_date') == Carbon::today('Asia/Kolkata')->format('Y-m-d'),
+                fn (Builder $builder) => $builder->whereDate('meeting_date', '=', Carbon::today('Asia/Kolkata'))
+            )
+            ->when(
+                request('meeting_date') > Carbon::today('Asia/Kolkata')->format('Y-m-d'),
+                fn (Builder $builder) => $builder->whereDate('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))
+            )
+            ->when(
+                request('meeting_date') < Carbon::today('Asia/Kolkata')->format('Y-m-d') && request('meeting_status') != "MISSED" && request('meeting_status') != "CANCELLED",
+                fn (Builder $builder) => $builder->whereDate('meeting_date', '<', Carbon::today('Asia/Kolkata'))
             )
             ->when(
                 !is_null(request('userId')),
@@ -70,7 +74,49 @@ class MeetingRepository extends BaseRepository implements
                     $query->Where('id', request('student_id'));
                 })
             )
+            ->when(
+                request('date_from') && request('date_from') !== '',
+                function (Builder $builder) {
+                    $dateFrom = Carbon::make(request('date_from'));
+                    if (request('date_to') && request('date_to') !== '') {
+                        $dateTo = Carbon::make(request('date_to'));
+                        return $builder->whereBetween('created_at', [
+                            $dateFrom,
+                            $dateTo?->addDays()
+                        ]);
+                    }
 
+                    return $builder->where('created_at', '>', $dateFrom);
+                }
+            )
+            ->when(
+                request('date_to') &&
+                    request('date_to') !== '' &&
+                    !request('date_from'),
+                fn (Builder $builder) => $builder->where(
+                    'created_at',
+                    '<',
+                    Carbon::make(request('date_to'))?->addDays()
+                )
+            )
+            ->when(
+                !is_null(request('status')),
+                fn (Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn (Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
             ->with($relations)
             ->latest('id');
     }
