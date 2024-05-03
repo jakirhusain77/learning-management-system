@@ -66,7 +66,7 @@ class InstructorCsvExportJob implements ShouldQueue
             'Events Count'
         ]);
 
-        $this->getPerformanceCoaches()->each(function ($instructor) use (
+        $this->getMeeting()->each(function ($instructor) use (
             $handle
         ) {
             fputcsv($handle, [
@@ -101,7 +101,7 @@ class InstructorCsvExportJob implements ShouldQueue
     /**
      * @return LazyCollection
      */
-    private function getPerformanceCoaches(): LazyCollection
+    private function getMeeting(): LazyCollection
     {
         return User::query()
             ->where('status', '!=', User::USER_DISABLED)

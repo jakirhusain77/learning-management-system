@@ -83,20 +83,26 @@ trait MeetingBookingTrait
 
         $rows = $request->has('rows') ? (int) $request->rows : 15;
 
-        $total_calls = BookACallMeeting::where('instructor_id', $userId)->count();
-        $passedCalls = BookACallMeeting::whereDate('meeting_date', '<', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->get();
-        $todaysCalls = BookACallMeeting::whereDate('meeting_date', Carbon::today('Asia/Kolkata'))->where('instructor_id', $userId)->get();
-        $upcomingCalls = BookACallMeeting::where('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))->where('instructor_id', $userId)->get();
-        $cancelledCalls = BookACallMeeting::where('instructor_id', $userId)->where('meeting_status', "CANCELLED")->get();
-        $missedCalls = BookACallMeeting::where('instructor_id', $userId)->where('meeting_status', "MISSED")->get();
-
         $request->merge(['userId' => $userId]);
+
+        if ($request->meeting_status == "upcoming_calls") {
+            $request->merge(['meeting_date' => Carbon::tomorrow('Asia/Kolkata')]);
+        } else if ($request->meeting_status == "passed_calls") {
+            $today = Carbon::today('Asia/Kolkata');
+            $yesterday = $today->subDay();
+            $formattedYesterday = $yesterday->format('Y-m-d');
+            $request->merge(['meeting_date' => $formattedYesterday]);
+        } else if ($request->meeting_status == "missed_calls") {
+            $request->merge(['meeting_status' => "MISSED"]);
+        } else if ($request->meeting_status == "cancelled_calls") {
+            $request->merge(['meeting_status' => "CANCELLED"]);
+        }
+
+
         return MeetingResource::collection(
             $this->meetingRepository->allWithSearch(
                 ['*'],
-                ['user' => function ($query) use ($userId) {
-                    $query->where('id', $userId);
-                }],
+                ['student'],
                 $rows
             )
         )->additional([
@@ -106,12 +112,6 @@ trait MeetingBookingTrait
                         $query->where('user_id', $userId);
                     }
                 ]),
-                'totalCalls' => $total_calls,
-                'todaysCalls' => $todaysCalls,
-                'upcomingCalls' => $upcomingCalls,
-                'passedCalls' => $passedCalls,
-                'cancelledCalls' => $cancelledCalls,
-                'missedCalls' => $missedCalls,
                 'range' => $this->calculateRangeForCursor($rows)
             ],
         ]);

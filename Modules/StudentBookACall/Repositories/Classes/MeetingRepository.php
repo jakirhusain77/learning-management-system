@@ -43,6 +43,22 @@ class MeetingRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
+                request('meeting_date') && request('meeting_date') == Carbon::tomorrow('Asia/Kolkata'),
+                fn (Builder $builder) => $builder->whereDate('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))
+            )
+            ->when(
+                request('meeting_date') && request('meeting_date') < Carbon::tomorrow('Asia/Kolkata'),
+                fn (Builder $builder) => $builder->whereDate('meeting_date', '<', Carbon::today('Asia/Kolkata'))
+            )
+            ->when(
+                request('meeting_status') === "MISSED",
+                fn (Builder $builder) => $builder->where('meeting_status', "MISSED")
+            )
+            ->when(
+                request('meeting_status') === "CANCELLED",
+                fn (Builder $builder) => $builder->where('meeting_status', "CANCELLED")
+            )
+            ->when(
                 !is_null(request('userId')),
                 fn (Builder $builder) => $builder->where(function ($query) {
                     $query->Where('instructor_id', request('userId'));

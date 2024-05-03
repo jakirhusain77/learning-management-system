@@ -18,6 +18,17 @@ class MeetingResource extends JsonResource
      */
     public function toArray($request)
     {
-        return array_merge(parent::toArray($request));
+        $meeting_duration = Carbon::parse($this->start_time)->diffInMinutes(Carbon::parse($this->end_time));
+        return [
+            "student_name" => $this->student->full_name,
+            "student_email" => $this->student->email,
+            "student_phone" => $this->student->phone,
+            "meeting_title" => $this->meeting_title,
+            "meeting_start_time" => $this->start_time,
+            "meeting_end_time" => $this->end_time,
+            "meeting_link" => $this->meeting_link,
+            "meeting_duration" => $meeting_duration,
+            "meeting_status" => $this->meeting_status
+        ];
     }
 }
