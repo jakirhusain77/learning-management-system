@@ -10,6 +10,7 @@ class MeetingBookingController extends Controller
 {
     use MeetingBookingTrait;
 
+
     public function __construct(
         protected MeetingRepositoryInterface $meetingRepository,
     ) {
