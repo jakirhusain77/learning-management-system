@@ -23,12 +23,14 @@ class EventController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request, $userId): AnonymousResourceCollection
     {
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
+
+        $request->merge(['userId' => $userId]);
 
         return EventResource::collection(
             $this->eventRepository->allWithSearch(

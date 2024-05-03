@@ -39,6 +39,7 @@ class EventRepository extends BaseRepository implements EventRepositoryInterface
     {
         return $this->model
             ::query()
+            ->where('user_id', request('userId'))
             ->when(
                 !is_null(request('event_id')),
                 fn (Builder $builder) => $builder->where(function ($query) {
