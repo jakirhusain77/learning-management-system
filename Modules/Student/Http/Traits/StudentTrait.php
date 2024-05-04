@@ -1588,6 +1588,8 @@ trait StudentTrait
         // update student profile at lawsikho side
         $this->updateLawsikhoProfile($student, $validatedData);
 
+        $this->updateRevenueProfile($student, $validatedData);
+
         // Student Record Update
         $student->update([
             'email' => $validatedData['email'],
@@ -1722,5 +1724,56 @@ trait StudentTrait
         )->additional([
             'meta' => ['total' => $this->studentRepo->searchCitiesCount()]
         ]);
+    }
+
+    public function updateRevenueProfile($student, $validatedData,$studentDashboard = null)
+    {
+
+        try {
+            $countryCode = Country::whereId($validatedData['country_id'])->value('phone_code');
+
+            $client = new Client();
+            if ($studentDashboard) {
+                $response = $client->request('POST','https://revenue-system-api-development.lawsikho.dev/api/update-by-ap', [
+                    'headers' => [
+                        'Content-Type' => 'application/x-www-form-urlencoded',
+                    ],
+                    'form_params' => [
+                        "payee_email" => $student->email,
+                        "registered_user_email" => '',
+                        "registered_user_name" => $validatedData['name'],
+                        "registered_user_phone" => $validatedData['phone'],
+                        "registered_user_country_id" => $countryCode ? $countryCode : ''
+                    ],
+                    
+                ]);
+               
+                $responseBody = $response->getBody()->getContents();
+            } else {
+                $response = $client->request('POST','https://revenue-system-api-development.lawsikho.dev/api/update-by-ap', [
+                    'headers' => [
+                        'Content-Type' => 'application/x-www-form-urlencoded',
+                    ],
+                    'form_params' => [
+                        "payee_email" => $student->email,
+                        "registered_user_email" => $validatedData['email'],
+                        "registered_user_name" => $validatedData['full_name'],
+                        "registered_user_phone" => $validatedData['phone'],
+                        "registered_user_country_id" => $countryCode ? $countryCode : ''
+                    ],
+                ]);
+                $responseBody = $response->getBody()->getContents();
+            }
+        } catch (Exception $e) {
+            if (app()->bound('sentry')) {
+                app('sentry')->captureException($e);
+            }
+            return apiResponse(
+                [],
+                'Please try after sometime. We are faceing problem to update in Revenue',
+                'error',
+                422
+            );
+        }
     }
 }
