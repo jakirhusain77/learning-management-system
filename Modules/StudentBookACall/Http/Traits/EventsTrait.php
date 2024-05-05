@@ -2,7 +2,7 @@
 
 namespace Modules\StudentBookACall\Http\Traits;
 
-
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -13,11 +13,13 @@ use Modules\StudentBookACall\Transformers\SpecificUserEventResource;
 
 trait EventsTrait
 {
+
     public function createInstructorEvent(Request $request)
     {
         try {
             $apiKey = env('API_KEY');
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+            $userId = User::where('meeting_id', $request->userId)->pluck('id')->first();
 
             // Convert metadata to an object if it's an array
             $metadata = $request->metadata ?? [];
@@ -39,7 +41,8 @@ trait EventsTrait
                 $eventTypeData = $responseData['event_type'];
 
                 // Dispatch job to insert user event
-                InsertBookACallUserEventJob::dispatch($eventTypeData, $request->user_id);
+                InsertBookACallUserEventJob::dispatch($eventTypeData, $userId);
+
 
                 return $responseData;
             } else {
