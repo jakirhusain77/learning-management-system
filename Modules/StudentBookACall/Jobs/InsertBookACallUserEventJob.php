@@ -55,9 +55,6 @@ class InsertBookACallUserEventJob implements ShouldQueue
     {
         $link = $eventData['event_type']['link'];
         $length = $eventData['event_type']['length'];
-        \Log::info($this->eventTypeData);
-        \Log::info($eventData);
-
 
         $bookACallUserEvent = new BookACallUserEvent();
         $bookACallUserEvent->fill([

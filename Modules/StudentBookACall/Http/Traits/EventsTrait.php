@@ -14,20 +14,24 @@ use Modules\StudentBookACall\Transformers\SpecificUserEventResource;
 trait EventsTrait
 {
 
-    public function createInstructorEvent(Request $request)
+    public function createInstructorEvent(Request $request, $userId)
     {
         try {
             $apiKey = env('API_KEY');
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-            $userId = User::where('meeting_id', $request->userId)->pluck('id')->first();
+            $meetingId = User::where('id', $userId)->pluck('meeting_id')->first();
+            $slug = Str::slug($request->title);
 
             // Convert metadata to an object if it's an array
             $metadata = $request->metadata ?? [];
             $metadata = (object) $metadata;
 
-            // Replace the metadata field in the request with the converted object
+            // Add meetingId to the request data
             $requestData = $request->except('metadata');
             $requestData['metadata'] = $metadata;
+            $requestData['userId'] = $meetingId;
+            $requestData['slug'] = $slug;
+
 
             // Make the POST request with the dynamically created booking fields
             $response = Http::post(

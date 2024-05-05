@@ -52,9 +52,9 @@ class EventController extends Controller
      * @return Renderable
      */
 
-    public function createEvent(Request $request)
+    public function createEvent(Request $request, $userId)
     {
-        return $this->createInstructorEvent($request);
+        return $this->createInstructorEvent($request, $userId);
     }
 
     /**
