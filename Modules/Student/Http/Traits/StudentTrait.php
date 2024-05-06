@@ -48,8 +48,8 @@ use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\Log;
 use Modules\Student\Http\Resources\SearchCityResource;
+
 
 trait StudentTrait
 {
@@ -232,22 +232,6 @@ trait StudentTrait
             }
         }
         return apiResponse(['enrollment_form_data' => $question_answer]);
-
-        // $questions = $this->enrollmentQuestionRepo->allWithOutPagination();
-        // return apiResponse([
-        //     'enrollment_form_data' => $questions->map(function ($question) use (
-        //         $student
-        //     ) {
-        //         return [
-        //             'question' => $question->question,
-        //             'answer' => $this->enrollmentQuestionAnswerRepo->specificStudentWithSpecificQuestion(
-        //                 $student->id,
-        //                 $question->id,
-        //                 ['is_other', 'answer']
-        //             )
-        //         ];
-        //     })
-        // ]);
     }
 
     /**
@@ -1246,9 +1230,6 @@ trait StudentTrait
                 401
             );
         }
-
-        // vanillaForumAuthentication($student, uniqid('oas', true));
-
         $addressRequired = (
             empty($student->country) ||
             empty($student->country_id) ||
@@ -1434,55 +1415,6 @@ trait StudentTrait
                 ->all()
         );
     }
-
-    // public function loginAsStudent($student_id)
-    // {
-    //     $student = Student::query()
-    //         ->where('id', $student_id)
-    //         ->first();
-    //     // return $student;
-
-    //     if (!$student) {
-    //         $res = ['status' => 0, 'message' => 'Invalid Login Credentials'];
-    //     } else {
-    //         $user = auth()->user()->id; // for the causer_id
-
-    //         $forumAthenicate = vanilla_authenticate(
-    //             $student['email'],
-    //             uniqid(),
-    //             $student['full_name']
-    //         );
-
-    //         if ($forumAthenicate) {
-    //             $msg = 'Forum success login';
-    //         } else {
-    //             $msg = 'Forum noy success login';
-    //         }
-
-    //         // activity log
-    //         $std = new User();
-    //         $activity = activity()
-    //             ->causedBy($std)
-    //             ->performedOn($std)
-    //             ->tap(function (Activity $activity) use ($user) {
-    //                 $activity->causer_id = $user;
-    //             })
-    //             ->log("logged_in_as_$student->id");
-
-    //         $res = [
-    //             'message' => 'User logged in successful',
-    //             'status' => 1,
-    //             'token' => $student->createToken($student['full_name'])
-    //                 ->plainTextToken,
-    //             'userInfo' => [
-    //                 'email' => $student['email'],
-    //                 'name' => $student['full_name']
-    //             ]
-    //         ];
-    //     }
-
-    //     return $res;
-    // }
 
     /**
      * @param Request $request

@@ -2,6 +2,7 @@
 
 namespace Modules\StudentAuth\Http\Controllers;
 
+use Carbon\Carbon;
 use Exception;
 use Firebase\JWT\JWT;
 use Illuminate\Http\JsonResponse;
@@ -77,9 +78,6 @@ class StudentAuthController extends Controller
                 'password' => ['Password is incorrect.']
             ]);
         }
-
-
-        $student->update(['last_login' => now()]);
 
         $addressRequired = (empty($student->country) ||
             empty($student->country_id) ||

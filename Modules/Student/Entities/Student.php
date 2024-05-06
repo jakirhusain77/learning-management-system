@@ -41,6 +41,7 @@ use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\Student\Database\factories\StudentFactory;
 use Modules\Student\Http\Traits\CheckListingFiltersValidation;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 use Modules\Topic\Entities\StudentAssignmentVideoMapping;
 use Spatie\Tags\HasTags;
 
@@ -998,6 +999,14 @@ class Student extends Authenticatable
     public function countryRelation(): BelongsTo
     {
         return $this->belongsTo(Country::class, 'country_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function studentStepMappings(): HasMany
+    {
+        return $this->hasMany(StudentDashboardJourneyStepsMapping::class, 'student_id');
     }
 }
 

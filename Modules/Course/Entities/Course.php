@@ -28,7 +28,10 @@ use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Collection;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 
 class Course extends Model
 {
@@ -263,6 +266,21 @@ class Course extends Model
     public function projects(): HasMany
     {
         return $this->hasMany(Project::class);
+    }
+
+    /**
+    * @param MorphMany
+    */
+    public function steps() : MorphMany
+    {
+        return $this->morphMany('StudentDashboardJourneyStep::class', 'stepable');
+    }
+    /**
+    * @param MorphMany
+    */
+    public function mappings()
+    {
+        return $this->morphMany('StudentDashboardJourneyStepsMapping::class', 'subject');
     }
 
     public function scopeWithSearchAndFilters(
