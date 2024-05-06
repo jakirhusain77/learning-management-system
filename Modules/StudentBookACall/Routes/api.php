@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\Request;
+use Modules\StudentBookACall\Http\Controllers\BookACallCourseController;
 use Modules\StudentBookACall\Http\Controllers\InstructorController;
 use Modules\StudentBookACall\Http\Controllers\MeetingBookingController;
 use Modules\StudentBookACall\Http\Controllers\EventController;
@@ -39,7 +40,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('instructors', [InstructorController::class, 'index']);
         Route::get('instructors/export', [InstructorController::class, 'export']);
 
+        Route::get('student/courses/{studentId}', [BookACallCourseController::class, 'getCoursesForStudent']);
 
+        Route::get('instructor/courses/{instructorId}', [BookACallCourseController::class, 'getCoursesForInstructor']);
 
         /**
          * Routes For Booking
