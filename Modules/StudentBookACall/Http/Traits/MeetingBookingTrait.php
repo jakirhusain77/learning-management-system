@@ -99,6 +99,8 @@ trait MeetingBookingTrait
             $yesterday = $today->subDay();
             $formattedYesterday = $yesterday->format('Y-m-d');
             $request->merge(['meeting_date' => $formattedYesterday]);
+        } else {
+            $request->merge(['meeting_date' => Carbon::today('Asia/Kolkata')->format('Y-m-d')]);
         }
 
         return MeetingResource::collection(
