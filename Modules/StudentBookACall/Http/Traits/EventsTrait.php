@@ -26,12 +26,13 @@ trait EventsTrait
             $metadata = $request->metadata ?? [];
             $metadata = (object) $metadata;
 
-            // Add meetingId to the request data
+            // Prepare request data
             $requestData = $request->except('metadata');
             $requestData['metadata'] = $metadata;
-            $requestData['userId'] = $meetingId;
             $requestData['slug'] = $slug;
 
+            // Add userId to the request data
+            $requestData['userId'] = $meetingId;
 
             // Make the POST request with the dynamically created booking fields
             $response = Http::post(
@@ -47,7 +48,6 @@ trait EventsTrait
                 // Dispatch job to insert user event
                 InsertBookACallUserEventJob::dispatch($eventTypeData, $userId);
 
-
                 return $responseData;
             } else {
                 // Request failed
@@ -57,7 +57,7 @@ trait EventsTrait
                 return response()->json(['error' => 'Something went wrong'], $errorCode);
             }
         } catch (\Exception $e) {
-            // Log any exceptions that occur
+            // Handle any exceptions
             \Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
