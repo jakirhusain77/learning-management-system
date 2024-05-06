@@ -65,8 +65,6 @@ trait EventsTrait
 
 
 
-
-
     /**
      * Funtion Will Return All the Events of Specific User
      */
