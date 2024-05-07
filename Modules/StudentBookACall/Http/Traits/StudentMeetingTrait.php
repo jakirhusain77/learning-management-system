@@ -2,24 +2,19 @@
 
 namespace Modules\StudentBookACall\Http\Traits;
 
-use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Http;
-use Modules\StudentBookACall\Entities\BookACallMeeting;
-use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
 use Modules\StudentBookACall\Transformers\MeetingResource;
+use Modules\StudentBookACall\Transformers\StudentMeetingResource;
 
 trait StudentMeetingTrait
 {
-    public function myMeetings(Request $request, int $studentId): AnonymousResourceCollection
+    public function studentMeetings(Request $request, $studentId)
     {
-
         $rows = $request->has('rows') ? (int) $request->rows : 15;
 
-        $request->merge(['userId' => $studentId]);
+        $request->merge(['studentId' => $studentId]);
         $request->merge($request->except('meeting_date'));
         if ($request->meeting_status == "missed_calls") {
             $request->merge(['meeting_status' => "MISSED"]);
@@ -39,17 +34,17 @@ trait StudentMeetingTrait
             $request->merge(['meeting_date' => Carbon::today('Asia/Kolkata')->format('Y-m-d')]);
         }
 
-        return MeetingResource::collection(
-            $this->meetingRepository->allWithSearch(
+        return StudentMeetingResource::collection(
+            $this->studentMeetingRepository->allWithSearch(
                 ['*'],
-                ['student'],
+                ['instructor'],
                 $rows
             )
         )->additional([
             'meta' => [
-                'total_meeting' => $this->meetingRepository->totalMeetings([
+                'total_meeting' => $this->studentMeetingRepository->totalMeetings([
                     'meetings' => function ($query) use ($studentId) {
-                        $query->where('user_id', $studentId);
+                        $query->where('student_id', $studentId);
                     }
                 ]),
                 'range' => $this->calculateRangeForCursor($rows)
@@ -67,7 +62,7 @@ trait StudentMeetingTrait
      */
     public function calculateRangeForCursor($rows): array
     {
-        $totalRecordsCount = $this->meetingRepository->allWithSearchWithOutPaginationCount();
+        $totalRecordsCount = $this->studentMeetingRepository->allWithSearchWithOutPaginationCount();
         $from = 1;
         $to = min($totalRecordsCount, $rows);
 
@@ -78,14 +73,14 @@ trait StudentMeetingTrait
             }
 
             if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->meetingRepository->allWithSearchCountWithNextPageCursor(
+                $totalBeforeCursor = $this->studentMeetingRepository->allWithSearchCountWithNextPageCursor(
                     $cursor->id,
                     ['*']
                 );
                 $from = $totalBeforeCursor + 1;
                 $to = min($totalRecordsCount, $rows + $totalBeforeCursor);
             } else {
-                $totalAfterCursor = $this->meetingRepository->allWithSearchCountWithPreviousPageCursor(
+                $totalAfterCursor = $this->studentMeetingRepository->allWithSearchCountWithPreviousPageCursor(
                     $cursor->id,
                     ['*']
                 );

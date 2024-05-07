@@ -3,15 +3,15 @@
 namespace Modules\StudentBookACall\Http\Controllers;
 
 use Illuminate\Routing\Controller;
-use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentBookACall\Http\Traits\StudentMeetingTrait;
+use Modules\StudentBookACall\Repositories\Interfaces\StudentMeetingRepositoryInterface;
 
 class StudentMeetingController extends Controller
 {
     use StudentMeetingTrait;
 
     public function __construct(
-        protected StudentRepositoryInterface $studentRepositoryInterface
+        protected StudentMeetingRepositoryInterface $studentMeetingRepository,
     ) {
     }
 }

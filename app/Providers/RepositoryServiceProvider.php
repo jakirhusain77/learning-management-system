@@ -121,7 +121,6 @@ use Modules\ProjectManagement\Repositories\Interfaces\ProjectCategoryRepositoryI
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectMentorRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectTaskStudentFilesRepositoryInterface;
-use Modules\ReferralSystem\Repositories\Classes\ReferralSystemInterface;
 use Modules\ReferralSystem\Repositories\Classes\ReferralSystemRepository;
 use Modules\ReferralSystem\Repositories\Interfaces\ReferralSystemInterfaceRepository;
 use Modules\Result\Repositories\Classes\CourseFeaturedAssignmentMappingRepository;
@@ -144,7 +143,6 @@ use Modules\StudentBookACall\Repositories\Classes\EventRepository;
 use Modules\StudentClasses\Repositories\Classes\StudentClassesRepository;
 use Modules\StudentClasses\Repositories\Interfaces\StudentClassesRepositoryInterface;
 use Modules\StudentDashboard\Repositories\Classes\StudentDashboardRepository;
-use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardInterface;
 use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 use Modules\StudentDegree\Repositories\Classes\StudentDegreeRepository;
 use Modules\StudentDegree\Repositories\Interfaces\StudentDegreeRepositoryInterface;
@@ -172,10 +170,12 @@ use Modules\User\Repositories\RepositoryClasses\UserEmailRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
 use Modules\StudentBookACall\Repositories\Classes\InstructorRepository;
 use Modules\StudentBookACall\Repositories\Classes\MeetingRepository;
+use Modules\StudentBookACall\Repositories\Classes\StudentMeetingRepository;
 use Modules\StudentBookACall\Repositories\Classes\TeamsRepository;
 use Modules\StudentBookACall\Repositories\Interfaces\EventRepositoryInterface;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
 use Modules\StudentBookACall\Repositories\Interfaces\MeetingRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\StudentMeetingRepositoryInterface;
 use Modules\StudentBookACall\Repositories\Interfaces\TeamsRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
@@ -556,8 +556,8 @@ class RepositoryServiceProvider extends ServiceProvider
         );
 
         $this->app->bind(
-            StudentRepositoryInterface::class,
-            StudentRepository::class
+            StudentMeetingRepositoryInterface::class,
+            StudentMeetingRepository::class
         );
     }
 

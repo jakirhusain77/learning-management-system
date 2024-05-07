@@ -7,19 +7,18 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Modules\Student\Entities\Student;
-use Modules\StudentBookACall\Repositories\Interfaces\StudentRepositoryInterface;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Repositories\Interfaces\StudentMeetingRepositoryInterface;
 
-
-class StudentRepository extends BaseRepository implements
-    StudentRepositoryInterface
+class StudentMeetingRepository extends BaseRepository implements
+    StudentMeetingRepositoryInterface
 {
     /**
      * UserRepository constructor.
      *
-     * @param Student $model
+     * @param BookACallMeeting $model
      */
-    public function __construct(Student $model)
+    public function __construct(BookACallMeeting $model)
     {
         $this->model = $model;
     }
@@ -43,34 +42,36 @@ class StudentRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
-                !is_null(request('instructor_id')),
+                request('meeting_status') == "MISSED",
+                fn (Builder $builder) => $builder->where('meeting_status', "MISSED")
+            )
+            ->when(
+                request('meeting_status') == "CANCELLED",
+                fn (Builder $builder) => $builder->where('meeting_status', "CANCELLED")
+            )
+            ->when(
+                request('meeting_date') == Carbon::today('Asia/Kolkata')->format('Y-m-d'),
+                fn (Builder $builder) => $builder->whereDate('meeting_date', '=', Carbon::today('Asia/Kolkata'))
+            )
+            ->when(
+                request('meeting_date') > Carbon::today('Asia/Kolkata')->format('Y-m-d'),
+                fn (Builder $builder) => $builder->whereDate('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))
+            )
+            ->when(
+                request('meeting_date') < Carbon::today('Asia/Kolkata')->format('Y-m-d') && request('meeting_status') != "MISSED" && request('meeting_status') != "CANCELLED",
+                fn (Builder $builder) => $builder->whereDate('meeting_date', '<', Carbon::today('Asia/Kolkata'))
+            )
+            ->when(
+                !is_null(request('userId')),
                 fn (Builder $builder) => $builder->where(function ($query) {
-                    $query->Where('id', request('instructor_id'));
+                    $query->Where('instructor_id', request('userId'));
                 })
             )
             ->when(
-                !is_null(request('course_id')),
-                function (Builder $builder) {
-                    $builder->whereHas('instructor_results.course', function ($query) {
-                        $query->where('id', '=', request('course_id'));
-                    });
-                }
-            )
-            ->when(
-                !is_null(request('current_date_range')),
-                function (Builder $builder) {
-                    $builder->whereHas('instructor_results', function ($query) {
-                        $query->whereBetween('created_at', [
-                            date(
-                                'Y-m-d',
-                                strtotime(
-                                    '-' . request('current_date_range') . ' day'
-                                )
-                            ),
-                            date('Y-m-d') . ' 23:59:57'
-                        ]);
-                    });
-                }
+                !is_null(request('student_id')),
+                fn (Builder $builder) => $builder->where(function ($query) {
+                    $query->Where('id', request('student_id'));
+                })
             )
             ->when(
                 request('date_from') && request('date_from') !== '',
@@ -109,29 +110,16 @@ class StudentRepository extends BaseRepository implements
                 fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'first_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'last_name',
+                            'name',
                             'LIKE',
                             '%' . request('search') . '%'
                         );
                 })
             )
             ->with($relations)
-            ->with('roles')
-            ->whereHas('roles', function ($q) {
-                $q->where('name', 'instructor');
-            })
             ->latest('id');
     }
+
 
     /**
      * @param array $columns
@@ -193,30 +181,8 @@ class StudentRepository extends BaseRepository implements
      * @param array $relations
      * @return mixed
      */
-    public function totalInstructors(array $relations = []): mixed
+    public function totalMeetings(array $relations = []): mixed
     {
         return $this->searchQuery($relations)->count();
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function totalActiveInstructors(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)
-            ->where('status', '=', Student::ACTIVE)
-            ->count();
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function totalDeactiveInstructors(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)
-            ->where('status', '=', Student::DISABLED)
-            ->count();
     }
 }

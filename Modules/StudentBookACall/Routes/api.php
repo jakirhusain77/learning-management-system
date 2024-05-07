@@ -66,5 +66,5 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('teams/export', [TeamController::class, 'export']);
 
 
-        Route::get('/meetings/{studentId}', [StudentMeetingController::class, 'myMeetings']);
+        Route::get('student-meetings/{studentId}', [StudentMeetingController::class, 'studentMeetings']);
     });

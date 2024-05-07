@@ -122,20 +122,6 @@ class MeetingRepository extends BaseRepository implements
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     /**
      * @param array $columns
      * @param array $relations

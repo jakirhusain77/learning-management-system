@@ -3,9 +3,10 @@
 namespace Modules\StudentBookACall\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
-interface StudentRepositoryInterface
+interface StudentMeetingRepositoryInterface
 {
     /**
      * @param array|string[] $columns
@@ -67,17 +68,5 @@ interface StudentRepositoryInterface
      * @param array $relations
      * @return mixed
      */
-    public function totalInstructors(array $relations = []): mixed;
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function totalActiveInstructors(array $relations = []): mixed;
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function totalDeactiveInstructors(array $relations = []): mixed;
+    public function totalMeetings(array $relations = []): mixed;
 }

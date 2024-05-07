@@ -92,6 +92,7 @@ class Student extends Authenticatable
         return $this->hasMany(BookACallMeeting::class, 'student_id');
     }
 
+
     public function courses()
     {
         return $this->belongsToMany(Course::class, 'enrollments', 'student_id', 'course_id');
