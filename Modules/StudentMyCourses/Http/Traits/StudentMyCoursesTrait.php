@@ -52,6 +52,7 @@ trait StudentMyCoursesTrait
     private AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo;
     private AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo;
 
+
     public function __construct(
         ResultRepositoryInterface $resultRepo,
         ResultExerciseScoreRepositoryInterface $resultExerciseRepo,
@@ -1181,8 +1182,6 @@ trait StudentMyCoursesTrait
             $filePath = 'uploads/assignments/submitted';
             $type = $file->getClientMimeType();
             $size = $file->getSize();
-            // return $type;
-            // $file->storeAs('uploads', $fileName, 'public');
 
             $file->storeAs('uploads/assignments/submitted', $fileName, 's3');
 
@@ -1431,17 +1430,6 @@ trait StudentMyCoursesTrait
                 return $res;
             });
             $response = $submit;
-
-            // if ($response['status'] == 1) {
-            //     return [
-            //         "status" => 1,
-            //         "data" =>[
-            //             'fileData' => $data,
-            //             "plag" => $response
-            //         ]
-            //     ];
-            // }
-
             if ($response['status'] == 1) {
                 return [
                     'status' => 'success',
@@ -1475,13 +1463,6 @@ trait StudentMyCoursesTrait
             'data' => [$data]
         ];
 
-        // if (count($data) <= 0) {
-        //     $res = [
-        //         'status' => 1,
-        //         'data' => [],
-        //         'error' => 'Assignments not found'
-        //     ];
-        // }
         return $res;
     }
 

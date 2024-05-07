@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Course\Entities\Course;
 use Modules\CourseCategory\Database\factories\CourseCategoryFactory;
@@ -72,6 +73,14 @@ class CourseCategory extends Model
             'course_category_id',
             'course_id'
         );
+    }
+
+     /**
+    * @param MorphMany
+    */
+    public function steps() : MorphMany
+    {
+        return $this->morphMany('StudentDashboardJourneyStep::class', 'stepable');
     }
 
     public function scopeWithSearchAndFilters(
