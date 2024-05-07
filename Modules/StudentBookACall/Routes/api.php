@@ -64,7 +64,13 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::put('teams/{id}', [TeamController::class, 'update']);
 
         Route::get('teams/export', [TeamController::class, 'export']);
-
-
-        Route::get('student-meetings/{studentId}', [StudentMeetingController::class, 'studentMeetings']);
     });
+
+Route::middleware(['auth:student', 'json.response'])
+    ->prefix('student/v1')
+    ->group(
+        function () {
+
+            Route::get('student-meetings/{studentId}', [StudentMeetingController::class, 'studentMeetings']);
+        }
+    );
