@@ -19,14 +19,16 @@ class StudentMeetingResource extends JsonResource
 
         return [
             "instructor_name" => $this->instructor->full_name,
+            "group_name" => null,
             "instructor_email" => $this->instructor->email,
             "instructor_phone" => $this->instructor->phone,
             "meeting_title" => $this->meeting_title,
+            "meeting_link" => $this->event->event_link,
             "meeting_start_time" => $this->start_time,
             "meeting_end_time" => $this->end_time,
-            "meeting_link" => $this->meeting_link,
             "meeting_duration" => $meeting_duration,
-            "meeting_status" => $this->meeting_status
+            "meeting_status" => $this->meeting_status,
+            "time_zone" =>  "Asia/Kolkata"
         ];
     }
 }

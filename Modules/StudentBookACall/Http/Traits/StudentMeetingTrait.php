@@ -37,7 +37,7 @@ trait StudentMeetingTrait
         return StudentMeetingResource::collection(
             $this->studentMeetingRepository->allWithSearch(
                 ['*'],
-                ['instructor'],
+                ['instructor', 'event'],
                 $rows
             )
         )->additional([
