@@ -1666,7 +1666,7 @@ trait StudentTrait
 
             $client = new Client();
             if ($studentDashboard) {
-                $response = $client->request('POST','https://revenue-system-api-development.lawsikho.dev/api/update-by-ap', [
+                $response = $client->request('POST','https://revenue-system-gateway-development.lawsikho.dev/api/update-by-ap', [
                     'headers' => [
                         'Content-Type' => 'application/x-www-form-urlencoded',
                     ],
@@ -1682,7 +1682,7 @@ trait StudentTrait
                
                 $responseBody = $response->getBody()->getContents();
             } else {
-                $response = $client->request('POST','https://revenue-system-api-development.lawsikho.dev/api/update-by-ap', [
+                $response = $client->request('POST','https://revenue-system-gateway-development.lawsikho.dev/api/update-by-ap', [
                     'headers' => [
                         'Content-Type' => 'application/x-www-form-urlencoded',
                     ],
