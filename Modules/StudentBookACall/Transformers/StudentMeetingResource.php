@@ -23,7 +23,7 @@ class StudentMeetingResource extends JsonResource
             "instructor_email" => $this->instructor->email,
             "instructor_phone" => $this->instructor->phone,
             "meeting_title" => $this->meeting_title,
-            "meeting_link" => $this->event->event_link,
+            "meeting_link" => $this->event?->event_link,
             "meeting_start_time" => $this->start_time,
             "meeting_end_time" => $this->end_time,
             "meeting_duration" => $meeting_duration,
