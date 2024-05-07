@@ -5,6 +5,7 @@ use Modules\StudentBookACall\Http\Controllers\BookACallCourseController;
 use Modules\StudentBookACall\Http\Controllers\InstructorController;
 use Modules\StudentBookACall\Http\Controllers\MeetingBookingController;
 use Modules\StudentBookACall\Http\Controllers\EventController;
+use Modules\StudentBookACall\Http\Controllers\StudentMeetingController;
 use Modules\StudentBookACall\Http\Controllers\TeamController;
 
 /*
@@ -63,4 +64,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::put('teams/{id}', [TeamController::class, 'update']);
 
         Route::get('teams/export', [TeamController::class, 'export']);
+
+
+        Route::get('/meetings/{studentId}', [StudentMeetingController::class, 'myMeetings']);
     });

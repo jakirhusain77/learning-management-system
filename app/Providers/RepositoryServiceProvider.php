@@ -554,6 +554,11 @@ class RepositoryServiceProvider extends ServiceProvider
             EventRepositoryInterface::class,
             EventRepository::class
         );
+
+        $this->app->bind(
+            StudentRepositoryInterface::class,
+            StudentRepository::class
+        );
     }
 
     /**
