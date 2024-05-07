@@ -101,7 +101,7 @@ class StudentMeetingRepository extends BaseRepository implements
             ->when(
                 !is_null(request('status')),
                 fn (Builder $builder) => $builder->where(
-                    'status',
+                    'meeting_status',
                     request('status')
                 )
             )
