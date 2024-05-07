@@ -50,7 +50,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::post('booking/create/{studentId}', [MeetingBookingController::class, 'createBooking']);
 
-        Route::get('meetings/{userId}', [MeetingBookingController::class, 'myMeetings']);
+        Route::get('meetings', [MeetingBookingController::class, 'myMeetings']);
 
         Route::get('export/meetings/{userId}', [MeetingBookingController::class, 'export']);
 
@@ -71,6 +71,6 @@ Route::middleware(['auth:student', 'json.response'])
     ->group(
         function () {
 
-            Route::get('student-meetings/{studentId}', [StudentMeetingController::class, 'studentMeetings']);
+            Route::get('student-meetings', [StudentMeetingController::class, 'studentMeetings']);
         }
     );

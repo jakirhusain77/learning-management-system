@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
@@ -78,11 +79,10 @@ trait MeetingBookingTrait
 
 
 
-    public function myMeetings(Request $request, int $userId): AnonymousResourceCollection
+    public function myMeetings(Request $request): AnonymousResourceCollection
     {
-
         $rows = $request->has('rows') ? (int) $request->rows : 15;
-
+        $userId = Auth::user()->id;
         $request->merge(['userId' => $userId]);
         $request->merge($request->except('meeting_date'));
         if ($request->meeting_status == "missed_calls") {

@@ -5,15 +5,16 @@ namespace Modules\StudentBookACall\Http\Traits;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Auth;
 use Modules\StudentBookACall\Transformers\MeetingResource;
 use Modules\StudentBookACall\Transformers\StudentMeetingResource;
 
 trait StudentMeetingTrait
 {
-    public function studentMeetings(Request $request, $studentId)
+    public function studentMeetings(Request $request)
     {
         $rows = $request->has('rows') ? (int) $request->rows : 15;
-
+        $studentId = Auth::user()->id;
         $request->merge(['studentId' => $studentId]);
         $request->merge($request->except('meeting_date'));
         if ($request->meeting_status == "missed_calls") {
