@@ -33,7 +33,7 @@ trait StudentMeetingTrait
             $formattedYesterday = $yesterday->format('Y-m-d');
             $request->merge(['meeting_date' => $formattedYesterday]);
         } else {
-            $request->merge(['meeting_date' => Carbon::today('Asia/Kolkata')->format('Y-m-d')]);
+            $request->merge(['meeting_date' => Carbon::tomorrow('Asia/Kolkata')->format('Y-m-d')]);
         }
 
         return StudentMeetingResource::collection(
