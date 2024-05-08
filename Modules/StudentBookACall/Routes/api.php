@@ -66,6 +66,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('teams/export', [TeamController::class, 'export']);
     });
 
+/**
+ * Student Route
+ * 
+ */
+
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('student/v1')
     ->group(

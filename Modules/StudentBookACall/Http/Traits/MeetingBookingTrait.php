@@ -31,7 +31,6 @@ trait MeetingBookingTrait
 
             if ($response->successful()) {
                 $responseData = $response->json();
-
                 $instructor_id = User::where('meeting_id', $responseData['userId'])->pluck('id')->first();
 
                 $meetingId = $responseData['id'];
@@ -41,7 +40,9 @@ trait MeetingBookingTrait
                 $endTime = $responseData['endTime'];
                 $eventTypeId = $responseData['eventTypeId'];
                 $status = $responseData['status'];
+                $timeZone = $responseData['attendees'][0]['timeZone'];
 
+                \Log::info($timeZone);
                 BookACallMeeting::create([
                     'meeting_id' => $meetingId,
                     'meeting_title' => $title,
@@ -55,6 +56,7 @@ trait MeetingBookingTrait
                     'student_option' => '',
                     'instructor_id' => $instructor_id,
                     'instructor_option' => '',
+                    'timeZone' => $timeZone
                 ]);
                 return response()->json(['message' => 'Booking has been created'], 201);
             } else {
@@ -100,7 +102,7 @@ trait MeetingBookingTrait
             $formattedYesterday = $yesterday->format('Y-m-d');
             $request->merge(['meeting_date' => $formattedYesterday]);
         } else {
-            $request->merge(['meeting_date' => Carbon::today('Asia/Kolkata')->format('Y-m-d')]);
+            $request->format('Y-m-d');
         }
 
         return MeetingResource::collection(

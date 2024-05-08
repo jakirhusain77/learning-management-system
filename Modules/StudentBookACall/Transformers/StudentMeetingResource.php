@@ -28,7 +28,7 @@ class StudentMeetingResource extends JsonResource
             "meeting_end_time" => $this->end_time,
             "meeting_duration" => $meeting_duration,
             "meeting_status" => $this->meeting_status,
-            "time_zone" =>  "Asia/Kolkata"
+            "time_zone" =>  $this?->timeZone,
         ];
     }
 }
