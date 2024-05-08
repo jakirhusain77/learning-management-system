@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\Request;
+use Modules\StudentBookACall\Http\Controllers\AvailabilityController;
 use Modules\StudentBookACall\Http\Controllers\BookACallCourseController;
 use Modules\StudentBookACall\Http\Controllers\InstructorController;
 use Modules\StudentBookACall\Http\Controllers\MeetingBookingController;
@@ -64,6 +65,13 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::put('teams/{id}', [TeamController::class, 'update']);
 
         Route::get('teams/export', [TeamController::class, 'export']);
+
+        /**
+         * Routes For Availability
+         */
+
+        Route::post('create-availability', [AvailabilityController::class, 'createAvailability']);
+        Route::put('edit-availability/{availabilityId}', [AvailabilityController::class, 'editAvailability']);
     });
 
 /**
