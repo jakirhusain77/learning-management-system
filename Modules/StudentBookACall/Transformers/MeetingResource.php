@@ -20,6 +20,7 @@ class MeetingResource extends JsonResource
     {
         $meeting_duration = Carbon::parse($this->start_time)->diffInMinutes(Carbon::parse($this->end_time));
         return [
+            "id" => $this->meeting_id,
             "student_name" => $this->student->full_name,
             "group_name" => null,
             "student_email" => $this->student->email,
