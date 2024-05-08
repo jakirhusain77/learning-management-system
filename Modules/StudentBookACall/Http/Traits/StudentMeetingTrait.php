@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Modules\StudentBookACall\Transformers\MeetingResource;
 use Modules\StudentBookACall\Transformers\StudentMeetingResource;
 
@@ -51,6 +52,32 @@ trait StudentMeetingTrait
                 'range' => $this->calculateRangeForCursor($rows)
             ],
         ]);
+    }
+
+    public function getSlots(Request $request)
+    {
+        $apiKey = env('API_KEY');
+        $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+
+        $response = Http::get($meetingApiBaseUrl . 'slots', [
+            'apiKey' => $apiKey,
+            'eventTypeId' => $request->eventTypeId,
+            'startTime' => $request->startTime,
+            'endTime' => $request->endTime
+        ]);
+
+        // Check if the request was successful
+        if ($response->successful()) {
+            return response()->json([
+                'status' => 'success',
+                'data' => $response->json(),
+                'message' => 'Slots fetched successfully'
+            ], 200);
+        } else {
+            // Handle the API request failure
+            \Log::error($response->status());
+            return response()->json(['error' => 'Failed to fetch slots'], $response->status());
+        }
     }
 
     /**

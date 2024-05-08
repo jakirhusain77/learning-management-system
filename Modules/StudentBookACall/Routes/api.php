@@ -77,5 +77,7 @@ Route::middleware(['auth:student', 'json.response'])
         function () {
 
             Route::get('student-meetings', [StudentMeetingController::class, 'studentMeetings']);
+
+            Route::get('slots', [StudentMeetingController::class, 'getSlots']);
         }
     );
