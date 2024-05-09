@@ -118,6 +118,7 @@ class StudentAuthController extends Controller
                 $student?->image ??
                     'https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/system/student/profile/profile.png',
                 'userInfo' => [
+                    'id' => $student->id,
                     'name' => $student->full_name,
                     'email' => $student->email,
                     'phone' => $student->phone
