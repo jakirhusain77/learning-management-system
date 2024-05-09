@@ -4,36 +4,60 @@ namespace Modules\StudentBookACall\Http\Traits;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Modules\StudentBookACall\Entities\BookACallUserAvailability;
 
 trait AvailabilityTrait
 {
-
     public function createAvailability(Request $request)
     {
         try {
-
             $apiKey = env('API_KEY');
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
-            // Make the POST request with the dynamically created booking fields
-            $response = Http::post(
-                $meetingApiBaseUrl . 'availabilities?apiKey=' . $apiKey,
-                $request->all()
-            );
+            // Create a new schedule
+            $scheduleData = [
+                "name" => $request->title,
+                "timeZone" => $request->timezone,
+                "userId" => $request->meeting_id
+            ];
+            $scheduleResponse = Http::post($meetingApiBaseUrl . 'schedules?apiKey=' . $apiKey, $scheduleData)->json();
+            $scheduleId = $scheduleResponse['schedule']['id'];
+            $scheduleUserId = $scheduleResponse['schedule']['userId'];
+            $scheduleTitle = $scheduleResponse['schedule']['name'];
+            $scheduleTimeZone = $scheduleResponse['schedule']['timeZone'];
 
-            if ($response->successful()) {
+            // Create availability using the schedule ID
+            $availabilityData = [
+                "scheduleId" => $scheduleId,
+                "days" => $request->days,
+                "startTime" => $request->startTime,
+                "endTime" => $request->endTime
+            ];
+            $availabilityResponse = Http::post($meetingApiBaseUrl . 'availabilities?apiKey=' . $apiKey, $availabilityData);
+            $availability = $availabilityResponse->json()['availability'];
+
+            if ($availabilityResponse->successful()) {
+                // Save availability details in database
+                $saveAvailability = new BookACallUserAvailability;
+                $saveAvailability->user_id = $request->user_id;
+                $saveAvailability->meeting_id = $scheduleUserId;
+                $saveAvailability->schedule_id = $scheduleId;
+                $saveAvailability->availability_id = $availability['id'];
+                $saveAvailability->schedule_title = $scheduleTitle;
+                $saveAvailability->availabilities = $availability;
+                $saveAvailability->timezone = $scheduleTimeZone;
+                $saveAvailability->save();
 
                 return response()->json([
                     'status' => 'success',
-                    'data' => $response->json(),
+                    'data' => $availability,
                     'message' => 'Availability created successfully'
                 ], 200);
             } else {
-                // Request failed
-                $errorCode = $response->status();
-                $errorBody = $response->body();
-                \Log::error('Error occurred while creating event. Response body: ' . $errorBody);
-                return response()->json(['error' => 'Something went wrong'], $errorCode);
+                return response()->json([
+                    'message' => 'An error occurred while adding availability',
+                    'status' => 404
+                ], 404);
             }
         } catch (\Exception $e) {
             // Handle any exceptions
@@ -55,25 +79,35 @@ trait AvailabilityTrait
         try {
             $response = Http::patch($url, $payload);
 
+            $availability = $response->json()['availability'];
+            \Log::info($availability);
             if ($response->successful()) {
-                return response()->json([
-                    'status' => 'success',
-                    'data' => $response->json(),
-                    'message' => 'Availability Updated successfully'
-                ], 200);
+                // Update the availability record in the database
+                $updatedAvailability = BookACallUserAvailability::where('availability_id', $availabilityId)->first();
+                if ($updatedAvailability) {
+                    $updatedAvailability->availabilities = $availability;
+                    $updatedAvailability->save();
+
+                    return response()->json([
+                        'status' => 'success',
+                        'data' => $availability,
+                        'message' => 'Availability Updated successfully'
+                    ], 200);
+                } else {
+                    return response()->json([
+                        'message' => 'Availability not found in the database',
+                        'status' => 404
+                    ], 404);
+                }
             } else {
                 return response()->json([
-                    'message' => 'Failed to update event in the third-party API',
-                    'status' => $response->status(),
-                    'response' => $response->body()
-                ], $response->status());
+                    'message' => 'Failed to update availability in the third-party API',
+                    'status' => $response['status'],
+                    'response' => $response['message']
+                ], $response['status']);
             }
         } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'An error occurred while updating event',
-                'status' => 500,
-                'error' => $e->getMessage()
-            ], 500);
+            return response()->json(['error' => 'An error occurred while updating availability'], 500);
         }
     }
 }
