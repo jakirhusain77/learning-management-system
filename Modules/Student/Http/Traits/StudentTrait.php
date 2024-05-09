@@ -48,6 +48,7 @@ use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
 use Illuminate\Database\QueryException;
+use Modules\Student\Emails\UpdateRevenueError;
 use Modules\Student\Http\Resources\SearchCityResource;
 
 
@@ -1666,7 +1667,7 @@ trait StudentTrait
 
             $client = new Client();
             if ($studentDashboard) {
-                $response = $client->request('POST','https://revenue-system-gateway-development.lawsikho.dev/api/update-by-ap', [
+                $response = $client->request('POST',env("REVENUE_API_GATEWAY")."/update-by-ap", [
                     'headers' => [
                         'Content-Type' => 'application/x-www-form-urlencoded',
                     ],
@@ -1682,7 +1683,7 @@ trait StudentTrait
                
                 $responseBody = $response->getBody()->getContents();
             } else {
-                $response = $client->request('POST','https://revenue-system-gateway-development.lawsikho.dev/api/update-by-ap', [
+                $response = $client->request('POST',env("REVENUE_API_GATEWAY")."/update-by-ap", [
                     'headers' => [
                         'Content-Type' => 'application/x-www-form-urlencoded',
                     ],
@@ -1700,6 +1701,8 @@ trait StudentTrait
             if (app()->bound('sentry')) {
                 app('sentry')->captureException($e);
             }
+
+            Mail::to('techteam@lawsikho.in')->send(new UpdateRevenueError($e));
             return apiResponse(
                 [],
                 'Please try after sometime. We are faceing problem to update in Revenue',
