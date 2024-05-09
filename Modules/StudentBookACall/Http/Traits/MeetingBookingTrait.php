@@ -194,10 +194,18 @@ trait MeetingBookingTrait
             if ($response->successful()) {
 
                 $booking = BookACallMeeting::where('meeting_id', $bookingId)
-                    ->where('meeting_status',)->first();
+                    ->where('meeting_status', '!=', 'CANCELLED')
+                    ->whereDate('meeting_date', '>=', now()->toDateString())
+                    ->first();
 
                 if ($booking) {
                     $booking->update(['meeting_status' => 'CANCELLED']);
+                } else {
+                    return response()->json([
+                        'data' => [],
+                        'status' => 'error',
+                        'message' => 'Cannot Cancel the Booking'
+                    ], 200);
                 }
 
                 return response()->json([
