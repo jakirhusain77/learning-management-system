@@ -2,14 +2,8 @@
 
 namespace Modules\StudentBookACall\Http\Traits;
 
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
-use Modules\StudentBookACall\Entities\BookACallMeeting;
-use Modules\StudentBookACall\Entities\BookACallUserEvent;
-use Modules\StudentBookACall\Jobs\InsertBookACallUserEventJob;
-use Modules\StudentBookACall\Transformers\SpecificUserEventResource;
 
 trait AvailabilityTrait
 {

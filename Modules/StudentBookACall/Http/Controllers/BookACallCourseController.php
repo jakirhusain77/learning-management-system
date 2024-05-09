@@ -14,22 +14,29 @@ class BookACallCourseController extends Controller
      * Display a listing of the courses for specific instructor.
      * @return Renderable
      */
-    public function getCoursesForInstructor($instructorId)
+    public function getInstructorsOfCourse($courseId)
     {
-        $courses = Course::whereHas('instructors', function ($query) use ($instructorId) {
-            $query->where('instructor_id', $instructorId);
-        })->get();
 
-        if (!$courses) {
+        $course = Course::findOrFail($courseId);
+
+        $course_instructors = $course->instructors()->with('user')->get();
+
+        $instructors = collect();
+        if (!$course_instructors) {
             return response()->json(['error' => 'Instructor not found'], 404);
+        } else {
+            $course_instructors->each(function ($instructor) use ($instructors) {
+                $instructors->push($instructor->user);
+            });
         }
 
         return response()->json([
             'status' => 'success',
-            'courses' => $courses,
-            'message' => 'Courses fetched successfully'
+            'instrucors' => $instructors,
+            'message' => 'Instructors fetched successfully'
         ], 200);
     }
+}
 
     /**
      * Display a listing of the courses for specific student.
