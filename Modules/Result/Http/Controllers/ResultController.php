@@ -70,27 +70,55 @@ class ResultController extends Controller
                 },
 
                 'resultExerciseScores',
-                'student_assignment.assignment.topic',
-                'student_assignment.enrollment.course.defaultEvaluator',
-                'student_assignment.enrollment.course.defaultWritingEvaluator',
-                'student_assignment.enrollment' => function ($query) {
-                    $query
-                        ->with(['batch',
-                        'edmingleBatch' => function($query) {
-                            $query->select(['id', 'edmingle_batch_name']);
-                        }
+                'student',
+                'student_assignment' => function ($query) {
+                    $query->with(
+                    [
+                    'assignment.topic', 
+                    // 'enrollment.course.defaultEvaluator', 
+                    // 'enrollment.course.defaultWritingEvaluator', 
+                    'enrollment' => function ($query) {
+                        $query
+                            ->with(['batch',
+                            'course' => function($query) {
+                                $query
+                                ->with(
+                                    ['defaultEvaluator'
+                                    , 'defaultWritingEvaluator']
+                                );
+                            },
+                            'edmingleBatch' => function($query) {
+                                $query->select(['id', 'edmingle_batch_name']);
+                            }
                         ])
-                        ->withSum(
-                            'studentAssignments as total_exercises',
-                            'number_of_exercises'
-                        );
+                            ->withSum(
+                                'studentAssignments as total_exercises',
+                                'number_of_exercises'
+                            );
+                    },
+                ]);
                 },
+                // 'student_assignment.assignment.topic',
+                // 'student_assignment.enrollment.course.defaultEvaluator',
+                // 'student_assignment.enrollment.course.defaultWritingEvaluator',
+                // 'student_assignment.enrollment' => function ($query) {
+                //     $query
+                //         ->with(['batch',
+                //         'edmingleBatch' => function($query) {
+                //             $query->select(['id', 'edmingle_batch_name']);
+                //         }
+                //         ])
+                //         ->withSum(
+                //             'studentAssignments as total_exercises',
+                //             'number_of_exercises'
+                //         );
+                // },
             ],
             $rows
         );
         return ResultResource::collection($data)->additional([
             'meta' => [
-                'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),
+                //'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),
                 'submitted' => $this->resultRepo->allWithSearchSubmittedCount(),
                 'evaluated' => $this->resultRepo->allWithSearchEvaluatedCount(),
                 'backlog' => $this->resultRepo->allWithSearchBacklogCount(),
