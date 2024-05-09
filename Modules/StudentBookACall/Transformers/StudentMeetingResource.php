@@ -21,7 +21,7 @@ class StudentMeetingResource extends JsonResource
         $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
 
         return [
-            "id" => $this->meeting_id,
+            "meeting_id" => $this->meeting_id,
             "instructor_name" => $this->instructor->full_name,
             "group_name" => null,
             "instructor_email" => $this->instructor->email,
