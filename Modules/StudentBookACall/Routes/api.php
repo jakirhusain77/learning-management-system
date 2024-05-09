@@ -41,9 +41,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('instructors', [InstructorController::class, 'index']);
         Route::get('instructors/export', [InstructorController::class, 'export']);
 
-        Route::get('student/courses/{studentId}', [BookACallCourseController::class, 'getCoursesForStudent']);
-
-        Route::get('courses/instructor/{courseId}', [BookACallCourseController::class, 'getInstructorsOfCourse']);
 
         /**
          * Routes For Booking
@@ -89,5 +86,11 @@ Route::middleware(['auth:student', 'json.response'])
             Route::get('slots', [StudentMeetingController::class, 'getSlots']);
 
             Route::post('student/review', [StudentMeetingController::class, 'storeStudentReview']);
+
+            Route::post('booking/{bookingId}/cancel', [MeetingBookingController::class, 'cancelBooking']);
+
+            Route::get('courses/instructor/{courseId}', [BookACallCourseController::class, 'getInstructorsOfCourse']);
+
+            Route::get('student/courses/{studentId}', [BookACallCourseController::class, 'getCoursesForStudent']);
         }
     );
