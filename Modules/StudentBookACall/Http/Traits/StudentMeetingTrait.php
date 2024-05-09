@@ -61,14 +61,14 @@ trait StudentMeetingTrait
         $apiKey = env('API_KEY');
         $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
-        $response = Http::get($meetingApiBaseUrl . 'slots', [
-            'apiKey' => $apiKey,
-            'eventTypeId' => $request->eventTypeId,
-            'startTime' => $request->startTime,
-            'endTime' => $request->endTime
-        ]);
+        $response = Http::get(
+            $meetingApiBaseUrl .
+                'slots?apiKey=' . $apiKey .
+                '&eventTypeId=' . $request->eventTypeId .
+                '&startTime=' . $request->startTime .
+                '&endTime=' . $request->endTime
+        );
 
-        // Check if the request was successful
         if ($response->successful()) {
             return response()->json([
                 'status' => 'success',
@@ -76,7 +76,6 @@ trait StudentMeetingTrait
                 'message' => 'Slots fetched successfully'
             ], 200);
         } else {
-            // Handle the API request failure
             \Log::error($response->status());
             return response()->json(['error' => 'Failed to fetch slots'], $response->status());
         }

@@ -18,7 +18,7 @@ class TimezoneHelper
 
         $user = User::find($user_id);
 
-        if ($user->meeting_schedule_id) {
+        if (isset($user) && $user->meeting_schedule_id) {
             $response = Http::get($meetingApiBaseUrl . 'schedules/' . $user->meeting_schedule_id . '?apiKey=' . $apiKey);
             Log::info($response);
             return $response['schedule']['timeZone'];
