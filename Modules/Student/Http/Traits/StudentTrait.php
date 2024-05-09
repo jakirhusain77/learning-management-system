@@ -1518,7 +1518,11 @@ trait StudentTrait
             ->event('Student Record Upated!')
             ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
 
-        
+        // update student profile at lawsikho side
+        $this->updateLawsikhoProfile($student, $validatedData);
+        // update student profile at revenue side
+
+        $this->updateRevenueProfile($student, $validatedData);
 
         // Student Record Update
         $student->update([
@@ -1527,11 +1531,7 @@ trait StudentTrait
             'phone' => $validatedData['phone'],
             'country_id' => $validatedData['country_id'],
         ]);
-        // update student profile at lawsikho side
-        $this->updateLawsikhoProfile($student, $validatedData);
-        // update student profile at revenue side
-
-        $this->updateRevenueProfile($student, $validatedData);
+        
 
         // Return Resonse
         return apiResponse([], 'Student email updated successfully');
@@ -1669,7 +1669,7 @@ trait StudentTrait
 
             $client = new Client();
             if ($studentDashboard) {
-                $response = $client->request('POST',env("REVENUE_API_GATEWAY")."/update-by-ap", [
+                $response = $client->request('POST',env('REVENUE_API_GATEWAY').'/update-by-ap', [
                     'headers' => [
                         'Content-Type' => 'application/x-www-form-urlencoded',
                     ],
@@ -1685,7 +1685,7 @@ trait StudentTrait
                
                 $responseBody = $response->getBody()->getContents();
             } else {
-                $response = $client->request('POST',env("REVENUE_API_GATEWAY")."/update-by-ap", [
+                $response = $client->request('POST',env('REVENUE_API_GATEWAY').'/update-by-ap', [
                     'headers' => [
                         'Content-Type' => 'application/x-www-form-urlencoded',
                     ],
@@ -1704,7 +1704,7 @@ trait StudentTrait
                 app('sentry')->captureException($e);
             }
 
-            Mail::to('chhandak@lawsikho.in')->send(new UpdateRevenueError($e));
+            Mail::to('techteam@lawsikho.in')->send(new UpdateRevenueError($e));
             return apiResponse(
                 [],
                 'Please try after sometime. We are faceing problem to update in Revenue',
