@@ -1518,10 +1518,7 @@ trait StudentTrait
             ->event('Student Record Upated!')
             ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
 
-        // update student profile at lawsikho side
-        $this->updateLawsikhoProfile($student, $validatedData);
-
-        $this->updateRevenueProfile($student, $validatedData);
+        
 
         // Student Record Update
         $student->update([
@@ -1530,6 +1527,11 @@ trait StudentTrait
             'phone' => $validatedData['phone'],
             'country_id' => $validatedData['country_id'],
         ]);
+        // update student profile at lawsikho side
+        $this->updateLawsikhoProfile($student, $validatedData);
+        // update student profile at revenue side
+
+        $this->updateRevenueProfile($student, $validatedData);
 
         // Return Resonse
         return apiResponse([], 'Student email updated successfully');
