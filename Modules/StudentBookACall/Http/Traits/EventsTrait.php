@@ -82,12 +82,12 @@ trait EventsTrait
                 // Request failed
                 $errorCode = $response->status();
                 $errorBody = $response->body();
-                Log::error('Error occurred while creating event. Response body: ' . $errorBody);
+                \Log::error('Error occurred while creating event. Response body: ' . $errorBody);
                 return response()->json(['error' => 'Something went wrong'], $errorCode);
             }
         } catch (\Exception $e) {
             // Log any exceptions that occur
-            Log::error('Exception occurred: ' . $e->getMessage());
+            \Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
