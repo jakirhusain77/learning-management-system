@@ -36,7 +36,7 @@ class BookACallCourseController extends Controller
             'message' => 'Instructors fetched successfully'
         ], 200);
     }
-}
+
 
     /**
      * Display a listing of the courses for specific student.
