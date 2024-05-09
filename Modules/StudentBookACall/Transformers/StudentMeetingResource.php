@@ -4,6 +4,8 @@ namespace Modules\StudentBookACall\Transformers;
 
 use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Auth;
+use Modules\StudentBookACall\Helpers\TimezoneHelper;
 
 class StudentMeetingResource extends JsonResource
 {
@@ -16,6 +18,7 @@ class StudentMeetingResource extends JsonResource
     public function toArray($request)
     {
         $meeting_duration = Carbon::parse($this->start_time)->diffInMinutes(Carbon::parse($this->end_time));
+        $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
 
         return [
             "id" => $this->meeting_id,
@@ -29,7 +32,7 @@ class StudentMeetingResource extends JsonResource
             "meeting_end_time" => $this->end_time,
             "meeting_duration" => $meeting_duration,
             "meeting_status" => $this->meeting_status,
-            "time_zone" =>  $this?->timeZone,
+            "time_zone" =>  $timezone,
         ];
     }
 }

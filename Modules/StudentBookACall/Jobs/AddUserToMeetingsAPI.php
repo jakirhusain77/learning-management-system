@@ -10,6 +10,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use App\Models\User;
+use Modules\StudentBookACall\Helpers\TimezoneHelper;
 
 class AddUserToMeetingsAPI implements ShouldQueue
 {
@@ -96,13 +97,14 @@ class AddUserToMeetingsAPI implements ShouldQueue
      */
     private function insertUser($user, $apiUrl, $apiKey)
     {
+        $timezone = TimezoneHelper::getUserTimezone($user->id);
         $response = Http::post($apiUrl . '?apiKey=' . $apiKey, [
             'email' => $user->email,
             'username' => $user->id . $user->full_name,
             'weekStart' => 'Monday',
             'brandColor' => '#555555',
             'darkBrandColor' => '#111111',
-            'timeZone' => 'Asia/Kolkata',
+            'timeZone' => $timezone,
             'theme' => 'dark',
             'timeFormat' => 12,
             'locale' => 'es'

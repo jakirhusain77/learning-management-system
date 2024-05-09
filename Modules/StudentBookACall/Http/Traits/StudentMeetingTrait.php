@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Transformers\MeetingResource;
 use Modules\StudentBookACall\Transformers\StudentMeetingResource;
 
@@ -14,6 +15,7 @@ trait StudentMeetingTrait
 {
     public function studentMeetings(Request $request)
     {
+        $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
         $rows = $request->has('rows') ? (int) $request->rows : 15;
         $studentId = Auth::user()->id;
         $request->merge(['studentId' => $studentId]);
@@ -24,16 +26,16 @@ trait StudentMeetingTrait
             $request->merge($request->except('meeting_date'));
             $request->merge(['meeting_status' => "CANCELLED"]);
         } else if ($request->meeting_status == "today_calls") {
-            $request->merge(['meeting_date' => Carbon::today('Asia/Kolkata')->format('Y-m-d')]);
+            $request->merge(['meeting_date' => Carbon::today($timezone)->format('Y-m-d')]);
         } else if ($request->meeting_status == "upcoming_calls") {
-            $request->merge(['meeting_date' => Carbon::tomorrow('Asia/Kolkata')->format('Y-m-d')]);
+            $request->merge(['meeting_date' => Carbon::tomorrow($timezone)->format('Y-m-d')]);
         } else if ($request->meeting_status == "passed_calls") {
-            $today = Carbon::today('Asia/Kolkata');
+            $today = Carbon::today($timezone);
             $yesterday = $today->subDay();
             $formattedYesterday = $yesterday->format('Y-m-d');
             $request->merge(['meeting_date' => $formattedYesterday]);
         } else {
-            $request->merge(['meeting_date' => Carbon::tomorrow('Asia/Kolkata')->format('Y-m-d')]);
+            $request->merge(['meeting_date' => Carbon::tomorrow($timezone)->format('Y-m-d')]);
         }
 
         return StudentMeetingResource::collection(

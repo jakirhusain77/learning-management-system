@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
+use Modules\StudentBookACall\Helpers\TimezoneHelper;
 
 class MeetingResource extends JsonResource
 {
@@ -19,6 +20,7 @@ class MeetingResource extends JsonResource
     public function toArray($request)
     {
         $meeting_duration = Carbon::parse($this->start_time)->diffInMinutes(Carbon::parse($this->end_time));
+        $timezone = TimezoneHelper::getUserTimezone($request->userId);
         return [
             "id" => $this->meeting_id,
             "student_name" => $this->student->full_name,
@@ -31,7 +33,7 @@ class MeetingResource extends JsonResource
             "meeting_link" => $this->event?->event_link,
             "meeting_duration" => $meeting_duration,
             "meeting_status" => $this->meeting_status,
-            "time_zone" =>  $this?->timeZone,
+            "time_zone" =>  $timezone,
             "student_response" => []
         ];
     }

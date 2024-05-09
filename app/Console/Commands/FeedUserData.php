@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
+use Modules\StudentBookACall\Helpers\TimezoneHelper;
 
 class FeedUserData extends Command
 {
@@ -101,6 +102,8 @@ class FeedUserData extends Command
      */
     private function insertUser($user, $apiUrl, $apiKey)
     {
+        $timezone = TimezoneHelper::getUserTimezone($user->id);
+
         $response = Http::post($apiUrl . '?apiKey=' . $apiKey, [
             'email' => $user->email,
             'username' => $user->first_name . '' . $user->id,
@@ -110,6 +113,7 @@ class FeedUserData extends Command
             'timeZone' => 'Asia/Kolkata',
             'theme' => 'dark',
             'timeFormat' => 12,
+            'timeZone' => $timezone,
             'locale' => 'es'
         ]);
         if ($response->successful()) {

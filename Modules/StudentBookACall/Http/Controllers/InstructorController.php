@@ -11,6 +11,7 @@ use Modules\StudentBookACall\Transformers\InstructorResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Maatwebsite\Excel\Excel;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Http\Traits\InstructorTrait;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
 
@@ -33,11 +34,13 @@ class InstructorController extends Controller
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
+        $user_id = null;
+        $timezone = TimezoneHelper::getUserTimezone($user_id);
 
         $totalCalls = BookACallMeeting::count();
-        $passedCalls = BookACallMeeting::whereDate('meeting_date', '<', Carbon::today('Asia/Kolkata'))->count();
-        $todaysCalls = BookACallMeeting::whereDate('meeting_date', Carbon::today('Asia/Kolkata'))->count();
-        $upcomingCalls = BookACallMeeting::where('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))->count();
+        $passedCalls = BookACallMeeting::whereDate('meeting_date', '<', Carbon::today($timezone))->count();
+        $todaysCalls = BookACallMeeting::whereDate('meeting_date', Carbon::today($timezone))->count();
+        $upcomingCalls = BookACallMeeting::where('meeting_date', '>=', Carbon::tomorrow($timezone))->count();
         $cancelledCalls = BookACallMeeting::where('meeting_status', "CANCELLED")->count();
         $missedCalls = BookACallMeeting::where('meeting_status', "MISSED")->count();
 

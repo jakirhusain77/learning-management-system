@@ -14,7 +14,7 @@ use Modules\StudentBookACall\Transformers\SpecificUserEventResource;
 trait EventsTrait
 {
 
-    public function createInstructorEvent(Request $request, $userId)
+    public function createInstructorEvent($request, $userId)
     {
         try {
             $apiKey = env('API_KEY');
@@ -26,13 +26,41 @@ trait EventsTrait
             $metadata = $request->metadata ?? [];
             $metadata = (object) $metadata;
 
-            // Prepare request data
+            // Add meetingId to the request data
             $requestData = $request->except('metadata');
             $requestData['metadata'] = $metadata;
-            $requestData['slug'] = $slug;
-
-            // Add userId to the request data
             $requestData['userId'] = $meetingId;
+            $requestData['slug'] = $slug;
+            $requestData['bookingFields'] = $request->bookingFields;
+
+            $timezone = TimezoneHelper::getUserTimezone($userId);
+            // Default fields need to be add
+            $requestData['hidden'] = false;
+            $requestData['eventName'] = $request->title;
+            $requestData['timeZone'] = $timezone;
+            $requestData['periodType'] = "UNLIMITED";
+            $requestData['periodStartDate'] = null;
+            $requestData['periodEndDate'] = null;
+            $requestData['periodDays'] = null;
+            $requestData['periodCountCalendarDays'] = null;
+            $requestData['requiresConfirmation'] = false;
+            $requestData['disableGuests'] = false;
+            $requestData['hideCalendarNotes'] = false;
+            $requestData['minimumBookingNotice'] = 120;
+            $requestData['beforeEventBuffer'] = 0;
+            $requestData['afterEventBuffer'] = 0;
+            $requestData['schedulingType'] = null;
+            $requestData['price'] = 0;
+            $requestData['currency'] = "usd";
+            $requestData['slotInterval'] = null;
+            $requestData['successRedirectUrl'] = null;
+            $requestData['description'] = null;
+            $requestData['locations'] = [
+                [
+                    "type" => "integrations:google:meet"
+                ]
+            ];
+
 
             // Make the POST request with the dynamically created booking fields
             $response = Http::post(
@@ -48,20 +76,22 @@ trait EventsTrait
                 // Dispatch job to insert user event
                 InsertBookACallUserEventJob::dispatch($eventTypeData, $userId);
 
+
                 return $responseData;
             } else {
                 // Request failed
                 $errorCode = $response->status();
                 $errorBody = $response->body();
-                \Log::error('Error occurred while creating event. Response body: ' . $errorBody);
+                Log::error('Error occurred while creating event. Response body: ' . $errorBody);
                 return response()->json(['error' => 'Something went wrong'], $errorCode);
             }
         } catch (\Exception $e) {
-            // Handle any exceptions
-            \Log::error('Exception occurred: ' . $e->getMessage());
+            // Log any exceptions that occur
+            Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
+
 
 
 

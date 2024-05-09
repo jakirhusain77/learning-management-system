@@ -40,6 +40,7 @@ class MeetingRepository extends BaseRepository implements
 
     private function searchQuery($relations)
     {
+        $timezone = env('MEETING_TIMEZONE');
         return $this->model
             ::query()
             ->when(
@@ -51,16 +52,16 @@ class MeetingRepository extends BaseRepository implements
                 fn (Builder $builder) => $builder->where('meeting_status', "CANCELLED")
             )
             ->when(
-                request('meeting_date') == Carbon::today('Asia/Kolkata')->format('Y-m-d'),
-                fn (Builder $builder) => $builder->whereDate('meeting_date', '=', Carbon::today('Asia/Kolkata'))
+                request('meeting_date') == Carbon::today($timezone)->format('Y-m-d'),
+                fn (Builder $builder) => $builder->whereDate('meeting_date', '=', Carbon::today($timezone))
             )
             ->when(
-                request('meeting_date') > Carbon::today('Asia/Kolkata')->format('Y-m-d'),
-                fn (Builder $builder) => $builder->whereDate('meeting_date', '>=', Carbon::tomorrow('Asia/Kolkata'))
+                request('meeting_date') > Carbon::today($timezone)->format('Y-m-d'),
+                fn (Builder $builder) => $builder->whereDate('meeting_date', '>=', Carbon::tomorrow($timezone))
             )
             ->when(
-                request('meeting_date') < Carbon::today('Asia/Kolkata')->format('Y-m-d') && request('meeting_status') != "MISSED" && request('meeting_status') != "CANCELLED",
-                fn (Builder $builder) => $builder->whereDate('meeting_date', '<', Carbon::today('Asia/Kolkata'))
+                request('meeting_date') < Carbon::today($timezone)->format('Y-m-d') && request('meeting_status') != "MISSED" && request('meeting_status') != "CANCELLED",
+                fn (Builder $builder) => $builder->whereDate('meeting_date', '<', Carbon::today($timezone))
             )
             ->when(
                 !is_null(request('userId')),

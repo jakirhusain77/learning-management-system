@@ -10,6 +10,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
 use Modules\StudentBookACall\Transformers\MeetingResource;
 
@@ -81,8 +82,10 @@ trait MeetingBookingTrait
 
 
 
-    public function myMeetings(Request $request): AnonymousResourceCollection
+    public function myMeetings(Request $request, int $userId): AnonymousResourceCollection
     {
+        $timezone = TimezoneHelper::getUserTimezone($userId);
+
         $rows = $request->has('rows') ? (int) $request->rows : 15;
         $userId = Auth::user()->id;
         $request->merge(['userId' => $userId]);
@@ -93,11 +96,11 @@ trait MeetingBookingTrait
             $request->merge($request->except('meeting_date'));
             $request->merge(['meeting_status' => "CANCELLED"]);
         } else if ($request->meeting_status == "today_calls") {
-            $request->merge(['meeting_date' => Carbon::today('Asia/Kolkata')->format('Y-m-d')]);
+            $request->merge(['meeting_date' => Carbon::today($timezone)->format('Y-m-d')]);
         } else if ($request->meeting_status == "upcoming_calls") {
-            $request->merge(['meeting_date' => Carbon::tomorrow('Asia/Kolkata')->format('Y-m-d')]);
+            $request->merge(['meeting_date' => Carbon::tomorrow($timezone)->format('Y-m-d')]);
         } else if ($request->meeting_status == "passed_calls") {
-            $today = Carbon::today('Asia/Kolkata');
+            $today = Carbon::today($timezone);
             $yesterday = $today->subDay();
             $formattedYesterday = $yesterday->format('Y-m-d');
             $request->merge(['meeting_date' => $formattedYesterday]);
