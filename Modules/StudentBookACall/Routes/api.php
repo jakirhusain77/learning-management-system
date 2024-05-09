@@ -43,7 +43,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('student/courses/{studentId}', [BookACallCourseController::class, 'getCoursesForStudent']);
 
-        Route::get('instructor/courses/{instructorId}', [BookACallCourseController::class, 'getCoursesForInstructor']);
+        Route::get('courses/instructor/{courseId}', [BookACallCourseController::class, 'getInstructorsOfCourse']);
 
         /**
          * Routes For Booking
