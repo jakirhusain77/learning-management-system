@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Transformers\MeetingResource;
 use Modules\StudentBookACall\Transformers\StudentMeetingResource;
@@ -80,6 +81,29 @@ trait StudentMeetingTrait
             return response()->json(['error' => 'Failed to fetch slots'], $response->status());
         }
     }
+
+    public function storeStudentReview(Request $request)
+    {
+        try {
+            $studentId = Auth::user()->id;
+
+            $meeting = BookACallMeeting::where('student_id', $studentId)->where('meeting_id', $request->meeting_id)->update([
+                'student_comment' => $request->review
+            ]);
+
+            if ($meeting) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Review Submitted Successfully'
+                ], 200);
+            } else {
+                throw new \Exception('Failed to add review', 500);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], $e->getCode());
+        }
+    }
+
 
     /**
      * @param $rows

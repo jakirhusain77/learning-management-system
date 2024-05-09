@@ -87,5 +87,7 @@ Route::middleware(['auth:student', 'json.response'])
             Route::get('student-meetings', [StudentMeetingController::class, 'studentMeetings']);
 
             Route::get('slots', [StudentMeetingController::class, 'getSlots']);
+
+            Route::post('student/review', [StudentMeetingController::class, 'storeStudentReview']);
         }
     );
