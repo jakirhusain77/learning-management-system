@@ -193,7 +193,8 @@ trait MeetingBookingTrait
 
             if ($response->successful()) {
 
-                $booking = BookACallMeeting::where('meeting_id', $bookingId)->first();
+                $booking = BookACallMeeting::where('meeting_id', $bookingId)
+                    ->where('meeting_status',)->first();
 
                 if ($booking) {
                     $booking->update(['meeting_status' => 'CANCELLED']);
