@@ -258,7 +258,7 @@
 
                                                                             <tr>
                                                                                 <td class="em_dark_grey_txt" style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">
-                                                                                    Student Profile Update in Revenue System has been failed 
+                                                                                    Student Profile Update in Revenue System has been failed with payee email <b>{{$email}}</b>
                                                                                      
 
                                                                                 </td>

@@ -19,9 +19,9 @@ class UpdateRevenueError extends Mailable
      * @param  Exception  $exception
      * @return void
      */
-    public function __construct(Exception $exception)
+    public function __construct(private $email)
     {
-        $this->exception = $exception;
+        $this->email = $email;
     }
 
     /**
@@ -32,7 +32,7 @@ class UpdateRevenueError extends Mailable
     public function build()
     {
         return $this->markdown('emails.students.update_revenue', [
-            
+            'email'=>$this->email
         ])->subject('Student Profile Update in revenue System');
     }
 }
