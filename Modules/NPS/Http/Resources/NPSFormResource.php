@@ -33,7 +33,7 @@ class NPSFormResource extends JsonResource
                 //     'name' => $option,
                 // ];
 
-                 $options   = $option;
+                 $options[]  = $option;
             }
             
             if($i == 1) {
