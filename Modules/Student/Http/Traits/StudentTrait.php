@@ -1704,7 +1704,7 @@ trait StudentTrait
                 app('sentry')->captureException($e);
             }
 
-            Mail::to('techteam@lawsikho.in')->send(new UpdateRevenueError($e));
+            Mail::to('techteam@lawsikho.in')->send(new UpdateRevenueError($student->email));
             return apiResponse(
                 [],
                 'Please try after sometime. We are faceing problem to update in Revenue',
