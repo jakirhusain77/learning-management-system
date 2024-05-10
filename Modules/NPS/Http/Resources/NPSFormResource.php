@@ -28,10 +28,12 @@ class NPSFormResource extends JsonResource
             foreach ($reasonGroup as $reason) {
                 $option = NPSFormReason::where('id', $reason->reason_id)->pluck('question')->first();
 
-                $options[] = [
-                    'id' => $reason->reason_id,
-                    'name' => $option,
-                ];
+                // $options[] = [
+                //     'id' => $reason->reason_id,
+                //     'name' => $option,
+                // ];
+
+                 $options   = $option;
             }
             
             if($i == 1) {
