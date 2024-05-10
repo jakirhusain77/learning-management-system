@@ -31,6 +31,8 @@ class MeetingResource extends JsonResource
             "meeting_duration" => $meeting_duration,
             "meeting_status" => $this->meeting_status,
             "time_zone" =>  $timezone,
+            "instructor_feedback" => $this->instructor_comment,
+            "feedback_status" => $this->instructor_comment ? "Yes" : "No",
             "student_response" => []
         ];
     }

@@ -66,4 +66,24 @@ class InstructorController extends Controller
             ]
         ]);
     }
+
+    public function storeInstructorReview(Request $request, $instructorId)
+    {
+        try {
+            $instructor_id = $instructorId;
+            $meeting = BookACallMeeting::where('instructor_id', $instructor_id)->where('meeting_id', $request->meeting_id)->update([
+                'instructor_comment' => $request->review
+            ]);
+            if ($meeting) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Review Submitted Successfully'
+                ], 200);
+            } else {
+                throw new \Exception('Failed to add review', 500);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], $e->getCode());
+        }
+    }
 }

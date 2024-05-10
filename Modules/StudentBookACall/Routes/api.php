@@ -40,6 +40,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('instructors', [InstructorController::class, 'index']);
         Route::get('instructors/export', [InstructorController::class, 'export']);
+        Route::post('instructor/review/{instructorId}', [InstructorController::class, 'storeInstructorReview']);
 
 
         /**
