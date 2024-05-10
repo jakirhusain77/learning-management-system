@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Http\Requests\StoreNPSRequest;
 use Modules\NPS\Http\Resources\NPSFormResource;
 use Modules\NPS\Http\Resources\NPSFormResource1;
@@ -29,9 +30,23 @@ class NPSController extends Controller
                 ['*'],
                 [
                     'student' => function ($query) {
-                        $query
-                        ->with(['enrollments' => function ($query) {
-                            $query->select(['id', 'course_id','batch_id', 'bootcamp_id', 'package_id']);
+                        // Eager load the enrollments relationship with a condition
+                        $query->with(['enrollments' => function ($query) {
+                            $query->where('status', 1)
+                            // ->groupBy('package_id', 'bootcamp_id', 'course_id')
+                            ->with(['batch' => function ($query) {
+                                $query->select(['id', 'batch_date']);
+                            },
+                            'course' => function ($query) {
+                                $query->select(['id', 'course_name']);
+                            },
+                            'package' => function ($query) {
+                                $query->select(['id', 'name']);
+                            },
+                            'bootcamp' => function ($query) {
+                                $query->select(['id', 'name']);
+                            }
+                          ]);
                         }]);
                     },
                     // 'enrollment',

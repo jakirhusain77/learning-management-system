@@ -34,6 +34,14 @@ class NPSExport implements
     public function collection(): Collection
     {
         return NPSFormV2::query()
+        ->with([
+            'student' => function ($query) {
+                $query->with(['enrollments' => function ($query) {
+                    $query->where('status', 1)
+                        ->with(['course:id,course_name', 'bootcamp:id,name', 'package:id,name']);
+                }]);
+            },
+            ])
             ->when(
                 !is_null(request('search')),
                 fn (Builder $builder) => $builder->where(function ($query) {
@@ -192,10 +200,11 @@ class NPSExport implements
             'Country Code',
             'Survey Type',
             'Rating',
-            // 'Course',
-            // 'Batch',
             'Experience',
             'Suggestion',
+            'Courses',
+            'Bootcamps',
+            'Packages',
             'What features do you value most in our products and service',
             'What features do you value least in our products and service',
             'Created Date',
@@ -205,6 +214,24 @@ class NPSExport implements
 
     public function map($nps): array
     {
+        $courses = [];
+        $bootcamps = [];
+        $packages = [];
+
+    foreach ($nps->student?->enrollments as $enrollment) {
+        if ($enrollment->bootcamp_name === null && $enrollment->package_id === null) {
+            $courses[] = $enrollment->course->course_name;
+        } elseif ($enrollment->bootcamp_id !== null && $enrollment->package_id === null) {
+            $bootcamps[] = $enrollment->bootcamp->name;
+        } elseif ($enrollment->package_id !== null) {
+            $packages[] = $enrollment->package->name;
+        }
+    }
+
+    $uniqueCourses = implode(',', array_unique($courses));
+    $uniqueBootcamps = implode(',', array_unique($bootcamps));
+    $uniquePackages = implode(',', array_unique($packages));
+
         $data = [];
         $reasons = $nps->NPSFormReasonsMappingV2
         ->groupBy('reason_parent_id')
@@ -215,7 +242,10 @@ class NPSExport implements
         });   
         
 
-        $groupData = [];
+        $groupData = [
+            'like' => '',
+            'dislike' => '',
+        ];
 
         foreach ($reasons as $parentReasonId => $groupedReasons) {
             $groupData[$parentReasonId === NPSFormReason::LikeQuestionId 
@@ -229,10 +259,11 @@ class NPSExport implements
             $nps->student?->countryRelation?->phone_code,
             $nps->survey_type,
             $nps->rating,
-            // $nps->course->course_name,
-            // $nps->batch->batch_date,
             $nps->experience,
             $nps->suggestions,
+            $uniqueCourses,
+            $uniqueBootcamps,
+            $uniquePackages,
             $groupData['like'],
             $groupData['dislike'],
             $nps->created_at,
