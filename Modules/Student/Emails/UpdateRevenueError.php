@@ -31,6 +31,8 @@ class UpdateRevenueError extends Mailable
      */
     public function build()
     {
-        return $this->subject('Error updating revenue profile')->view('emails.update_revenue.blade');
+        return $this->markdown('emails.students.update_revenue', [
+            
+        ])->subject('Student Profile Update in revenue System');
     }
 }
