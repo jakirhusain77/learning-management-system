@@ -57,6 +57,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
         /**
          * Routes For Team
          */
+        Route::get('teams', [TeamController::class, 'index']);
         Route::put('teams/{id}', [TeamController::class, 'update']);
 
         Route::get('teams/export', [TeamController::class, 'export']);
