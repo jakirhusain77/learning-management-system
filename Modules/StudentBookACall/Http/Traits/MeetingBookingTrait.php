@@ -85,9 +85,7 @@ trait MeetingBookingTrait
     public function myMeetings(Request $request, int $userId): AnonymousResourceCollection
     {
         $timezone = TimezoneHelper::getUserTimezone($userId);
-
         $rows = $request->has('rows') ? (int) $request->rows : 15;
-        $userId = Auth::user()->id;
         $request->merge(['userId' => $userId]);
         $request->merge($request->except('meeting_date'));
         if ($request->meeting_status == "missed_calls") {
@@ -105,27 +103,20 @@ trait MeetingBookingTrait
             $formattedYesterday = $yesterday->format('Y-m-d');
             $request->merge(['meeting_date' => $formattedYesterday]);
         } else {
-            $request->format('Y-m-d');
+            $request->merge(['meeting_date' => Carbon::today($timezone)->format('Y-m-d')]);
         }
-
         return MeetingResource::collection(
             $this->meetingRepository->allWithSearch(
                 ['*'],
-                ['user', 'event'],
+                ['student'],
                 $rows
             )
         )->additional([
             'meta' => [
-                'total_meeting' => $this->meetingRepository->totalMeetings([
-                    'meetings' => function ($query) use ($userId) {
-                        $query->where('user_id', $userId);
-                    }
-                ]),
                 'range' => $this->calculateRangeForCursor($rows)
             ],
         ]);
     }
-
 
 
     public function export(int $userId): JsonResponse
