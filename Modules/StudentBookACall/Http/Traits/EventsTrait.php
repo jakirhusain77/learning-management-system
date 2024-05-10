@@ -34,7 +34,6 @@ trait EventsTrait
             $requestData['bookingFields'] = $request->bookingFields;
 
             $timezone = TimezoneHelper::getUserTimezone($userId);
-            // Default fields need to be add
             $requestData['hidden'] = false;
             $requestData['eventName'] = $request->title;
             $requestData['timeZone'] = $timezone;
