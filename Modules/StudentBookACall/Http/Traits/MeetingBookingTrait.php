@@ -80,6 +80,59 @@ trait MeetingBookingTrait
         }
     }
 
+    public function editBooking(Request $request, $studentId)
+    {
+        try {
+            $apiKey = env('API_KEY');
+            $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+
+            $requestData = [
+                "startTime" => $request->startTime,
+                "endTime" => $request->endTime
+            ];
+
+            $response = Http::withHeaders([])->patch($meetingApiBaseUrl . 'bookings/' . $request->meeting_id . '?apiKey=' . $apiKey, $requestData);
+            Log::info($response->json());
+            if ($response->successful()) {
+                $responseData = $response->json()['booking'];
+                $instructor_id = User::where('meeting_id', $responseData['userId'])->pluck('id')->first();
+                $meetingId = $responseData['id'];
+                $title = $responseData['title'];
+                $description = $responseData['description'];
+                $startTime = $responseData['startTime'];
+                $endTime = $responseData['endTime'];
+                $eventTypeId = $responseData['eventTypeId'];
+                $status = $responseData['status'];
+
+                BookACallMeeting::where('meeting_id', $meetingId)
+                    ->where('student_id', $studentId)
+                    ->update([
+                        'meeting_date' => date('Y-m-d', strtotime($startTime)),
+                        'start_time' => $startTime,
+                        'end_time' => $endTime,
+                        'meeting_status' => $status,
+                    ]);
+                return response()->json(['message' => 'Meeting has been updated'], 201);
+            } else {
+
+                $errorCode = $response->status();
+                $errorBody = $response->body();
+
+                if ($response->collect()->has('headers')) {
+                    Log::info('Response Headers: ' . json_encode($response->collect()['headers']));
+                } else {
+                    Log::info('Response Headers: N/A');
+                }
+                Log::error('Error occurred while updating meeting. Response body: ' . $errorBody);
+                return response()->json(['error' => 'Something went wrong'], $errorCode);
+            }
+        } catch (\Exception $e) {
+
+            Log::error('Exception occurred: ' . $e->getMessage());
+            return response()->json(['error' => 'Something went wrong'], 500);
+        }
+    }
+
 
 
     public function myMeetings(Request $request, int $userId): AnonymousResourceCollection

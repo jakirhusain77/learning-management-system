@@ -38,7 +38,7 @@ class TeamController extends Controller
             )
         )->additional([
             'meta' => [
-                'total_teams' => $this->teamRepository->totalTeams(),
+                'total' => $this->teamRepository->totalTeams(),
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);

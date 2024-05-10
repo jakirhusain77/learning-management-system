@@ -100,7 +100,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
         $timezone = TimezoneHelper::getUserTimezone($user->id);
         $response = Http::post($apiUrl . '?apiKey=' . $apiKey, [
             'email' => $user->email,
-            'username' => $user->id . $user->full_name,
+            'username' => $user->id . $user->first_name,
             'weekStart' => 'Monday',
             'brandColor' => '#555555',
             'darkBrandColor' => '#111111',
