@@ -56,8 +56,8 @@ class MeetingResource extends JsonResource
 
         // Check if "responses" key exists in the returned JSON data
         if (isset($availability['booking']['responses'])) {
-            // Extract only the "responses" part
-            return $availability['booking']['responses'];
+            // Wrap the response in an array before returning
+            return [$availability['booking']['responses']];
         } else {
             // Return null or handle the case where "responses" key is not found
             return null;
