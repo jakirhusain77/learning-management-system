@@ -65,9 +65,9 @@ class StudentMeetingRepository extends BaseRepository implements
                 fn (Builder $builder) => $builder->whereDate('meeting_date', '<', Carbon::today($timezone))
             )
             ->when(
-                !is_null(request('userId')),
+                !is_null(request('studentId')),
                 fn (Builder $builder) => $builder->where(function ($query) {
-                    $query->Where('instructor_id', request('userId'));
+                    $query->Where('student_id', request('studentId'));
                 })
             )
             ->when(
