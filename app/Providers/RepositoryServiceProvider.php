@@ -177,6 +177,11 @@ use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterfa
 use Modules\StudentBookACall\Repositories\Interfaces\MeetingRepositoryInterface;
 use Modules\StudentBookACall\Repositories\Interfaces\StudentMeetingRepositoryInterface;
 use Modules\StudentBookACall\Repositories\Interfaces\TeamsRepositoryInterface;
+use Modules\StudentDashboardManagement\Repositories\Classes\StudentDashboardManagementRepository;
+use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
+
+
+
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -558,6 +563,12 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentMeetingRepositoryInterface::class,
             StudentMeetingRepository::class
+
+        );
+
+        $this->app->bind(
+            StudentDashboardManagementRepositoryInterface::class,
+            StudentDashboardManagementRepository::class
         );
     }
 

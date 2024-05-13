@@ -76,7 +76,11 @@ class DatabaseSeeder extends Seeder
             PerformanceCoachDatabaseSeeder::class,
             PerformanceCoachCSATFormReasonSeeder::class,
             PerformanceCoachSlotTableSeeder::class,
-            PerformanceCoachRangeTableSeeder::class
+            PerformanceCoachRangeTableSeeder::class,
+            StudentDashboardJourneyStepSeeder::class,
+            StudentDashboardJourneyStepsMappingSeeder::class,
+            StudentDashboardJourneyCommentSeeder::class,
+
         ]);
     }
 }

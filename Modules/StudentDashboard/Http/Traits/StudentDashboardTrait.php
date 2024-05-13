@@ -2,6 +2,7 @@
 
 namespace Modules\StudentDashboard\Http\Traits;
 
+use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,24 @@ use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Requests\StoreNPSRequest;
 use Modules\StudentDashboard\Http\Resources\CourseForClassResourse;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Validator;
+use Modules\StudentDashboard\Http\Resources\StudentBootcampResource as ResourcesStudentBootcampResource;
+use Modules\StudentDashboard\Http\Resources\StudentBootcampResource;
+use Modules\StudentDashboard\Http\Resources\StudentCourseResource;
+use Modules\StudentDashboard\Http\Resources\StudentPackageResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
+use Illuminate\Http\Request;
+use Modules\Bootcamp\Entities\Bootcamp;
+use Modules\Package\Entities\Package;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyComment;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
+use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
+use Spatie\Activitylog\Models\Activity;
+use Illuminate\Support\Facades\Http; 
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 trait StudentDashboardTrait
 {
@@ -768,4 +787,608 @@ trait StudentDashboardTrait
         }
         return $res;
     }
+    /**
+     * @return JsonResponse
+     * This will return all active packages of login student for dashboard journey
+     */
+    public function studentEnrollments()
+    {
+        // get all the active courses of login student
+        $courses = auth('student')
+        ->user()
+        ?->enrollments()
+        ->where('type', '=', Enrollment::NORMAL_ENROLLMENT)
+        ->where('status', '=', Enrollment::ACTIVE)
+        ->where('dashboard_journey_steps' , '!=', null)
+        ->select(['id', 'course_id','student_id','dashboard_journey_steps'])
+        ->with([
+            'course' => function ($query) {
+                $query->select(['id', 'course_name']);
+            }
+        ])
+        // ->groupBy(['course_id'])
+        ->get();
+        
+        // get all the active bootcamps of login student
+        $bootcamps = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
+            ->where('status', '=', Enrollment::ACTIVE)
+            ->where('bootcamp_id', '!=', null)
+            ->where('dashboard_journey_steps' , '!=', null)
+            ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id','dashboard_journey_steps'])
+            ->groupBy(['bootcamp_id'])
+            ->get();
+
+        // get all the active packages of login student
+        $packages = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
+            ->where('status', '=', Enrollment::ACTIVE)
+            ->where('dashboard_journey_steps' , '!=', null)
+            ->select(['id', 'package_id', 'student_id', 'dashboard_journey_steps'])
+            ->with([
+                'package' => function ($query) {
+                    $query->select(['id', 'name']);
+                }
+            ])
+            ->groupBy(['package_id'])
+            ->get();
+
+        return [
+            'status' => 'success',
+            'courses' => StudentCourseResource::collection(
+                $courses
+            ),
+            'packages' => StudentPackageResource::collection(
+                $packages
+            ),
+            'bootcamps' => StudentBootcampResource::collection(
+                $bootcamps
+            )
+        ];
+    }
+
+    
+    /**
+     * @param Request $request
+     * This method will return all the steps with status for perticular enrollment
+     */
+    public function studentJourneyStpes(Request $request)
+    {   
+        $validated = $request->validate([
+            'enrollmentId' => 'required',
+            'type' => 'required|in:course,bootcamp,package',
+            'subjectId' => 'required',
+        ]);
+        $subjectType = $this->getSubjectType($validated['type']);
+        
+       
+        $studentJourneySteps = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('id', '=', $validated['enrollmentId'])
+            ->pluck('dashboard_journey_steps')
+            ->first(); // Retrieve the first element directly
+
+        // this will get the completed steps and percentage of steps     
+        // Decode the JSON string to a PHP array
+         $decodedData = json_decode($studentJourneySteps);
+         
+         if(!$decodedData){
+            return response()->json([
+                'status' => 'success',
+                'data' => []
+            ]);
+        }
+        $stepStatus = $this->getSubmittedSteps($studentJourneySteps, $validated['subjectId'], auth('student')->user()->id, $validated['type']);
+
+        
+        // check if studnet marked any steps or take any action on any steps
+        $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', auth('student')->user()->id)
+        ->where('subject_id', $validated['subjectId'])
+        ->where('subject_type', $subjectType)
+        ->with(['comments' => function ($query) {
+            // $query->select('id', 'feedback', 'created_at', 'type', 'step_id')
+                $query->where('type', StudentDashboardJourneyComment::FEEDBACK)
+                ->orderBy('created_at', 'desc')
+                ->get();
+        }])
+        ->get();
+       
+
+        if($stepExistInMapping->isEmpty()){     
+        $formatData = $this->stepsFormate($decodedData, null);
+        }else{
+            $mappedStepIds = $stepExistInMapping->pluck('step_id')->toArray();
+            // return  $mappedStepIds;
+            foreach ($decodedData as $step) {
+                if (in_array($step->id, $mappedStepIds)) {
+                    $matchingStep = $stepExistInMapping->where('step_id', $step->id)->first();
+                    $step->markStatus = $matchingStep->status;
+                    $step->comments = $matchingStep->comments;
+                    $step->rating = $matchingStep->rating;
+                }
+            }
+            // return $decodedData;
+            $formatData = $this->stepsFormate($decodedData, null); 
+        }
+        // Filter out steps without substeps
+        $formatData  = array_filter($formatData, function($step){
+            return isset($step['subSteps']) && !empty($step['subSteps']);
+
+        });
+
+        return response()->json([
+            'status' => 'success',
+            'data' => array_values($formatData),
+            // 'completed' => $stepStatus['completed'],
+            'percentage' => $stepStatus['percentage'],
+        ]);
+    }
+
+    protected function stepsFormate($steps, $parentId)
+    {
+        $formattedSteps = [];
+        
+        foreach ($steps as $step) {
+            
+            if ($step->parent_id === $parentId) {
+                $formattedStep = [
+                    'id' => $step->id,
+                    'title' => $step->title,
+                    'description' => isset($step->description) ? $step->description : null,
+                ];
+
+                // Format subSteps if they exist
+                $subSteps = $this->stepsFormate($steps, $step->id);
+                if (!empty($subSteps)) {
+                    $subStepsStatus = collect($subSteps)->pluck('status');
+                    $mainStepStatus = $subStepsStatus->contains(0) ? 0 : 1;
+                     $formattedStep['status'] = $mainStepStatus;
+
+                    $formattedStep['subSteps'] = $subSteps;
+                    
+                }
+
+                // Include status and rating for substeps if they exist for child step
+                if ($step->parent_id != null) {
+                    $formattedStep['imageUrl'] = $step->image;
+                    $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
+                    $formattedStep['rating'] = property_exists($step, 'rating') ? $step->rating : null;
+
+                 // Add comments
+                if (isset($step->comments) && $step->comments->isNotEmpty()) {
+                    // $formattedStep['comments'] = $step->comments->map(function ($comment) {
+                    $latestComment = $step->comments->first();
+                        $formattedStep['comment'] = [
+                            'id' => $latestComment->id,
+                            'feedback' => $latestComment->feedback,
+                            'created_at' => $latestComment->created_at,
+                            'updated_at' => $latestComment->created_at != $latestComment->updated_at ? $latestComment->updated_at : null
+                        ];
+                    // })->toArray();
+                } else {
+                    $formattedStep['comment'] = null;
+                }
+
+                }
+
+                $formattedSteps[] = $formattedStep;
+            }
+        }
+
+        return $formattedSteps;
+    }
+
+    /**
+     * @param Request $request
+     * @param int $stepId
+     * This method will update the status of step
+     */
+    public function updateStep(Request $request, $stepId)
+    {
+        try{
+
+            $subjectType = $this->getSubjectType($request->subjectType);
+        
+            $mappedStep = StudentDashboardJourneyStepsMapping::firstOrCreate([
+                'student_id' => auth('student')->user()->id,
+                'subject_id' => $request->subjectId,
+                'subject_type' => $subjectType,
+                'step_id' => $stepId,
+            ], [
+                'status' => $request->status ?? 0,
+                'enrollment_id' => $request->enrollmentId ?? null,
+            ]);
+            return $mappedStep;
+
+       }catch(Exception $e){
+           \Log::error($e->getMessage());
+           return response()->json([
+            'status' => 'error',
+            'message' => 'An error occurred while updating step.'
+        ], 500);
+       }
+    }
+    
+    /**
+     * @param Request $request
+     * @param Collection $mappedStep
+     * This method will change the status of step
+     */
+    public function markCompleted(Request $request, $stepId)
+    {
+        try{
+
+            $mappedStep = $this->updateStep($request, $stepId);
+            $status = StudentDashboardJourneyStepsMapping::COMPLETED;
+            // change status 
+            $mappedStep->update(['status' => $status]);
+            // add activity logs for update status
+            $this->addActivityLog($request, $mappedStep->id, 'mark completed');
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Step marked as completed successfully.',
+            ], 200);
+        }catch(Exception $e){
+            \Log::error('Error changing status: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while updating step.'
+            ], 500);
+        }
+    }
+
+    
+    /**
+     * @param Request $request
+     * @param Collection $mappedStep
+     * This methode add comments in studentDashboardJourneyComment table
+     */
+    public function addUpdateFeedback(Request $request, $stepId)
+    {
+        try{
+            $mappedStep = $this->updateStep($request, $stepId);
+           
+            if($request->has('id')){
+                $feedback = StudentDashboardJourneyComment::find($request->id);
+                if(!$feedback){
+                    throw new Exception('Feedback not found');
+                }else{
+                    $feedback->update([
+                        'feedback' => $request->feedback 
+                    ]);
+                }
+                $feedbackType = 'update feedback';
+
+            }else{
+                $feedback = new StudentDashboardJourneyComment();
+                $feedback->step_mapping_id = $mappedStep->id;
+                $feedback->feedback = $request->feedback;
+                $feedback->type = StudentDashboardJourneyComment::FEEDBACK;
+                $feedback->save();
+                $feedbackType = 'add feedback';
+            }
+
+            $this->addActivityLog($request, $mappedStep->id, $feedbackType);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Feedback added to step successfully.',
+            ], 200);
+
+        }catch(Exception $e){
+            \Log::error('Error adding feedback: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while updating step.'
+            ], 500);
+        }
+    }
+
+    /**
+     * @param Request $request
+     * @param int $stepId
+     * This method will be used to add rating to step
+     */
+
+    public function addRating(Request $request, $stepId)
+    {
+        try{
+            $mappedStep = $this->updateStep($request, $stepId);
+
+            $mappedStep->update([
+                'rating' => $request->rating
+            ]);
+            $this->addActivityLog($request, $mappedStep->id, 'rating');
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Rating added to step successfully.',
+            ], 200);
+
+        }catch(Exception $e){
+            \Log::error('Error adding feedback: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while updating step.'
+            ], 500);
+        }
+    }
+
+    /**
+     * @param Request $request
+     * @param int $stepId
+     * This method will be used to mark-uncompleted step with reason
+     */
+
+    public function markUncompleted(Request $request, $stepId)
+    {
+        try{
+            $mappedStep = $this->updateStep($request, $stepId);
+
+            $mappedStep->update([
+                'status' => StudentDashboardJourneyStepsMapping::NOT_COMPLETED
+            ]);
+
+            $feedback = new StudentDashboardJourneyComment();
+            $feedback->step_mapping_id = $mappedStep->id;
+            $feedback->feedback = $request->reason;
+            $feedback->type = StudentDashboardJourneyComment::REASON;
+            $feedback->save();
+
+            $this->addActivityLog($request, $mappedStep->id, 'mark uncompleted');
+            
+            
+            $getAllBiggerStepIds = StudentDashboardJourneyStepsMapping::where('step_id', '>', $mappedStep->step_id)
+            ->where('student_id', $mappedStep->student_id)
+            ->where('subject_id', $mappedStep->subject_id)
+            ->where('subject_type', $mappedStep->subject_type)
+            ->pluck('id');
+
+            // if there are bigger steps are exist then mark uncomplte all of them and add activity log for them
+
+            if($getAllBiggerStepIds){
+                $updatedRows = StudentDashboardJourneyStepsMapping::whereIn('id', $getAllBiggerStepIds)
+                     ->update(
+                        [
+                         'status' => StudentDashboardJourneyStepsMapping::NOT_COMPLETED,
+                         'rating' => 0
+                        ]
+                );
+
+                     foreach($getAllBiggerStepIds as $mappedStepId){
+                        $this->addActivityLog($request, $mappedStepId, 'mark uncompleted');       
+                     }
+            }
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Step marked as uncompleted successfully.',
+            ], 200);
+
+        } catch(Exception $e){
+            \Log::error('Error adding feedback: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while updating step.'
+            ], 500);
+        }
+    }
+
+    /**
+     * @param Request $request
+     * @param int $stepId
+     * This method will be used to delete feedback
+     */
+
+    public function deleteFeedback(Request $request, $stepId)
+    {
+        try{
+            $mappedStep = $this->updateStep($request, $stepId);
+            if($request->has('id')){
+                $feedback = StudentDashboardJourneyComment::find($request->id);
+                if(!$feedback){
+                    throw new Exception('Feedback not found');
+                }else{
+                    $feedback->delete();
+                }
+            }
+            $this->addActivityLog($request, $mappedStep->id, 'delete feedback');
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Feedback deleted successfully.',
+            ], 200);
+
+        } catch(Exception $e){
+            \Log::error('Error adding feedback: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while updating step.'
+            ], 500);
+        }
+    }
+
+
+    /**
+     * @param Request $request
+     * @param int $mappedStep
+     * This method will add activity log
+     */
+    public function addActivityLog($request, $mappedStepId, $activityType)
+    {
+        try{
+            $logName = "user added $activityType on step";
+            // $description = $request->$activityType;
+            $description = $activityType;
+
+            // return $description;
+        
+            if ($activityType == 'mark completed') {
+                $description = 'completed';
+            }
+            if ($activityType == 'mark uncompleted') {
+                $description = $request->reason;
+            }
+            if ($activityType == 'add feedback' || $activityType == 'update feedback') {
+                $description = $request->feedback;
+            }
+
+            if ($activityType == 'rating') {
+                $description = $request->rating;
+            }
+       
+             Activity::create([
+                'log_name' => $logName,
+                'description' => $description,
+                'subject_type' => StudentDashboardJourneyStepsMapping::class,
+                'event' => ucfirst($activityType),
+                'subject_id' => $mappedStepId,
+                'causer_id' => auth('student')->user()->id,
+            ]);
+        }catch(Exception $e){
+            \Log::error('Error adding activity log: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+    
+    public function getSubmittedSteps($studentJourneySteps, $subjectId, $studentId, $type)
+    {   
+        $decodeData = json_decode($studentJourneySteps);
+        // $totol = $this->calculateTotalParentSteps($decodeData);
+
+        $total = $this->calcualteTotalSubSteps($decodeData);
+
+        $subStepsArray = $this->filterSubSteps($decodeData);
+        
+        $subjectType = $this->getSubjectType($type);
+
+        $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
+        ->where('subject_id', $subjectId)
+        ->where('subject_type', $subjectType)
+        ->get();
+        $current = 0;
+        $percentage = 0;
+        // return $stepExistInMapping;
+        if(!$stepExistInMapping->isEmpty()){
+
+        $lastStep = $stepExistInMapping->where('status', 1)->last();
+        if(!$lastStep){
+            $lastStep = $stepExistInMapping->first();
+        }
+        $lastStepId = $lastStep->step_id;
+        $lastStepStatus = $lastStep->status;
+
+
+        if($lastStepStatus == 1){
+            $step = 0;
+            $i = 1;
+            foreach($subStepsArray as $subStep){
+                if($subStep->id == $lastStepId){
+                    $step = $i;
+                    break;
+                }
+                $i = $i+1;
+            }
+            $percentage = ($step / $total) * 100;
+        }else{
+            $percentage = 0;
+        }
+
+        // $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
+        // dd($current);
+        // if(gettype($current) == 'string'){
+        //     $current = $current;
+        //     $percentage = 100;
+
+        // }else{
+        // $current = $current-1;   
+        // if($current > 0){
+        // $percentage = ($current / $totol) * 100;
+        // }else{
+        //     $percentage = 0;
+        // }
+        // }
+        }
+
+        return [
+            // 'completed' => $current,
+            'percentage' => $percentage,
+        ];
+    }
+
+    public function getOpportunities(Request $request)
+    {
+        $user = auth()->user();
+        $lmsId = $user->lms_id;
+
+        if ($lmsId === null) {
+            return response()->json([
+                'message' => 'Student does not have LMS ID',
+                'code' => 200
+            ]);
+        }
+
+        try {
+            
+        // Prepare filter parameters internally
+            $params = $this->prepareFilter();
+            $page = $request->has('page') ? $request['page'] : 1;
+            $perPage = $request->has('perPage') ? $request['perPage'] : 4;
+
+           
+
+            $response = Http::withOptions([
+                'verify' => false,
+                'allow_redirects' => true
+            ])->withHeaders([
+                'apikey' => config('app.edmingle_api_key') ?? '3852d91791d0dddbd1f963b8581c9d19',
+                'ORGID' => config('app.edmingle_api_orgid') ?? 792,
+            ])->get(config('app.edmingle_api_endpoint') . "admin/student/announcement/{$lmsId}?" . 'cf_filter=' . $params . '&page=' . $page . '&per_page=' . $perPage);
+
+
+            if ($response->successful()) {
+                $data = $response->json();
+                foreach ($data['announcements'] as &$announcement) {
+                    // Format created_at
+                    $announcement['created_at'] = Carbon::createFromTimestamp($announcement['created_at'])
+                        ->toIso8601String();
+                    // Format updated_at
+                    $announcement['updated_at'] = Carbon::createFromTimestamp($announcement['updated_at'])
+                        ->toIso8601String();
+                }
+                return $data;
+            } else {  
+                //  Handle the case where the request was not successful
+                $errorCode = $response->status();
+                $errorMessage = $response->body();
+                return $errorMessage;
+            }
+        } catch (\Exception $e) {
+        \Log::error($e->getMessage());
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    private function prepareFilter()
+    {
+        // Prepare filter parameters 
+       
+        $cfFilter = [
+                ["placements_5" => 
+                        [
+                            "Daily Opportunities","Job Opportunities","Legal Freelancing","General Freelancing","Legal Jobs","Other Jobs","International Job","HR-Jobs","IPR-Jobs","CA/CS Opportunities","Data Privacy-Jobs","Internships","Internship-Legal","IPR Internships","Other Internships","Internships-International","Contest message","Upwork Opportunity","Referral","Upwork Session","Session"
+                        ]
+                ]        
+            ];
+        
+        $cfFilter = json_encode($cfFilter);
+        return $cfFilter;
+
+    }
+
+
 }
