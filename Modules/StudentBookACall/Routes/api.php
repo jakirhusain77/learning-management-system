@@ -32,7 +32,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::post('event/create/{userId}', [EventController::class, 'createEvent']);
         Route::get('event/{userId}', [EventController::class, 'getUserEvent']);
         Route::put('event/edit/{eventId}', [EventController::class, 'editEvent']);
-        Route::delete('event/delete/{eventId}', [EventController::class, 'deleteEvent']);
+        Route::delete('events/delete/{eventId}', [EventController::class, 'deleteEvent']);
 
         /**
          * Routes For Instructor
@@ -84,6 +84,8 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::get('student-meetings', [StudentMeetingController::class, 'studentMeetings']);
 
+            Route::get('/events/{userId}', [EventController::class, 'index']);
+
             Route::get('slots', [StudentMeetingController::class, 'getSlots']);
 
             Route::post('student/review', [StudentMeetingController::class, 'storeStudentReview']);
@@ -99,5 +101,7 @@ Route::middleware(['auth:student', 'json.response'])
             Route::put('booking/edit/{studentId}', [MeetingBookingController::class, 'editBooking']);
 
             Route::get('teams', [TeamController::class, 'index']);
+
+            Route::get('user-availability', [AvailabilityController::class, 'availabilityOfUser']);
         }
     );
