@@ -98,7 +98,7 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::post('booking/create', [MeetingBookingController::class, 'createBooking']);
 
-            Route::put('booking/edit', [MeetingBookingController::class, 'editBooking']);
+            Route::put('booking/edit/{bookingId}', [MeetingBookingController::class, 'editBooking']);
 
             Route::get('teams', [TeamController::class, 'index']);
 

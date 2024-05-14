@@ -83,18 +83,19 @@ trait MeetingBookingTrait
         }
     }
 
-    public function editBooking(Request $request, $studentId)
+    public function editBooking(Request $request, $bookingId)
     {
         try {
             $apiKey = env('API_KEY');
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+            $studentId = Auth::user()->id;
 
             $requestData = [
                 "startTime" => $request->startTime,
                 "endTime" => $request->endTime
             ];
 
-            $response = Http::patch("{$meetingApiBaseUrl}bookings/{$request->meeting_id}?apiKey={$apiKey}", $requestData);
+            $response = Http::patch("{$meetingApiBaseUrl}bookings/{$bookingId}?apiKey={$apiKey}", $requestData);
 
             if ($response->successful()) {
                 $responseData = $response->json()['booking'];
@@ -130,12 +131,12 @@ trait MeetingBookingTrait
                 // Handle unsuccessful response
                 $errorCode = $response->status();
                 $errorBody = $response->body();
-                Log::error('Error occurred while updating meeting. Response body: ' . $errorBody);
+                \Log::error('Error occurred while updating meeting. Response body: ' . $errorBody);
                 return response()->json(['error' => 'Something went wrong'], $errorCode);
             }
         } catch (\Exception $e) {
             // Handle exceptions
-            Log::error('Exception occurred: ' . $e->getMessage());
+            \Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
