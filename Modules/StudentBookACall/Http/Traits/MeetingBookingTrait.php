@@ -16,7 +16,7 @@ use Modules\StudentBookACall\Transformers\MeetingResource;
 
 trait MeetingBookingTrait
 {
-    public function createBooking(Request $request,)
+    public function createBooking(Request $request)
     {
         try {
             $apiKey = env('API_KEY');
