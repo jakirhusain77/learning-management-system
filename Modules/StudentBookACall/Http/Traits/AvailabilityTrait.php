@@ -119,6 +119,12 @@ trait AvailabilityTrait
      * @return void
      */
 
+    /**
+     * get availability of specific User.
+     *
+     * @return void
+     */
+
     public function availabilityOfUser(Request $request)
     {
         $apiKey = env('API_KEY');

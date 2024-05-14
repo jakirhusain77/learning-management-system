@@ -5,6 +5,7 @@ namespace Modules\StudentBookACall\Http\Controllers;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Auth;
 use Modules\Course\Entities\Course;
 use Modules\Student\Entities\Student;
 
@@ -42,8 +43,9 @@ class BookACallCourseController extends Controller
      * Display a listing of the courses for specific student.
      * @return Renderable
      */
-    public function getCoursesForStudent($studentId)
+    public function getCoursesForStudent()
     {
+        $studentId = Auth::user()->id;
         $student = Student::with('courses')->find($studentId);
 
         if (!$student) {

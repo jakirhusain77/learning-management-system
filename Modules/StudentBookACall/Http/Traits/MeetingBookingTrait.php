@@ -16,12 +16,12 @@ use Modules\StudentBookACall\Transformers\MeetingResource;
 
 trait MeetingBookingTrait
 {
-    public function createBooking(Request $request, $studentId)
+    public function createBooking(Request $request,)
     {
         try {
             $apiKey = env('API_KEY');
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-
+            $studentId = Auth::user()->id;
             $requestData = $request->all();
 
             $requestData = array_merge($requestData, ['metadata' => (object) []]);
@@ -43,8 +43,7 @@ trait MeetingBookingTrait
                 $status = $responseData['status'];
                 $timeZone = $responseData['attendees'][0]['timeZone'];
 
-                \Log::info($timeZone);
-                BookACallMeeting::create([
+                $bookData =  BookACallMeeting::create([
                     'meeting_id' => $meetingId,
                     'meeting_title' => $title,
                     'event_id' => $eventTypeId,
@@ -59,7 +58,11 @@ trait MeetingBookingTrait
                     'instructor_option' => '',
                     'timeZone' => $timeZone
                 ]);
-                return response()->json(['message' => 'Booking has been created'], 201);
+                return response()->json([
+                    'status' => 'success',
+                    'data' => $bookData,
+                    'message' => 'Booking has been created'
+                ], 200);
             } else {
                 // Request failed
                 $errorCode = $response->status();
@@ -91,19 +94,18 @@ trait MeetingBookingTrait
                 "endTime" => $request->endTime
             ];
 
-            $response = Http::withHeaders([])->patch($meetingApiBaseUrl . 'bookings/' . $request->meeting_id . '?apiKey=' . $apiKey, $requestData);
-            Log::info($response->json());
+            $response = Http::patch("{$meetingApiBaseUrl}bookings/{$request->meeting_id}?apiKey={$apiKey}", $requestData);
+
             if ($response->successful()) {
                 $responseData = $response->json()['booking'];
-                $instructor_id = User::where('meeting_id', $responseData['userId'])->pluck('id')->first();
+
+                // Extract relevant data
                 $meetingId = $responseData['id'];
-                $title = $responseData['title'];
-                $description = $responseData['description'];
                 $startTime = $responseData['startTime'];
                 $endTime = $responseData['endTime'];
-                $eventTypeId = $responseData['eventTypeId'];
                 $status = $responseData['status'];
 
+                // Update database record
                 BookACallMeeting::where('meeting_id', $meetingId)
                     ->where('student_id', $studentId)
                     ->update([
@@ -112,27 +114,31 @@ trait MeetingBookingTrait
                         'end_time' => $endTime,
                         'meeting_status' => $status,
                     ]);
-                return response()->json(['message' => 'Meeting has been updated'], 201);
-            } else {
 
+                // Return response
+                return response()->json([
+                    'status' => 'success',
+                    'data' => [
+                        'meeting_id' => $meetingId,
+                        'start_time' => $startTime,
+                        'end_time' => $endTime,
+                        'status' => $status,
+                    ],
+                    'message' => 'Meeting has been updated'
+                ], 200);
+            } else {
+                // Handle unsuccessful response
                 $errorCode = $response->status();
                 $errorBody = $response->body();
-
-                if ($response->collect()->has('headers')) {
-                    Log::info('Response Headers: ' . json_encode($response->collect()['headers']));
-                } else {
-                    Log::info('Response Headers: N/A');
-                }
                 Log::error('Error occurred while updating meeting. Response body: ' . $errorBody);
                 return response()->json(['error' => 'Something went wrong'], $errorCode);
             }
         } catch (\Exception $e) {
-
+            // Handle exceptions
             Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
-
 
 
     public function myMeetings(Request $request, int $userId): AnonymousResourceCollection
