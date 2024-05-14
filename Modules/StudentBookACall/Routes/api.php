@@ -30,7 +30,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
          */
         Route::get('/events/{userId}', [EventController::class, 'index']);
         Route::post('event/create/{userId}', [EventController::class, 'createEvent']);
-        Route::get('event/{userId}', [EventController::class, 'getUserEvent']);
         Route::put('event/edit/{eventId}', [EventController::class, 'editEvent']);
         Route::delete('events/delete/{eventId}', [EventController::class, 'deleteEvent']);
 
@@ -84,7 +83,7 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::get('student-meetings', [StudentMeetingController::class, 'studentMeetings']);
 
-            Route::get('/events/{userId}', [EventController::class, 'index']);
+            Route::get('events/{userId}', [EventController::class, 'getUserEvent']);
 
             Route::get('slots', [StudentMeetingController::class, 'getSlots']);
 
