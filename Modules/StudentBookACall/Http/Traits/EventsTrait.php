@@ -91,13 +91,10 @@ trait EventsTrait
         }
     }
 
-
-
-
     /**
      * Funtion Will Return All the Events of Specific User
      */
-    public function getSpecificUserEvent($userId)
+    public function getSpecificUserEvent($request, $userId)
     {
         $userEvents = BookACallUserEvent::where('user_id', $userId)->get();
         $meta = [

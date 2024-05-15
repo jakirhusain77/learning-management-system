@@ -85,9 +85,9 @@ class EventController extends Controller
      * @param int $userId
      * @return AnonymousResourceCollection
      */
-    public function getUserEvent(Request $request)
+    public function getUserEvent(Request $request, $userId)
     {
-        return $this->getSpecificUserEvent($request);
+        return $this->getSpecificUserEvent($request, $userId);
     }
 
     /**
