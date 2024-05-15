@@ -44,6 +44,7 @@ class StudentMeetingRepository extends BaseRepository implements
         $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
         return $this->model
             ::query()
+            ->where('event_status', BookACallMeeting::ACTIVE_EVENT)
             ->when(
                 request('meeting_status') == "MISSED",
                 fn (Builder $builder) => $builder->where('meeting_status', "MISSED")
