@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
-use Modules\Result\Entities\Result;
 
 class InstructorRepository extends BaseRepository implements
     InstructorRepositoryInterface
