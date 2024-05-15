@@ -43,6 +43,7 @@ class MeetingRepository extends BaseRepository implements
         $timezone = env('MEETING_TIMEZONE');
         return $this->model
             ::query()
+            ->where("event_status", BookACallMeeting::ACTIVE_EVENT)
             ->when(
                 request('meeting_status') == "MISSED",
                 fn (Builder $builder) => $builder->where('meeting_status', "MISSED")
