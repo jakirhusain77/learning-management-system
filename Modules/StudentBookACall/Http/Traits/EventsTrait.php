@@ -116,16 +116,16 @@ trait EventsTrait
         }
         $url = env('MEETING_API_BASE_URL') . 'event-types/' . $eventId . '?apiKey=' . env('API_KEY');
         $payload = [
-            'title' => $request->event_title,
-            'slug' => Str::slug($request->event_title),
+            'title' => $request->title,
+            'slug' => Str::slug($request->title),
             "bookingFields" => $request->bookingFields
         ];
         try {
             $response = Http::patch($url, $payload);
             if ($response->successful()) {
                 $eventData->update([
-                    'event_title' => $request->event_title,
-                    'event_slug' => Str::slug($request->event_title)
+                    'event_title' => $request->title,
+                    'event_slug' => Str::slug($request->title)
                 ]);
                 return response()->json([
                     'eventData' => $eventData->fresh(),
