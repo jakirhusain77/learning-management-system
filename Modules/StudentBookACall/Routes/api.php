@@ -31,7 +31,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/events/{userId}', [EventController::class, 'index']);
         Route::post('event/create/{userId}', [EventController::class, 'createEvent']);
         Route::put('event/edit/{eventId}', [EventController::class, 'editEvent']);
-        Route::delete('events/delete/{eventId}', [EventController::class, 'deleteEvent']);
+        Route::delete('event/delete/{eventId}', [EventController::class, 'deleteEvent']);
 
         /**
          * Routes For Instructor

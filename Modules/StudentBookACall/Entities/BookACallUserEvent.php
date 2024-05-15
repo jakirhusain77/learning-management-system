@@ -12,6 +12,9 @@ class BookACallUserEvent extends Model
 {
     use HasFactory;
 
+    public const CANCELLED_EVENT = 0;
+    public const ACTIVE_EVENT = 1;
+
     protected $fillable = [];
 
 

@@ -111,27 +111,22 @@ trait EventsTrait
     public function editEventType($request, $eventId)
     {
         $eventData = BookACallUserEvent::where('event_id', $eventId)->first();
-
         if (!$eventData) {
             return response()->json(['message' => 'Event not found'], 404);
         }
-
         $url = env('MEETING_API_BASE_URL') . 'event-types/' . $eventId . '?apiKey=' . env('API_KEY');
-
         $payload = [
             'title' => $request->event_title,
-            'slug' => Str::slug($request->event_title)
+            'slug' => Str::slug($request->event_title),
+            "bookingFields" => $request->bookingFields
         ];
-
         try {
             $response = Http::patch($url, $payload);
-
             if ($response->successful()) {
                 $eventData->update([
                     'event_title' => $request->event_title,
                     'event_slug' => Str::slug($request->event_title)
                 ]);
-
                 return response()->json([
                     'eventData' => $eventData->fresh(),
                     'message' => 'Event updated successfully'
@@ -159,13 +154,15 @@ trait EventsTrait
             $response = Http::delete($url);
             if ($response->successful()) {
                 // Delete the corresponding rows from BookACallUserEvent
-                BookACallUserEvent::where('event_id', $eventId)->delete();
+                BookACallUserEvent::where('event_id', $eventId)->update(['event_status', BookACallUserEvent::CANCELLED_EVENT]);
                 // Get all meetings with the given event ID
                 $meetings = BookACallMeeting::where('event_id', $eventId)->get();
                 if (!$meetings->isEmpty()) {
                     foreach ($meetings as $meeting) {
                         $meetingId = $meeting->meeting_id;
-                        BookACallMeeting::where('event_id', $eventId)->delete();
+                        BookACallMeeting::where('event_id', $eventId)->update([
+                            'event_status' => BookACallMeeting::DELETED_EVENT
+                        ]);
                         try {
                             $meetingUrl = env('MEETING_API_BASE_URL') . 'bookings/' . $meetingId . '/cancel?apiKey=' . env('API_KEY');
                             $meetingResponse = Http::delete($meetingUrl);
