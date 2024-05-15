@@ -91,20 +91,6 @@ trait EventsTrait
         }
     }
 
-    /**
-     * Funtion Will Return All the Events of Specific User
-     */
-    public function getSpecificUserEvent($request, $userId)
-    {
-        $userEvents = BookACallUserEvent::where('user_id', $userId)->get();
-        $meta = [
-            'total_events' => $userEvents->count(),
-        ];
-        return SpecificUserEventResource::collection($userEvents)->additional([
-            'meta' => $meta
-        ]);
-    }
-
     public function editEventType($request, $eventId)
     {
         $eventData = BookACallUserEvent::where('event_id', $eventId)->first();
@@ -149,42 +135,53 @@ trait EventsTrait
         try {
             $url = env('MEETING_API_BASE_URL') . 'event-types/' . $eventId . '?apiKey=' . env('API_KEY');
             $response = Http::delete($url);
+
             if ($response->successful()) {
-                // Delete the corresponding rows from BookACallUserEvent
-                BookACallUserEvent::where('event_id', $eventId)->update(['event_status', BookACallUserEvent::CANCELLED_EVENT]);
+                // Update event status in BookACallUserEvent table
+                BookACallUserEvent::where('event_id', $eventId)->update(['event_status' => BookACallUserEvent::CANCELLED_EVENT]);
+
                 // Get all meetings with the given event ID
                 $meetings = BookACallMeeting::where('event_id', $eventId)->get();
+
                 if (!$meetings->isEmpty()) {
                     foreach ($meetings as $meeting) {
                         $meetingId = $meeting->meeting_id;
-                        BookACallMeeting::where('event_id', $eventId)->update([
-                            'event_status' => BookACallMeeting::DELETED_EVENT
-                        ]);
+
+                        // Update event status in BookACallMeeting table
+                        BookACallMeeting::where('event_id', $eventId)->update(['event_status' => BookACallMeeting::DELETED_EVENT]);
+
                         try {
+                            // Cancel meeting via API
                             $meetingUrl = env('MEETING_API_BASE_URL') . 'bookings/' . $meetingId . '/cancel?apiKey=' . env('API_KEY');
                             $meetingResponse = Http::delete($meetingUrl);
+
                             if ($meetingResponse->successful()) {
                                 return response()->json([
                                     'data' => [],
                                     'status' => 'success',
-                                    'message' => 'Event deleted successfully and its related meeting are cancelled.'
+                                    'message' => 'Event deleted successfully and its related meetings are cancelled.'
                                 ], 200);
                             } else {
                                 return response()->json([
                                     'data' => [],
                                     'status' => 'error',
-                                    'message' => 'Failed to delete event or cancel its related meetings.'
+                                    'message' => 'Failed to cancel meetings related to the event.'
                                 ], $meetingResponse->status());
                             }
                         } catch (\Exception $e) {
-                            return 'An error occurred while cancelling a meeting.';
+                            return response()->json([
+                                'data' => [],
+                                'status' => 'error',
+                                'message' => 'An error occurred while cancelling a meeting.'
+                            ], 500);
                         }
                     }
                 }
+
                 return response()->json([
                     'data' => [],
                     'status' => 'success',
-                    'message' => 'Event deleted successfully and its related meeting are cancelled.'
+                    'message' => 'Event deleted successfully.'
                 ], 200);
             } else {
                 return response()->json([
@@ -194,9 +191,14 @@ trait EventsTrait
                 ], 500);
             }
         } catch (\Exception $e) {
-            return 'An error occurred while processing the request.';
+            return response()->json([
+                'data' => [],
+                'status' => 'error',
+                'message' => 'An error occurred while processing the request.'
+            ], 500);
         }
     }
+
 
     /**
      * @param $rows

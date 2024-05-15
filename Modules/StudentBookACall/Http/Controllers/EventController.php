@@ -80,15 +80,6 @@ class EventController extends Controller
         return $this->createInstructorEvent($request, $userId);
     }
 
-    /**
-     * Show the specified resource.
-     * @param int $userId
-     * @return AnonymousResourceCollection
-     */
-    public function getUserEvent(Request $request, $userId)
-    {
-        return $this->getSpecificUserEvent($request, $userId);
-    }
 
     /**
      * Show the form for editing the specified resource.

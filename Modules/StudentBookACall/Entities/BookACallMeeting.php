@@ -12,8 +12,8 @@ use Modules\Student\Entities\Student;
 class BookACallMeeting extends Model
 {
     use HasFactory;
-    public const DELETED_EVENT = 0;
-    public const ACTIVE_EVENT = 1;
+    public const DELETED_EVENT = '0';
+    public const ACTIVE_EVENT = '1';
 
     protected $fillable = [
         'meeting_id',
