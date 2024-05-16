@@ -206,7 +206,6 @@ trait AvailabilityTrait
                     "endTime" => $copiedAvailability['availabilities']['endTime']
                 ];
                 $availabilityResponse = Http::post($meetingApiBaseUrl . 'availabilities?apiKey=' . $apiKey, $availabilityData);
-                \Log::info($availabilityResponse);
                 $availability = $availabilityResponse->json()['availability'];
                 if ($availabilityResponse->successful()) {
                     // Save availability details in database
