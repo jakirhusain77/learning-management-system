@@ -31,7 +31,6 @@ class EventResource extends JsonResource
             'event_length' => $this->event_length,
             'team' => 'Test Team',
             'isResponseSubmitted' => $isResponseSubmitted,
-            'time_zone' => 'test'
         ];
 
         // Include start_time and end_time if BookACallMeeting records exist
