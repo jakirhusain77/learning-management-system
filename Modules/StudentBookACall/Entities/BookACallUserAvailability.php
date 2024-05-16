@@ -2,7 +2,6 @@
 
 namespace Modules\StudentBookACall\Entities;
 
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
