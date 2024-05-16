@@ -44,7 +44,6 @@ class EventController extends Controller
 
         // Iterate through each event and fetch additional data from the third-party API
         foreach ($events as $event) {
-            return $event;
             // Check if the event status is "cancelled"
             if ($event->status !== 'cancelled') {
                 // Make the third-party API call
