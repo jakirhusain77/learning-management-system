@@ -66,10 +66,13 @@ Route::middleware(['auth:sanctum', 'json.response'])
          * Routes For Availability
          */
 
+        Route::get('availability/{userId}', [AvailabilityController::class, 'getUserAvailability']);
+
         Route::post('availability/create', [AvailabilityController::class, 'createAvailability']);
 
         Route::put('availability/edit/{availabilityId}', [AvailabilityController::class, 'editAvailability']);
     });
+
 
 /**
  * Student Route

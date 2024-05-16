@@ -9,6 +9,15 @@ use Modules\StudentBookACall\Entities\BookACallUserAvailability;
 
 trait AvailabilityTrait
 {
+    public function getUserAvailability($userId)
+    {
+        $availabilities = BookACallUserAvailability::where('user_id', $userId)->get();
+        return response()->json([
+            'status' => 'success',
+            'data' => $availabilities,
+            'message' => 'Availability fetched successfully'
+        ], 200);
+    }
     public function createAvailability(Request $request)
     {
         try {
