@@ -4,6 +4,7 @@ namespace Modules\StudentBookACall\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Helpers\TimezoneHelper;
 
 class EventResource extends JsonResource
 {
@@ -15,6 +16,8 @@ class EventResource extends JsonResource
      */
     public function toArray($request)
     {
+        $timezone = TimezoneHelper::getUserTimezone($request->userId);
+
         // Fetch all BookACallMeeting records for the event_id
         $bookACallMeetings = BookACallMeeting::where('event_id', $this->event_id)->get();
 
@@ -31,6 +34,7 @@ class EventResource extends JsonResource
             'event_length' => $this->event_length,
             'team' => 'Test Team',
             'isResponseSubmitted' => $isResponseSubmitted,
+            "time_zone" =>  $timezone,
         ];
 
         // Include start_time and end_time if BookACallMeeting records exist
@@ -39,7 +43,6 @@ class EventResource extends JsonResource
             $latestEndTime = $bookACallMeetings->max('end_time');
             $data['start_time'] = $earliestStartTime;
             $data['end_time'] = $latestEndTime;
-            $data['timeZone'] = $bookACallMeetings->first()->timeZone;
         }
 
         // Check if third-party data exists and contains 'bookingFields'

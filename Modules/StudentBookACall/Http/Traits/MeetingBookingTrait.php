@@ -168,7 +168,7 @@ trait MeetingBookingTrait
         return MeetingResource::collection(
             $this->meetingRepository->allWithSearch(
                 ['*'],
-                ['student', 'event'],
+                ['student', 'event', 'instructor'],
                 $rows
             )
         )->additional([
