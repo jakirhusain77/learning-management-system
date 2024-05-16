@@ -21,6 +21,7 @@ class CreateBookACallUserAvailabilitiesTable extends Migration
             $table->unsignedBigInteger('availability_id')->nullable();
             $table->string('schedule_title')->nullable();
             $table->json('availabilities');
+            $table->enum('schedule_deleted', [0, 1])->default(1);
             $table->string('timezone')->default('Asia/Kolkata');
             $table->timestamps();
         });

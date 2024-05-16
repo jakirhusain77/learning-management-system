@@ -11,7 +11,8 @@ trait AvailabilityTrait
 {
     public function getUserAvailability($userId)
     {
-        $availabilities = BookACallUserAvailability::where('user_id', $userId)->get();
+        $availabilities = BookACallUserAvailability::where('user_id', $userId)
+            ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED)->get();
         return response()->json([
             'status' => 'success',
             'data' => $availabilities,
@@ -24,11 +25,12 @@ trait AvailabilityTrait
             $apiKey = env('API_KEY');
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
+            $meetingId = User::where('id', $request->user_id)->value('meeting_id');
             // Create a new schedule
             $scheduleData = [
                 "name" => $request->title,
                 "timeZone" => $request->timezone,
-                "userId" => $request->meeting_id
+                "userId" => $meetingId
             ];
             $scheduleResponse = Http::post($meetingApiBaseUrl . 'schedules?apiKey=' . $apiKey, $scheduleData)->json();
             $scheduleId = $scheduleResponse['schedule']['id'];
@@ -179,25 +181,40 @@ trait AvailabilityTrait
      */
 
     /**
-     * get availability of specific User.
+     * delete availability of specific User.
      *
      * @return void
      */
 
-    public function availabilityOfUser(Request $request)
+    public function deleteAvailability(Request $request, $scheduleId)
     {
-        $apiKey = env('API_KEY');
-        $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+        try {
+            $apiKey = env('API_KEY');
+            $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
-        $meeting_id = User::where('id', $request->userId)->pluck('meeting_id')->first();
+            $removeSchedule = Http::delete($meetingApiBaseUrl . 'schedules/' . $scheduleId . '?apiKey=' . $apiKey);
 
-        $availabilityResponse = Http::get($meetingApiBaseUrl . 'availability?apiKey=' . $apiKey . "&userId=" . $meeting_id . "&dateFrom=" . $request->dateFrom . "&dateTo=" . $request->dateTo);
-        $availability = $availabilityResponse->json();
+            if ($removeSchedule->successful()) {
+                $removeAvailability = BookACallUserAvailability::where('schedule_id', $scheduleId)
+                    ->update(['schedule_deleted' => BookACallUserAvailability::SCHEDULE_DELETED]);
 
-        return response()->json([
-            "status" => "Sucess",
-            "data" => $availability,
-            'message' => 'Availability fetched successfully'
-        ]);
+                if ($removeAvailability) {
+                    return response()->json([
+                        'status' => 'success',
+                        'data' => [],
+                        'message' => 'Availability Deleted successfully'
+                    ], 200);
+                } else {
+                    return response()->json([
+                        'message' => 'An error occurred while updating availability',
+                        'status' => 404
+                    ], 404);
+                }
+            }
+        } catch (\Exception $e) {
+            // Handle any exceptions
+            \Log::error('Exception occurred: ' . $e->getMessage());
+            return response()->json(['error' => 'Something went wrong'], 500);
+        }
     }
 }
