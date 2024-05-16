@@ -182,6 +182,7 @@ trait AvailabilityTrait
             // Retrieve the availability record to duplicate
             $availabilityToDuplicate = BookACallUserAvailability::where('schedule_id', $scheduleId)
                 ->select('user_id', 'meeting_id', 'schedule_id', 'availability_id', 'schedule_title', 'availabilities', 'timezone')
+                ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED)
                 ->get();
             if ($availabilityToDuplicate->isEmpty()) {
                 return response()->json([
@@ -238,7 +239,7 @@ trait AvailabilityTrait
      * @return void
      */
 
-    public function deleteAvailability(Request $request, $scheduleId)
+    public function deleteAvailability($scheduleId)
     {
         try {
             $apiKey = env('API_KEY');
@@ -268,5 +269,19 @@ trait AvailabilityTrait
             \Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
+    }
+
+    public function availabilityOfUser(Request $request)
+    {
+        $apiKey = env('API_KEY');
+        $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+        $meeting_id = User::where('id', $request->userId)->pluck('meeting_id')->first();
+        $availabilityResponse = Http::get($meetingApiBaseUrl . 'availability?apiKey=' . $apiKey . "&userId=" . $meeting_id . "&dateFrom=" . $request->dateFrom . "&dateTo=" . $request->dateTo);
+        $availability = $availabilityResponse->json();
+        return response()->json([
+            "status" => "Sucess",
+            "data" => $availability,
+            'message' => 'Availability fetched successfully'
+        ]);
     }
 }
