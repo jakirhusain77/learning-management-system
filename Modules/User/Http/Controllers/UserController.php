@@ -171,7 +171,7 @@ class UserController extends Controller
      * @return JsonResponse
      * @throws Throwable
      */
-    public function update(Update $request, User $user): JsonResponse
+    public function update(Update $request, User $user)
     {
         $request->request->add(['updated_by' => auth()->user()->id]);
 
