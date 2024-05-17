@@ -7,9 +7,9 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 
 class AddUserToMeetingsAPI implements ShouldQueue
@@ -82,9 +82,9 @@ class AddUserToMeetingsAPI implements ShouldQueue
                     'meeting_schedule_id' => $schedule_id
                 ]);
             }
-            \Log::info("User already exists. Meeting ID updated for user {$user->id}");
+            Log::info("User already exists. Meeting ID updated for user {$user->id}");
         } else {
-            \Log::error("Failed to get user ID from the fetched data for user {$user->id}");
+            Log::error("Failed to get user ID from the fetched data for user {$user->id}");
         }
     }
     /**
@@ -112,7 +112,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
         if ($response->successful()) {
             $this->updateInsertedUserMeetingId($user, $response->json());
         } else {
-            \Log::error("Failed to insert user data for user {$user->id}");
+            Log::error("Failed to insert user data for user {$user->id}");
         }
     }
     /**
@@ -130,9 +130,9 @@ class AddUserToMeetingsAPI implements ShouldQueue
                 'meeting_id' => $insertedUserData['user']['id'],
                 'meeting_schedule_id' => $schedule_id
             ]);
-            \Log::info("User inserted successfully. Meeting ID updated for user {$user->id}");
+            Log::info("User inserted successfully. Meeting ID updated for user {$user->id}");
         } else {
-            \Log::error("Failed to get user ID from the inserted data for user {$user->id}");
+            Log::error("Failed to get user ID from the inserted data for user {$user->id}");
         }
     }
     public function getSchedule($meeting_id)

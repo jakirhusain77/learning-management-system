@@ -90,9 +90,9 @@ Route::middleware(['auth:student', 'json.response'])
     ->group(
         function () {
 
-            Route::get('student-meetings', [StudentMeetingController::class, 'studentMeetings']);
-
             Route::get('/events/{userId}', [EventController::class, 'index']);
+
+            Route::get('student-meetings', [StudentMeetingController::class, 'studentMeetings']);
 
             Route::get('slots', [StudentMeetingController::class, 'getSlots']);
 
