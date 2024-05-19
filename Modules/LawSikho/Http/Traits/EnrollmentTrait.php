@@ -60,8 +60,6 @@ trait EnrollmentTrait
                 $student->id_image = $request->hidUserImageIdProof ? $request->hidUserImageIdProof : null;
                 $student->image = $request->hidUserImage ? $request->hidUserImage : null;
                 $student->save();
-                Log::info('from tarak bhai response:' . $request->hidUserImageIdProof);
-                Log::info('from tarak bhai response:' . $request->hidUserImage);
                 $student_id = $student->id;
             } else{
                 return response([
@@ -142,12 +140,12 @@ trait EnrollmentTrait
                         //   }
                     } else {
                         $number = (int)preg_replace("/resp_/", "", $key );
-                        $answer_string = $response["resp_$question_number"];
+                        $answer_string = $response["resp_$question_number"] ?? null;
                         if($answer_string != ''){
 
                             // check for resp_oth
                             if((strpos($value, 'Other') !== false) || (strpos($value, 'Others') !== false)){
-                                $other_answer_string_value = $response["resp_oth_$question_number"];
+                                $other_answer_string_value = $response["resp_oth_$question_number"] ?? null;
                                 if($other_answer_string_value != ''){
                                     $other_answer_string = $other_answer_string_value;
                                 }
