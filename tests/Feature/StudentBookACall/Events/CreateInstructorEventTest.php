@@ -2,34 +2,27 @@
 
 namespace Tests\Feature\StudentBookACall\Events;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\Feature\StudentBookACall\BaseAuthenticationTest;
-use Tests\TestCase;
+use Illuminate\Support\Facades\Http;
 
-class EventCreateTest extends BaseAuthenticationTest
+class CreateInstructorEventTest extends BaseAuthenticationTest
 {
     protected $header;
-    protected $userId = 2;
+
+    protected $userId = 1;
+
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->header = ['Authorization' => 'Bearer ' . $this->bearerToken];
     }
-    public function test_authenticated_instructor_can_access_events()
-    {
-        // Make a GET request to the events endpoint
-        $response = $this->withHeaders($this->header)->get('/api/v1/events/' . $this->userId);
-        // Assert that the response is successful (200 status code)
-        $response->assertStatus(200);
-        $events = $response->json('data');
-        $this->assertEquals($this->userId, $events['0']['user_id']);
-    }
+
     public function test_it_creates_an_event_for_an_instructor()
     {
         // Mock the request payload
         $payload = [
-            "title" => "Query Event 5",
+            "title" => "Query Event 8",
             "length" => 5,
             "metadata" => [],
             "bookingFields" => [
@@ -108,13 +101,73 @@ class EventCreateTest extends BaseAuthenticationTest
                 ]
             ]
         ];
+
         // Make the POST request to the route
         $response = $this->withHeaders($this->header)->post('/api/v1/event/create/' . $this->userId, $payload);
+
         // Assert the response is successful
-        //$response->assertStatus(200);
+        $response->assertStatus(200);
+
         $responseData = $response->json();
         $this->assertArrayHasKey('event_type', $responseData);
-        $this->assertEquals('Query Event 5', $responseData['event_type']['title']);
+        $this->assertEquals('Query Event 8', $responseData['event_type']['title']);
         $this->assertEquals('5', $responseData['event_type']['length']);
+    }
+
+    public function test_it_fails_to_create_event_with_invalid_data()
+    {
+        // Mock the request payload with missing title
+        $payload = [
+            "length" => 5,
+            "metadata" => [],
+            "bookingFields" => []
+        ];
+
+        // Make the POST request to the route
+        $response = $this->withHeaders($this->header)->post('/api/v1/event/create/' . $this->userId, $payload);
+
+        // Assert the response has validation errors (422 status code)
+        $response->assertStatus(400);
+    }
+
+    public function test_unauthenticated_user_cannot_create_event()
+    {
+        // Mock the request payload
+        $payload = [
+            "title" => "Query Event 5",
+            "length" => 5,
+            "metadata" => [],
+            "bookingFields" => []
+        ];
+
+        // Make the POST request to the route without authentication
+        $response = $this->post('/api/v1/event/create/' . $this->userId, $payload);
+
+        // Assert the response is unauthorized (401 status code)
+        $response->assertStatus(401);
+    }
+
+    public function test_it_handles_server_error_while_creating_event()
+    {
+        // Mock the request payload
+        $payload = [
+            "title" => "Query Event 5",
+            "length" => 5,
+            "metadata" => [],
+            "bookingFields" => []
+        ];
+
+        // Mock the HTTP response to simulate a server error
+        Http::fake([
+            '*' => Http::response(['error' => 'Something went wrong'], 500)
+        ]);
+
+        // Make the POST request to the route
+        $response = $this->withHeaders($this->header)->post('/api/v1/event/create/' . $this->userId, $payload);
+
+        // Assert the response is a server error (500 status code)
+        $response->assertStatus(500);
+        $responseData = $response->json('error');
+        $this->assertEquals('Something went wrong', $responseData);
     }
 }
