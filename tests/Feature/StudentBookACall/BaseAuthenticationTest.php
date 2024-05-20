@@ -18,8 +18,8 @@ class BaseAuthenticationTest extends TestCase
     public function test_users_can_authenticate_using_the_login()
     {
         $response = $this->post('api/v1/login', [
-            'email' => $this->email,
-            'password' => 'password'
+            'email' => $this->email
+            // 'password' => 'password'
         ]);
 
         $this->assertEquals(

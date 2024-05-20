@@ -13,17 +13,14 @@ class TimezoneHelper
     {
         $apiKey = env('API_KEY');
         $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-
-        $user_id = ($userId) ? $userId : Auth::user()->id;
-
-        $user = User::find($user_id);
-
-        if (isset($user) && $user->meeting_schedule_id) {
-            $response = Http::get($meetingApiBaseUrl . 'schedules/' . $user->meeting_schedule_id . '?apiKey=' . $apiKey);
-            Log::info($response);
-            return $response['schedule']['timeZone'];
+        if ($userId || isset(Auth::user()->id)) {
+            $user_id = ($userId) ? $userId : Auth::user()->id;
+            $user = User::find($user_id);
+            if (isset($user) && $user->meeting_schedule_id) {
+                $response = Http::get($meetingApiBaseUrl . 'schedules/' . $user->meeting_schedule_id . '?apiKey=' . $apiKey);
+                return $response['schedule']['timeZone'];
+            }
         }
-
         return config('app.timezone');
     }
 }
