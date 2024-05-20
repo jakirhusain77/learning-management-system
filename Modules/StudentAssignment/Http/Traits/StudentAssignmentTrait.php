@@ -784,6 +784,8 @@ trait StudentAssignmentTrait
 
                 $updateArr['status'] = StudentAssignment::STATUS_ACTIVE;
 
+                $updateArr['updated_by'] = auth()->user()->id;
+
                 if ($studentAssignment->submit_counter <= 3) {
                     $updateArr['submit_counter'] =
                         $studentAssignment->submit_counter + 1;
