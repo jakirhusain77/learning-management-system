@@ -3,6 +3,7 @@
 namespace Modules\StudentBookACall\Http\Traits;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Modules\StudentBookACall\Entities\BookACallUserAvailability;
@@ -42,7 +43,6 @@ trait AvailabilityTrait
         ], 200);
     }
 
-
     public function createAvailability(Request $request)
     {
         try {
@@ -65,14 +65,16 @@ trait AvailabilityTrait
             $availabilityResponse = [];
             foreach ($request->workingDays as $day) {
                 foreach ($day as $key => $timeData) {
+                    $currentDate = Carbon::now()->toDateString();
                     foreach ($timeData['startTime'] as $index => $startTime) {
-                        $endTime = $timeData['endTime'][$index];
+                        $startTimeFormatted = Carbon::parse($startTime)->format('H:i');
+                        $endTimeFormatted = Carbon::parse($timeData['endTime'][$index])->format('H:i');
 
                         $availabilityData = [
                             "scheduleId" => $scheduleId,
                             "days" => [$key],
-                            "startTime" => $startTime,
-                            "endTime" => $endTime
+                            "startTime" => $currentDate . 'T' . $startTimeFormatted . ':00.000Z',
+                            "endTime" => $currentDate . 'T' . $endTimeFormatted . ':00.000Z'
                         ];
 
                         $availabilityResponse = Http::post($meetingApiBaseUrl . 'availabilities?apiKey=' . $apiKey, $availabilityData);
@@ -116,6 +118,7 @@ trait AvailabilityTrait
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
+
 
     public function editAvailability(Request $request, $scheduleId)
     {
