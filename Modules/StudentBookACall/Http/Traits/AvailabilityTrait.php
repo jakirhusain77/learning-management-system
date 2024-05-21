@@ -18,30 +18,29 @@ trait AvailabilityTrait
         $formattedAvailabilities = [];
         foreach ($availabilities as $availability) {
             $availabilitiesData = $availability->availabilities;
+            $formattedAvailabilities[$availability->schedule_id]['meeting_id'] = $availability->meeting_id;
+            $formattedAvailabilities[$availability->schedule_id]['schedule_id'] = $availability->schedule_id;
+            $formattedAvailabilities[$availability->schedule_id]['title'] = $availability->schedule_title;
+            $formattedAvailabilities[$availability->schedule_id]['timezone'] = $availability->timezone;
+            $formattedAvailabilities[$availability->schedule_id]['user_id'] = $availability->user_id;
             $days = $availabilitiesData['days'];
             foreach ($days as $day) {
                 $startTime = isset($availabilitiesData['startTime']) ? substr($availabilitiesData['startTime'], 11, 8) : null;
                 $endTime = isset($availabilitiesData['endTime']) ? substr($availabilitiesData['endTime'], 11, 8) : null;
-                $formattedAvailabilities[$day][] = [
+                $formattedAvailabilities[$availability->schedule_id]['workingDays'][$day][] = [
                     'startTime' => $startTime,
                     'endTime' => $endTime,
                 ];
             }
         }
-        $availabilities = [
-            "meeting_id" => $availabilities[0]['meeting_id'],
-            "schedule_id" => $availabilities[0]['schedule_id'],
-            "title" => $availabilities[0]['schedule_title'],
-            "timezone" => $availabilities[0]['timezone'],
-            "user_id" => $availabilities[0]['user_id'],
-            "workingDays" => $formattedAvailabilities
-        ];
+        $result = array_values($formattedAvailabilities);
         return response()->json([
             'status' => 'success',
-            'data' => $availabilities,
+            'data' => $result,
             'message' => 'Availability fetched successfully'
         ], 200);
     }
+
 
     public function createAvailability(Request $request)
     {
