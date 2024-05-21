@@ -12,13 +12,37 @@ trait AvailabilityTrait
     public function getUserAvailability($userId)
     {
         $availabilities = BookACallUserAvailability::where('user_id', $userId)
-            ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED)->get();
+            ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED)
+            ->get();
+        $formattedAvailabilities = [];
+        foreach ($availabilities as $availability) {
+            $availabilitiesData = $availability->availabilities;
+            $days = $availabilitiesData['days'];
+            foreach ($days as $day) {
+                $startTime = isset($availabilitiesData['startTime']) ? substr($availabilitiesData['startTime'], 11, 8) : null;
+                $endTime = isset($availabilitiesData['endTime']) ? substr($availabilitiesData['endTime'], 11, 8) : null;
+                $formattedAvailabilities[$day][] = [
+                    'startTime' => $startTime,
+                    'endTime' => $endTime,
+                ];
+            }
+        }
+        $availabilities = [
+            "meeting_id" => $availabilities[0]['meeting_id'],
+            "schedule_id" => $availabilities[0]['schedule_id'],
+            "title" => $availabilities[0]['schedule_title'],
+            "timezone" => $availabilities[0]['timezone'],
+            "user_id" => $availabilities[0]['user_id'],
+            "workingDays" => $formattedAvailabilities
+        ];
         return response()->json([
             'status' => 'success',
             'data' => $availabilities,
             'message' => 'Availability fetched successfully'
         ], 200);
     }
+
+
     public function createAvailability(Request $request)
     {
         try {
