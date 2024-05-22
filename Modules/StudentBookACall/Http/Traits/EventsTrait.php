@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Entities\BookACallUserEvent;
+use Modules\StudentBookACall\Entities\Team;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Jobs\InsertBookACallUserEventJob;
 use Modules\StudentBookACall\Transformers\SpecificUserEventResource;
@@ -133,6 +134,15 @@ trait EventsTrait
     public function removeSpecificEvent($eventId)
     {
         try {
+            $teamEventId = Team::where('event_id', $eventId)->first();
+            if ($teamEventId) {
+                return response()->json([
+                    'data' => [],
+                    'status' => 'Fail',
+                    'message' => 'Cannot Delete the Event Because It is Related to the team'
+                ], 500);
+            }
+
             $url = env('MEETING_API_BASE_URL') . 'event-types/' . $eventId . '?apiKey=' . env('API_KEY');
             $response = Http::delete($url);
 

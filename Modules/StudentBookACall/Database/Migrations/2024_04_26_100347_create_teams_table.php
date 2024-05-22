@@ -17,7 +17,7 @@ class CreateTeamsTable extends Migration
             $table->id();
             $table->string('title')->nullable();
             $table->string('type')->nullable();
-            $table->unsignedBigInteger('subject_id')->nullable();
+            $table->string('event_id')->nullable();
             $table->string('subject_type')->nullable();
             $table->timestamps();
         });
