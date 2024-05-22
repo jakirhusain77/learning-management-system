@@ -20,23 +20,15 @@ trait StudentMeetingTrait
         $rows = $request->has('rows') ? (int) $request->rows : 15;
         $studentId = Auth::user()->id;
         $request->merge(['studentId' => $studentId]);
-        $request->merge($request->except('meeting_date'));
-        if ($request->meeting_status == "missed_calls") {
-            $request->merge(['meeting_status' => "MISSED"]);
-        } else if ($request->meeting_status == "cancelled_calls") {
-            $request->merge($request->except('meeting_date'));
+
+        $request->merge($request->except('start_time'));
+
+        if ($request->meeting_status == "cancelled_calls") {
             $request->merge(['meeting_status' => "CANCELLED"]);
-        } else if ($request->meeting_status == "today_calls") {
-            $request->merge(['meeting_date' => Carbon::today($timezone)->format('Y-m-d')]);
         } else if ($request->meeting_status == "upcoming_calls") {
-            $request->merge(['meeting_date' => Carbon::tomorrow($timezone)->format('Y-m-d')]);
+            $request->merge(['start_time' => Carbon::now($timezone)->addSeconds(1)->format('Y-m-d H:i:s')]);
         } else if ($request->meeting_status == "passed_calls") {
-            $today = Carbon::today($timezone);
-            $yesterday = $today->subDay();
-            $formattedYesterday = $yesterday->format('Y-m-d');
-            $request->merge(['meeting_date' => $formattedYesterday]);
-        } else {
-            $request->merge(['meeting_date' => Carbon::tomorrow($timezone)->format('Y-m-d')]);
+            $request->merge(['start_time' => Carbon::now($timezone)->subSecond(1)->format('Y-m-d H:i:s')]);
         }
 
         return StudentMeetingResource::collection(
