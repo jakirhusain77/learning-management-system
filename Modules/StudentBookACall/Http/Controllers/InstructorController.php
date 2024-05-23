@@ -30,30 +30,39 @@ class InstructorController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-        $user_id = null;
+        $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
+        $user_id = null; // Assuming user_id is null, update this if needed
         $timezone = TimezoneHelper::getUserTimezone($user_id);
 
-        $totalCalls = BookACallMeeting::count();
-        $passedCalls = BookACallMeeting::whereDate('meeting_date', '<', Carbon::today($timezone))->count();
-        $todaysCalls = BookACallMeeting::whereDate('meeting_date', Carbon::today($timezone))->count();
-        $upcomingCalls = BookACallMeeting::where('meeting_date', '>=', Carbon::tomorrow($timezone))->count();
-        $cancelledCalls = BookACallMeeting::where('meeting_status', "CANCELLED")->count();
-        $missedCalls = BookACallMeeting::where('meeting_status', "MISSED")->count();
+        // Eager load meetings and other necessary relationships
+        $instructors = $this->instructorRepository->allWithSearch(
+            ['*'],
+            ['instructor_results', 'meetings'],
+            $rows
+        );
 
-        return InstructorResource::collection(
-            $this->instructorRepository->allWithSearch(
-                ['*'],
-                ['instructor_results', 'meetings'],
-                $rows
-            )
-        )->additional([
+        $totalCalls = 0;
+        $passedCalls = 0;
+        $todaysCalls = 0;
+        $upcomingCalls = 0;
+        $cancelledCalls = 0;
+        $missedCalls = 0;
+
+        foreach ($instructors as $instructor) {
+            $meetings = $instructor->meetings;
+
+            $totalCalls += $meetings->count();
+            $passedCalls += $meetings->where('meeting_date', '<', Carbon::today($timezone))->count();
+            $todaysCalls += $meetings->where('meeting_date', Carbon::today($timezone))->count();
+            $upcomingCalls += $meetings->where('meeting_date', '>=', Carbon::tomorrow($timezone))->count();
+            $cancelledCalls += $meetings->where('meeting_status', "CANCELLED")->count();
+            $missedCalls += $meetings->where('meeting_status', "MISSED")->count();
+        }
+
+        return InstructorResource::collection($instructors)->additional([
             'meta' => [
                 'todaysCalls' => $todaysCalls,
-                'upcommingCalls' => $upcomingCalls,
+                'upcomingCalls' => $upcomingCalls,
                 'passedCalls' => $passedCalls,
                 'totalCalls' => $totalCalls,
                 'missedCalls' => $missedCalls,
@@ -61,7 +70,6 @@ class InstructorController extends Controller
                 'total_instructor' => $this->instructorRepository->totalInstructors(),
                 'total_active_instructor' => $this->instructorRepository->totalActiveInstructors(),
                 'total_deactive_instructor' => $this->instructorRepository->totalDeactiveInstructors(),
-
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
