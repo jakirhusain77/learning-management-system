@@ -51,7 +51,6 @@ class InstructorResource extends JsonResource
             'upcoming_calls' => $upcomingCalls,
             'cancelled_calls' => $cancelledCalls,
             'today_calls' => $instructorTodayCount,
-            'test' => $this->meetings,
             'meeting_connection' => "https://meeting-api.lawsikho.in/" . $this->first_name . "-" . $this->last_name . "-" . $this->id
         ];
     }
