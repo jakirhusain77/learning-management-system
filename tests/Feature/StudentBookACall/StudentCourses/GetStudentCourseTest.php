@@ -19,14 +19,13 @@ class GetStudentCourseTest extends StudentAuthenticatedTest
      */
     public function test_get_course_of_student()
     {
-        // Act: Make the request with headers and payload
         $response = $this->withHeaders($this->header)->get('/api/student/v1/student/courses');
         $response->assertStatus(200);
         $responseData = $response->json();
         $this->assertEquals("Courses fetched successfully", $responseData['message']);
         $this->assertEquals($this->userId, $responseData['courses'][0]['pivot']['student_id']);
     }
-    public function test_get_course_of_student_no_courses()
+    public function test_student_without_course_gets_empty_response()
     {
         // Ensure the student has no courses
         $student = Student::find($this->userId);

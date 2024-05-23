@@ -31,7 +31,7 @@ class InstructorController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
-        $user_id = null; // Assuming user_id is null, update this if needed
+        $user_id = null;
         $timezone = TimezoneHelper::getUserTimezone($user_id);
 
         // Eager load meetings and other necessary relationships
@@ -41,6 +41,7 @@ class InstructorController extends Controller
             $rows
         );
 
+        // Use collection methods to calculate statistics from the loaded relationships
         $totalCalls = 0;
         $passedCalls = 0;
         $todaysCalls = 0;
