@@ -35,8 +35,6 @@ class EventResource extends JsonResource
                 }
             }
         }
-
-        // Assuming you only want the first team's title, if multiple exist
         $teamTitle = !empty($teamTitles) ? $teamTitles[0] : null;
 
         $data = [
