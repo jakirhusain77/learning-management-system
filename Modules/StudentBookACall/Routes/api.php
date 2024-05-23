@@ -52,6 +52,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::post('booking/{bookingId}/cancel', [MeetingBookingController::class, 'cancelBooking']);
 
+        Route::get('booking/reschedule/{id}', [MeetingBookingController::class, 'rescheduleShow']);
+
 
 
         /**

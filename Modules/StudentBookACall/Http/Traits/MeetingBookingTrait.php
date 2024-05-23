@@ -74,21 +74,6 @@ trait MeetingBookingTrait
         }
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     public function editBooking(Request $request, $bookingId)
     {
         try {
@@ -147,6 +132,22 @@ trait MeetingBookingTrait
         }
     }
 
+    public function rescheduleShow($meetingId)
+    {
+        try {
+            // Fetch the meeting details by ID with related data
+            $meeting = BookACallMeeting::with(['team', 'course', 'instructor', 'event'])->where('meeting_id', $meetingId)->first();
+            return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'meeting' => $meeting
+                ],
+                'message' => 'Meeting fetched successfully'
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Something went wrong'], 500);
+        }
+    }
 
     public function myMeetings(Request $request, int $userId): AnonymousResourceCollection
     {
