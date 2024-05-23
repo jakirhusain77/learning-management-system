@@ -18,22 +18,16 @@ trait MeetingBookingTrait
 {
     public function createBooking(Request $request)
     {
+        $studentId = Auth::user()->id;
         try {
             $apiKey = env('API_KEY');
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-            $studentId = Auth::user()->id;
             $requestData = $request->all();
-
             $requestData = array_merge($requestData, ['metadata' => (object) []]);
-
-            $response = Http::withHeaders([
-                // Add any custom headers if required
-            ])->post($meetingApiBaseUrl . 'bookings?apiKey=' . $apiKey, $requestData);
-
+            $response = Http::withHeaders([])->post($meetingApiBaseUrl . 'bookings?apiKey=' . $apiKey, $requestData);
             if ($response->successful()) {
                 $responseData = $response->json();
                 $instructor_id = User::where('meeting_id', $responseData['userId'])->pluck('id')->first();
-
                 $meetingId = $responseData['id'];
                 $title = $responseData['title'];
                 $description = $responseData['description'];
@@ -41,9 +35,7 @@ trait MeetingBookingTrait
                 $endTime = $responseData['endTime'];
                 $eventTypeId = $responseData['eventTypeId'];
                 $status = $responseData['status'];
-                $timeZone = $responseData['attendees'][0]['timeZone'];
-
-                $bookData =  BookACallMeeting::create([
+                $bookData = BookACallMeeting::create([
                     'meeting_id' => $meetingId,
                     'meeting_title' => $title,
                     'event_id' => $eventTypeId,
@@ -56,7 +48,9 @@ trait MeetingBookingTrait
                     'student_option' => '',
                     'instructor_id' => $instructor_id,
                     'instructor_option' => '',
-                    'timeZone' => $timeZone
+                    'team_id' => $request->team_id,
+                    'course_id' => $request->course_id
+
                 ]);
                 return response()->json([
                     'status' => 'success',
@@ -64,24 +58,36 @@ trait MeetingBookingTrait
                     'message' => 'Booking has been created'
                 ], 200);
             } else {
-                // Request failed
                 $errorCode = $response->status();
                 $errorBody = $response->body();
-                // Log response headers if available
                 if ($response->collect()->has('headers')) {
                     \Log::info('Response Headers: ' . json_encode($response->collect()['headers']));
                 } else {
                     \Log::info('Response Headers: N/A');
                 }
-                \Log::error('Error occurred while creating event. Response body: ' . $errorBody);
+                \Log::error('Error occurred while creating meeting. Response body: ' . $errorBody);
                 return response()->json(['error' => 'Something went wrong'], $errorCode);
             }
         } catch (\Exception $e) {
-            // Log any exceptions that occur
             \Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public function editBooking(Request $request, $bookingId)
     {

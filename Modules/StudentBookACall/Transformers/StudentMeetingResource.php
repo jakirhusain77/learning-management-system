@@ -23,6 +23,7 @@ class StudentMeetingResource extends JsonResource
 
         return [
             "meeting_id" => $this->meeting_id,
+            "instructor_id" => $this->instructor->id,
             "instructor_name" => $this->instructor->full_name,
             "group_name" => null,
             "instructor_email" => $this->instructor->email,
@@ -38,6 +39,13 @@ class StudentMeetingResource extends JsonResource
             "student_feedback" => $this->student_comment,
             'feedback_status' => $this->student_comment ? "Yes" : "No",
             "student_response" => $this->getStudentresponse($request),
+            "team_id" => $this->team?->id,
+            "team_title" => $this->team?->title,
+            "course_id" => $this->course?->id,
+            "course_name" => $this->course?->course_name,
+
+
+
         ];
     }
 

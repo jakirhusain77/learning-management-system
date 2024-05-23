@@ -12,8 +12,13 @@ class Team extends Model
 
     protected $fillable = [];
 
-    protected static function newFactory()
+    // protected static function newFactory()
+    // {
+    //     return TeamFactory::new();
+    // }
+
+    public function meetings()
     {
-        return TeamFactory::new();
+        return $this->hasMany(BookACallMeeting::class, 'team_id');
     }
 }

@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\Course\Entities\Course;
 use Modules\Student\Entities\Student;
 
 class BookACallMeeting extends Model
@@ -49,6 +50,15 @@ class BookACallMeeting extends Model
         return $this->belongsTo(Student::class, 'student_id');
     }
 
+    public function team()
+    {
+        return $this->belongsTo(Team::class);
+    }
+
+    public function course()
+    {
+        return $this->belongsTo(Course::class);
+    }
     public function instructor()
     {
         return $this->belongsTo(User::class, 'instructor_id');

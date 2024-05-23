@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Collection;
 use Modules\Student\Entities\Student;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 
@@ -163,6 +164,11 @@ class Course extends Model
     public function studentWritingCoach(): BelongsTo
     {
         return $this->belongsTo(User::class, 'student_writing_coach_id');
+    }
+
+    public function meetings()
+    {
+        return $this->hasMany(BookACallMeeting::class, 'course_id');
     }
 
     /**
