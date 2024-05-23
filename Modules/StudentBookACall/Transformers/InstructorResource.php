@@ -21,13 +21,27 @@ class InstructorResource extends JsonResource
         $instructorId = $this->id;
         $timezone = TimezoneHelper::getUserTimezone($instructorId);
 
-        // Call the count methods from BookACallMeeting model to get the counts
-        $onScheduleCount = BookACallMeeting::where('instructor_id', $instructorId)->onSchedule()->count();
-        $cancelledCalls = BookACallMeeting::where('meeting_status', "CANCELLED")->where('instructor_id', $instructorId)->count();
-        $instructorMissedCount = BookACallMeeting::where('meeting_status', "MISSED")->where('instructor_id', $instructorId)->count();
-        $upcomingCalls = BookACallMeeting::where('meeting_date', '>=', Carbon::tomorrow($timezone))->where('instructor_id', $instructorId)->count();
-        $instructorTodayCount = BookACallMeeting::where('instructor_id', $instructorId)
-            ->where('meeting_date', today())->count();
+        $onScheduleCount = $this->meetings
+            ->where('meeting_date', '>=', Carbon::today($timezone))
+            ->where('meeting_status', 'ON_SCHEDULE')
+            ->count();
+
+        $cancelledCalls = $this->meetings
+            ->where('meeting_status', "CANCELLED")
+            ->count();
+
+        $instructorMissedCount = $this->meetings
+            ->where('meeting_status', "MISSED")
+            ->count();
+
+        $upcomingCalls = $this->meetings
+            ->where('meeting_date', '>=', Carbon::tomorrow($timezone))
+            ->count();
+
+        $instructorTodayCount = $this->meetings
+            ->where('meeting_date', Carbon::today($timezone))
+            ->count();
+
         return [
             'id' => $this->id,
             'full_name' => $this->full_name,
@@ -37,6 +51,7 @@ class InstructorResource extends JsonResource
             'upcoming_calls' => $upcomingCalls,
             'cancelled_calls' => $cancelledCalls,
             'today_calls' => $instructorTodayCount,
+            'test' => $this->meetings,
             'meeting_connection' => "https://meeting-api.lawsikho.in/" . $this->first_name . "-" . $this->last_name . "-" . $this->id
         ];
     }
