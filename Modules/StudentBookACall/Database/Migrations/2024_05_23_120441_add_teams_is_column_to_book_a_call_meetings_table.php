@@ -16,7 +16,6 @@ class AddTeamsIsColumnToBookACallMeetingsTable extends Migration
         Schema::table('book_a_call_meetings', function (Blueprint $table) {
             $table->unsignedBigInteger('team_id')->default(0)->after('event_id');
             $table->unsignedBigInteger('course_id')->after('team_id');
-
             $table->foreign('team_id')->references('id')->on('teams')->onDelete('cascade');
             $table->foreign('course_id')->references('id')->on('courses')->onDelete('cascade');
         });
