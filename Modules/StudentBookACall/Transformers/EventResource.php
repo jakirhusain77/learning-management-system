@@ -24,6 +24,21 @@ class EventResource extends JsonResource
         // Determine if any response is submitted
         $isResponseSubmitted = $bookACallMeetings->isNotEmpty() ? "Yes" : "No";
 
+        // Extract team titles from meetings
+        $teamTitles = [];
+        if (is_array($this->meetings) || $this->meetings instanceof \Illuminate\Support\Collection) {
+            foreach ($this->meetings as $meeting) {
+                if (isset($meeting['team']['title'])) {
+                    $teamTitles[] = $meeting['team']['title'];
+                } elseif (isset($meeting->team->title)) {
+                    $teamTitles[] = $meeting->team->title;
+                }
+            }
+        }
+
+        // Assuming you only want the first team's title, if multiple exist
+        $teamTitle = !empty($teamTitles) ? $teamTitles[0] : null;
+
         $data = [
             'id' => $this->id,
             'user_id' => $this->user_id,
@@ -32,9 +47,9 @@ class EventResource extends JsonResource
             'event_slug' => $this->event_slug,
             'event_link' => $this->event_link,
             'event_length' => $this->event_length,
-            'team' => 'Test Team',
+            'team' => $teamTitle,
             'isResponseSubmitted' => $isResponseSubmitted,
-            "time_zone" =>  $timezone,
+            'time_zone' => $timezone,
         ];
 
         // Include start_time and end_time if BookACallMeeting records exist
@@ -49,6 +64,7 @@ class EventResource extends JsonResource
         if ($this->thirdPartyData && isset($this->thirdPartyData['event_type']['bookingFields'])) {
             $data['bookingFields'] = $this->thirdPartyData['event_type']['bookingFields'];
         }
+
         return $data;
     }
 }
