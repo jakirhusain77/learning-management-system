@@ -47,7 +47,7 @@ class InstructorController extends Controller
         return InstructorResource::collection(
             $this->instructorRepository->allWithSearch(
                 ['*'],
-                ['instructor_results'],
+                ['instructor_results', 'meetings'],
                 $rows
             )
         )->additional([
