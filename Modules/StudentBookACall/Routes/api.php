@@ -92,6 +92,8 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::get('/events/{userId}', [EventController::class, 'index']);
 
+            Route::get('event/{eventId}', [EventController::class, 'getEventUser']);
+
             Route::get('student-meetings', [StudentMeetingController::class, 'studentMeetings']);
 
             Route::get('slots', [StudentMeetingController::class, 'getSlots']);

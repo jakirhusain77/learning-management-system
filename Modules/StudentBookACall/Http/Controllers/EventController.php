@@ -2,22 +2,28 @@
 
 namespace Modules\StudentBookACall\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\StudentBookACall\Http\Traits\EventsTrait;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Http;
+use Modules\StudentBookACall\Repositories\Classes\EventRepository;
+use Modules\StudentBookACall\Repositories\Classes\GetUserRepository;
 use Modules\StudentBookACall\Transformers\EventResource;
 use Modules\StudentBookACall\Repositories\Interfaces\EventRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\GetUserRepositoryInterface;
+use Modules\StudentBookACall\Transformers\GetEventUserResource;
 
 class EventController extends Controller
 {
     use EventsTrait;
+    protected $eventRepository;
 
-    public function __construct(
-        protected EventRepositoryInterface $eventRepository,
-    ) {
+    public function __construct(EventRepository $eventRepository)
+    {
+        $this->eventRepository = $eventRepository;
     }
     /**
      * Display a listing of the resource
@@ -68,6 +74,40 @@ class EventController extends Controller
         ]);
     }
 
+    public function getEventUser(Request $request, $eventId)
+    {
+        $apiKey = env('API_KEY');
+        $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+        $response = Http::get($meetingApiBaseUrl . 'event-types/' . $eventId, [
+            'apiKey' => $apiKey
+        ]);
+
+        // Check if the API call was successful
+        if ($response->successful()) {
+            $meeting_id = $response->json('event_type')['userId'];
+
+            $user = User::where('meeting_id', $meeting_id)->first();
+
+            if ($user) {
+                return response()->json([
+                    'status' => 'success',
+                    'data' => new GetEventUserResource($user)
+                ]);
+            } else {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'User not found'
+                ], 404);
+            }
+        } else {
+            // Handle API call failure
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to retrieve third-party data',
+                'error' => $response->body()
+            ], $response->status());
+        }
+    }
 
 
     /**
