@@ -54,10 +54,12 @@ class ResultResource extends JsonResource
                 $this->submitted_date,
                 $this->evaluation_due_date
             ),
-            'marks_deduction' => $this->calculateMarksDeduction(
-                $this->student_assignment->submission_last_date,
-                $this->submitted_date
-            ),
+            'marks_deduction' => ($this->student_assignment !== null) ?
+                        $this->calculateMarksDeduction(
+                            $this->student_assignment->submission_last_date,
+                            $this->submitted_date
+                        ) :
+                        0,
             'evaluator' => $this->getEvaluator($this->evaluator),
             'defult_evaluator' => $this->student_assignment?->enrollment?->course?->defaultEvaluator?->only(
                 'id',

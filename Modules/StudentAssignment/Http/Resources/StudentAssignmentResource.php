@@ -77,16 +77,20 @@ class StudentAssignmentResource extends JsonResource
         $submitCounter,
         $submission_last_date
     ): string {
+        $currentDateTime = now();
+        $submissionLastDate = Carbon::make($submission_last_date);
+
         if (
             $submitCounter === 0 &&
-            now()->gt(Carbon::make($submission_last_date))
+            ($currentDateTime->gt($submissionLastDate) && !$currentDateTime->isSameDay($submissionLastDate))
         ) {
             return 'Expired';
         }
         if (
             $status !== StudentAssignment::STATUS_SUBMITTED &&
             $status !== StudentAssignment::STATUS_EVALUATED &&
-            now()->gt(Carbon::make($submission_last_date))
+            ($currentDateTime->gt($submissionLastDate) && !$currentDateTime->isSameDay($submissionLastDate))
+
         ) {
             return 'Expired';
         }
