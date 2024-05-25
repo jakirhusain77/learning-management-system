@@ -137,11 +137,46 @@ trait MeetingBookingTrait
         try {
             // Fetch the meeting details by ID with related data
             $meeting = BookACallMeeting::with(['team', 'course', 'instructor', 'event'])->where('meeting_id', $meetingId)->first();
+
+            $data = [
+                'meeting' => [
+                    'meeting_id' => $meeting->meeting_id,
+                    'meeting_title' => $meeting->meeting_title,
+                    'meeting_date' => $meeting->meeting_date,
+                    'start_time' => $meeting->start_time,
+                    'end_time' => $meeting->end_time,
+                    'meeting_status' => $meeting->meeting_status,
+                    'student_id' => $meeting->student_id,
+                    'student_comment' => $meeting->student_comment,
+                    'instructor_comment' => $meeting->instructor_comment,
+                    'meeting_link' => $meeting->meeting_link,
+                    'created_at' => $meeting->created_at,
+                    'updated_at' => $meeting->updated_at,
+                ],
+                'team' => [
+                    'id' => $meeting->team->id ?? null,
+                    'title' => $meeting->team->title ?? null,
+                    'type' => $meeting->team->type ?? null,
+                ],
+                'course' => [
+                    'id' => $meeting->course->id ?? null,
+                    'course_name' => $meeting->course->course_name ?? null,
+                ],
+                'instructor' => [
+                    'id' => $meeting->instructor->id ?? null,
+                    'full_name' => $meeting->instructor->full_name ?? null,
+                ],
+                'event' => [
+                    'event_id' => $meeting->event->event_id ?? null,
+                    'user_id' => $meeting->event->user_id ?? null,
+                    'event_title' => $meeting->event->event_title ?? null,
+                    'event_length' => $meeting->event->event_length ?? null,
+                ]
+            ];
+
             return response()->json([
                 'status' => 'success',
-                'data' => [
-                    'meeting' => $meeting
-                ],
+                'data' => $data,
                 'message' => 'Meeting fetched successfully'
             ], 200);
         } catch (\Exception $e) {
