@@ -14,7 +14,6 @@ class AddScheduleIdToBookACallUserEventsTable extends Migration
     public function up()
     {
         Schema::table('book_a_call_user_events', function (Blueprint $table) {
-
             $table->unsignedBigInteger('schedule_id')->after('event_id');
 
             $table->foreign('schedule_id')->references('schedule_id')->on('book_a_call_user_availabilities');
