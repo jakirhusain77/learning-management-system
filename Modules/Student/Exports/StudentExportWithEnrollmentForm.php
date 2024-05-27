@@ -96,7 +96,7 @@ class StudentExportWithEnrollmentForm implements
             $student->full_name,
             $student->email,
             $student->gender,
-            $student->created_at->format('Y-m-d'),
+            $student->created_at->format('d-m-Y'),
             $student->phone,
             $student->countryRelation?->phone_code,
             $student->address,
