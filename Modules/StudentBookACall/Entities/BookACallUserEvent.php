@@ -27,6 +27,11 @@ class BookACallUserEvent extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function availability()
+    {
+        return $this->belongsTo(BookACallUserAvailability::class, 'schedule_id', 'schedule_id');
+    }
+
     /**
      * @return HasMany
      */

@@ -48,6 +48,8 @@ class EventResource extends JsonResource
             'team' => $teamTitle,
             'isResponseSubmitted' => $isResponseSubmitted,
             'time_zone' => $timezone,
+            'schedule_id' => $this->availability->schedule_id,
+            'schedule_title' => $this->availability->schedule_title
         ];
 
         // Include start_time and end_time if BookACallMeeting records exist

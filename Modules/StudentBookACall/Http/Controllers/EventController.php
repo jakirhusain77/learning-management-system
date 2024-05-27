@@ -41,7 +41,7 @@ class EventController extends Controller
         // Fetch events from the repository
         $events = $this->eventRepository->allWithSearch(
             ['*'],
-            ['user', 'meetings.team'],
+            ['user', 'meetings.team','availability'],
             $rows
         );
 

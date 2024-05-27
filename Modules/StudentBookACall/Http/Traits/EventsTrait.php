@@ -2,19 +2,19 @@
 
 namespace Modules\StudentBookACall\Http\Traits;
 
-use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Entities\BookACallUserEvent;
-use Modules\StudentBookACall\Entities\Team;
-use Modules\StudentBookACall\Helpers\TimezoneHelper;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Jobs\InsertBookACallUserEventJob;
 use Modules\StudentBookACall\Transformers\SpecificUserEventResource;
+use Illuminate\Support\Facades\Log;
+use App\Models\User;
+use Modules\StudentBookACall\Entities\Team;
+use Modules\StudentBookACall\Helpers\TimezoneHelper;
 
 trait EventsTrait
 {
-
     public function createInstructorEvent($request, $userId)
     {
         try {
@@ -35,6 +35,7 @@ trait EventsTrait
             $requestData['bookingFields'] = $request->bookingFields;
 
             $timezone = TimezoneHelper::getUserTimezone($userId);
+            // Default fields need to be add
             $requestData['hidden'] = false;
             $requestData['eventName'] = $request->title;
             $requestData['timeZone'] = $timezone;
@@ -72,6 +73,8 @@ trait EventsTrait
                 // Request was successful
                 $responseData = $response->json();
                 $eventTypeData = $responseData['event_type'];
+                $scheduleId = $request->schedule_id;
+                $eventTypeData = array_merge($eventTypeData, ['schedule_id' => $scheduleId]);
 
                 // Dispatch job to insert user event
                 InsertBookACallUserEventJob::dispatch($eventTypeData, $userId);
@@ -82,35 +85,54 @@ trait EventsTrait
                 // Request failed
                 $errorCode = $response->status();
                 $errorBody = $response->body();
-                \Log::error('Error occurred while creating event. Response body: ' . $errorBody);
+                Log::error('Error occurred while creating event. Response body: ' . $errorBody);
                 return response()->json(['error' => 'Something went wrong'], $errorCode);
             }
         } catch (\Exception $e) {
             // Log any exceptions that occur
-            \Log::error('Exception occurred: ' . $e->getMessage());
+            Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
 
+    public function getSpecificUserEvent($userId)
+    {
+        $userEvents = BookACallUserEvent::where('user_id', $userId)->get();
+        $meta = [
+            'total_events' => $userEvents->count(),
+        ];
+        return SpecificUserEventResource::collection($userEvents)->additional([
+            'meta' => $meta
+        ]);
+    }
+
+
     public function editEventType($request, $eventId)
     {
         $eventData = BookACallUserEvent::where('event_id', $eventId)->first();
+
         if (!$eventData) {
             return response()->json(['message' => 'Event not found'], 404);
         }
+
         $url = env('MEETING_API_BASE_URL') . 'event-types/' . $eventId . '?apiKey=' . env('API_KEY');
+
         $payload = [
             'title' => $request->title,
             'slug' => Str::slug($request->title),
             "bookingFields" => $request->bookingFields
         ];
+
         try {
             $response = Http::patch($url, $payload);
+
             if ($response->successful()) {
                 $eventData->update([
                     'event_title' => $request->title,
-                    'event_slug' => Str::slug($request->title)
+                    'event_slug' => Str::slug($request->title),
+                    'schedule_id' => $request->schedule_id
                 ]);
+
                 return response()->json([
                     'eventData' => $eventData->fresh(),
                     'message' => 'Event updated successfully'
@@ -131,18 +153,19 @@ trait EventsTrait
         }
     }
 
+
     public function removeSpecificEvent($eventId)
     {
-        try {
-            $teamEventId = Team::where('event_id', $eventId)->first();
-            if ($teamEventId) {
-                return response()->json([
-                    'data' => [],
-                    'status' => 'Fail',
-                    'message' => 'Cannot Delete the Event Because It is Related to the team'
-                ], 500);
-            }
+        $teamEventId = Team::where('event_id', $eventId)->first();
+        if ($teamEventId) {
+            return response()->json([
+                'data' => [],
+                'status' => 'Fail',
+                'message' => 'Cannot Delete the Event Because It is Related to the team'
+            ], 500);
+        }
 
+        try {
             $url = env('MEETING_API_BASE_URL') . 'event-types/' . $eventId . '?apiKey=' . env('API_KEY');
             $response = Http::delete($url);
 
@@ -209,7 +232,6 @@ trait EventsTrait
         }
     }
 
-
     /**
      * @param $rows
      * @return array
@@ -249,4 +271,5 @@ trait EventsTrait
             'total' => $totalRecordsCount
         ];
     }
+
 }

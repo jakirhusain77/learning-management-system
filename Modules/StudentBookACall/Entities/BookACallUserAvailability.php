@@ -3,6 +3,7 @@
 namespace Modules\StudentBookACall\Entities;
 
 use Illuminate\Database\Eloquent\Model;
+use Modules\StudentBookACall\Entities\BookACallUserEvent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class BookACallUserAvailability extends Model
@@ -25,4 +26,9 @@ class BookACallUserAvailability extends Model
         'availabilities',
         'timezone',
     ];
+
+    public function events()
+    {
+        return $this->hasMany(BookACallMeeting::class, 'schedule_id', 'schedule_id');
+    }
 }
