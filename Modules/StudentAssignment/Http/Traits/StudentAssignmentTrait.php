@@ -779,7 +779,8 @@ trait StudentAssignmentTrait
                 $this->resultRepo->update($request['result_id'], [
                     'status' => Result::RESUBMIT,
                     'reason' => $reason,
-                    'resubmission_feedback' => $request['feedback'] ?? null
+                    'resubmission_feedback' => $request['feedback'] ?? null,
+                    'updated_by' => auth()->user()->id
                 ]);
 
                 $updateArr['status'] = StudentAssignment::STATUS_ACTIVE;

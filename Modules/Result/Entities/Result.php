@@ -381,6 +381,15 @@ class Result extends Model implements HasMedia
         return $this->hasMany(StudentResultVideoMapping::class, 'result_id');
     }
 
+    /**
+     * @retunr BelongsTo
+     */
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
     public static function checkEvaluationStatus($data): bool
     {
         Validator::make(
