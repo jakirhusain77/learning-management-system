@@ -28,24 +28,37 @@ class InstructorController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request)
     {
         $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
         $user_id = null; // Assuming user_id is null, update this if needed
         $timezone = TimezoneHelper::getUserTimezone($user_id);
 
-        // Calculate global counts for all BookACallMeetings
-        $totalCalls = BookACallMeeting::count();
-        $passedCalls = BookACallMeeting::whereDate('meeting_date', '<', Carbon::today($timezone))->count();
-        $todaysCalls = BookACallMeeting::whereDate('meeting_date', Carbon::today($timezone))->count();
-        $upcomingCalls = BookACallMeeting::where('meeting_date', '>=', Carbon::tomorrow($timezone))->count();
-        $cancelledCalls = BookACallMeeting::where('meeting_status', "CANCELLED")->count();
-        $missedCalls = BookACallMeeting::where('meeting_status', "MISSED")->count();
+        // Get the current date and time based on the user's timezone
+        $today = Carbon::today($timezone);
+        $tomorrow = Carbon::tomorrow($timezone);
+
+        // Fetch all relevant BookACallMeeting records
+        $meetings = BookACallMeeting::select('meeting_date', 'meeting_status')
+            ->where(function($query) use ($today, $tomorrow) {
+                $query->whereDate('meeting_date', '<', $today)
+                    ->orWhereDate('meeting_date', $today)
+                    ->orWhereDate('meeting_date', '>=', $tomorrow);
+            })
+            ->get();
+
+        // Calculate counts in memory
+        $totalCalls = $meetings->count();
+        $passedCalls = $meetings->where('meeting_date', '<', $today)->count();
+        $todaysCalls = $meetings->where('meeting_date', $today)->count();
+        $upcomingCalls = $meetings->where('meeting_date', '>=', $tomorrow)->count();
+        $cancelledCalls = $meetings->where('meeting_status', 'CANCELLED')->count();
+        $missedCalls = $meetings->where('meeting_status', 'MISSED')->count();
 
         // Eager load instructors with their relationships
         $instructors = $this->instructorRepository->allWithSearch(
             ['*'],
-            ['instructor_results', 'meetings'],
+            ['meetings'],
             $rows
         );
 
@@ -64,6 +77,7 @@ class InstructorController extends Controller
             ]
         ]);
     }
+
 
     public function storeInstructorReview(Request $request, $instructorId)
     {

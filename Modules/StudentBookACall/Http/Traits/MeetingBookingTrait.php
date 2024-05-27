@@ -43,7 +43,7 @@ trait MeetingBookingTrait
                     'start_time' => $startTime,
                     'end_time' => $endTime,
                     'meeting_status' => $status,
-                    'meeting_description' => $description,
+                    'meeting_description' => $description ?? null,
                     'student_id' => $studentId,
                     'student_option' => '',
                     'instructor_id' => $instructor_id,

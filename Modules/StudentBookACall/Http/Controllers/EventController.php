@@ -35,36 +35,39 @@ class EventController extends Controller
         if ($request->has('rows')) {
             $rows = (int) $request->input('rows');
         }
-
         $request->merge(['userId' => $userId]);
-
         // Fetch events from the repository
         $events = $this->eventRepository->allWithSearch(
             ['*'],
-            ['user', 'meetings.team','availability'],
+            ['meetings', 'availability' => fn ($query) => $query->select([
+                    'schedule_id',
+                    'schedule_title'
+                ]),
+                'meetings' => fn ($query) => $query
+                        ->with([
+                            'team' => fn ($query) => $query->select([
+                                'id',
+                                'title'
+                            ])
+                        ])
+            ],
             $rows
         );
-
         $apiKey = env('API_KEY');
         $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-
         // Iterate through each event and fetch additional data from the third-party API
         foreach ($events as $event) {
-            // Check if the event status is "cancelled"
-            if ($event->status !== 'cancelled') {
-                // Make the third-party API call
-                $response = Http::get($meetingApiBaseUrl . 'event-types/' . $event->event_id, [
-                    'apiKey' => $apiKey
-                ]);
-                // Check if the API call was successful
-                if ($response->successful()) {
-                    // Process the response data
-                    $thirdPartyData = $response->json();
-                    $event->thirdPartyData = $thirdPartyData;
-                }
+            // Make the third-party API call
+            $response = Http::get($meetingApiBaseUrl . 'event-types/' . $event->event_id, [
+                'apiKey' => $apiKey
+            ]);
+            // Check if the API call was successful
+            if ($response->successful()) {
+                // Process the response data
+                $thirdPartyData = $response->json();
+                $event->thirdPartyData = $thirdPartyData;
             }
         }
-
         // Return the event resources
         return EventResource::collection($events)->additional([
             'meta' => [
@@ -73,6 +76,7 @@ class EventController extends Controller
             ]
         ]);
     }
+
 
     public function getEventUser(Request $request, $eventId)
     {

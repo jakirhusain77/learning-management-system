@@ -16,42 +16,58 @@ class InstructorResource extends JsonResource
      * @param  \Illuminate\Http\Request
      * @return array
      */
-    public function toArray($request)
-    {
-        $instructorId = $this->id;
-        $timezone = TimezoneHelper::getUserTimezone($instructorId);
+   public function toArray($request)
+{
+    $instructorId = $this->id;
+    $timezone = TimezoneHelper::getUserTimezone($instructorId);
 
-        $onScheduleCount = $this->meetings
-            ->where('meeting_date', '>=', Carbon::today($timezone))
-            ->where('meeting_status', 'ON_SCHEDULE')
-            ->count();
+    // Get the current date and time based on the user's timezone
+    $today = Carbon::today($timezone);
+    $tomorrow = Carbon::tomorrow($timezone);
 
-        $cancelledCalls = $this->meetings
-            ->where('meeting_status', "CANCELLED")
-            ->count();
+    // Initialize counters
+    $onScheduleCount = 0;
+    $cancelledCalls = 0;
+    $instructorMissedCount = 0;
+    $upcomingCalls = 0;
+    $instructorTodayCount = 0;
 
-        $instructorMissedCount = $this->meetings
-            ->where('meeting_status', "MISSED")
-            ->count();
+    // Iterate over meetings once to calculate all the counts
+    foreach ($this->meetings as $meeting) {
+        $meetingDate = Carbon::parse($meeting->meeting_date)->setTimezone($timezone);
 
-        $upcomingCalls = $this->meetings
-            ->where('meeting_date', '>=', Carbon::tomorrow($timezone))
-            ->count();
+        if ($meetingDate->isToday()) {
+            $instructorTodayCount++;
+        }
 
-        $instructorTodayCount = $this->meetings
-            ->where('meeting_date', Carbon::today($timezone))
-            ->count();
+        if ($meetingDate >= $tomorrow) {
+            $upcomingCalls++;
+        }
 
-        return [
-            'id' => $this->id,
-            'full_name' => $this->full_name,
-            'status' => $this->status,
-            'on_schedule_calls' => $onScheduleCount,
-            'missed_calls' => $instructorMissedCount,
-            'upcoming_calls' => $upcomingCalls,
-            'cancelled_calls' => $cancelledCalls,
-            'today_calls' => $instructorTodayCount,
-            'meeting_connection' => "https://meeting-api.lawsikho.in/" . $this->first_name . "-" . $this->last_name . "-" . $this->id
-        ];
+        if ($meetingDate >= $today && $meeting->meeting_status === 'ON_SCHEDULE') {
+            $onScheduleCount++;
+        }
+
+        if ($meeting->meeting_status === 'CANCELLED') {
+            $cancelledCalls++;
+        }
+
+        if ($meeting->meeting_status === 'MISSED') {
+            $instructorMissedCount++;
+        }
     }
+
+    return [
+        'id' => $this->id,
+        'full_name' => $this->full_name,
+        'status' => $this->status,
+        'on_schedule_calls' => $onScheduleCount,
+        'missed_calls' => $instructorMissedCount,
+        'upcoming_calls' => $upcomingCalls,
+        'cancelled_calls' => $cancelledCalls,
+        'today_calls' => $instructorTodayCount,
+        'meeting_connection' => "https://meeting-api.lawsikho.in/" . $this->first_name . "-" . $this->last_name . "-" . $this->id
+    ];
+}
+
 }
