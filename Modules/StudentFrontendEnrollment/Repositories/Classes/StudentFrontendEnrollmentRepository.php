@@ -209,14 +209,21 @@ StudentFrontendEnrollmentRepositoryInterface
     array $relations = [],
     $count = 15
     ): mixed {
-         return $this->ResultModel::query()
-        ->whereHas('student_assignment.enrollment', function (Builder $builder) use ($enrollmentId) {
-            $builder->where('id', $enrollmentId);
-        })
-        ->where('status', Result::EVALUATED)
+        $query = $this->ResultModel::query()
+        ->select('results.*') 
+        ->join('student_assignments', 'results.assignment_id', '=', 'student_assignments.id')
+        ->join('enrollments', 'student_assignments.enrollment_id', '=', 'enrollments.id')
+        ->where('enrollments.id', $enrollmentId)
+        ->where('results.status', Result::EVALUATED)
         ->offset($offset)
-        ->limit($limit)
-        ->get($columns);
+        ->limit($limit);
+
+        // Eager load relationships if specified
+        if (!empty($relations)) {
+            $query->with($relations);
+        }
+
+        return $query->get();
     }
 
     /**
@@ -233,11 +240,11 @@ StudentFrontendEnrollmentRepositoryInterface
         array $relations = [],
         $count = 15
     ): mixed{
-         return $this->ResultModel::query()
-        ->whereHas('student_assignment.enrollment', function (Builder $builder) use ($enrollment_id) {
-            $builder->where('id', $enrollment_id);
-        })
-        ->where('status', Result::EVALUATED)
+        return $this->ResultModel::query()
+        ->join('student_assignments', 'results.assignment_id', '=', 'student_assignments.id')
+        ->join('enrollments', 'student_assignments.enrollment_id', '=', 'enrollments.id')
+        ->where('enrollments.id', $enrollment_id)
+        ->where('results.status', Result::EVALUATED)
         ->count();
     }
 
