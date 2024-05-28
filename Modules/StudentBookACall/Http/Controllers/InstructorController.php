@@ -28,17 +28,15 @@ class InstructorController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
         $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
-        $user_id = null; // Assuming user_id is null, update this if needed
+        $user_id = null;
         $timezone = TimezoneHelper::getUserTimezone($user_id);
 
-        // Get the current date and time based on the user's timezone
         $today = Carbon::today($timezone);
         $tomorrow = Carbon::tomorrow($timezone);
 
-        // Fetch all relevant BookACallMeeting records
         $meetings = BookACallMeeting::select('meeting_date', 'meeting_status')
             ->where(function($query) use ($today, $tomorrow) {
                 $query->whereDate('meeting_date', '<', $today)

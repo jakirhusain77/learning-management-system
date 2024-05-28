@@ -103,29 +103,37 @@ class BookACallMeeting extends Model
      *
      * @return int
      */
-    public static function countUpcomingMeetings($instructorId)
+    public static function countUpcomingMeetings($timezone,$instructorId)
     {
-        return self::where('meeting_date', '>=', Carbon::now())
-             ->where('instructor_id', $instructorId)->count();
-    }
 
-    public static function countTodayMeetings($timezone,$instructorId)
-    {
-        $todayStart = Carbon::now($timezone)->startOfDay();
-        $todayEnd = Carbon::now($timezone)->endOfDay();
+         $tomorrow = Carbon::now($timezone)->addDay();
 
-        return self::whereBetween('meeting_date', [$todayStart, $todayEnd])
-        ->where('instructor_id', $instructorId)->count();
-    }
-
-   public static function countPassedMeetings($timezone,$instructorId)
-    {
-        $todayStart = Carbon::now($timezone)->startOfDay();
-
-        return self::where('meeting_date', '<', $todayStart)
+        return self::whereDate('start_time', '=', $tomorrow->toDateString())
+                    ->where('start_time', '>', $tomorrow->toIso8601String())
                 ->where('instructor_id', $instructorId)
                 ->count();
     }
+
+   public static function countTodayMeetings($timezone, $instructorId)
+    {
+        $now = Carbon::now($timezone);
+
+        return self::whereDate('start_time', '=', $now->toDateString())
+                    ->where('start_time', '>', $now->toIso8601String())
+                ->where('instructor_id', $instructorId)
+                ->count();
+    }
+
+
+    public static function countPassedMeetings($timezone, $instructorId)
+    {
+        $now = Carbon::now($timezone);
+
+        return self::where('start_time', '<', $now->toIso8601String())
+                ->where('instructor_id', $instructorId)
+                ->count();
+    }
+
 
 
 }

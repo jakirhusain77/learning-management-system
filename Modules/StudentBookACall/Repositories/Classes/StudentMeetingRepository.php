@@ -49,18 +49,25 @@ class StudentMeetingRepository extends BaseRepository implements
                 request('meeting_status') == "CANCELLED",
                 fn (Builder $builder) => $builder->where('meeting_status', "CANCELLED")
             )
+
             ->when(
-                request('start_time') && request('meeting_status') == "upcoming_calls",
-                fn (Builder $builder) => $builder->where('start_time', '>', request('start_time'))
+                request('meeting_status') == "passed_calls",
+                function (Builder $builder) use ($timezone) {
+                    $now = Carbon::now($timezone);
+                    return $builder
+                        ->where('start_time', '<', $now->toIso8601String());
+                }
             )
-            ->when(
-                request('start_time') && request('meeting_status') == "passed_calls",
-                fn (Builder $builder) => $builder->where('start_time', '<', request('start_time'))
+
+           ->when(
+                request('meeting_status') == "upcoming_calls",
+                function (Builder $builder) use ($timezone) {
+                    $now = Carbon::now($timezone);
+                    return $builder
+                        ->where('start_time', '>', $now->toIso8601String());
+                }
             )
-            ->when(
-                !request('meeting_status'),
-                fn (Builder $builder) => $builder->where('start_time', '>', Carbon::now($timezone)->format('Y-m-d H:i:s'))
-            )
+
             ->when(
                 !is_null(request('studentId')),
                 fn (Builder $builder) => $builder->where(function ($query) {
@@ -73,31 +80,7 @@ class StudentMeetingRepository extends BaseRepository implements
                     $query->Where('id', request('student_id'));
                 })
             )
-            ->when(
-                request('date_from') && request('date_from') !== '',
-                function (Builder $builder) {
-                    $dateFrom = Carbon::make(request('date_from'));
-                    if (request('date_to') && request('date_to') !== '') {
-                        $dateTo = Carbon::make(request('date_to'));
-                        return $builder->whereBetween('created_at', [
-                            $dateFrom,
-                            $dateTo?->addDays()
-                        ]);
-                    }
 
-                    return $builder->where('created_at', '>', $dateFrom);
-                }
-            )
-            ->when(
-                request('date_to') &&
-                    request('date_to') !== '' &&
-                    !request('date_from'),
-                fn (Builder $builder) => $builder->where(
-                    'created_at',
-                    '<',
-                    Carbon::make(request('date_to'))?->addDays()
-                )
-            )
             ->when(
                 !is_null(request('status')),
                 fn (Builder $builder) => $builder->where(

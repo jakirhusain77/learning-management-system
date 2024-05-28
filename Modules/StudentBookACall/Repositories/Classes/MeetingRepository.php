@@ -41,6 +41,7 @@ class MeetingRepository extends BaseRepository implements
     private function searchQuery($relations)
     {
         $timezone = env('MEETING_TIMEZONE');
+    $now = Carbon::now($timezone);
         return $this->model
             ::query()
             ->where("event_status", BookACallMeeting::ACTIVE_EVENT)
@@ -52,62 +53,44 @@ class MeetingRepository extends BaseRepository implements
                 request('meeting_status') == "CANCELLED",
                 fn (Builder $builder) => $builder->where('meeting_status', "CANCELLED")
             )
-            ->when(
-                request('meeting_date') == Carbon::today($timezone)->format('Y-m-d'),
-                fn (Builder $builder) => $builder->whereDate('meeting_date', '=', Carbon::today($timezone))
-            )
-            ->when(
-                request('meeting_date') > Carbon::today($timezone)->format('Y-m-d'),
-                fn (Builder $builder) => $builder->whereDate('meeting_date', '>=', Carbon::tomorrow($timezone))
-            )
-            ->when(
-                request('meeting_date') < Carbon::today($timezone)->format('Y-m-d') && request('meeting_status') != "MISSED" && request('meeting_status') != "CANCELLED",
-                fn (Builder $builder) => $builder->whereDate('meeting_date', '<', Carbon::today($timezone))
-            )
-            ->when(
-                !is_null(request('userId')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query->Where('instructor_id', request('userId'));
-                })
-            )
-            ->when(
-                !is_null(request('student_id')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query->Where('id', request('student_id'));
-                })
-            )
-            ->when(
-                request('date_from') && request('date_from') !== '',
-                function (Builder $builder) {
-                    $dateFrom = Carbon::make(request('date_from'));
-                    if (request('date_to') && request('date_to') !== '') {
-                        $dateTo = Carbon::make(request('date_to'));
-                        return $builder->whereBetween('created_at', [
-                            $dateFrom,
-                            $dateTo?->addDays()
-                        ]);
-                    }
 
-                    return $builder->where('created_at', '>', $dateFrom);
+         ->when(
+                request('meeting_status') == "today_calls",
+                function (Builder $builder) use ($timezone) {
+                    $now = Carbon::now($timezone);
+
+                    // Get the current date in the timezone
+                    $today = $now->toDateString();
+
+                    // Get the current time in the timezone
+                    $currentTime = $now->toTimeString();
+
+                    return $builder->whereDate('start_time', '=', $today)
+                                ->where('start_time', '>=', $now->toIso8601String());
                 }
             )
             ->when(
-                request('date_to') &&
-                    request('date_to') !== '' &&
-                    !request('date_from'),
-                fn (Builder $builder) => $builder->where(
-                    'created_at',
-                    '<',
-                    Carbon::make(request('date_to'))?->addDays()
-                )
+                request('meeting_status') == "upcoming_calls",
+                function (Builder $builder) use ($timezone) {
+                    $now = Carbon::now($timezone);
+
+                    // Get tomorrow's date in the timezone
+                    $tomorrow = $now->copy()->addDay()->toDateString();
+
+                    return $builder->whereDate('start_time', '>=', $tomorrow);
+                }
             )
-            ->when(
-                !is_null(request('status')),
-                fn (Builder $builder) => $builder->where(
-                    'meeting_status',
-                    request('status')
-                )
-            )
+           ->when(
+    request('meeting_status') == "passed_calls",
+    function (Builder $builder) use ($timezone) {
+        $now = Carbon::now($timezone)->toIso8601String();
+
+        return $builder->where('start_time', '<', $now);
+    }
+)
+
+
+
             ->when(
                 !is_null(request('search')),
                 fn (Builder $builder) => $builder->where(function ($query) {

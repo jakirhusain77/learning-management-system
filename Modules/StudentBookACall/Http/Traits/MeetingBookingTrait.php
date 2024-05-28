@@ -185,48 +185,58 @@ trait MeetingBookingTrait
         }
     }
 
-    public function myMeetings(Request $request, int $userId): AnonymousResourceCollection
-    {
-        $timezone = TimezoneHelper::getUserTimezone($userId);
-        $rows = $request->has('rows') ? (int) $request->rows : 15;
-        $request->merge(['userId' => $userId]);
-        $request->merge($request->except('meeting_date'));
-        if ($request->meeting_status == "missed_calls") {
+public function myMeetings(Request $request, int $userId): AnonymousResourceCollection
+{
+    $timezone = TimezoneHelper::getUserTimezone($userId);
+    $rows = $request->has('rows') ? (int) $request->rows : 15;
+    $request->merge(['userId' => $userId]);
+
+    $meetingStatus = $request->meeting_status;
+    $meetingDate = null;
+
+    switch ($meetingStatus) {
+        case "missed_calls":
             $request->merge(['meeting_status' => "MISSED"]);
-        } else if ($request->meeting_status == "cancelled_calls") {
-            $request->merge($request->except('meeting_date'));
+            break;
+        case "cancelled_calls":
             $request->merge(['meeting_status' => "CANCELLED"]);
-        } else if ($request->meeting_status == "today_calls") {
-            $request->merge(['meeting_date' => Carbon::today($timezone)->format('Y-m-d')]);
-        } else if ($request->meeting_status == "upcoming_calls") {
-            $request->merge(['meeting_date' => Carbon::tomorrow($timezone)->format('Y-m-d')]);
-        } else if ($request->meeting_status == "passed_calls") {
-            $today = Carbon::today($timezone);
-            $yesterday = $today->subDay();
-            $formattedYesterday = $yesterday->format('Y-m-d');
-            $request->merge(['meeting_date' => $formattedYesterday]);
-        } else {
-            $request->merge(['meeting_date' => Carbon::today($timezone)->format('Y-m-d')]);
-        }
-
-        return MeetingResource::collection(
-            $this->meetingRepository->allWithSearch(
-                ['*'],
-                ['student', 'event', 'instructor'],
-                $rows
-            )
-        )->additional([
-            'meta' => [
-                'range' => $this->calculateRangeForCursor($rows),
-                'today_calls' =>BookACallMeeting::countTodayMeetings($timezone, $userId),
-                'upcoming_calls' =>BookACallMeeting::countUpcomingMeetings($userId),
-                'missed_calls' => BookACallMeeting::countMissedMeetings($userId),
-                'cancelled_calls' =>BookACallMeeting::countCancelledMeetings($userId),
-                'passed_meetings_count' => BookACallMeeting::countPassedMeetings($timezone, $userId),
-
-            ],
-        ]);
+            break;
+        case "today_calls":
+            $meetingDate = Carbon::today($timezone)->format('Y-m-d');
+            break;
+        case "upcoming_calls":
+            $meetingDate = Carbon::tomorrow($timezone)->format('Y-m-d');
+            break;
+        case "passed_calls":
+            $meetingDate = Carbon::yesterday($timezone)->format('Y-m-d');
+            break;
+        default:
+            $meetingDate = Carbon::today($timezone)->format('Y-m-d');
+            break;
     }
+
+    if ($meetingDate) {
+        $request->merge(['meeting_date' => $meetingDate]);
+    }
+
+    $meetings = $this->meetingRepository->allWithSearch(
+        ['*'],
+        ['student', 'event', 'instructor'],
+        $rows
+    );
+
+    return MeetingResource::collection($meetings)->additional([
+        'meta' => [
+            'range' => $this->calculateRangeForCursor($rows),
+            'today_calls' => BookACallMeeting::countTodayMeetings($timezone, $userId),
+            'upcoming_calls' => BookACallMeeting::countUpcomingMeetings($timezone,$userId),
+            'missed_calls' => BookACallMeeting::countMissedMeetings($userId),
+            'cancelled_calls' => BookACallMeeting::countCancelledMeetings($userId),
+            'passed_meetings_count' => BookACallMeeting::countPassedMeetings($timezone, $userId),
+        ],
+    ]);
+}
+
 
 
     public function export(int $userId): JsonResponse
