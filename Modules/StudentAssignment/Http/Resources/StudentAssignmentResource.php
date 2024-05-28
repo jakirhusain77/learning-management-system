@@ -54,7 +54,7 @@ class StudentAssignmentResource extends JsonResource
             ),
             'plagreq' => $this->assignment->plagiarism ? 'Y' : 'N',
             'rating_id' => $this->getReason(
-                $this->id,
+                $this->results,
                 $this->enrollment->student_id
             ),
             'enrollment' => $this->getEnrollmentInfo($this->enrollment),
@@ -162,19 +162,15 @@ class StudentAssignmentResource extends JsonResource
         return null;
     }
 
-    private function getReason($student_assignment_id, $student_id)
+    private function getReason($results, $student_id)
     {
-        $data = Result::query()
-            ->where('assignment_id', $student_assignment_id)
-            ->where('student_id', $student_id)
-            ->where('status', Result::RESUBMIT)
-            ->latest()
-            ->first('reason');
-        if ($data != null) {
-            return $data['reason'];
+        foreach ($results as $result) {
+            if ($result->student_id == $student_id && $result->status == Result::RESUBMIT) {
+                return $result->reason;
+            }
         }
-
         return null;
+
     }
 
     private function getEnrollmentInfo($enrollment)

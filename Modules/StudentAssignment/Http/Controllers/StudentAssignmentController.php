@@ -52,10 +52,6 @@ class StudentAssignmentController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch(
                 ['*'],
@@ -131,13 +127,17 @@ class StudentAssignmentController extends Controller
                     //     $query->with(['creator', 'updater']);
                     // },
                     'results' => function ($query) {
-                        $query->with('student_assignment')->latest();
-                    },
-                    'results.evaluator' => function ($query) {
-                        $query->select('id', 'full_name', 'email', 'phone');
-                    },
-                    'results.updater' => function ($query) {
-                        $query->select('id', 'full_name', 'email', 'phone');
+                        $query->with([
+                            'student_assignment' => function ($subQuery) {
+                                $subQuery->latest();
+                            },
+                            'evaluator' => function ($query) {
+                                $query->select('id', 'full_name', 'email', 'phone');
+                            },
+                            'updater' => function ($query) {
+                                $query->select('id', 'full_name', 'email', 'phone');
+                            }
+                        ]);
                     },
                     'creator' => function ($query) {
                         $query->select(['id', 'first_name', 'last_name']);
@@ -152,7 +152,7 @@ class StudentAssignmentController extends Controller
             'meta' => [
                 'total' => $this->studentAssignmentRepo->allWithSearchTotalCount(),
                 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
-                'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
+                // 'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
                 'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount(),
                 'range' => $this->calculateRangeForCursor($rows)
             ]
