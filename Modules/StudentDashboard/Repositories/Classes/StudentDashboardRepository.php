@@ -190,18 +190,16 @@ class StudentDashboardRepository extends BaseRepository implements
         array $relations = []
     ): mixed {
         return Result::query()
-            ->select(['id', 'student_id'])
-            ->whereHas('student_assignment.enrollment',
-             function ($builder) use ($course_id, $batch_id) {
-                $builder->where('course_id', $course_id)
-                ->where('batch_id', $batch_id);
-            })
-            ->whereHas('student_assignment.assignment',
-             function ($builder) {
-                $builder->where('assignment_type', 0);
-            })
-            ->where('evaluation_date', '!=', null)
-            ->where('status', '=', Result::EVALUATED)
+        ->select(['results.id', 'results.student_id'])
+        ->join('student_assignments', 'results.assignment_id', '=', 'student_assignments.id')
+        ->join('enrollments', 'student_assignments.enrollment_id', '=', 'enrollments.id')
+        ->join('assignments', 'student_assignments.assignment_id', '=', 'assignments.id')
+        ->where('enrollments.course_id', $course_id)
+        ->where('enrollments.batch_id', $batch_id)
+        ->where('assignments.assignment_type', 0)
+        ->whereNotNull('results.evaluation_date')
+        ->where('results.status', Result::EVALUATED)
+        ->whereNull('student_assignments.deleted_at')
             ->with([
                 'student' => function ($builder) use ($course_id, $batch_id) {
                     $builder->select(['id', 'full_name'])
