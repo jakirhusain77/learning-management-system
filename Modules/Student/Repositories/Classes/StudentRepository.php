@@ -285,14 +285,14 @@ class StudentRepository extends BaseRepository implements
         array $relations = []
     ): mixed {
         $pendingStudent = $this->searchQuery($data, $relations)
-            ->where('status', Student::PENDING)
+            ->whereIn('status', [Student::PENDING, Student::DISABLED])
             ->count();
 
-        $disabledStudent = $this->searchQuery($data, $relations)
-            ->where('status', Student::DISABLED)
-            ->count();
+        // $disabledStudent = $this->searchQuery($data, $relations)
+        //     ->where('status', Student::DISABLED)
+        //     ->count();
 
-        return $pendingStudent + $disabledStudent;
+        return $pendingStudent;
     }
 
     /**
