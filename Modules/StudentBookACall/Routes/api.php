@@ -54,6 +54,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('booking/reschedule/{id}', [MeetingBookingController::class, 'rescheduleShow']);
 
+        Route::put('booking/edit/{bookingId}', [MeetingBookingController::class, 'editBookingInstructor']);
+
 
 
         /**
@@ -82,7 +84,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
 /**
  * Student Route
- * 
+ *
  */
 
 Route::middleware(['auth:student', 'json.response'])
@@ -113,5 +115,7 @@ Route::middleware(['auth:student', 'json.response'])
             Route::get('teams', [TeamController::class, 'index']);
 
             Route::get('user-availability', [AvailabilityController::class, 'availabilityOfUser']);
+
+            Route::get('booking/reschedule/{id}', [MeetingBookingController::class, 'rescheduleShow']);
         }
     );

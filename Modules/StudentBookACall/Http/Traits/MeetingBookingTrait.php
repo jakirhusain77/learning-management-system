@@ -342,4 +342,56 @@ public function myMeetings(Request $request, int $userId): AnonymousResourceColl
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
+
+    public function editBookingInstructor(Request $request, $bookingId)
+    {
+        try {
+            $apiKey = env('API_KEY');
+            $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+            $instructorId = $request->instructor_id;
+            $requestData = [
+                "startTime" => $request->startTime,
+                "endTime" => $request->endTime
+            ];
+            $response = Http::patch("{$meetingApiBaseUrl}bookings/{$bookingId}?apiKey={$apiKey}", $requestData);
+            if ($response->successful()) {
+                $responseData = $response->json()['booking'];
+                // Extract relevant data
+                $meetingId = $responseData['id'];
+                $startTime = $responseData['startTime'];
+                $endTime = $responseData['endTime'];
+                $status = $responseData['status'];
+                // Update database record
+                BookACallMeeting::where('meeting_id', $meetingId)
+                    ->where('instructor_id', $instructorId)
+                    ->update([
+                        'meeting_date' => date('Y-m-d', strtotime($startTime)),
+                        'start_time' => $startTime,
+                        'end_time' => $endTime,
+                        'meeting_status' => $status,
+                    ]);
+                // Return response
+                return response()->json([
+                    'status' => 'success',
+                    'data' => [
+                        'meeting_id' => $meetingId,
+                        'start_time' => $startTime,
+                        'end_time' => $endTime,
+                        'status' => $status,
+                    ],
+                    'message' => 'Meeting has been updated'
+                ], 200);
+            } else {
+                // Handle unsuccessful response
+                $errorCode = $response->status();
+                $errorBody = $response->body();
+                \Log::error('Error occurred while updating meeting. Response body: ' . $errorBody);
+                return response()->json(['error' => 'Something went wrong'], $errorCode);
+            }
+        } catch (\Exception $e) {
+            // Handle exceptions
+            \Log::error('Exception occurred: ' . $e->getMessage());
+            return response()->json(['error' => 'Something went wrong'], 500);
+        }
+    }
 }
