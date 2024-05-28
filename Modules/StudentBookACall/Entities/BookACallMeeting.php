@@ -36,9 +36,6 @@ class BookACallMeeting extends Model
         'attendees' => 'json',
     ];
 
-    const STATUS_ON_SCHEDULE = 'On Schedule';
-    const STATUS_INSTRUCTOR_MISSED = 'Instructor Missed';
-    const STATUS_STUDENT_MISSED = 'Student Missed';
 
     public function user(): BelongsTo
     {
@@ -84,73 +81,51 @@ class BookACallMeeting extends Model
      *
      * @return int
      */
-    public static function countMissedMeetings()
+    public static function countMissedMeetings($instructorId)
     {
-        return self::where('meeting_status', '!=', self::STATUS_ON_SCHEDULE)->count();
+        return self::where('meeting_status', 'MISSED')
+         ->where('instructor_id', $instructorId)->count();
     }
 
     /**
-     * Get count of student missed meetings.
+     * Get count of missed meetings.
      *
      * @return int
      */
-    public static function countStudentMissedMeetings()
+    public static function countCancelledMeetings($instructorId)
     {
-        return self::where('meeting_status', self::STATUS_STUDENT_MISSED)->count();
+        return self::where('meeting_status', 'CANCELLED')
+         ->where('instructor_id', $instructorId)->count();
     }
 
-    /**
-     * Get count of instructor missed meetings.
-     *
-     * @return int
-     */
-    public static function countInstructorMissedMeetings()
-    {
-        return self::where('meeting_status', self::STATUS_INSTRUCTOR_MISSED)->count();
-    }
-
-    /**
+       /**
      * Get count of upcoming meetings.
      *
      * @return int
      */
-    public static function countUpcomingMeetings()
+    public static function countUpcomingMeetings($instructorId)
     {
-        return self::where('meeting_status', self::STATUS_ON_SCHEDULE)
-            ->where('meeting_date', '>=', Carbon::now())
-            ->count();
+        return self::where('meeting_date', '>=', Carbon::now())
+             ->where('instructor_id', $instructorId)->count();
     }
 
-    /**
-     * Scope a query to include meetings that are on schedule.
-     *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
-     */
-    public function scopeOnSchedule($query)
+    public static function countTodayMeetings($timezone,$instructorId)
     {
-        return $query->where('meeting_status', self::STATUS_ON_SCHEDULE);
+        $todayStart = Carbon::now($timezone)->startOfDay();
+        $todayEnd = Carbon::now($timezone)->endOfDay();
+
+        return self::whereBetween('meeting_date', [$todayStart, $todayEnd])
+        ->where('instructor_id', $instructorId)->count();
     }
 
-    /**
-     * Scope a query to include meetings where instructor missed.
-     *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
-     */
-    public function scopeInstructorMissed($query)
+   public static function countPassedMeetings($timezone,$instructorId)
     {
-        return $query->where('meeting_status', self::STATUS_INSTRUCTOR_MISSED);
+        $todayStart = Carbon::now($timezone)->startOfDay();
+
+        return self::where('meeting_date', '<', $todayStart)
+                ->where('instructor_id', $instructorId)
+                ->count();
     }
 
-    /**
-     * Scope a query to include meetings where student missed.
-     *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
-     */
-    public function scopeStudentMissed($query)
-    {
-        return $query->where('meeting_status', self::STATUS_STUDENT_MISSED);
-    }
+
 }

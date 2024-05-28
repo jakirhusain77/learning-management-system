@@ -10,6 +10,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
 use Modules\StudentBookACall\Transformers\MeetingResource;
@@ -207,6 +208,7 @@ trait MeetingBookingTrait
         } else {
             $request->merge(['meeting_date' => Carbon::today($timezone)->format('Y-m-d')]);
         }
+
         return MeetingResource::collection(
             $this->meetingRepository->allWithSearch(
                 ['*'],
@@ -215,7 +217,13 @@ trait MeetingBookingTrait
             )
         )->additional([
             'meta' => [
-                'range' => $this->calculateRangeForCursor($rows)
+                'range' => $this->calculateRangeForCursor($rows),
+                'today_calls' =>BookACallMeeting::countTodayMeetings($timezone, $userId),
+                'upcoming_calls' =>BookACallMeeting::countUpcomingMeetings($userId),
+                'missed_calls' => BookACallMeeting::countMissedMeetings($userId),
+                'cancelled_calls' =>BookACallMeeting::countCancelledMeetings($userId),
+                'passed_meetings_count' => BookACallMeeting::countPassedMeetings($timezone, $userId),
+
             ],
         ]);
     }
