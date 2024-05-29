@@ -56,41 +56,53 @@ trait StudentMeetingTrait
         $apiKey = env('API_KEY');
         $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
-        $user_id = BookACallUserEvent::where('event_id', $request->eventTypeId)->pluck('user_id')->first();
+        // Get the user ID associated with the event
+        $user_id = BookACallUserEvent::where('event_id', $request->eventTypeId)->value('user_id');
 
-        $availabilityIds = BookACallUserAvailability::where('user_id', $user_id)->select('availability_id')->get();
+        // Get availability IDs for the user
+        $availabilityIds = BookACallUserAvailability::where('user_id', $user_id)->pluck('availability_id');
 
         $mergedSlots = [];
-        $slots = [];
+        $error = null;
 
-        foreach($availabilityIds as $availabilityId){
-            $availabilityResponse = Http::get($meetingApiBaseUrl . 'availabilities/'. $availabilityId['availability_id'] . '?apiKey=' . $apiKey);
+        foreach($availabilityIds as $availabilityId) {
+            $availabilityResponse = Http::get("$meetingApiBaseUrl/availabilities/$availabilityId?apiKey=$apiKey");
+
+            if(!$availabilityResponse->successful()) {
+                $error = $availabilityResponse->status();
+                continue;
+            }
+
             $availability = $availabilityResponse->json();
-
             $date = new \DateTime($request->startTime);
             $weekdayNumber = $date->format('N');
 
-            if(isset($availability['availability']['days']) && in_array($weekdayNumber, $availability['availability']['days'])){
+            if(isset($availability['availability']['days']) && in_array($weekdayNumber, $availability['availability']['days'])) {
                 $response = Http::get(
-                    $meetingApiBaseUrl .
-                    'slots?apiKey=' . $apiKey .
-                    '&eventTypeId=' . $request->eventTypeId .
-                    '&startTime=' . $request->startTime .
-                    '&endTime=' . $request->endTime
+                    "$meetingApiBaseUrl/slots?apiKey=$apiKey&eventTypeId={$request->eventTypeId}&startTime={$request->startTime}&endTime={$request->endTime}"
                 );
 
-                $slots = $response->json();
+                if($response->successful()) {
+                    $slots = $response->json();
+                    $mergedSlots = array_merge($mergedSlots, $slots);
+                } else {
+                    $error = $response->status();
+                    \Log::error("Error fetching slots: " . $response->body());
+                }
             }
         }
 
-        $mergedSlots = array_merge($mergedSlots, $slots);
-
+        if(!empty($mergedSlots)) {
             return response()->json([
                 'status' => 'success',
                 'data' => $mergedSlots,
                 'message' => 'Slots fetched successfully'
             ], 200);
-
+        } else {
+            $errorMessage = $error ? 'Failed to fetch slots, error code: ' . $error : 'No available slots found';
+            \Log::error($errorMessage);
+            return response()->json(['error' => $errorMessage], $error ?: 400);
+        }
     }
 
     public function storeStudentReview(Request $request)
