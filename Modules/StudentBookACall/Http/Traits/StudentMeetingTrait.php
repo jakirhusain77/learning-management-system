@@ -82,6 +82,15 @@ trait StudentMeetingTrait
                 $slots = $response->json();
             }
         }
+
+        $mergedSlots = array_merge($mergedSlots, $slots);
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $mergedSlots,
+                'message' => 'Slots fetched successfully'
+            ], 200);
+
     }
 
     public function storeStudentReview(Request $request)
