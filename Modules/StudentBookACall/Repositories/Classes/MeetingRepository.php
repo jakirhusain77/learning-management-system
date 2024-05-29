@@ -54,19 +54,13 @@ class MeetingRepository extends BaseRepository implements
                 fn (Builder $builder) => $builder->where('meeting_status', "CANCELLED")
             )
 
-         ->when(
+            ->when(
                 request('meeting_status') == "today_calls",
                 function (Builder $builder) use ($timezone) {
                     $now = Carbon::now($timezone);
-
-                    // Get the current date in the timezone
                     $today = $now->toDateString();
 
-                    // Get the current time in the timezone
-                    $currentTime = $now->toTimeString();
-
-                    return $builder->whereDate('start_time', '=', $today)
-                                ->where('start_time', '>=', $now->toIso8601String());
+                    return $builder->whereDate('start_time', '=', $today);
                 }
             )
             ->when(
@@ -81,16 +75,13 @@ class MeetingRepository extends BaseRepository implements
                 }
             )
            ->when(
-    request('meeting_status') == "passed_calls",
-    function (Builder $builder) use ($timezone) {
-        $now = Carbon::now($timezone)->toIso8601String();
+                request('meeting_status') == "passed_calls",
+                function (Builder $builder) use ($timezone) {
+                    $now = Carbon::now($timezone)->toIso8601String();
 
-        return $builder->where('start_time', '<', $now);
-    }
-)
-
-
-
+                    return $builder->where('start_time', '<', $now);
+                }
+            )
             ->when(
                 !is_null(request('search')),
                 fn (Builder $builder) => $builder->where(function ($query) {
