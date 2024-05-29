@@ -80,6 +80,7 @@ trait StudentMeetingTrait
                 $slots = $response->json();
             }
         }
+    }
 
     public function storeStudentReview(Request $request)
     {
