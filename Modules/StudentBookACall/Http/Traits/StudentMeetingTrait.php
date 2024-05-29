@@ -101,7 +101,7 @@ trait StudentMeetingTrait
         } else {
             $errorMessage = $error ? 'Failed to fetch slots, error code: ' . $error : 'No available slots found';
             \Log::error($errorMessage);
-            return response()->json(['error' => $errorMessage], $error ?: 400);
+            return response()->json(['error' => $errorMessage], $error ?: 200);
         }
     }
 
