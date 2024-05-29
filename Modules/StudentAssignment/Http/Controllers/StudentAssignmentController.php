@@ -52,6 +52,7 @@ class StudentAssignmentController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $rows = 15;
+        $total = $this->studentAssignmentRepo->allWithSearchTotalCount();
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch(
                 ['*'],
@@ -150,10 +151,11 @@ class StudentAssignmentController extends Controller
             )
         )->additional([
             'meta' => [
-                'total' => $this->studentAssignmentRepo->allWithSearchTotalCount(),
+                'total' => $total,
                 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
                 // 'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
-                'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount(),
+                'created_assignment' => $total,
+                // $this->studentAssignmentRepo->allWithSearchCreatedCount(),
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
