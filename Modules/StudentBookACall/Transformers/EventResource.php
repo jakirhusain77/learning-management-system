@@ -48,6 +48,7 @@ class EventResource extends JsonResource
             'team' => $teamTitle,
             'isResponseSubmitted' => $isResponseSubmitted,
             'time_zone' => $timezone,
+            'description' => $this->description,
             'schedule_id' => $this->availability?->schedule_id,
             'schedule_title' => $this->availability?->schedule_title
         ];

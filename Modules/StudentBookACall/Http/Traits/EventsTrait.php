@@ -55,7 +55,7 @@ trait EventsTrait
             $requestData['currency'] = "usd";
             $requestData['slotInterval'] = null;
             $requestData['successRedirectUrl'] = null;
-            $requestData['description'] = null;
+            $requestData['description'] = $request->description;
             $requestData['locations'] = [
                 [
                     "type" => "integrations:google:meet"
@@ -120,7 +120,8 @@ trait EventsTrait
         $payload = [
             'title' => $request->title,
             'slug' => Str::slug($request->title),
-            "bookingFields" => $request->bookingFields
+            "bookingFields" => $request->bookingFields,
+            'description' => $request->description,
         ];
 
         try {
@@ -130,7 +131,8 @@ trait EventsTrait
                 $eventData->update([
                     'event_title' => $request->title,
                     'event_slug' => Str::slug($request->title),
-                    'schedule_id' => $request->schedule_id
+                    'schedule_id' => $request->schedule_id,
+                    'description' => $request->description,
                 ]);
 
                 return response()->json([

@@ -61,7 +61,8 @@ class InsertBookACallUserEventJob implements ShouldQueue
             'event_link' => $eventData['event_type']['link'],
             'event_length' => $eventData['event_type']['length'],
             'user_id' => $this->userId,
-            'schedule_id' => $this->eventTypeData['schedule_id']
+            'schedule_id' => $this->eventTypeData['schedule_id'],
+            'description' => $eventData['event_type']['description'],
         ]);
         $bookACallUserEvent->save();
     }
