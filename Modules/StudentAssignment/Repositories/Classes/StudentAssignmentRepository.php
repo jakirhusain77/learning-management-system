@@ -42,81 +42,121 @@ class StudentAssignmentRepository extends BaseRepository implements
 
     protected function searchQuery($relations)
     {
-        $query = $this->model
-            ->query()
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('course_batch_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollment',
+                    function (Builder $query) {
+                        $query->whereHas('batch', function (Builder $query) {
+                            $query->whereIn('id', request('course_batch_id'));
+                        });
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollment',
+                    function (Builder $query) {
+                        $query->whereHas('course', function (Builder $query) {
+                            $query->whereIn('id', request('course_id'));
+                        });
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('topic_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'assignment',
+                    function (Builder $query) {
+                        $query->whereHas('topic', function (Builder $query) {
+                            $query->whereIn('id', request('topic_id'));
+                        });
+                    }
+                )
+            )
+            ->when(
+                request('date_from') && request('date_from') !== '',
+                function (Builder $builder) {
+                    $dateFrom = Carbon::make(request('date_from'));
+                    if (request('date_to') && request('date_to') !== '') {
+                        $dateTo = Carbon::make(request('date_to'));
+                        return $builder->whereBetween('created_at', [
+                            $dateFrom,
+                            $dateTo?->addDays()
+                        ]);
+                    }
+
+                    return $builder->where('created_at', '>', $dateFrom);
+                }
+            )
+            ->when(
+                request('date_to') &&
+                    request('date_to') !== '' &&
+                    !request('date_from'),
+                fn(Builder $builder) => $builder->where(
+                    'created_at',
+                    '<',
+                    Carbon::make(request('date_to'))->addDays()
+                )
+            )
+            ->when(
+                !is_null(request('status')) &&
+                    request('status') != 6 &&
+                    request('status') != 2,
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
+            ->when(
+                !is_null(request('status')) && request('status') == 2,
+                fn(Builder $builder) => $builder
+                    ->where('status', '!=', 5)
+                    ->where('status', '!=', 3)
+                    ->where(function ($query) {
+                        return $query->where(
+                            'submission_last_date',
+                            '>',
+                            date('Y-m-d')
+                        );
+                    })
+            )
+            ->when(
+                !is_null(request('status')) && request('status') == 6,
+                fn(Builder $builder) => $builder
+                    ->where('submission_last_date', '<', date('Y-m-d'))
+                    ->where('submit_counter', 4)
+            )
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query
+                        ->where('id', request('search'))
+                        ->orWhereRelation(
+                            'enrollment',
+                            'enrollment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'enrollment.student',
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'assignment.topic',
+                            'title',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                )
+            )
             ->with($relations)
             ->latest('id');
-
-        if (request('course_batch_id')) {
-            $query->whereHas('enrollment', function (Builder $query) {
-                $query->whereIn('batch_id', request('course_batch_id'));
-            });
-        }
-
-        if (request('course_id')) {
-            $query->whereHas('enrollment', function (Builder $query) {
-                $query->whereHas('course', function (Builder $query) {
-                    $query->whereIn('id', request('course_id'));
-                });
-            });
-        }
-
-        if (request('topic_id')) {
-            $query->whereHas('assignment', function (Builder $query) {
-                $query->whereHas('topic', function (Builder $query) {
-                    $query->whereIn('id', request('topic_id'));
-                });
-            });
-        }
-
-        if (request('date_from') && request('date_from') !== '') {
-            $dateFrom = Carbon::make(request('date_from'));
-            if (request('date_to') && request('date_to') !== '') {
-                $dateTo = Carbon::make(request('date_to'));
-                $query->whereBetween('created_at', [$dateFrom, $dateTo->addDays()]);
-            } else {
-                $query->where('created_at', '>', $dateFrom);
-            }
-        }
-
-        if (request('date_to') && request('date_to') !== '' && !request('date_from')) {
-            $query->where('created_at', '<', Carbon::make(request('date_to'))->addDays());
-        }
-
-        if (request('status') && request('status') !== '') {
-            if (request('status') == 2) {
-                $query->whereNotIn('status', [5, 3])
-                    ->where('submission_last_date', '>', date('Y-m-d'));
-            } elseif (request('status') == 6) {
-                $query->where('submission_last_date', '<', date('Y-m-d'))
-                    ->where('submit_counter', 4);
-            } else {
-                $query->where('status', request('status'));
-            }
-        }
-
-        if (request('search') && request('search') !== '') {
-            $query->where(function (Builder $query) {
-                $query->where('id', request('search'))
-                    ->orWhere(function (Builder $query) {
-                        $query->whereHas('enrollment', function (Builder $query) {
-                            $query->where('enrollment_code', 'LIKE', '%' . request('search') . '%');
-                        });
-                    })
-                    ->orWhere(function (Builder $query) {
-                        $query->whereHas('enrollment.student', function (Builder $query) {
-                            $query->where('full_name', 'LIKE', '%' . request('search') . '%');
-                        });
-                    })
-                    ->orWhere(function (Builder $query) {
-                        $query->whereHas('assignment.topic', function (Builder $query) {
-                            $query->where('title', 'LIKE', '%' . request('search') . '%');
-                        });
-                    });
-            });
-        }
-
-        return $query;
     }
 
     /**
