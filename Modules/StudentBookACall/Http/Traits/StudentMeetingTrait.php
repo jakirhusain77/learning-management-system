@@ -54,25 +54,32 @@ trait StudentMeetingTrait
         $apiKey = env('API_KEY');
         $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
-        $response = Http::get(
-            $meetingApiBaseUrl .
-                'slots?apiKey=' . $apiKey .
-                '&eventTypeId=' . $request->eventTypeId .
-                '&startTime=' . $request->startTime .
-                '&endTime=' . $request->endTime
-        );
+        $user_id = BookACallUserEvent::where('event_id', $request->eventTypeId)->pluck('user_id')->first();
 
-        if ($response->successful()) {
-            return response()->json([
-                'status' => 'success',
-                'data' => $response->json(),
-                'message' => 'Slots fetched successfully'
-            ], 200);
-        } else {
-            \Log::error($response->status());
-            return response()->json(['error' => 'Failed to fetch slots'], $response->status());
+        $availabilityIds = BookACallUserAvailability::where('user_id', $user_id)->select('availability_id')->get();
+
+        $mergedSlots = [];
+        $slots = [];
+
+        foreach($availabilityIds as $availabilityId){
+            $availabilityResponse = Http::get($meetingApiBaseUrl . 'availabilities/'. $availabilityId['availability_id'] . '?apiKey=' . $apiKey);
+            $availability = $availabilityResponse->json();
+
+            $date = new \DateTime($request->startTime);
+            $weekdayNumber = $date->format('N');
+
+            if(isset($availability['availability']['days']) && in_array($weekdayNumber, $availability['availability']['days'])){
+                $response = Http::get(
+                    $meetingApiBaseUrl .
+                    'slots?apiKey=' . $apiKey .
+                    '&eventTypeId=' . $request->eventTypeId .
+                    '&startTime=' . $request->startTime .
+                    '&endTime=' . $request->endTime
+                );
+
+                $slots = $response->json();
+            }
         }
-    }
 
     public function storeStudentReview(Request $request)
     {
