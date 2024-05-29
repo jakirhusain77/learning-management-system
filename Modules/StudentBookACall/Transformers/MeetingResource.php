@@ -33,6 +33,7 @@ class MeetingResource extends JsonResource
             "meeting_link" => $this->event?->event_link,
             "meeting_duration" => $meeting_duration,
             "meeting_status" => $this->meeting_status,
+            "team_id" => $this->team?->id,
             "timezone" =>  $timezone,
             "student_response" => $this->getStudentresponse($request),
             "instructor_feedback" => $this->instructor_comment,
