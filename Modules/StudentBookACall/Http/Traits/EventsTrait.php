@@ -38,6 +38,7 @@ trait EventsTrait
             // Default fields need to be add
             $requestData['hidden'] = false;
             $requestData['eventName'] = $request->title;
+            $requestData['scheduleId'] = $request->schedule_id;
             $requestData['timeZone'] = $timezone;
             $requestData['periodType'] = "UNLIMITED";
             $requestData['periodStartDate'] = null;
@@ -95,6 +96,7 @@ trait EventsTrait
         }
     }
 
+
     public function getSpecificUserEvent($userId)
     {
         $userEvents = BookACallUserEvent::where('user_id', $userId)->get();
@@ -110,31 +112,26 @@ trait EventsTrait
     public function editEventType($request, $eventId)
     {
         $eventData = BookACallUserEvent::where('event_id', $eventId)->first();
-
         if (!$eventData) {
             return response()->json(['message' => 'Event not found'], 404);
         }
-
         $url = env('MEETING_API_BASE_URL') . 'event-types/' . $eventId . '?apiKey=' . env('API_KEY');
-
         $payload = [
             'title' => $request->title,
+            'description' => $request->description,
             'slug' => Str::slug($request->title),
             "bookingFields" => $request->bookingFields,
-            'description' => $request->description,
+            'scheduleId' => $request->schedule_id
         ];
-
         try {
             $response = Http::patch($url, $payload);
-
             if ($response->successful()) {
                 $eventData->update([
                     'event_title' => $request->title,
-                    'event_slug' => Str::slug($request->title),
-                    'schedule_id' => $request->schedule_id,
                     'description' => $request->description,
+                    'event_slug' => Str::slug($request->title),
+                    'schedule_id' => $request->schedule_id
                 ]);
-
                 return response()->json([
                     'eventData' => $eventData->fresh(),
                     'message' => 'Event updated successfully'

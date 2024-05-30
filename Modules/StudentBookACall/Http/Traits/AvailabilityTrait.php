@@ -58,64 +58,72 @@ trait AvailabilityTrait
                 "userId" => $meetingId
             ];
             $scheduleResponse = Http::post($meetingApiBaseUrl . 'schedules?apiKey=' . $apiKey, $scheduleData)->json();
-            $scheduleId = $scheduleResponse['schedule']['id'];
-            $scheduleUserId = $scheduleResponse['schedule']['userId'];
-            $scheduleTitle = $scheduleResponse['schedule']['name'];
-            $scheduleTimeZone = $scheduleResponse['schedule']['timeZone'];
 
-            $availabilityResponse = [];
-            foreach ($request->workingDays as $day) {
-                foreach ($day as $key => $timeData) {
-                    $currentDate = Carbon::now()->toDateString();
-                    foreach ($timeData['startTime'] as $index => $startTime) {
-                        $startTimeFormatted = Carbon::parse($startTime)->format('H:i');
-                        $endTimeFormatted = Carbon::parse($timeData['endTime'][$index])->format('H:i');
-
-                        $availabilityData = [
-                            "scheduleId" => $scheduleId,
-                            "days" => [$key],
-                            "startTime" => $currentDate . 'T' . $startTimeFormatted . ':00.000Z',
-                            "endTime" => $currentDate . 'T' . $endTimeFormatted . ':00.000Z'
-                        ];
-
-                        $availabilityResponse = Http::post($meetingApiBaseUrl . 'availabilities?apiKey=' . $apiKey, $availabilityData);
-
-                        $availability = $availabilityResponse->json()['availability'];
-
-                        if ($availabilityResponse->successful()) {
-                            // Save availability details in database
-                            $saveAvailability = new BookACallUserAvailability;
-                            $saveAvailability->user_id = $request->user_id;
-                            $saveAvailability->meeting_id = $scheduleUserId;
-                            $saveAvailability->schedule_id = $scheduleId;
-                            $saveAvailability->availability_id = $availability['id'];
-                            $saveAvailability->schedule_title = $scheduleTitle;
-                            $saveAvailability->availabilities = $availability;
-                            $saveAvailability->timezone = $scheduleTimeZone;
-                            $saveAvailability->save();
-                        }
-
-                        \Log::info($availabilityResponse);
-                    }
-                }
+            $removeAvaialability = null;
+            foreach($scheduleResponse['schedule']['availability'] as $availability){
+                $removeAvaialability = Http::delete($meetingApiBaseUrl . 'availabilities/'. $availability['id'] .'?apiKey=' . $apiKey);
             }
 
-            if ($availabilityResponse->successful()) {
+            if($removeAvaialability->successful()){
+                $scheduleId = $scheduleResponse['schedule']['id'];
+                $scheduleUserId = $scheduleResponse['schedule']['userId'];
+                $scheduleTitle = $scheduleResponse['schedule']['name'];
+                $scheduleTimeZone = $scheduleResponse['schedule']['timeZone'];
 
-                return response()->json([
-                    'status' => 'success',
-                    'data' => $availability,
-                    'message' => 'Availability created successfully'
-                ], 200);
-            } else {
-                return response()->json([
-                    'message' => 'An error occurred while adding availability',
-                    'status' => 404
-                ], 404);
+                $availabilityResponse = [];
+                foreach ($request->workingDays as $day) {
+                    foreach ($day as $key => $timeData) {
+                        $currentDate = Carbon::now()->toDateString();
+                        foreach ($timeData['startTime'] as $index => $startTime) {
+                            $startTimeFormatted = Carbon::parse($startTime)->format('H:i');
+                            $endTimeFormatted = Carbon::parse($timeData['endTime'][$index])->format('H:i');
+
+                            $availabilityData = [
+                                "scheduleId" => $scheduleId,
+                                "days" => [$key],
+                                "startTime" => $currentDate . 'T' . $startTimeFormatted . ':00.000Z',
+                                "endTime" => $currentDate . 'T' . $endTimeFormatted . ':00.000Z'
+                            ];
+
+                            $availabilityResponse = Http::post($meetingApiBaseUrl . 'availabilities?apiKey=' . $apiKey, $availabilityData);
+
+                            $availability = $availabilityResponse->json()['availability'];
+
+                            if ($availabilityResponse->successful()) {
+                                // Save availability details in database
+                                $saveAvailability = new BookACallUserAvailability;
+                                $saveAvailability->user_id = $request->user_id;
+                                $saveAvailability->meeting_id = $scheduleUserId;
+                                $saveAvailability->schedule_id = $scheduleId;
+                                $saveAvailability->availability_id = $availability['id'];
+                                $saveAvailability->schedule_title = $scheduleTitle;
+                                $saveAvailability->availabilities = $availability;
+                                $saveAvailability->timezone = $scheduleTimeZone;
+                                $saveAvailability->save();
+                            }
+
+                            Log::info($availabilityResponse);
+                        }
+                    }
+                }
+
+                if ($availabilityResponse->successful()) {
+
+                    return response()->json([
+                        'status' => 'success',
+                        'data' => $availability,
+                        'message' => 'Availability created successfully'
+                    ], 200);
+                } else {
+                    return response()->json([
+                        'message' => 'An error occurred while adding availability',
+                        'status' => 404
+                    ], 404);
+                }
             }
         } catch (\Exception $e) {
             // Handle any exceptions
-            \Log::error('Exception occurred: ' . $e->getMessage());
+            Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
