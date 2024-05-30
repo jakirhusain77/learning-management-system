@@ -9,20 +9,27 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Validator;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\StudentAssignment\Entities\StudentAssignmentView;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 
 class StudentAssignmentRepository extends BaseRepository implements
     StudentAssignmentRepositoryInterface
 {
+    private StudentAssignmentView $studentAssignmentView;
     /**
      * UserRepository constructor.
      *
      * @param StudentAssignment $model
      */
-    public function __construct(StudentAssignment $model)
+    public function __construct(
+        StudentAssignment $model,
+        StudentAssignmentView $studentAssignmentView
+        )
     {
         parent::__construct($model);
+        $this->studentAssignmentView = $studentAssignmentView;
     }
+
 
     /**
      * @param array $columns
@@ -42,39 +49,25 @@ class StudentAssignmentRepository extends BaseRepository implements
 
     protected function searchQuery($relations)
     {
-        return $this->model
+    return $this->studentAssignmentView
             ::query()
             ->when(
                 !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollment',
-                    function (Builder $query) {
-                        $query->whereHas('batch', function (Builder $query) {
-                            $query->whereIn('id', request('course_batch_id'));
-                        });
-                    }
+                fn(Builder $builder) => $builder->wherein(
+                    'batch_id',request('course_batch_id')
+                    
                 )
             )
             ->when(
                 !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollment',
-                    function (Builder $query) {
-                        $query->whereHas('course', function (Builder $query) {
-                            $query->whereIn('id', request('course_id'));
-                        });
-                    }
+                fn(Builder $builder) => $builder->wherein(
+                     'course_id',request('course_id')
                 )
             )
             ->when(
                 !is_null(request('topic_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'assignment',
-                    function (Builder $query) {
-                        $query->whereHas('topic', function (Builder $query) {
-                            $query->whereIn('id', request('topic_id'));
-                        });
-                    }
+                fn(Builder $builder) => $builder->wherein(
+                    'topic_id',request('topic_id')
                 )
             )
             ->when(
@@ -135,24 +128,27 @@ class StudentAssignmentRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query
                         ->where('id', request('search'))
-                        ->orWhereRelation(
-                            'enrollment',
-                            'enrollment_code',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'enrollment.student',
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'assignment.topic',
-                            'title',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
+                        ->orWhere('enrollment_code', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('email', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('full_name', 'LIKE', '%' . request('search') . '%')
+                        // ->orWhereRelation(
+                        //     'enrollment',
+                        //     'enrollment_code',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // )
+                        // ->orWhereRelation(
+                        //     'enrollment.student',
+                        //     'full_name',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // )
+                        // ->orWhereRelation(
+                        //     'assignment.topic',
+                        //     'title',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // )
                 )
             )
             ->with($relations)
