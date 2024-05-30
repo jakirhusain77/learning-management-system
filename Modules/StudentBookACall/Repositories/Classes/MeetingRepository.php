@@ -42,17 +42,21 @@ class MeetingRepository extends BaseRepository implements
     {
         $timezone = env('MEETING_TIMEZONE');
         $now = Carbon::now($timezone);
+        $userId = request('userId');
         return $this->model
             ::query()
             ->where("event_status", BookACallMeeting::ACTIVE_EVENT)
             ->when(
                 request('meeting_status') == "MISSED",
                 fn (Builder $builder) => $builder->where('meeting_status', "MISSED")
+                 ->where('instructor_id', $userId)
             )
             ->when(
-                request('meeting_status') == "CANCELLED",
-                fn (Builder $builder) => $builder->where('meeting_status', "CANCELLED")
-            )
+                     request('meeting_status') == "CANCELLED",
+                    fn (Builder $builder) => $builder
+                        ->where('meeting_status', "CANCELLED")
+                        ->where('instructor_id', $userId)
+                )
 
             ->when(
                 request('meeting_status') == "today_calls",
