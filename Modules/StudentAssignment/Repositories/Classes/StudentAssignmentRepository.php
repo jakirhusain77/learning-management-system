@@ -49,11 +49,17 @@ class StudentAssignmentRepository extends BaseRepository implements
 
     protected function searchQuery($relations)
     {
-    return $this->model
+        $allParams = request()->all();
+        if (count($allParams) === 1 && array_key_exists('rows', $allParams)) {
+            return StudentAssignment::query()->with($relations)->latest('id');
+        } else {
+            return $this->model
             ::query()
             ->searchAndFilters(request()->all())
             ->with($relations)
-            ->latest('id');
+            ->latest('id');        
+        }
+       
     }
 
     /**
@@ -62,7 +68,18 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function allWithSearchTotalCount(array $relations = []): mixed
     {
-        return $this->searchQuery($relations)->count();
+        $allParams = request()->all();
+        if (count($allParams) === 1 && array_key_exists('rows', $allParams)) {
+            $data =  StudentAssignment::query()->selectRaw('count(id) as total')->first();
+            return $data->total;
+
+        } else {
+            return $this->searchQuery($relations)->count();        
+        }
+        // if()
+        // $count = StudentAssignment::selectRaw('count(*) as total')->first();
+        // return $count->total;
+        // // return $this->searchQuery($relations)->count();
     }
 
     /**
@@ -177,7 +194,21 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function allWithSearchOnlySubmittedCount(
         array $relations = []
     ): mixed {
-        return $this->searchQuery($relations)
+        
+        $allParams = request()->all();
+        if (count($allParams) === 1 && array_key_exists('rows', $allParams)) {
+            $data =  StudentAssignment::query()
+            ->whereIn('status', [
+                StudentAssignment::STATUS_SUBMITTED,
+                StudentAssignment::STATUS_EVALUATED,
+                StudentAssignment::STATUS_RESUBMITTED
+            ])
+            ->selectRaw('count(*) as total')->first();
+
+            return $data->total;
+
+        } else {
+            return $this->searchQuery($relations)
             ->where(
                 fn($builder) => $builder->whereIn('status', [
                     StudentAssignment::STATUS_SUBMITTED,
@@ -185,7 +216,8 @@ class StudentAssignmentRepository extends BaseRepository implements
                     StudentAssignment::STATUS_RESUBMITTED
                 ])
             )
-            ->count();
+            ->count();       
+        }
     }
 
     /**
