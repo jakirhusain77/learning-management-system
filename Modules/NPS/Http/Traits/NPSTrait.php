@@ -18,9 +18,11 @@ use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Request;
 use Modules\NPS\Entities\NPSFormReasonMaping;
 use Modules\NPS\Entities\NPSFormReasonMapingV2;
 use Modules\NPS\Entities\NPSFormV2;
+use Modules\NPS\Http\Resources\NpsOptionResource;
 
 trait NPSTrait
 {
@@ -635,23 +637,28 @@ trait NPSTrait
     }
 
     
-    /**
-     * @return JsonResponse
-     * This method will return Least and most liked reasons
-     */
-    public function  npsReports()
-    {
-        $npsReasons = NPSFormReasonMapingV2::with('NPSFormReason')
-                      ->select('id', 'reason_id', 'reason_parent_id')
-                      ->get();
+     /**
+      * @return JsonResponse
+      * This method will return Least and most liked reasons
+      */
+     public function  npsReports($value)
+     {
+        $query = NPSFormReasonMapingV2::selectRaw('reason_id, COUNT(reason_id) as count')
+            ->groupBy('reason_id')
+            ->with([
+                'NPSFormReason' => function ($query) {
+                    $query->select('id', 'question');
+                }
+            ]);
 
-        return $npsReasons;
+            if ($value == 0) {
+                $query->where('reason_parent_id', NPSFormReason::LikeQuestionId);
+            } else {
+                $query->where('reason_parent_id', NPSFormReason::DisLikeQuestionId);
+            }
 
-        
+            $npsReasons = $query->get();
 
-        return $this->apiResponse([
-            
-        ]);
-
-    }
+            return NpsOptionResource::collection($npsReasons);
+        }
 }

@@ -60,5 +60,5 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/search/specific-nps-type-filter' , [NPSController::class, 'searchnpsTypeFilter'])->name('search.nps.type.filter');
 
 
-        Route::get('/nps-reports', [NPSController::class, 'npsReports'])->name('nps.reports');
+        Route::get('/nps-options/{value}', [NPSController::class, 'npsReports'])->name('nps.reports');
     });
