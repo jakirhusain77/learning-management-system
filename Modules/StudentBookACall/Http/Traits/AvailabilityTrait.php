@@ -5,6 +5,7 @@ namespace Modules\StudentBookACall\Http\Traits;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use Modules\StudentBookACall\Entities\BookACallUserAvailability;
 use Modules\StudentBookACall\Entities\BookACallUserEvent;
@@ -208,27 +209,32 @@ trait AvailabilityTrait
     }
     public function createDuplicateAvailability($scheduleId)
     {
-        try {
+         try {
             $apiKey = env('API_KEY');
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-            // Retrieve the availability record to duplicate
-            $availabilityToDuplicate = BookACallUserAvailability::where('schedule_id', $scheduleId)
-                ->select('user_id', 'meeting_id', 'schedule_id', 'availability_id', 'schedule_title', 'availabilities', 'timezone')
-                ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED)
-                ->get();
+
+             // Retrieve the availability record to duplicate
+             $availabilityToDuplicate = BookACallUserAvailability::where('schedule_id', $scheduleId)
+             ->select('user_id', 'meeting_id', 'schedule_id', 'availability_id', 'schedule_title', 'availabilities', 'timezone')
+             ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED)
+             ->get();
+
             if ($availabilityToDuplicate->isEmpty()) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'No availability records found for the given schedule ID'
                 ], 404);
             }
+
             $scheduleData = [
-                "name" => $availabilityToDuplicate['0']->schedule_title,
+                "name" => $availabilityToDuplicate['0']->schedule_title . " - Copy",
                 "timeZone" => $availabilityToDuplicate['0']->timezone,
                 "userId" => $availabilityToDuplicate['0']->meeting_id
             ];
+
             $scheduleResponse = Http::post($meetingApiBaseUrl . 'schedules?apiKey=' . $apiKey, $scheduleData)->json();
             $scheduleId = $scheduleResponse['schedule']['id'];
+
             // Create duplicates for each availability record
             foreach ($availabilityToDuplicate as $copiedAvailability) {
                 $availabilityData = [
@@ -237,8 +243,11 @@ trait AvailabilityTrait
                     "startTime" => $copiedAvailability['availabilities']['startTime'],
                     "endTime" => $copiedAvailability['availabilities']['endTime']
                 ];
+
                 $availabilityResponse = Http::post($meetingApiBaseUrl . 'availabilities?apiKey=' . $apiKey, $availabilityData);
+                \Log::info($availabilityResponse);
                 $availability = $availabilityResponse->json()['availability'];
+
                 if ($availabilityResponse->successful()) {
                     // Save availability details in database
                     $saveAvailability = new BookACallUserAvailability;
@@ -246,13 +255,15 @@ trait AvailabilityTrait
                     $saveAvailability->meeting_id = $availabilityToDuplicate['0']->meeting_id;
                     $saveAvailability->schedule_id = $scheduleId;
                     $saveAvailability->availability_id = $availability['id'];
-                    $saveAvailability->schedule_title = $availabilityToDuplicate['0']->schedule_title;
+                    $saveAvailability->schedule_title = $scheduleResponse['schedule']['name'];
                     $saveAvailability->availabilities = $availability;
                     $saveAvailability->timezone = $availabilityToDuplicate['0']->timezone;
                     $saveAvailability->save();
                 }
+
                 \Log::info($availabilityResponse);
             }
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'Availability records duplicated successfully'
@@ -263,6 +274,16 @@ trait AvailabilityTrait
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
+
+
+
+
+
+
+
+
+
+
 
     /**
      * delete availability of specific User.
