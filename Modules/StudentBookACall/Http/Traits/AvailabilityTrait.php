@@ -245,7 +245,7 @@ trait AvailabilityTrait
                 ];
 
                 $availabilityResponse = Http::post($meetingApiBaseUrl . 'availabilities?apiKey=' . $apiKey, $availabilityData);
-                \Log::info($availabilityResponse);
+                Log::info($availabilityResponse);
                 $availability = $availabilityResponse->json()['availability'];
 
                 if ($availabilityResponse->successful()) {
@@ -261,7 +261,7 @@ trait AvailabilityTrait
                     $saveAvailability->save();
                 }
 
-                \Log::info($availabilityResponse);
+                Log::info($availabilityResponse);
             }
 
             return response()->json([
@@ -270,19 +270,10 @@ trait AvailabilityTrait
             ], 200);
         } catch (\Exception $e) {
             // Handle any exceptions
-            \Log::error('Exception occurred: ' . $e->getMessage());
+            Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
-
-
-
-
-
-
-
-
-
 
 
     /**

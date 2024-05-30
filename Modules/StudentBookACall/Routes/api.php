@@ -56,7 +56,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::put('booking/edit/{bookingId}', [MeetingBookingController::class, 'editBookingInstructor']);
 
-
+        Route::get('personal-meetings', [MeetingBookingController::class, 'personalMeetings']);
 
         /**
          * Routes For Team

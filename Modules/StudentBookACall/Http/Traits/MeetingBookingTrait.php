@@ -10,10 +10,10 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
-use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
 use Modules\StudentBookACall\Transformers\MeetingResource;
+use Modules\StudentBookACall\Transformers\PersonalMeetingResource;
 
 trait MeetingBookingTrait
 {
@@ -393,4 +393,58 @@ public function myMeetings(Request $request, int $userId): AnonymousResourceColl
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
+
+    public function personalMeetings(Request $request)
+    {
+        $userId = Auth::user()->id;
+
+        $timezone = TimezoneHelper::getUserTimezone($userId);
+        $rows = $request->has('rows') ? (int) $request->rows : 15;
+
+        $meetingStatus = $request->meeting_status;
+        $meetingDate = null;
+
+        switch ($meetingStatus) {
+            case "missed_calls":
+                $request->merge(['meeting_status' => "MISSED"]);
+                break;
+            case "cancelled_calls":
+                $request->merge(['meeting_status' => "CANCELLED"]);
+                break;
+            case "today_calls":
+                $meetingDate = Carbon::today($timezone)->format('Y-m-d');
+                break;
+            case "upcoming_calls":
+                $meetingDate = Carbon::tomorrow($timezone)->format('Y-m-d');
+                break;
+            case "passed_calls":
+                $meetingDate = Carbon::yesterday($timezone)->format('Y-m-d');
+                break;
+            default:
+                $meetingDate = Carbon::today($timezone)->format('Y-m-d');
+                break;
+        }
+
+        if ($meetingDate) {
+            $request->merge(['meeting_date' => $meetingDate]);
+        }
+
+        $meetings = $this->personalRepository->allWithSearch(
+            ['*'],
+            ['student', 'event', 'instructor'],
+            $rows
+        );
+
+        return PersonalMeetingResource::collection($meetings)->additional([
+            'meta' => [
+                'range' => $this->calculateRangeForCursor($rows),
+                'today_calls' => BookACallMeeting::countTodayMeetings($timezone, $userId),
+                'upcoming_calls' => BookACallMeeting::countUpcomingMeetings($timezone,$userId),
+                'missed_calls' => BookACallMeeting::countMissedMeetings($userId),
+                'cancelled_calls' => BookACallMeeting::countCancelledMeetings($userId),
+                'passed_meetings_count' => BookACallMeeting::countPassedMeetings($timezone, $userId),
+            ],
+        ]);
+    }
+
 }

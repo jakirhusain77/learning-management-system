@@ -114,6 +114,7 @@ class BookACallMeeting extends Model
         // Query upcoming meetings for the specified instructor
         return self::where('start_time', '>=', $tomorrow->toDateString())
                 ->where('instructor_id', $instructorId)
+                ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
                 ->count();
     }
 
@@ -124,6 +125,7 @@ class BookACallMeeting extends Model
         $todayDate = $now->toDateString();
         return self::whereDate('start_time',$todayDate)
                     ->where('instructor_id', $instructorId)
+                    ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
                     ->count();
     }
 
@@ -135,6 +137,7 @@ class BookACallMeeting extends Model
 
         return self::where('start_time', '<', $now->toDateString())
                 ->where('instructor_id', $instructorId)
+                ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
                 ->count();
     }
 
