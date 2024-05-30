@@ -8,6 +8,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Modules\Course\Entities\Course;
 use Modules\Student\Entities\Student;
+use Modules\StudentBookACall\Entities\BookACallUserEvent;
 
 class BookACallCourseController extends Controller
 {
@@ -15,7 +16,7 @@ class BookACallCourseController extends Controller
      * Display a listing of the courses for specific instructor.
      * @return Renderable
      */
-    public function getInstructorsOfCourse($courseId)
+   public function getInstructorsOfCourse($courseId)
     {
 
         $course = Course::findOrFail($courseId);
@@ -25,15 +26,27 @@ class BookACallCourseController extends Controller
         $instructors = collect();
         if (!$course_instructors) {
             return response()->json(['error' => 'Instructor not found'], 404);
-        } else {
+        }else {
             $course_instructors->each(function ($instructor) use ($instructors) {
                 $instructors->push($instructor->user);
             });
         }
 
+        $instructorList = [];
+        foreach($instructors as $instructor)
+        {
+            $user_id = $instructor->id;
+
+            $eventCount = BookACallUserEvent::where('user_id', $user_id)->count();
+
+            if($eventCount > 0){
+                $instructorList[] = $instructor;
+            }
+        }
+
         return response()->json([
             'status' => 'success',
-            'instrucors' => $instructors,
+            'instrucors' => $instructorList,
             'message' => 'Instructors fetched successfully'
         ], 200);
     }

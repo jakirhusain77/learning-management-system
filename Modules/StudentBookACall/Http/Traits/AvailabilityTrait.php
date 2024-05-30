@@ -215,7 +215,7 @@ trait AvailabilityTrait
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
-    public function createDuplicateAvailability($scheduleId)
+   public function createDuplicateAvailability($scheduleId)
     {
          try {
             $apiKey = env('API_KEY');
@@ -243,39 +243,45 @@ trait AvailabilityTrait
             $scheduleResponse = Http::post($meetingApiBaseUrl . 'schedules?apiKey=' . $apiKey, $scheduleData)->json();
             $scheduleId = $scheduleResponse['schedule']['id'];
 
-            // Create duplicates for each availability record
-            foreach ($availabilityToDuplicate as $copiedAvailability) {
-                $availabilityData = [
-                    "scheduleId" => $scheduleId,
-                    "days" => $copiedAvailability['availabilities']['days'],
-                    "startTime" => $copiedAvailability['availabilities']['startTime'],
-                    "endTime" => $copiedAvailability['availabilities']['endTime']
-                ];
-
-                $availabilityResponse = Http::post($meetingApiBaseUrl . 'availabilities?apiKey=' . $apiKey, $availabilityData);
-                Log::info($availabilityResponse);
-                $availability = $availabilityResponse->json()['availability'];
-
-                if ($availabilityResponse->successful()) {
-                    // Save availability details in database
-                    $saveAvailability = new BookACallUserAvailability;
-                    $saveAvailability->user_id = $availabilityToDuplicate['0']->user_id;
-                    $saveAvailability->meeting_id = $availabilityToDuplicate['0']->meeting_id;
-                    $saveAvailability->schedule_id = $scheduleId;
-                    $saveAvailability->availability_id = $availability['id'];
-                    $saveAvailability->schedule_title = $scheduleResponse['schedule']['name'];
-                    $saveAvailability->availabilities = $availability;
-                    $saveAvailability->timezone = $availabilityToDuplicate['0']->timezone;
-                    $saveAvailability->save();
-                }
-
-                Log::info($availabilityResponse);
+            $removeAvaialability = null;
+            foreach($scheduleResponse['schedule']['availability'] as $availability){
+                $removeAvaialability = Http::delete($meetingApiBaseUrl . 'availabilities/'. $availability['id'] .'?apiKey=' . $apiKey);
             }
 
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Availability records duplicated successfully'
-            ], 200);
+            if($removeAvaialability->successful()){
+                foreach ($availabilityToDuplicate as $copiedAvailability) {
+                    $availabilityData = [
+                        "scheduleId" => $scheduleId,
+                        "days" => $copiedAvailability['availabilities']['days'],
+                        "startTime" => $copiedAvailability['availabilities']['startTime'],
+                        "endTime" => $copiedAvailability['availabilities']['endTime']
+                    ];
+
+                    $availabilityResponse = Http::post($meetingApiBaseUrl . 'availabilities?apiKey=' . $apiKey, $availabilityData);
+                    Log::info($availabilityResponse);
+                    $availability = $availabilityResponse->json()['availability'];
+
+                    if ($availabilityResponse->successful()) {
+                        // Save availability details in database
+                        $saveAvailability = new BookACallUserAvailability;
+                        $saveAvailability->user_id = $availabilityToDuplicate['0']->user_id;
+                        $saveAvailability->meeting_id = $availabilityToDuplicate['0']->meeting_id;
+                        $saveAvailability->schedule_id = $scheduleId;
+                        $saveAvailability->availability_id = $availability['id'];
+                        $saveAvailability->schedule_title = $scheduleResponse['schedule']['name'];
+                        $saveAvailability->availabilities = $availability;
+                        $saveAvailability->timezone = $availabilityToDuplicate['0']->timezone;
+                        $saveAvailability->save();
+                    }
+
+                    Log::info($availabilityResponse);
+                }
+
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Availability records duplicated successfully'
+                ], 200);
+            }
         } catch (\Exception $e) {
             // Handle any exceptions
             Log::error('Exception occurred: ' . $e->getMessage());
