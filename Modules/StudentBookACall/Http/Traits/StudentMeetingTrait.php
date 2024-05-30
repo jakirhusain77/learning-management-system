@@ -51,53 +51,69 @@ trait StudentMeetingTrait
         ]);
     }
 
-    public function getSlots(Request $request)
+   public function getSlots(Request $request)
     {
         $apiKey = env('API_KEY');
         $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
-        // Get the user ID associated with the event
+        $currentDate = substr(Carbon::now(), 0, 10);
+
+        if(substr($request->startTime, 0, 10) == $currentDate){
+
+            // Create a Carbon instance in IST
+            $timeInIST = Carbon::createFromFormat('Y-m-d H:i:s', Carbon::now(), 'Asia/Kolkata');
+
+            // Convert the time to UTC
+            $startTime = $timeInIST->setTimezone('UTC');
+
+        }else{
+            $startTime = $request->startTime;
+        }
+
         $user_id = BookACallUserEvent::where('event_id', $request->eventTypeId)->value('user_id');
 
         // Get availability IDs for the user
         $availabilityIds = BookACallUserAvailability::where('user_id', $user_id)->pluck('availability_id');
 
         $mergedSlots = [];
-        $error = null;
+        $error = 200;
 
-        foreach($availabilityIds as $availabilityId) {
-            $availabilityResponse = Http::get("$meetingApiBaseUrl/availabilities/$availabilityId?apiKey=$apiKey");
+        if($availabilityIds){
+            foreach($availabilityIds as $availabilityId) {
+                $availabilityResponse = Http::get("$meetingApiBaseUrl/availabilities/$availabilityId?apiKey=$apiKey");
 
-            if(!$availabilityResponse->successful()) {
-                $error = $availabilityResponse->status();
-                continue;
-            }
+                if(!$availabilityResponse->successful()) {
+                    $error = $availabilityResponse->status();
+                    continue;
+                }
 
-            $availability = $availabilityResponse->json();
-            $date = new \DateTime($request->startTime);
-            $weekdayNumber = $date->format('N');
+                $availability = $availabilityResponse->json();
+                $date = new \DateTime($startTime);
+                $weekdayNumber = $date->format('N');
 
-            if(isset($availability['availability']['days']) && in_array($weekdayNumber, $availability['availability']['days'])) {
-                $response = Http::get(
-                    "$meetingApiBaseUrl/slots?apiKey=$apiKey&eventTypeId={$request->eventTypeId}&startTime={$request->startTime}&endTime={$request->endTime}"
-                );
+                if(isset($availability['availability']['days']) && in_array($weekdayNumber, $availability['availability']['days'])) {
+                    $response = Http::get(
+                        "$meetingApiBaseUrl/slots?apiKey=$apiKey&eventTypeId={$request->eventTypeId}&startTime={$startTime}&endTime={$request->endTime}"
+                    );
+                    return $response->json();
+                    if($response->successful()) {
+                        $slots = $response->json();
+                        $mergedSlots = array_merge($mergedSlots, $slots);
 
-                if($response->successful()) {
-                    $slots = $response->json();
-                    $mergedSlots = array_merge($mergedSlots, $slots);
-                } else {
-                    $error = $response->status();
-                    \Log::error("Error fetching slots: " . $response->body());
+                        return response()->json([
+                            'status' => 'success',
+                            'data' => $response->json(),
+                            'message' => 'Slots fetched successfully'
+                        ], 200);
+
+                    } else {
+                        $error = $response->status();
+                        return response()->json(['error' => 'Failed to fetch slots'], $error?: 200);
+                    }
+                }else {
+                    return response()->json(['error' => 'Failed to fetch slots'], 200);
                 }
             }
-        }
-
-        if(!empty($mergedSlots)) {
-            return response()->json([
-                'status' => 'success',
-                'data' => $mergedSlots,
-                'message' => 'Slots fetched successfully'
-            ], 200);
         } else {
             return response()->json(['error' => 'Failed to fetch slots'], 200);
         }
