@@ -28,7 +28,10 @@ class DropForeignKeyFromScheduleIdInBookACallUserEvents extends Migration
     {
         Schema::table('book_a_call_user_events', function (Blueprint $table) {
             // Add the foreign key constraint back if needed
-            $table->foreign('schedule_id')->references('id')->on('book_a_call_user_availabilities');
+            if (Schema::hasColumn('book_a_call_user_events', 'schedule_id')) {
+                $table->dropForeign(['schedule_id']);
+            }
+
         });
     }
 }
