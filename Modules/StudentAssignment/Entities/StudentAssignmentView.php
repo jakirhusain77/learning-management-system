@@ -3,6 +3,7 @@
 namespace Modules\StudentAssignment\Entities;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,9 @@ use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\Result;
 use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\Topic\Entities\Topic;
+use Illuminate\Database\Eloquent\Builder;
+
+
 
 class StudentAssignmentView extends Model
 {
@@ -145,6 +149,115 @@ class StudentAssignmentView extends Model
     public function batches(): BelongsTo
     {
         return $this->belongsTo(CourseBatch::class, 'batch_id');
+    }
+
+
+    public function scopeSearchAndFilters(
+        Builder $query,
+        array $filters
+    ): Builder {  
+        return $query
+        ->when(
+            !is_null(request('course_batch_id')),
+            fn(Builder $builder) => $builder->whereIn(
+                'batch_id',request('course_batch_id')
+                
+            )
+        )
+        ->when(
+            !is_null(request('course_id')),
+            fn(Builder $builder) => $builder->whereIn(
+                 'course_id',request('course_id')
+            )
+        )
+        ->when(
+            !is_null(request('topic_id')),
+            fn(Builder $builder) => $builder->whereIn(
+                'topic_id',request('topic_id')
+            )
+        )
+        ->when(
+            request('date_from') && request('date_from') !== '',
+            function (Builder $builder) {
+                $dateFrom = Carbon::make(request('date_from'));
+                if (request('date_to') && request('date_to') !== '') {
+                    $dateTo = Carbon::make(request('date_to'));
+                    return $builder->whereBetween('created_at', [
+                        $dateFrom,
+                        $dateTo?->addDays()
+                    ]);
+                }
+
+                return $builder->where('created_at', '>', $dateFrom);
+            }
+        )
+        ->when(
+            request('date_to') &&
+                request('date_to') !== '' &&
+                !request('date_from'),
+            fn(Builder $builder) => $builder->where(
+                'created_at',
+                '<',
+                Carbon::make(request('date_to'))->addDays()
+            )
+        )
+        ->when(
+            !is_null(request('status')) &&
+                request('status') != 6 &&
+                request('status') != 2,
+            fn(Builder $builder) => $builder->where(
+                'status',
+                request('status')
+            )
+        )
+        ->when(
+            !is_null(request('status')) && request('status') == 2,
+            fn(Builder $builder) => $builder
+                ->where('status', '!=', 5)
+                ->where('status', '!=', 3)
+                ->where(function ($query) {
+                    return $query->where(
+                        'submission_last_date',
+                        '>',
+                        date('Y-m-d')
+                    );
+                })
+        )
+        ->when(
+            !is_null(request('status')) && request('status') == 6,
+            fn(Builder $builder) => $builder
+                ->where('submission_last_date', '<', date('Y-m-d'))
+                ->where('submit_counter', 4)
+        )
+        ->when(
+            request('search') && request('search') !== '',
+            fn(Builder $builder) => $builder->where(
+                fn(Builder $query) => $query
+                    ->where('id', request('search'))
+                    ->orWhere('enrollment_code', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere('email', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere('full_name', 'LIKE', '%' . request('search') . '%')
+                    // ->orWhereRelation(
+                    //     'enrollment',
+                    //     'enrollment_code',
+                    //     'LIKE',
+                    //     '%' . request('search') . '%'
+                    // )
+                    // ->orWhereRelation(
+                    //     'enrollment.student',
+                    //     'full_name',
+                    //     'LIKE',
+                    //     '%' . request('search') . '%'
+                    // )
+                    // ->orWhereRelation(
+                    //     'assignment.topic',
+                    //     'title',
+                    //     'LIKE',
+                    //     '%' . request('search') . '%'
+                    // )
+            )
+        );
+        
     }
 
 

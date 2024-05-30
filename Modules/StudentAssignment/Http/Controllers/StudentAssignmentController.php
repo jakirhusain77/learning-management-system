@@ -52,7 +52,7 @@ class StudentAssignmentController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $rows = 15;
-        $total = $this->studentAssignmentRepo->allWithSearchTotalCount();
+         $total = $this->studentAssignmentRepo->allWithSearchTotalCount();
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch(
                 ['*'],
@@ -61,29 +61,29 @@ class StudentAssignmentController extends Controller
                         $query
                             ->select([
                                 'id',
-                                'batch_id',
-                                'student_id',
-                                'course_id',
-                                'enrollment_code',
+                                // 'batch_id',
+                                // 'student_id',
+                                // 'course_id',
+                                // 'enrollment_code',
                                 'type',
-                                'bootcamp_id',
-                                'bootcamp_name',
-                                'edmingle_batch_id'
+                                // 'bootcamp_id',
+                                // 'bootcamp_name',
+                                // 'edmingle_batch_id'
                             ])
-                            ->with([
-                                'batch' => function ($query) {
-                                    $query->select(['id', 'batch_date']);
-                                },
-                                'student' => function ($query) {
-                                    $query->select(['id', 'full_name', 'email', 'phone', 'country_id']);
-                                },
-                                'course' => function ($query) {
-                                    $query->select(['id', 'course_name']);
-                                },
-                                'edmingleBatch' => function ($query) {
-                                    $query->select(['id','edmingle_batch_name']);
-                                }
-                            ])
+                            // ->with([
+                            //     'batch' => function ($query) {
+                            //         $query->select(['id', 'batch_date']);
+                            //     },
+                            //     'student' => function ($query) {
+                            //         $query->select(['id', 'full_name', 'email', 'phone', 'country_id']);
+                            //     },
+                            //     'course' => function ($query) {
+                            //         $query->select(['id', 'course_name']);
+                            //     },
+                            //     'edmingleBatch' => function ($query) {
+                            //         $query->select(['id','edmingle_batch_name']);
+                            //     }
+                            // ])
                             ->withSum(
                                 'studentAssignments as total_exercises',
                                 'number_of_exercises'
@@ -113,9 +113,9 @@ class StudentAssignmentController extends Controller
                             'number_of_exercises'
                         ])
                         ->with([
-                            'topic' => function ($query) {
-                                $query->select(['id', 'title']);
-                            },
+                            // 'topic' => function ($query) {
+                            //     $query->select(['id', 'title']);
+                            // },
                             'tags' => function ($query) {
                                 $query->with(['creator', 'updater']);
                             }
@@ -153,7 +153,7 @@ class StudentAssignmentController extends Controller
             'meta' => [
                 'total' => $total,
                 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
-                // 'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
+                // // 'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
                 'created_assignment' => $total,
                 // $this->studentAssignmentRepo->allWithSearchCreatedCount(),
                 'range' => $this->calculateRangeForCursor($rows)
