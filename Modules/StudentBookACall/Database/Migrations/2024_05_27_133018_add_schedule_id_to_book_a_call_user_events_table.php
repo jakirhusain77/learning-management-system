@@ -26,7 +26,7 @@ class AddScheduleIdToBookACallUserEventsTable extends Migration
     public function down()
     {
         Schema::table('book_a_call_user_events', function (Blueprint $table) {
-
+            $table->dropForeign(['schedule_id']);
         });
     }
 
