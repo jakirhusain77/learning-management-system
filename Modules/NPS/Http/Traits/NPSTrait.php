@@ -19,6 +19,7 @@ use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\NPS\Entities\NPSFormReasonMaping;
+use Modules\NPS\Entities\NPSFormReasonMapingV2;
 use Modules\NPS\Entities\NPSFormV2;
 
 trait NPSTrait
@@ -631,5 +632,26 @@ trait NPSTrait
             ->groupBy('student_id')
             ->get()
             ->count();
+    }
+
+    
+    /**
+     * @return JsonResponse
+     * This method will return Least and most liked reasons
+     */
+    public function  npsReports()
+    {
+        $npsReasons = NPSFormReasonMapingV2::with('NPSFormReason')
+                      ->select('id', 'reason_id', 'reason_parent_id')
+                      ->get();
+
+        return $npsReasons;
+
+        
+
+        return $this->apiResponse([
+            
+        ]);
+
     }
 }

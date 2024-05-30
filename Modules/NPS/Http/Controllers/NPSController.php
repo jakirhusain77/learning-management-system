@@ -49,9 +49,6 @@ class NPSController extends Controller
                           ]);
                         }]);
                     },
-                    // 'enrollment',
-                    // 'course',
-                    // 'batch',
                     'NPSFormReasonsMappingV2'
                 ],
                 $rows
@@ -64,7 +61,10 @@ class NPSController extends Controller
         ]);
     }
 
-
+    /**
+     * @return AnonymousResourceCollection  
+     * This mehtod is used to get NPS Old data
+     * */
     public function index1(): AnonymousResourceCollection
     {
         $rows = 15;
