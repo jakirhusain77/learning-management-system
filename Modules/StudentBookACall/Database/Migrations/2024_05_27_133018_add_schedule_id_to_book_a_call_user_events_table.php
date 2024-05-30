@@ -14,7 +14,13 @@ class AddScheduleIdToBookACallUserEventsTable extends Migration
     public function up()
     {
         Schema::table('book_a_call_user_events', function (Blueprint $table) {
-                  $table->unsignedBigInteger('schedule_id')->after('event_id')->nullable();
+                $table
+                ->foreignId('schedule_id')
+                ->nullable()
+                ->after('event_id')
+                ->constrained('book_a_call_user_availabilities')
+                ->cascadeOnDelete();
+
         });
     }
 
@@ -26,8 +32,7 @@ class AddScheduleIdToBookACallUserEventsTable extends Migration
     public function down()
     {
         Schema::table('book_a_call_user_events', function (Blueprint $table) {
-            $table->dropForeign(['schedule_id']);
-            $table->dropColumn('schedule_id');
+
         });
     }
 
