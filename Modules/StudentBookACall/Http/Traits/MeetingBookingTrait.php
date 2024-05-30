@@ -28,6 +28,7 @@ trait MeetingBookingTrait
             $response = Http::withHeaders([])->post($meetingApiBaseUrl . 'bookings?apiKey=' . $apiKey, $requestData);
             if ($response->successful()) {
                 $responseData = $response->json();
+                // \Log::info($responseData['references'][0]['meetingUrl']);
                 $instructor_id = User::where('meeting_id', $responseData['userId'])->pluck('id')->first();
                 $meetingId = $responseData['id'];
                 $title = $responseData['title'];
@@ -48,6 +49,7 @@ trait MeetingBookingTrait
                     'student_id' => $studentId,
                     'student_option' => '',
                     'instructor_id' => $instructor_id,
+                    'meeting_link' => $responseData['references'][0]['meetingUrl'] ?? null,
                     'instructor_option' => '',
                     'team_id' => $request->team_id,
                     'course_id' => $request->course_id
