@@ -53,20 +53,20 @@ class StudentAssignmentRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->wherein(
+                fn(Builder $builder) => $builder->whereIn(
                     'batch_id',request('course_batch_id')
                     
                 )
             )
             ->when(
                 !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->wherein(
+                fn(Builder $builder) => $builder->whereIn(
                      'course_id',request('course_id')
                 )
             )
             ->when(
                 !is_null(request('topic_id')),
-                fn(Builder $builder) => $builder->wherein(
+                fn(Builder $builder) => $builder->whereIn(
                     'topic_id',request('topic_id')
                 )
             )
