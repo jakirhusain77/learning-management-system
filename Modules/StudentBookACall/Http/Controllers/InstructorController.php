@@ -47,9 +47,9 @@ class InstructorController extends Controller
 
         // Calculate counts in memory
         $totalCalls = $meetings->count();
-        $passedCalls = $meetings->where('meeting_date', '<', $today)->count();
-        $todaysCalls = $meetings->where('meeting_date', $today)->count();
-        $upcomingCalls = $meetings->where('meeting_date', '>=', $tomorrow)->count();
+        $passedCalls = $meetings->where('meeting_date', '<', $today)->whereNotIn('meeting_status',['CANCELLED','MISSED'])->count();
+        $todaysCalls = $meetings->where('meeting_date', $today)->whereNotIn('meeting_status',['CANCELLED','MISSED'])->count();
+        $upcomingCalls = $meetings->where('meeting_date', '>=', $tomorrow)->whereNotIn('meeting_status',['CANCELLED','MISSED'])->count();
         $cancelledCalls = $meetings->where('meeting_status', 'CANCELLED')->count();
         $missedCalls = $meetings->where('meeting_status', 'MISSED')->count();
 

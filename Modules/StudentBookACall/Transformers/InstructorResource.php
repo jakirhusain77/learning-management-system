@@ -16,7 +16,7 @@ class InstructorResource extends JsonResource
      * @param  \Illuminate\Http\Request
      * @return array
      */
-   public function toArray($request)
+    public function toArray($request)
 {
     $instructorId = $this->id;
     $timezone = TimezoneHelper::getUserTimezone($instructorId);
@@ -31,13 +31,28 @@ class InstructorResource extends JsonResource
     $instructorMissedCount = 0;
     $upcomingCalls = 0;
     $instructorTodayCount = 0;
+    $passedCalls = 0; // Added for clarity
 
     // Iterate over meetings once to calculate all the counts
     foreach ($this->meetings as $meeting) {
         $meetingDate = Carbon::parse($meeting->meeting_date)->setTimezone($timezone);
 
+        if ($meeting->meeting_status === 'CANCELLED') {
+            $cancelledCalls++;
+            continue;
+        }
+
+        if ($meeting->meeting_status === 'MISSED') {
+            $instructorMissedCount++;
+            continue;
+        }
+
         if ($meetingDate->isToday()) {
             $instructorTodayCount++;
+        }
+
+        if ($meetingDate < $today) {
+            $passedCalls++;
         }
 
         if ($meetingDate >= $tomorrow) {
@@ -46,14 +61,6 @@ class InstructorResource extends JsonResource
 
         if ($meetingDate >= $today && $meeting->meeting_status === 'ON_SCHEDULE') {
             $onScheduleCount++;
-        }
-
-        if ($meeting->meeting_status === 'CANCELLED') {
-            $cancelledCalls++;
-        }
-
-        if ($meeting->meeting_status === 'MISSED') {
-            $instructorMissedCount++;
         }
     }
 
@@ -66,8 +73,10 @@ class InstructorResource extends JsonResource
         'upcoming_calls' => $upcomingCalls,
         'cancelled_calls' => $cancelledCalls,
         'today_calls' => $instructorTodayCount,
+        'passed_calls' => $passedCalls, // Return passed calls
         'meeting_connection' => "https://meeting-api.lawsikho.in/" . $this->first_name . "-" . $this->last_name . "-" . $this->id
     ];
 }
+
 
 }
