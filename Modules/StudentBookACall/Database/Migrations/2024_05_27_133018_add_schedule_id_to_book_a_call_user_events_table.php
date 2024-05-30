@@ -28,7 +28,7 @@ class AddScheduleIdToBookACallUserEventsTable extends Migration
     {
         Schema::table('book_a_call_user_events', function (Blueprint $table) {
             // Add the foreign key constraint back if needed
-            $table->foreign('schedule_id')->references('schedule_id')->on('book_a_call_user_events');
+            $table->foreign('schedule_id')->references('id')->on('book_a_call_user_events');
         });
     }
 
