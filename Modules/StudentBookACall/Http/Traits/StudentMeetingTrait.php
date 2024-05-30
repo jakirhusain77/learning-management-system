@@ -64,8 +64,7 @@ trait StudentMeetingTrait
             // Create a Carbon instance in IST
             $timeInIST = Carbon::createFromFormat('Y-m-d H:i:s', Carbon::now(), 'Asia/Kolkata');
 
-            // Convert the time to UTC
-            $startTime = $timeInIST->setTimezone('UTC');
+            $startTime = Carbon::now();
 
         }else{
             $startTime = $request->startTime;
