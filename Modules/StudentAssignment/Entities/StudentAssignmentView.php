@@ -23,7 +23,7 @@ class StudentAssignmentView extends Model
 
     protected $fillable = [];
 
-    protected $table = 'student_assignment_view';
+    protected $table = 'student_assignments_view';
     
     protected static function newFactory()
     {
