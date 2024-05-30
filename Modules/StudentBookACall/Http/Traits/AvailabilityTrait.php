@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Modules\StudentBookACall\Entities\BookACallUserAvailability;
+use Modules\StudentBookACall\Entities\BookACallUserEvent;
 
 trait AvailabilityTrait
 {
@@ -201,7 +202,7 @@ trait AvailabilityTrait
 
         } catch (\Exception $e) {
             // Handle any exceptions
-            Log::error('Exception occurred: ' . $e->getMessage());
+            \Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
@@ -269,35 +270,44 @@ trait AvailabilityTrait
      * @return void
      */
 
-    public function deleteAvailability($scheduleId)
+  public function deleteAvailability($scheduleId)
     {
-        try {
-            $apiKey = env('API_KEY');
-            $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+         try {
+             $apiKey = env('API_KEY');
+             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
-            $removeSchedule = Http::delete($meetingApiBaseUrl . 'schedules/' . $scheduleId . '?apiKey=' . $apiKey);
+             $isEventAvailable = BookACallUserEvent::where('schedule_id', $scheduleId)->first();
 
-            if ($removeSchedule->successful()) {
-                $removeAvailability = BookACallUserAvailability::where('schedule_id', $scheduleId)
-                    ->update(['schedule_deleted' => BookACallUserAvailability::SCHEDULE_DELETED]);
+             if($isEventAvailable){
+                return response()->json([
+                    'message' => "To delete this availability, first change its associated event's availability.",
+                    'status' => 404
+                ], 404);
+             }else{
+                $removeSchedule = Http::delete($meetingApiBaseUrl . 'schedules/' . $scheduleId . '?apiKey=' . $apiKey);
+             }
 
-                if ($removeAvailability) {
-                    return response()->json([
-                        'status' => 'success',
-                        'data' => [],
-                        'message' => 'Availability Deleted successfully'
-                    ], 200);
-                } else {
-                    return response()->json([
-                        'message' => 'An error occurred while updating availability',
-                        'status' => 404
-                    ], 404);
-                }
-            }
+             if ($removeSchedule->successful()) {
+                 $removeAvailability = BookACallUserAvailability::where('schedule_id', $scheduleId)
+                     ->update(['schedule_deleted' => BookACallUserAvailability::SCHEDULE_DELETED]);
+
+                 if ($removeAvailability) {
+                     return response()->json([
+                         'status' => 'success',
+                         'data' => [],
+                         'message' => 'Availability Deleted successfully'
+                     ], 200);
+                 } else {
+                     return response()->json([
+                         'message' => 'An error occurred while updating availability',
+                         'status' => 404
+                     ], 404);
+                 }
+             }
         } catch (\Exception $e) {
-            // Handle any exceptions
-            \Log::error('Exception occurred: ' . $e->getMessage());
-            return response()->json(['error' => 'Something went wrong'], 500);
+             // Handle any exceptions
+             \Log::error('Exception occurred: ' . $e->getMessage());
+             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
 
