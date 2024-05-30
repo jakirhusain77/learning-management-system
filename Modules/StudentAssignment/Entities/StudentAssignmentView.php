@@ -15,6 +15,7 @@ use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\Result;
+use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\Topic\Entities\Topic;
 
 class StudentAssignmentView extends Model
@@ -30,7 +31,14 @@ class StudentAssignmentView extends Model
         // return \Modules\StudentAssignment\Database\factories\StudentAssignmentViewFactory::new();
     }
 
+    public const STATUS_DEACTIVE = 0;
+    public const STATUS_ACTIVE = 1;
+    public const STATUS_PENDING = 2;
+    public const STATUS_SUBMITTED = 3;
+    public const STATUS_RESUBMITTED = 4;
+    public const STATUS_EVALUATED = 5;
 
+    public const RESUBMIT_COUNTER = 4;
     /**
      * @return BelongsTo
      */
@@ -53,6 +61,63 @@ class StudentAssignmentView extends Model
     public function assignment(): BelongsTo
     {
         return $this->belongsTo(Assignment::class);
+    }
+
+
+    /**
+     * @return BelongsTo
+     */
+    public function enrollment(): BelongsTo
+    {
+        return $this->belongsTo(Enrollment::class);
+    }
+
+    /**
+     * @return Model|null
+     */
+    public function active_result(): ?Model
+    {
+        return $this->results()
+            ->where('status', Result::ACTIVE)
+            ->first();
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function results(): HasMany
+    {
+        return $this->hasMany(Result::class, 'assignment_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function courseFeaturedAssignmentMapping(): HasMany
+    {
+        return $this->hasMany(
+            CourseFeaturedAssignmentMapping::class,
+            'assignment_id'
+        );
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function studentResultVideoMapping(): HasMany
+    {
+        return $this->hasMany(
+            StudentResultVideoMapping::class,
+            'assignment_id'
+        );
+    }
+
+    /**
+     * @return HasOne
+     */
+    public function assignmentCsatForm(): HasOne
+    {
+        return $this->hasOne(AssignmentCSATForm::class, 'assignment_id', 'id');
     }
 
 
