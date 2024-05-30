@@ -56,61 +56,23 @@ trait StudentMeetingTrait
         $apiKey = env('API_KEY');
         $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
-        $currentDate = substr(Carbon::now(), 0, 10);
+        $response = Http::get(
+            $meetingApiBaseUrl .
+                'slots?apiKey=' . $apiKey .
+                '&eventTypeId=' . $request->eventTypeId .
+                '&startTime=' . $request->startTime .
+                '&endTime=' . $request->endTime
+        );
 
-
-        if(substr($request->startTime, 0, 10) == $currentDate){
-
-            // Create a Carbon instance in IST
-            $timeInIST = Carbon::createFromFormat('Y-m-d H:i:s', Carbon::now(), 'Asia/Kolkata');
-
-            // Convert the time to UTC
-            $startTime = $timeInIST->setTimezone('UTC');
-
-        }else{
-            $startTime = $request->startTime;
-        }
-
-        $user_id = BookACallUserEvent::where('event_id', $request->eventTypeId)->value('user_id');
-
-        // Get availability IDs for the user
-        $availabilityIds = BookACallUserAvailability::where('user_id', $user_id)->pluck('availability_id');
-
-        $error = 200;
-        if($availabilityIds){
-            foreach($availabilityIds as $availabilityId) {
-                $availabilityResponse = Http::get("$meetingApiBaseUrl/availabilities/$availabilityId?apiKey=$apiKey");
-
-                if(!$availabilityResponse->successful()) {
-                    $error = $availabilityResponse->status();
-                    continue;
-                }
-
-                $availability = $availabilityResponse->json();
-                $date = new \DateTime($startTime);
-                $weekdayNumber = $date->format('N');
-
-                if(isset($availability['availability']['days']) && in_array($weekdayNumber, $availability['availability']['days'])) {
-                    $response = Http::get(
-                        "$meetingApiBaseUrl/slots?apiKey=$apiKey&eventTypeId={$request->eventTypeId}&startTime={$startTime}&endTime={$request->endTime}"
-                    );
-
-                    if($response->successful()) {
-                        $slots = $response->json();
-
-                        return response()->json([
-                            'status' => 'success',
-                            'data' => $slots,
-                            'message' => 'Slots fetched successfully'
-                        ], 200);
-
-                    }
-                }else {
-                    return response()->json(['error' => 'Failed to fetch slots'], 200);
-                }
-            }
+        if ($response->successful()) {
+            return response()->json([
+                'status' => 'success',
+                'data' => $response->json(),
+                'message' => 'Slots fetched successfully'
+            ], 200);
         } else {
-            return response()->json(['error' => 'Failed to fetch slots'], $error?:200);
+            \Log::error($response->status());
+            return response()->json(['error' => 'Failed to fetch slots'], $response->status());
         }
     }
 
