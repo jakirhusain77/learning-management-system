@@ -211,7 +211,7 @@ trait AvailabilityTrait
 
         } catch (\Exception $e) {
             // Handle any exceptions
-            \Log::error('Exception occurred: ' . $e->getMessage());
+            Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
