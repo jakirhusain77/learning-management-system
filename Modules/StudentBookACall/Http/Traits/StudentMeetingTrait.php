@@ -58,6 +58,7 @@ trait StudentMeetingTrait
 
         $currentDate = substr(Carbon::now(), 0, 10);
 
+
         if(substr($request->startTime, 0, 10) == $currentDate){
 
             // Create a Carbon instance in IST
@@ -75,9 +76,7 @@ trait StudentMeetingTrait
         // Get availability IDs for the user
         $availabilityIds = BookACallUserAvailability::where('user_id', $user_id)->pluck('availability_id');
 
-        $mergedSlots = [];
         $error = 200;
-
         if($availabilityIds){
             foreach($availabilityIds as $availabilityId) {
                 $availabilityResponse = Http::get("$meetingApiBaseUrl/availabilities/$availabilityId?apiKey=$apiKey");
@@ -95,27 +94,23 @@ trait StudentMeetingTrait
                     $response = Http::get(
                         "$meetingApiBaseUrl/slots?apiKey=$apiKey&eventTypeId={$request->eventTypeId}&startTime={$startTime}&endTime={$request->endTime}"
                     );
-                    return $response->json();
+
                     if($response->successful()) {
                         $slots = $response->json();
-                        $mergedSlots = array_merge($mergedSlots, $slots);
 
                         return response()->json([
                             'status' => 'success',
-                            'data' => $response->json(),
+                            'data' => $slots,
                             'message' => 'Slots fetched successfully'
                         ], 200);
 
-                    } else {
-                        $error = $response->status();
-                        return response()->json(['error' => 'Failed to fetch slots'], $error?: 200);
                     }
                 }else {
                     return response()->json(['error' => 'Failed to fetch slots'], 200);
                 }
             }
         } else {
-            return response()->json(['error' => 'Failed to fetch slots'], 200);
+            return response()->json(['error' => 'Failed to fetch slots'], $error?:200);
         }
     }
 
