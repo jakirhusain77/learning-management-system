@@ -74,7 +74,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::post('availability/create', [AvailabilityController::class, 'createAvailability']);
 
-        Route::put('availability/edit/{availabilityId}', [AvailabilityController::class, 'editAvailability']);
+        Route::put('availability/edit/{scheduleId}', [AvailabilityController::class, 'editAvailability']);
 
         Route::delete('availability/delete/{scheduleId}', [AvailabilityController::class, 'deleteAvailability']);
 

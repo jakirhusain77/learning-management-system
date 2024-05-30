@@ -189,7 +189,6 @@ public function myMeetings(Request $request, int $userId): AnonymousResourceColl
 {
     $timezone = TimezoneHelper::getUserTimezone($userId);
     $rows = $request->has('rows') ? (int) $request->rows : 15;
-    $request->merge(['userId' => $userId]);
 
     $meetingStatus = $request->meeting_status;
     $meetingDate = null;

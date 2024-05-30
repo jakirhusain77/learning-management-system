@@ -21,7 +21,7 @@ class MeetingResource extends JsonResource
         $timezone = TimezoneHelper::getUserTimezone($request->userId);
         $isAbleToJoin = Carbon::parse($this->start_time)->isPast() ? "No" : "Yes";
         return [
-            "event_id"=>$this->event?->event_id,
+            "event_id"=>$this->event_id,
             'instructor_name' => $this->instructor->full_name,
             "meeting_id" => $this->meeting_id,
             "student_name" => $this->student->full_name,

@@ -41,7 +41,7 @@ class MeetingRepository extends BaseRepository implements
     private function searchQuery($relations)
     {
         $timezone = env('MEETING_TIMEZONE');
-    $now = Carbon::now($timezone);
+        $now = Carbon::now($timezone);
         return $this->model
             ::query()
             ->where("event_status", BookACallMeeting::ACTIVE_EVENT)
@@ -59,27 +59,29 @@ class MeetingRepository extends BaseRepository implements
                 function (Builder $builder) use ($timezone) {
                     $now = Carbon::now($timezone);
                     $today = $now->toDateString();
-
-                    return $builder->whereDate('start_time', '=', $today);
+                    $userId = request('userId');
+                    return $builder->whereDate('start_time', '=', $today)
+                            ->where('instructor_id', $userId);
                 }
             )
-            ->when(
+          ->when(
                 request('meeting_status') == "upcoming_calls",
                 function (Builder $builder) use ($timezone) {
                     $now = Carbon::now($timezone);
-
-                    // Get tomorrow's date in the timezone
-                    $tomorrow = $now->copy()->addDay()->toDateString();
-
-                    return $builder->whereDate('start_time', '>=', $tomorrow);
+                    $tomorrow = $now->copy()->addDay();
+                    $userId = request('userId');
+                    return $builder->where('start_time', '>=', $tomorrow)
+                                ->where('instructor_id', $userId);
                 }
             )
-           ->when(
+            ->when(
                 request('meeting_status') == "passed_calls",
                 function (Builder $builder) use ($timezone) {
                     $now = Carbon::now($timezone)->toIso8601String();
+                    $userId = request('userId');
 
-                    return $builder->where('start_time', '<', $now);
+                    return $builder->where('start_time', '<', $now)
+                    ->where('instructor_id', $userId);
                 }
             )
             ->when(
