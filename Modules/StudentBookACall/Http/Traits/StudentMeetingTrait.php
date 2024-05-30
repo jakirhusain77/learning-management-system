@@ -64,16 +64,17 @@ trait StudentMeetingTrait
             // Create a Carbon instance in IST
             $timeInIST = Carbon::createFromFormat('Y-m-d H:i:s', Carbon::now(), 'Asia/Kolkata');
 
+            // Convert the time to UTC
             $startTime = Carbon::now();
 
         }else{
             $startTime = $request->startTime;
         }
 
-        $user_id = BookACallUserEvent::where('event_id', $request->eventTypeId)->value('user_id');
+        $schedule_id = BookACallUserEvent::where('event_id', $request->eventTypeId)->pluck('schedule_id')->first();
 
         // Get availability IDs for the user
-        $availabilityIds = BookACallUserAvailability::where('user_id', $user_id)->pluck('availability_id');
+        $availabilityIds = BookACallUserAvailability::where('schedule_id', $schedule_id)->pluck('availability_id');
 
         $error = 200;
         if($availabilityIds){
