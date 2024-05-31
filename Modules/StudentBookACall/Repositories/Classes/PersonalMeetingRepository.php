@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Repositories\Interfaces\PersonalMeetingRepositoryInterface;
 
 class PersonalMeetingRepository extends BaseRepository implements
@@ -42,67 +43,67 @@ class PersonalMeetingRepository extends BaseRepository implements
 
 
 private function searchQuery($relations)
-{
-    $timezone = env('MEETING_TIMEZONE');
-    $now = Carbon::now($timezone);
-    $userId = Auth::user()->id;
+    {
+        $userId = Auth::user()->id;
+        $timezone = TimezoneHelper::getUserTimezone( $userId);
 
-    // Logging userId and request parameters for debugging
-    Log::info('User ID: ' . $userId);
-    Log::info('Request meeting_status: ' . request('meeting_status'));
-    Log::info('Request search: ' . request('search'));
+        return $this->model
+            ::query()
+            ->where("event_status", BookACallMeeting::ACTIVE_EVENT)
+            ->when(
+                request('meeting_status') == "MISSED",
+                fn (Builder $builder) => $builder->where('meeting_status', "MISSED")
+                 ->where('instructor_id', $userId)
+            )
+            ->when(
+                     request('meeting_status') == "CANCELLED",
+                    fn (Builder $builder) => $builder
+                        ->where('meeting_status', "CANCELLED")
+                        ->where('instructor_id', $userId)
+                )
 
-    return $this->model
-        ::query()
-        ->where("event_status", BookACallMeeting::ACTIVE_EVENT)
-        ->when(
-            request('meeting_status') == "MISSED",
-            fn (Builder $builder) => $builder->where('meeting_status', "MISSED")
-                ->where('instructor_id', $userId)
-        )
-        ->when(
-            request('meeting_status') == "CANCELLED",
-            fn (Builder $builder) => $builder
-                ->where('meeting_status', "CANCELLED")
-                ->where('instructor_id', $userId)
-        )
-        ->when(
-            request('meeting_status') == "today_calls",
-            function (Builder $builder) use ($timezone, $userId) {
-                $now = Carbon::now($timezone);
-                $today = $now->toDateString();
-                return $builder->whereDate('start_time', '=', $today)
-                    ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
-            }
-        )
-        ->when(
-            request('meeting_status') == "upcoming_calls",
-            function (Builder $builder) use ($timezone, $userId) {
-                $now = Carbon::now($timezone);
-                $tomorrow = $now->copy()->addDay();
-                return $builder->where('start_time', '>=', $tomorrow)
-                    ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
-            }
-        )
+            ->when(
+                request('meeting_status') == "today_calls",
+                function (Builder $builder) use ($timezone) {
+                    $now = Carbon::now($timezone);
+                    $today = $now->toDateString();
+                    $userId = request('userId');
+                    return $builder->whereDate('start_time', '=', $today)
+                            ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
+                }
+            )
           ->when(
-            request('meeting_status') == "passed_calls",
-            function (Builder $builder) use ($timezone, $userId) {
-                $now = Carbon::now($timezone);
-                $yesterday = $now->copy();  // Get yesterday's date
-                return $builder->where('start_time', '<', $yesterday)
-                    ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
-            }
-        )
-        ->when(
-            !is_null(request('search')),
-            fn (Builder $builder) => $builder->where(function ($query) {
-                $query->where('name', 'LIKE', '%' . request('search') . '%');
-            })
-        )
-        ->with($relations)
-        ->latest('id');
-}
+                request('meeting_status') == "upcoming_calls",
+                function (Builder $builder) use ($timezone) {
+                    $now = Carbon::now($timezone);
+                    $tomorrow = $now->copy()->addDay();
+                    $userId = request('userId');
+                    return $builder->where('start_time', '>=', $tomorrow)
+                                ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
+                }
+            )
+            ->when(
+                request('meeting_status') == "passed_calls",
+                function (Builder $builder) use ($timezone) {
+                    $now = Carbon::now($timezone);
+                    $today = $now->toDateString();
+                    $userId = request('userId');
+                    $userId = request('userId');
 
+                    return $builder->where('start_time', '<', $today)
+                    ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
+                }
+            )
+                ->when(!is_null(request('search')), function (Builder $builder) {
+                $builder->whereHas('student', function ($query) {
+                    $query->where('full_name', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere('email', 'LIKE', '%' . request('search') . '%')
+                      ->orWhere('phone', '%' . request('search') . '%');
+                });
+            })
+                ->with($relations)
+                ->latest('id');
+    }
 
 
     /**

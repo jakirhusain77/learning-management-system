@@ -42,6 +42,7 @@ class StudentMeetingRepository extends BaseRepository implements
    private function searchQuery($relations)
     {
         $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
+
         return $this->model
             ::query()
             ->where('event_status', BookACallMeeting::ACTIVE_EVENT)
@@ -55,7 +56,7 @@ class StudentMeetingRepository extends BaseRepository implements
                 function (Builder $builder) use ($timezone) {
                     $now = Carbon::now($timezone);
                     return $builder
-                        ->where('start_time', '<', $now->toIso8601String())->where('meeting_status','!=', "CANCELLED");
+                        ->where('start_time', '<', $now)->where('meeting_status','!=', "CANCELLED");
                 }
             )
 
@@ -64,7 +65,7 @@ class StudentMeetingRepository extends BaseRepository implements
                 function (Builder $builder) use ($timezone) {
                     $now = Carbon::now($timezone);
                     return $builder
-                        ->where('start_time', '>', $now->toIso8601String())->where('meeting_status','!=', "CANCELLED");
+                        ->where('start_time', '>', $now)->where('meeting_status','!=', "CANCELLED");
                 }
             )
 
@@ -102,7 +103,6 @@ class StudentMeetingRepository extends BaseRepository implements
             ->with($relations)
             ->latest('id');
     }
-
 
 
     /**
