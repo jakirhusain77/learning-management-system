@@ -28,7 +28,7 @@ class InstructorController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    public function index(Request $request): AnonymousResourceCollection
+   public function index(Request $request): AnonymousResourceCollection
     {
         $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
         $user_id = null;
@@ -37,19 +37,13 @@ class InstructorController extends Controller
         $today = Carbon::today($timezone);
         $tomorrow = Carbon::tomorrow($timezone);
 
-        $meetings = BookACallMeeting::select('meeting_date', 'meeting_status')
-            ->where(function($query) use ($today, $tomorrow) {
-                $query->whereDate('meeting_date', '<', $today)
-                    ->orWhereDate('meeting_date', $today)
-                    ->orWhereDate('meeting_date', '>=', $tomorrow);
-            })
-            ->get();
+        $meetings = BookACallMeeting::select('meeting_date', 'meeting_status')->get();
 
         // Calculate counts in memory
         $totalCalls = $meetings->count();
-        $passedCalls = $meetings->where('meeting_date', '<', $today)->whereNotIn('meeting_status',['CANCELLED','MISSED'])->count();
-        $todaysCalls = $meetings->where('meeting_date', $today)->whereNotIn('meeting_status',['CANCELLED','MISSED'])->count();
-        $upcomingCalls = $meetings->where('meeting_date', '>=', $tomorrow)->whereNotIn('meeting_status',['CANCELLED','MISSED'])->count();
+        $passedCalls = $meetings->where('meeting_date', '<', $today)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
+        $todaysCalls = $meetings->where('meeting_date','=', $today)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
+        $upcomingCalls = $meetings->where('meeting_date', '>', $today)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
         $cancelledCalls = $meetings->where('meeting_status', 'CANCELLED')->count();
         $missedCalls = $meetings->where('meeting_status', 'MISSED')->count();
 

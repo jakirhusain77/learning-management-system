@@ -42,37 +42,30 @@ class StudentMeetingRepository extends BaseRepository implements
    private function searchQuery($relations)
     {
         $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
+        $now = Carbon::now($timezone);
+        $now = $now->subHours(5)->subMinutes(30)->toIso8601String();
 
         return $this->model
             ::query()
             ->where('event_status', BookACallMeeting::ACTIVE_EVENT)
+            ->where("student_id", request('studentId'))
             ->when(
-                request('meeting_status') == "CANCELLED",
+                request('meeting_status') == "default",
+                fn (Builder $builder) => $builder->whereDate('start_time', '>', $now)->where('meeting_status','!=', "CANCELLED")
+            )
+            ->when(
+                request('meeting_status') == "cancelled_calls",
                 fn (Builder $builder) => $builder->where('meeting_status', "CANCELLED")
             )
 
             ->when(
                 request('meeting_status') == "passed_calls",
-                function (Builder $builder) use ($timezone) {
-                    $now = Carbon::now($timezone);
-                    return $builder
-                        ->where('start_time', '<', $now)->where('meeting_status','!=', "CANCELLED");
-                }
+                fn (Builder $builder) => $builder->whereDate('start_time', '<', $now)->where('meeting_status','!=', "CANCELLED")
             )
 
            ->when(
                 request('meeting_status') == "upcoming_calls",
-                function (Builder $builder) use ($timezone) {
-                    $now = Carbon::now($timezone);
-                    return $builder
-                        ->where('start_time', '>', $now)->where('meeting_status','!=', "CANCELLED");
-                }
-            )
-            ->when(
-                !is_null(request('studentId')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query->Where('student_id', request('studentId'));
-                })
+                fn (Builder $builder) => $builder->whereDate('start_time', '>', $now)->where('meeting_status','!=', "CANCELLED")
             )
             ->when(
                 !is_null(request('student_id')),

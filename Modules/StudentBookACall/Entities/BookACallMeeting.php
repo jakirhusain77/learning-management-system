@@ -76,19 +76,12 @@ class BookACallMeeting extends Model
         return self::count();
     }
 
-    /**
-     * Get count of missed meetings.
-     *
-     * @return int
-     */
-    public static function countMissedMeetings($instructorId)
+   public static function countMissedMeetings($instructorId)
     {
-
         return self::where('meeting_status', 'MISSED')
          ->where('instructor_id', $instructorId)->count();
     }
-
-    /**
+        /**
      * Get count of missed meetings.
      *
      * @return int
@@ -107,13 +100,10 @@ class BookACallMeeting extends Model
     public static function countUpcomingMeetings($timezone, $instructorId)
     {
         // Get the current date in the specified timezone
-        $now = Carbon::now($timezone)->startOfDay();
-
-        // Get the start of tomorrow's date
-        $tomorrow = $now->copy()->addDay();
+        $now = Carbon::today($timezone);
 
         // Query upcoming meetings for the specified instructor
-        return self::where('start_time', '>=', $tomorrow->toDateString())
+        return self::where('meeting_date', '>', $now)
                 ->where('instructor_id', $instructorId)
                 ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
                 ->count();
@@ -122,11 +112,10 @@ class BookACallMeeting extends Model
 
   public static function countTodayMeetings($timezone, $instructorId)
     {
-        $now = Carbon::now($timezone);
-        $todayDate = $now->toDateString();
-        return self::whereDate('start_time',$todayDate)
+        $now = Carbon::today($timezone);
+        return self::where('meeting_date',$now)
+            ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
                     ->where('instructor_id', $instructorId)
-                    ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
                     ->count();
     }
 
@@ -134,15 +123,21 @@ class BookACallMeeting extends Model
 
    public static function countPassedMeetings($timezone, $instructorId)
     {
-         $now = Carbon::now($timezone);
+        $now = Carbon::today($timezone);
 
-        return self::where('start_time', '<', $now->toDateString())
+        return self::where('meeting_date', '<', $now)
                 ->where('instructor_id', $instructorId)
                 ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
                 ->count();
     }
 
+        public static function totalStudentCalls($studentId)
+        {
 
+                return self::where('student_id', $studentId)
+                            ->where('event_status',self::ACTIVE_EVENT)
+                        ->count();
+        }
 
 
 }

@@ -12,21 +12,18 @@ use Modules\StudentBookACall\Transformers\StudentMeetingResource;
 
 trait StudentMeetingTrait
 {
-    public function studentMeetings(Request $request)
+   public function studentMeetings(Request $request)
     {
         $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
+
         $rows = $request->has('rows') ? (int) $request->rows : 15;
+
         $studentId = Auth::user()->id;
+
         $request->merge(['studentId' => $studentId]);
 
-        $request->merge($request->except('start_time'));
-
-        if ($request->meeting_status == "cancelled_calls") {
-            $request->merge(['meeting_status' => "CANCELLED"]);
-        } else if ($request->meeting_status == "upcoming_calls") {
-            $request->merge(['start_time' => Carbon::now($timezone)->addSeconds(1)->format('Y-m-d H:i:s')]);
-        } else if ($request->meeting_status == "passed_calls") {
-            $request->merge(['start_time' => Carbon::now($timezone)->subSecond(1)->format('Y-m-d H:i:s')]);
+        if(!$request->has('meeting_status')){
+            $request->merge(['meeting_status' => "default"]);
         }
 
         return StudentMeetingResource::collection(
@@ -37,11 +34,7 @@ trait StudentMeetingTrait
             )
         )->additional([
             'meta' => [
-                'total_meeting' => $this->studentMeetingRepository->totalMeetings([
-                    'meetings' => function ($query) use ($studentId) {
-                        $query->where('student_id', $studentId);
-                    }
-                ]),
+                'total_meeting' => BookACallMeeting::totalStudentCalls($studentId),
                 'range' => $this->calculateRangeForCursor($rows)
             ],
         ]);

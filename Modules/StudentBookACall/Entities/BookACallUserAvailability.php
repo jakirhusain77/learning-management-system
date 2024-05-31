@@ -2,6 +2,7 @@
 
 namespace Modules\StudentBookACall\Entities;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Modules\StudentBookACall\Entities\BookACallUserEvent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -30,5 +31,21 @@ class BookACallUserAvailability extends Model
     public function events()
     {
         return $this->hasMany(BookACallMeeting::class, 'schedule_id', 'schedule_id');
+    }
+
+      /**
+     * function for search CallAllocation Api
+     */
+    public function scopeCallAllocationSearch(Builder $query, array $filters): Builder
+    {
+        return $query->when($filters['search'] ?? false, function (Builder $builder) {
+            $search = request('search');
+
+            $builder->whereHas('events', function (Builder $query) use ($search) {
+
+            })->orWhereHas('callers', function (Builder $query) use ($search) {
+                $query->Where('event_title', 'LIKE', '%' . $search . '%');
+            });
+        });
     }
 }

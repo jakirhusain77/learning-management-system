@@ -47,61 +47,50 @@ class MeetingRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where("event_status", BookACallMeeting::ACTIVE_EVENT)
+            ->where("instructor_id", $userId)
             ->when(
-                request('meeting_status') == "MISSED",
-                fn (Builder $builder) => $builder->where('meeting_status', "MISSED")
-                 ->where('instructor_id', $userId)
+                request('meeting_status') == "default",
+                fn (Builder $builder) => $builder
+                    ->where('meeting_date', '=', Carbon::today($timezone))
+                    ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"])
             )
             ->when(
-                     request('meeting_status') == "CANCELLED",
-                    fn (Builder $builder) => $builder
-                        ->where('meeting_status', "CANCELLED")
-                        ->where('instructor_id', $userId)
-                )
+                request('meeting_status') == "missed_calls",
+                fn (Builder $builder) => $builder->where('meeting_status', "MISSED")
+            )
+            ->when(
+                request('meeting_status') == "cancelled_calls",
+                fn (Builder $builder) => $builder
+                    ->where('meeting_status', "CANCELLED")
+            )
 
             ->when(
                 request('meeting_status') == "today_calls",
-                function (Builder $builder) use ($timezone) {
-                    $now = Carbon::now($timezone);
-                    $today = $now->toDateString();
-                    $userId = request('userId');
-
-                    return $builder->whereDate('start_time', '=', $today)
-                                ->where('instructor_id', $userId)
-                                ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
-                }
+                fn (Builder $builder) => $builder
+                    ->where('meeting_date', '=', Carbon::today($timezone))
+                    ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"])
             )
-          ->when(
+            ->when(
                 request('meeting_status') == "upcoming_calls",
-                function (Builder $builder) use ($timezone) {
-                    $now = Carbon::now($timezone);
-                    $tomorrow = $now->copy()->addDay();
-                    $userId = request('userId');
-                    return $builder->where('start_time', '>=', $tomorrow)
-                                ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
-                }
+                fn (Builder $builder) => $builder
+                    ->where('meeting_date', '>', Carbon::today($timezone))
+                    ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"])
             )
             ->when(
                 request('meeting_status') == "passed_calls",
-                function (Builder $builder) use ($timezone) {
-                    $now = Carbon::now($timezone);
-                    $today = $now->toDateString();
-                    $userId = request('userId');
-                    $userId = request('userId');
-
-                    return $builder->where('start_time', '<', $today)
-                    ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
-                }
+                fn (Builder $builder) => $builder
+                    ->where('meeting_date', '<', Carbon::today($timezone))
+                    ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"])
             )
-                ->when(!is_null(request('search')), function (Builder $builder) {
+            ->when(!is_null(request('search')), function (Builder $builder) {
                 $builder->whereHas('student', function ($query) {
                     $query->where('full_name', 'LIKE', '%' . request('search') . '%')
-                    ->orWhere('email', 'LIKE', '%' . request('search') . '%')
-                      ->orWhere('phone', '%' . request('search') . '%');
+                        ->orWhere('email', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('phone', '%' . request('search') . '%');
                 });
             })
-                ->with($relations)
-                ->latest('id');
+            ->with($relations)
+            ->latest('id');
     }
 
 
