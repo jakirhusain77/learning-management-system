@@ -66,7 +66,7 @@ class MeetingRepository extends BaseRepository implements
                     $today = $now->toDateString();
                     $userId = request('userId');
 
-                    return $builder->where('start_time', '=', $today)
+                    return $builder->whereDate('start_time', '=', $today)
                                 ->where('instructor_id', $userId)
                                 ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
                 }
