@@ -87,21 +87,16 @@ class MeetingRepository extends BaseRepository implements
                     return $builder->where('start_time', '<', $now)
                     ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
                 }
-            )
-            ->when(
-                !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
-                            'name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
-            ->with($relations)
-            ->latest('id');
-    }
+            )->when(request('search') && request('search') !== '', function (Builder $builder) {
+                $searchTerm = '%' . request('search') . '%';
+
+                $builder->whereHas('instructor', function ($query) use ($searchTerm) {
+                    $query->where('full_name', 'LIKE', $searchTerm);
+                });
+            })
+                ->with($relations)
+                ->latest('id');
+        }
 
 
 
