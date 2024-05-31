@@ -24,8 +24,7 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function __construct(
         StudentAssignmentView $model,
         // StudentAssignmentView $studentAssignmentView
-        )
-    {
+    ) {
         parent::__construct($model);
         // $this->studentAssignmentView = $studentAssignmentView;
     }
@@ -54,12 +53,11 @@ class StudentAssignmentRepository extends BaseRepository implements
             return StudentAssignment::query()->with($relations)->latest('id');
         } else {
             return $this->model
-            ::query()
-            ->searchAndFilters(request()->all())
-            ->with($relations)
-            ->latest('id');        
+                ::query()
+                ->searchAndFilters(request()->all())
+                ->with($relations)
+                ->latest('student_assignments_view.id');
         }
-       
     }
 
     /**
@@ -72,9 +70,8 @@ class StudentAssignmentRepository extends BaseRepository implements
         if (count($allParams) === 1 && array_key_exists('rows', $allParams)) {
             $data =  StudentAssignment::query()->selectRaw('count(id) as total')->first();
             return $data->total;
-
         } else {
-            return $this->searchQuery($relations)->count();        
+            return $this->searchQuery($relations)->count();
         }
         // if()
         // $count = StudentAssignment::selectRaw('count(*) as total')->first();
@@ -180,7 +177,7 @@ class StudentAssignmentRepository extends BaseRepository implements
     {
         return $this->searchQuery($relations)
             ->where(
-                fn($builder) => $builder
+                fn ($builder) => $builder
                     ->where('status', StudentAssignment::STATUS_SUBMITTED)
                     ->orWhere('status', StudentAssignment::STATUS_EVALUATED)
             )
@@ -194,29 +191,28 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function allWithSearchOnlySubmittedCount(
         array $relations = []
     ): mixed {
-        
+
         $allParams = request()->all();
         if (count($allParams) === 1 && array_key_exists('rows', $allParams)) {
             $data =  StudentAssignment::query()
-            ->whereIn('status', [
-                StudentAssignment::STATUS_SUBMITTED,
-                StudentAssignment::STATUS_EVALUATED,
-                StudentAssignment::STATUS_RESUBMITTED
-            ])
-            ->selectRaw('count(*) as total')->first();
-
-            return $data->total;
-
-        } else {
-            return $this->searchQuery($relations)
-            ->where(
-                fn($builder) => $builder->whereIn('status', [
+                ->whereIn('status', [
                     StudentAssignment::STATUS_SUBMITTED,
                     StudentAssignment::STATUS_EVALUATED,
                     StudentAssignment::STATUS_RESUBMITTED
                 ])
-            )
-            ->count();       
+                ->selectRaw('count(*) as total')->first();
+
+            return $data->total;
+        } else {
+            return $this->searchQuery($relations)
+                ->where(
+                    fn ($builder) => $builder->whereIn('student_assignments_view.status', [
+                        StudentAssignment::STATUS_SUBMITTED,
+                        StudentAssignment::STATUS_EVALUATED,
+                        StudentAssignment::STATUS_RESUBMITTED
+                    ])
+                )
+                ->count();
         }
     }
 
@@ -335,9 +331,9 @@ class StudentAssignmentRepository extends BaseRepository implements
             ->where('status', StudentAssignment::STATUS_SUBMITTED)
             ->count(['id']) +
             $this->model
-                ::query()
-                ->where('status', StudentAssignment::STATUS_EVALUATED)
-                ->count(['id']);
+            ::query()
+            ->where('status', StudentAssignment::STATUS_EVALUATED)
+            ->count(['id']);
     }
 
     /**

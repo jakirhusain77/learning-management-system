@@ -3,6 +3,7 @@
 namespace Modules\StudentAssignment\Entities;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -29,7 +30,7 @@ class StudentAssignmentView extends Model
     protected $fillable = [];
 
     protected $table = 'student_assignments_view';
-    
+
     protected static function newFactory()
     {
         // return \Modules\StudentAssignment\Database\factories\StudentAssignmentViewFactory::new();
@@ -131,7 +132,7 @@ class StudentAssignmentView extends Model
 
     public function topics(): BelongsTo
     {
-    return $this->belongsTo(Topic::class, 'topic_id');
+        return $this->belongsTo(Topic::class, 'topic_id');
     }
 
     /**
@@ -155,111 +156,93 @@ class StudentAssignmentView extends Model
     public function scopeSearchAndFilters(
         Builder $query,
         array $filters
-    ): Builder {  
+    ): Builder {
+        $search = trim(request('search'));
+
         return $query
-        ->when(
-            !is_null(request('course_batch_id')),
-            fn(Builder $builder) => $builder->whereIn(
-                'batch_id',request('course_batch_id')
-                
+            ->join('students', 'student_assignments_view.student_id', '=', 'students.id')
+            ->join('enrollments', 'student_assignments_view.enrollment_id', '=', 'enrollments.id')
+            ->when(
+                !is_null(request('course_batch_id')),
+                fn (Builder $builder) => $builder->whereIn(
+                    'student_assignments_view.batch_id',
+                    request('course_batch_id')
+
+                )
             )
-        )
-        ->when(
-            !is_null(request('course_id')),
-            fn(Builder $builder) => $builder->whereIn(
-                 'course_id',request('course_id')
+            ->when(
+                !is_null(request('course_id')),
+                fn (Builder $builder) => $builder->whereIn(
+                    'student_assignments_view.course_id',
+                    request('course_id')
+                )
             )
-        )
-        ->when(
-            !is_null(request('topic_id')),
-            fn(Builder $builder) => $builder->whereIn(
-                'topic_id',request('topic_id')
+            ->when(
+                !is_null(request('topic_id')),
+                fn (Builder $builder) => $builder->whereIn(
+                    'student_assignments_view.topic_id',
+                    request('topic_id')
+                )
             )
-        )
-        ->when(
-            request('date_from') && request('date_from') !== '',
-            function (Builder $builder) {
-                $dateFrom = Carbon::make(request('date_from'));
-                if (request('date_to') && request('date_to') !== '') {
-                    $dateTo = Carbon::make(request('date_to'));
-                    return $builder->whereBetween('created_at', [
-                        $dateFrom,
-                        $dateTo?->addDays()
-                    ]);
+            ->when(
+                request('date_from') && request('date_from') !== '',
+                function (Builder $builder) {
+                    $dateFrom = Carbon::make(request('date_from'));
+                    if (request('date_to') && request('date_to') !== '') {
+                        $dateTo = Carbon::make(request('date_to'));
+                        return $builder->whereBetween('student_assignments_view.created_at', [
+                            $dateFrom,
+                            $dateTo?->addDays()
+                        ]);
+                    }
+
+                    return $builder->where('student_assignments_view.created_at', '>', $dateFrom);
                 }
-
-                return $builder->where('created_at', '>', $dateFrom);
-            }
-        )
-        ->when(
-            request('date_to') &&
-                request('date_to') !== '' &&
-                !request('date_from'),
-            fn(Builder $builder) => $builder->where(
-                'created_at',
-                '<',
-                Carbon::make(request('date_to'))->addDays()
             )
-        )
-        ->when(
-            !is_null(request('status')) &&
-                request('status') != 6 &&
-                request('status') != 2,
-            fn(Builder $builder) => $builder->where(
-                'status',
-                request('status')
+            ->when(
+                request('date_to') &&
+                    request('date_to') !== '' &&
+                    !request('date_from'),
+                fn (Builder $builder) => $builder->where(
+                    'student_assignments_view.created_atDD',
+                    '<',
+                    Carbon::make(request('date_to'))->addDays()
+                )
             )
-        )
-        ->when(
-            !is_null(request('status')) && request('status') == 2,
-            fn(Builder $builder) => $builder
-                ->where('status', '!=', 5)
-                ->where('status', '!=', 3)
-                ->where(function ($query) {
-                    return $query->where(
-                        'submission_last_date',
-                        '>',
-                        date('Y-m-d')
-                    );
-                })
-        )
-        ->when(
-            !is_null(request('status')) && request('status') == 6,
-            fn(Builder $builder) => $builder
-                ->where('submission_last_date', '<', date('Y-m-d'))
-                ->where('submit_counter', 4)
-        )
-        ->when(
-            request('search') && request('search') !== '',
-            fn(Builder $builder) => $builder->where(
-                fn(Builder $query) => $query
-                    ->where('id', request('search'))
-                    ->orWhere('enrollment_code', 'LIKE', '%' . request('search') . '%')
-                    ->orWhere('email', 'LIKE', '%' . request('search') . '%')
-                    ->orWhere('full_name', 'LIKE', '%' . request('search') . '%')
-                    // ->orWhereRelation(
-                    //     'enrollment',
-                    //     'enrollment_code',
-                    //     'LIKE',
-                    //     '%' . request('search') . '%'
-                    // )
-                    // ->orWhereRelation(
-                    //     'enrollment.student',
-                    //     'full_name',
-                    //     'LIKE',
-                    //     '%' . request('search') . '%'
-                    // )
-                    // ->orWhereRelation(
-                    //     'assignment.topic',
-                    //     'title',
-                    //     'LIKE',
-                    //     '%' . request('search') . '%'
-                    // )
+            ->when(
+                !is_null(request('status')) &&
+                    request('status') != 6 &&
+                    request('status') != 2,
+                fn (Builder $builder) => $builder->where(
+                    'student_assignments_view.status',
+                    request('status')
+                )
             )
-        );
-        
+            ->when(
+                !is_null(request('status')) && request('status') == 2,
+                fn (Builder $builder) => $builder
+                    ->where('student_assignments_view.status', '!=', 5)
+                    ->where('student_assignments_view.status', '!=', 3)
+                    ->where(function ($query) {
+                        return $query->where(
+                            'student_assignments_view.submission_last_date',
+                            '>',
+                            date('Y-m-d')
+                        );
+                    })
+            )
+            ->when(
+                !is_null(request('status')) && request('status') == 6,
+                fn (Builder $builder) => $builder
+                    ->where('student_assignments_view.submission_last_date', '<', date('Y-m-d'))
+                    ->where('student_assignments_view.submit_counter', 4)
+            )
+            ->when($search && $search !== '', function (Builder $builder) use ($search) {
+                $builder->where(function (Builder $query) use ($search) {
+                    $query->where('students.email', 'LIKE', '%' . $search . '%')
+                        ->orWhere('students.full_name', 'LIKE', '%' . $search . '%')
+                        ->orWhere('enrollments.enrollment_code', 'LIKE', '%' . $search . '%');
+                });
+            });
     }
-
-
-
 }
