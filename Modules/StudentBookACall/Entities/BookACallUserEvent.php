@@ -39,8 +39,4 @@ class BookACallUserEvent extends Model
     {
         return $this->hasMany(BookACallMeeting::class, 'event_id', 'event_id');
     }
-    // protected static function newFactory()
-    // {
-    //     return \Modules\StudentBookACall\Database\factories\BookACallUserEventFactory::new();
-    // }
 }

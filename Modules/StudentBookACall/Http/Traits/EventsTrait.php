@@ -191,7 +191,7 @@ trait EventsTrait
                                 return response()->json([
                                     'data' => [],
                                     'status' => 'success',
-                                    'message' => 'Event deleted successfully and its related meetings are cancelled.'
+                                    'message' => 'Event deleted successfully and its related meetings are also Deleted.'
                                 ], 200);
                             } else {
                                 return response()->json([

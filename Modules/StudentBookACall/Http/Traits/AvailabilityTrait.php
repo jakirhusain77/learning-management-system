@@ -302,7 +302,7 @@ trait AvailabilityTrait
              $apiKey = env('API_KEY');
              $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
-             $isEventAvailable = BookACallUserEvent::where('schedule_id', $scheduleId)->first();
+             $isEventAvailable = BookACallUserEvent::where('schedule_id', $scheduleId)->where('event_status', BookACallUserEvent::ACTIVE_EVENT)->first();
 
              if($isEventAvailable){
                 return response()->json([
