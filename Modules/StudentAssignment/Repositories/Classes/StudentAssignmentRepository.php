@@ -49,7 +49,11 @@ class StudentAssignmentRepository extends BaseRepository implements
     protected function searchQuery($relations)
     {
         $allParams = request()->all();
-        if (count($allParams) === 1 && array_key_exists('rows', $allParams)) {
+        if (
+            (count($allParams) == 1 && array_key_exists('rows', $allParams)) ||
+            (count($allParams) == 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
+            || (count($allParams) === 0)
+        ) {
             return StudentAssignment::query()->with($relations)->latest('id');
         } else {
             return $this->model
@@ -67,7 +71,10 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function allWithSearchTotalCount(array $relations = []): mixed
     {
         $allParams = request()->all();
-        if (count($allParams) === 1 && array_key_exists('rows', $allParams)) {
+        if (
+            (count($allParams) === 1 && array_key_exists('rows', $allParams)) ||
+            (count($allParams) === 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
+        ) {
             $data =  StudentAssignment::query()->selectRaw('count(id) as total')->first();
             return $data->total;
         } else {
@@ -102,9 +109,20 @@ class StudentAssignmentRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): int {
-        return $this->searchQuery($relations)
-            ->where('id', '>=', $id)
+        $allParams = request()->all();
+        if (
+            (count($allParams) == 1 && array_key_exists('rows', $allParams)) ||
+            (count($allParams) == 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
+            || (count($allParams) === 0)
+        ) {
+            return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
             ->count($columns);
+        } else {
+            return $this->searchQuery($relations)
+            ->where('student_assignments_view.id', '<=', $id)
+            ->count($columns);
+        }
     }
 
     /**
@@ -118,9 +136,21 @@ class StudentAssignmentRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): int {
-        return $this->searchQuery($relations)
+        $allParams = request()->all();
+        if (
+            (count($allParams) == 1 && array_key_exists('rows', $allParams)) ||
+            (count($allParams) == 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
+            || (count($allParams) === 0)
+        ) {
+            return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
+        } else {
+            return $this->searchQuery($relations)
+            ->where('student_assignments_view.id', '<=', $id)
+            ->count($columns);
+        }
+        
     }
 
     /**
@@ -193,7 +223,11 @@ class StudentAssignmentRepository extends BaseRepository implements
     ): mixed {
 
         $allParams = request()->all();
-        if (count($allParams) === 1 && array_key_exists('rows', $allParams)) {
+        if (
+            (count($allParams) === 1 && array_key_exists('rows', $allParams)) ||
+            (count($allParams) === 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
+            || (count($allParams) === 0)
+        ) {
             $data =  StudentAssignment::query()
                 ->whereIn('status', [
                     StudentAssignment::STATUS_SUBMITTED,

@@ -51,19 +51,28 @@ trait StudentAssignmentTrait
                 return abort(500, 'Cursor value tempered');
             }
             if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->studentAssignmentRepo->allWithSearchCountWithNextPageCursor(
-                    $cursor->id,
-                    ['*']
-                );
+                // $totalBeforeCursor = $this->studentAssignmentRepo->allWithSearchCountWithNextPageCursor(
+                //     $cursor->id,
+                //     ['*']
+                // );
+                $id = $cursor->id ?? $cursor->{'student_assignments_view.id'};
+                if (!isset($id)) {
+                    return abort(500, 'Cursor value is missing ID');
+                }
+                $totalBeforeCursor = $this->studentAssignmentRepo->allWithSearchCountWithNextPageCursor($id, ['*']);
+                
                 return [
                     'from' => $totalBeforeCursor + 1,
                     'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
                     'total' => $totalRecordsCount
                 ];
             }
-
+            $id = $cursor->id ?? $cursor->{'student_assignments_view.id'};
+            if (!isset($id)) {
+                return abort(500, 'Cursor value is missing ID');
+            }
             $totalAfterCursor = $this->studentAssignmentRepo->allWithSearchCountWithPreviousPageCursor(
-                $cursor->id,
+                $id,
                 ['*']
             );
             return [

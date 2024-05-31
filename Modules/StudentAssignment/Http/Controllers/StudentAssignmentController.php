@@ -52,11 +52,11 @@ class StudentAssignmentController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $rows = 15;
-
+        
         $total = $this->studentAssignmentRepo->allWithSearchTotalCount();
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch(
-                ['student_assignments_view.*'],
+                ['*'],
                 [
                     'enrollment' => function ($query) {
                         $query
