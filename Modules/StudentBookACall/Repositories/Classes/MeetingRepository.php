@@ -9,6 +9,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
+use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Repositories\Interfaces\MeetingRepositoryInterface;
 
 class MeetingRepository extends BaseRepository implements
@@ -40,9 +41,10 @@ class MeetingRepository extends BaseRepository implements
 
    private function searchQuery($relations)
     {
-        $timezone = env('MEETING_TIMEZONE');
-        $now = Carbon::now($timezone);
         $userId = request('userId');
+        $timezone = TimezoneHelper::getUserTimezone( $userId);
+        $now = Carbon::now($timezone);
+
         return $this->model
             ::query()
             ->where("event_status", BookACallMeeting::ACTIVE_EVENT)
@@ -81,24 +83,23 @@ class MeetingRepository extends BaseRepository implements
             ->when(
                 request('meeting_status') == "passed_calls",
                 function (Builder $builder) use ($timezone) {
-                    $now = Carbon::now($timezone)->toIso8601String();
+                    $now = Carbon::now($timezone);
+                    $today = $now->toDateString();
+                    $userId = request('userId');
                     $userId = request('userId');
 
-                    return $builder->where('start_time', '<', $now)
+                    return $builder->where('start_time', '<', $today)
                     ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
                 }
-            )->when(request('search') && request('search') !== '', function (Builder $builder) {
-                $searchTerm = '%' . request('search') . '%';
-
-                $builder->whereHas('instructor', function ($query) use ($searchTerm) {
-                    $query->where('full_name', 'LIKE', $searchTerm);
+            )
+                ->when(!is_null(request('search')), function (Builder $builder) {
+                $builder->whereHas('instructor', function ($query) {
+                    $query->where('full_name', 'LIKE', '%' . request('search') . '%');
                 });
             })
                 ->with($relations)
                 ->latest('id');
         }
-
-
 
 
     /**
