@@ -17,66 +17,69 @@ class InstructorResource extends JsonResource
      * @return array
      */
     public function toArray($request)
-{
-    $instructorId = $this->id;
-    $timezone = TimezoneHelper::getUserTimezone($instructorId);
+    {
+        $instructorId = $this->id;
+        $timezone = TimezoneHelper::getUserTimezone($instructorId);
 
-    // Get the current date and time based on the user's timezone
-    $today = Carbon::today($timezone);
-    $tomorrow = Carbon::tomorrow($timezone);
+        // Get the current date and time based on the user's timezone
+        $today = Carbon::today($timezone);
+        $tomorrow = Carbon::tomorrow($timezone);
 
-    // Initialize counters
-    $onScheduleCount = 0;
-    $cancelledCalls = 0;
-    $instructorMissedCount = 0;
-    $upcomingCalls = 0;
-    $instructorTodayCount = 0;
-    $passedCalls = 0; // Added for clarity
+        // Initialize counters
+        $onScheduleCount = 0;
+        $cancelledCalls = 0;
+        $instructorMissedCount = 0;
+        $upcomingCalls = 0;
+        $instructorTodayCount = 0;
+        $passedCalls = 0; // Added for clarity
 
-    // Iterate over meetings once to calculate all the counts
-    foreach ($this->meetings as $meeting) {
-        $meetingDate = Carbon::parse($meeting->meeting_date)->setTimezone($timezone);
+        // Iterate over meetings once to calculate all the counts
+        $activeMeetings = $this->meetings->where('event_status', BookACallMeeting::ACTIVE_EVENT);
 
-        if ($meeting->meeting_status === 'CANCELLED') {
-            $cancelledCalls++;
-            continue;
-        }
+            foreach ($activeMeetings as $meeting) {
+                $meetingDate = Carbon::parse($meeting->meeting_date)->setTimezone($timezone);
 
-        if ($meeting->meeting_status === 'MISSED') {
-            $instructorMissedCount++;
-            continue;
-        }
+                if ($meeting->meeting_status === 'CANCELLED') {
+                    $cancelledCalls++;
+                    continue;
+                }
 
-        if ($meetingDate->isToday()) {
-            $instructorTodayCount++;
-        }
+                if ($meeting->meeting_status === 'MISSED') {
+                    $instructorMissedCount++;
+                    continue;
+                }
 
-        if ($meetingDate < $today) {
-            $passedCalls++;
-        }
+                if ($meetingDate->isToday()) {
+                    $instructorTodayCount++;
+                }
 
-        if ($meetingDate >= $tomorrow) {
-            $upcomingCalls++;
-        }
+                if ($meetingDate < $today) {
+                    $passedCalls++;
+                }
 
-        if ($meetingDate >= $today && $meeting->meeting_status === 'ON_SCHEDULE') {
-            $onScheduleCount++;
-        }
+                if ($meetingDate >= $tomorrow) {
+                    $upcomingCalls++;
+                }
+
+                if ($meetingDate >= $today && $meeting->meeting_status === 'ON_SCHEDULE') {
+                    $onScheduleCount++;
+                }
+            }
+
+
+        return [
+            'id' => $this->id,
+            'full_name' => $this->full_name,
+            'status' => $this->status,
+            'on_schedule_calls' => $onScheduleCount,
+            'missed_calls' => $instructorMissedCount,
+            'upcoming_calls' => $upcomingCalls,
+            'cancelled_calls' => $cancelledCalls,
+            'today_calls' => $instructorTodayCount,
+            'passed_calls' => $passedCalls, // Return passed calls
+            'meeting_connection' => "https://meeting-api.lawsikho.in/" . $this->first_name . "-" . $this->last_name . "-" . $this->id
+        ];
     }
-
-    return [
-        'id' => $this->id,
-        'full_name' => $this->full_name,
-        'status' => $this->status,
-        'on_schedule_calls' => $onScheduleCount,
-        'missed_calls' => $instructorMissedCount,
-        'upcoming_calls' => $upcomingCalls,
-        'cancelled_calls' => $cancelledCalls,
-        'today_calls' => $instructorTodayCount,
-        'passed_calls' => $passedCalls, // Return passed calls
-        'meeting_connection' => "https://meeting-api.lawsikho.in/" . $this->first_name . "-" . $this->last_name . "-" . $this->id
-    ];
-}
 
 
 }

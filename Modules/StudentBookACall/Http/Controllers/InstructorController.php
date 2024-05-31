@@ -41,11 +41,11 @@ class InstructorController extends Controller
 
         // Calculate counts in memory
         $totalCalls = $meetings->count();
-        $passedCalls = $meetings->where('meeting_date', '<', $today)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
-        $todaysCalls = $meetings->where('meeting_date','=', $today)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
-        $upcomingCalls = $meetings->where('meeting_date', '>', $today)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
-        $cancelledCalls = $meetings->where('meeting_status', 'CANCELLED')->count();
-        $missedCalls = $meetings->where('meeting_status', 'MISSED')->count();
+        $passedCalls = $meetings->where('meeting_date', '<', $today)->where('event_status',BookACallMeeting::ACTIVE_EVENT)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
+        $todaysCalls = $meetings->where('meeting_date','=', $today)->where('event_status',BookACallMeeting::ACTIVE_EVENT)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
+        $upcomingCalls = $meetings->where('meeting_date', '>', $today)->where('event_status',BookACallMeeting::ACTIVE_EVENT)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
+        $cancelledCalls = $meetings->where('meeting_status', 'CANCELLED')->where('event_status',BookACallMeeting::ACTIVE_EVENT)->count();
+        $missedCalls = $meetings->where('meeting_status', 'MISSED')->where('event_status',BookACallMeeting::ACTIVE_EVENT)->count();
 
         // Eager load instructors with their relationships
         $instructors = $this->instructorRepository->allWithSearch(

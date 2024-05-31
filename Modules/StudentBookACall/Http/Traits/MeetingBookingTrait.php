@@ -145,7 +145,6 @@ trait MeetingBookingTrait
     public function rescheduleShow($meetingId)
     {
         try {
-            // Fetch the meeting details by ID with related data
             $meeting = BookACallMeeting::with(['team', 'course', 'instructor', 'event'])->where('meeting_id', $meetingId)->first();
 
             $data = [
