@@ -45,6 +45,7 @@ class MeetingRepository extends BaseRepository implements
         $timezone = TimezoneHelper::getUserTimezone( $userId);
         $now = Carbon::now($timezone);
 
+
         return $this->model
             ::query()
             ->where("event_status", BookACallMeeting::ACTIVE_EVENT)
@@ -93,8 +94,10 @@ class MeetingRepository extends BaseRepository implements
                 }
             )
                 ->when(!is_null(request('search')), function (Builder $builder) {
-                $builder->whereHas('instructor', function ($query) {
-                    $query->where('full_name', 'LIKE', '%' . request('search') . '%');
+                $builder->whereHas('student', function ($query) {
+                    $query->where('full_name', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere('email', 'LIKE', '%' . request('search') . '%')
+                      ->orWhere('phone', '%' . request('search') . '%');
                 });
             })
                 ->with($relations)
