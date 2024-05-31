@@ -60,14 +60,15 @@ class MeetingRepository extends BaseRepository implements
                 )
 
             ->when(
-
                 request('meeting_status') == "today_calls",
                 function (Builder $builder) use ($timezone) {
                     $now = Carbon::now($timezone);
                     $today = $now->toDateString();
                     $userId = request('userId');
-                    return $builder->where('start_time', $today)
-                            ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
+
+                    return $builder->whereDate('start_time', '=', $today)
+                                ->where('instructor_id', $userId)
+                                ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
                 }
             )
           ->when(
