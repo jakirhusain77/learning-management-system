@@ -30,7 +30,7 @@ class TeamSeeder extends Seeder
             [
                 'title' => 'Operation and Technical',
                 'type' => 'Internal_link',
-                'event_id' => 442,
+                'event_id' => 583,
                 'subject_type' => 'BookCallUserEvent',
             ],
             [
@@ -42,13 +42,13 @@ class TeamSeeder extends Seeder
             [
                 'title' => 'Escalation and Feedback',
                 'type' => 'Internal_link',
-                'event_id' => 447,
+                'event_id' => 583,
                 'subject_type' => 'BookCallUserEvent',
             ],
             [
                 'title' => 'Writing Assignments',
                 'type' => 'Internal_link',
-                'event_id' => 448,
+                'event_id' => 583,
                 'subject_type' => 'BookCallUserEvent',
             ],
             [
