@@ -66,19 +66,12 @@ class BookACallMeeting extends Model
         return $this->belongsTo(BookACallUserEvent::class, 'event_id', 'event_id');
     }
 
-    /**
-     * Get count of all meetings.
-     *
-     * @return int
-     */
-    public static function countAllMeetings()
-    {
-        return self::count();
-    }
+
 
    public static function countMissedMeetings($instructorId)
     {
         return self::where('meeting_status', 'MISSED')
+        ->where('event_status',self::ACTIVE_EVENT)
          ->where('instructor_id', $instructorId)->count();
     }
         /**
@@ -89,6 +82,7 @@ class BookACallMeeting extends Model
     public static function countCancelledMeetings($instructorId)
     {
         return self::where('meeting_status', 'CANCELLED')
+        ->where('event_status',self::ACTIVE_EVENT)
          ->where('instructor_id', $instructorId)->count();
     }
 
@@ -105,6 +99,7 @@ class BookACallMeeting extends Model
         // Query upcoming meetings for the specified instructor
         return self::where('meeting_date', '>', $now)
                 ->where('instructor_id', $instructorId)
+                ->where('event_status',self::ACTIVE_EVENT)
                 ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
                 ->count();
     }
@@ -114,6 +109,7 @@ class BookACallMeeting extends Model
     {
         $now = Carbon::today($timezone);
         return self::where('meeting_date',$now)
+        ->where('event_status',self::ACTIVE_EVENT)
             ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
                     ->where('instructor_id', $instructorId)
                     ->count();
@@ -126,6 +122,7 @@ class BookACallMeeting extends Model
         $now = Carbon::today($timezone);
 
         return self::where('meeting_date', '<', $now)
+        ->where('event_status',self::ACTIVE_EVENT)
                 ->where('instructor_id', $instructorId)
                 ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
                 ->count();
