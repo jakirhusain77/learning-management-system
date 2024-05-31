@@ -27,6 +27,8 @@ trait StudentMeetingTrait
             $request->merge(['start_time' => Carbon::now($timezone)->addSeconds(1)->format('Y-m-d H:i:s')]);
         } else if ($request->meeting_status == "passed_calls") {
             $request->merge(['start_time' => Carbon::now($timezone)->subSecond(1)->format('Y-m-d H:i:s')]);
+        }else{
+             $request->merge(['start_time' => Carbon::now($timezone)->addSeconds(1)->format('Y-m-d H:i:s')]);
         }
 
         return StudentMeetingResource::collection(
