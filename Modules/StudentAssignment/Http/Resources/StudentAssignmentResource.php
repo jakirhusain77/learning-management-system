@@ -60,7 +60,7 @@ class StudentAssignmentResource extends JsonResource
             'enrollment' => $this->getEnrollmentInfo($this->enrollment),
             'assignment' => $this->getAssignmentInfo($this->assignment),
             'enrollment_type' => $this->get_enrollment_type($this->enrollment),
-            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name'),
             // 'edmingle_batch_name' => $this->enrollment?->edmingleBatch?->edmingle_batch_name
         ];
@@ -116,7 +116,7 @@ class StudentAssignmentResource extends JsonResource
 
     private function getDataFromResultsTable($results, $string)
     {
-        
+
         $datas = null;
         $data = $results;
         if ($string == 'is_email_sent') {
@@ -170,7 +170,6 @@ class StudentAssignmentResource extends JsonResource
             }
         }
         return null;
-
     }
 
     private function getEnrollmentInfo($enrollment)
