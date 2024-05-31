@@ -35,11 +35,12 @@ class InstructorController extends Controller
         $timezone = TimezoneHelper::getUserTimezone($user_id);
 
         $today = Carbon::today($timezone);
+        $tomorrow = Carbon::tomorrow($timezone);
 
         $meetings = BookACallMeeting::select('meeting_date', 'meeting_status')->get();
 
         // Calculate counts in memory
-        $totalCalls = $meetings->where('event_status',BookACallMeeting::ACTIVE_EVENT)->count();
+        $totalCalls = $meetings::count();
         $passedCalls = $meetings->where('meeting_date', '<', $today)->where('event_status',BookACallMeeting::ACTIVE_EVENT)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
         $todaysCalls = $meetings->where('meeting_date','=', $today)->where('event_status',BookACallMeeting::ACTIVE_EVENT)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
         $upcomingCalls = $meetings->where('meeting_date', '>', $today)->where('event_status',BookACallMeeting::ACTIVE_EVENT)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
