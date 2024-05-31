@@ -25,6 +25,7 @@ trait MeetingBookingTrait
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
             $requestData = $request->all();
             $requestData = array_merge($requestData, ['metadata' => (object) []]);
+            $requestData = array_merge($requestData, ['status' => "ACCEPTED"]);
             $response = Http::withHeaders([])->post($meetingApiBaseUrl . 'bookings?apiKey=' . $apiKey, $requestData);
             if ($response->successful()) {
                 $responseData = $response->json();
