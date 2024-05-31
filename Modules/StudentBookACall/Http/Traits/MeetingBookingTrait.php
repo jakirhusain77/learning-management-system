@@ -26,7 +26,13 @@ trait MeetingBookingTrait
             $requestData = $request->all();
             $requestData = array_merge($requestData, ['metadata' => (object) []]);
             $requestData = array_merge($requestData, ['status' => "ACCEPTED"]);
+            $location = [ "value"=> "integrations:google:meet",
+                "optionValue"=> "integrations:google:meet"];
+
+           $requestData['responses'] += ['location' => $location];
+
             $response = Http::withHeaders([])->post($meetingApiBaseUrl . 'bookings?apiKey=' . $apiKey, $requestData);
+
             if ($response->successful()) {
                 $responseData = $response->json();
                 // \Log::info($responseData['references'][0]['meetingUrl']);
