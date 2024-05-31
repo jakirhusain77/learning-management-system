@@ -37,15 +37,32 @@ class InstructorController extends Controller
         $today = Carbon::today($timezone);
         $tomorrow = Carbon::tomorrow($timezone);
 
-        $meetings = BookACallMeeting::select('meeting_date', 'meeting_status')->get();
+       // Get the counts using query builder
+$totalCalls = BookACallMeeting::count();
 
-        // Calculate counts in memory
-        $totalCalls = $meetings::count();
-        $passedCalls = $meetings->where('meeting_date', '<', $today)->where('event_status',BookACallMeeting::ACTIVE_EVENT)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
-        $todaysCalls = $meetings->where('meeting_date','=', $today)->where('event_status',BookACallMeeting::ACTIVE_EVENT)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
-        $upcomingCalls = $meetings->where('meeting_date', '>', $today)->where('event_status',BookACallMeeting::ACTIVE_EVENT)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
-        $cancelledCalls = $meetings->where('meeting_status', 'CANCELLED')->where('event_status',BookACallMeeting::ACTIVE_EVENT)->count();
-        $missedCalls = $meetings->where('meeting_status', 'MISSED')->where('event_status',BookACallMeeting::ACTIVE_EVENT)->count();
+$passedCalls = BookACallMeeting::where('event_status', BookACallMeeting::ACTIVE_EVENT)
+    ->where('meeting_date', '<', $today)
+    ->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])
+    ->count();
+
+$todaysCalls = BookACallMeeting::where('event_status', BookACallMeeting::ACTIVE_EVENT)
+    ->whereDate('meeting_date', $today)
+    ->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])
+    ->count();
+
+$upcomingCalls = BookACallMeeting::where('event_status', BookACallMeeting::ACTIVE_EVENT)
+    ->where('meeting_date', '>', $today)
+    ->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])
+    ->count();
+
+$cancelledCalls = BookACallMeeting::where('event_status', BookACallMeeting::ACTIVE_EVENT)
+    ->where('meeting_status', 'CANCELLED')
+    ->count();
+
+$missedCalls = BookACallMeeting::where('event_status', BookACallMeeting::ACTIVE_EVENT)
+    ->where('meeting_status', 'MISSED')
+    ->count();
+
 
         // Eager load instructors with their relationships
         $instructors = $this->instructorRepository->allWithSearch(
