@@ -38,7 +38,7 @@ class InstructorController extends Controller
         $tomorrow = Carbon::tomorrow($timezone);
 
        // Get the counts using query builder
-$totalCalls = BookACallMeeting::count();
+$totalCalls = BookACallMeeting::where('event_status', BookACallMeeting::ACTIVE_EVENT)->count();
 
 $passedCalls = BookACallMeeting::where('event_status', BookACallMeeting::ACTIVE_EVENT)
     ->where('meeting_date', '<', $today)
