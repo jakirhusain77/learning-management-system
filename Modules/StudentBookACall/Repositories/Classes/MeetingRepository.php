@@ -55,11 +55,11 @@ class MeetingRepository extends BaseRepository implements
                     ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"])
             )
             ->when(
-                request('meeting_status') == "missed_calls",
+                request('meeting_status') == "MISSED",
                 fn (Builder $builder) => $builder->where('meeting_status', "MISSED")
             )
             ->when(
-                request('meeting_status') == "cancelled_calls",
+                request('meeting_status') == "CANCELLD",
                 fn (Builder $builder) => $builder
                     ->where('meeting_status', "CANCELLED")
             )
