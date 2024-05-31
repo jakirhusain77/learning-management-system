@@ -69,15 +69,6 @@ class StudentMeetingRepository extends BaseRepository implements
                 }
             )
             ->when(
-                request('start_time') == Carbon::now($timezone)->addSeconds(1)->format('Y-m-d H:i:s'),
-                function (Builder $builder) use ($timezone) {
-                    $now = Carbon::now($timezone);
-                    return $builder
-                        ->where('start_time', '>', $now)->where('meeting_status','!=', "CANCELLED");
-                }
-            )
-
-            ->when(
                 !is_null(request('studentId')),
                 fn (Builder $builder) => $builder->where(function ($query) {
                     $query->Where('student_id', request('studentId'));
