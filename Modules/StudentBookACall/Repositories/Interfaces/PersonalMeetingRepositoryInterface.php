@@ -3,7 +3,6 @@
 namespace Modules\StudentBookACall\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 interface PersonalMeetingRepositoryInterface

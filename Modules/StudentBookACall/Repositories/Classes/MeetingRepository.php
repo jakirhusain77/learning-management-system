@@ -42,9 +42,7 @@ class MeetingRepository extends BaseRepository implements
    private function searchQuery($relations)
     {
         $userId = request('userId');
-        $timezone = TimezoneHelper::getUserTimezone( $userId);
-        $now = Carbon::now($timezone);
-
+        $timezone = TimezoneHelper::getUserTimezone($userId);
 
         return $this->model
             ::query()
@@ -62,12 +60,13 @@ class MeetingRepository extends BaseRepository implements
                 )
 
             ->when(
+
                 request('meeting_status') == "today_calls",
                 function (Builder $builder) use ($timezone) {
                     $now = Carbon::now($timezone);
                     $today = $now->toDateString();
                     $userId = request('userId');
-                    return $builder->whereDate('start_time', '=', $today)
+                    return $builder->where('start_time', $today)
                             ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
                 }
             )
@@ -102,7 +101,7 @@ class MeetingRepository extends BaseRepository implements
             })
                 ->with($relations)
                 ->latest('id');
-        }
+    }
 
 
     /**

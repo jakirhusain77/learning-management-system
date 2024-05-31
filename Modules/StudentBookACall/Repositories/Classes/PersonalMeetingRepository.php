@@ -7,7 +7,6 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
@@ -67,7 +66,7 @@ private function searchQuery($relations)
                 function (Builder $builder) use ($timezone) {
                     $now = Carbon::now($timezone);
                     $today = $now->toDateString();
-                    $userId = request('userId');
+                    $userId = Auth::user()->id;
                     return $builder->whereDate('start_time', '=', $today)
                             ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
                 }
@@ -77,7 +76,7 @@ private function searchQuery($relations)
                 function (Builder $builder) use ($timezone) {
                     $now = Carbon::now($timezone);
                     $tomorrow = $now->copy()->addDay();
-                    $userId = request('userId');
+                    $userId = Auth::user()->id;
                     return $builder->where('start_time', '>=', $tomorrow)
                                 ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
                 }
@@ -87,8 +86,7 @@ private function searchQuery($relations)
                 function (Builder $builder) use ($timezone) {
                     $now = Carbon::now($timezone);
                     $today = $now->toDateString();
-                    $userId = request('userId');
-                    $userId = request('userId');
+                    $userId = Auth::user()->id;
 
                     return $builder->where('start_time', '<', $today)
                     ->where('instructor_id', $userId)->whereNotIn('meeting_status', ["CANCELLED","MISSED"]);
