@@ -63,10 +63,7 @@ class InstructorRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
-            ->with('roles')
-            ->whereHas('roles', function ($q) {
-                $q->where('name', 'instructor');
-            })
+            ->whereNotNull('meeting_id')
             ->latest('id');
     }
 

@@ -83,6 +83,7 @@ class BookACallMeeting extends Model
      */
     public static function countMissedMeetings($instructorId)
     {
+
         return self::where('meeting_status', 'MISSED')
          ->where('instructor_id', $instructorId)->count();
     }

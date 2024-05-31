@@ -234,8 +234,24 @@ trait AvailabilityTrait
                 ], 404);
             }
 
+            $baseTitle = $availabilityToDuplicate[0]->schedule_title;
+            $title = $baseTitle . " - Copy";
+            $counter = 1;
+
+            while (BookACallUserAvailability::where('schedule_title', $title)->exists()) {
+                $title = $baseTitle . " - Copy " . $counter;
+                $counter++;
+            }
+
+
             $scheduleData = [
-                "name" => $availabilityToDuplicate['0']->schedule_title . " - Copy",
+                "name" => $title,
+                "timeZone" => $availabilityToDuplicate[0]->timezone,
+                "userId" => $availabilityToDuplicate[0]->meeting_id
+            ];
+
+            $scheduleData = [
+                "name" => $title,
                 "timeZone" => $availabilityToDuplicate['0']->timezone,
                 "userId" => $availabilityToDuplicate['0']->meeting_id
             ];
