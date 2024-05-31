@@ -59,7 +59,7 @@ class MeetingRepository extends BaseRepository implements
                 fn (Builder $builder) => $builder->where('meeting_status', "MISSED")
             )
             ->when(
-                request('meeting_status') == "CANCELLD",
+                request('meeting_status') == "CANCELLED",
                 fn (Builder $builder) => $builder
                     ->where('meeting_status', "CANCELLED")
             )
