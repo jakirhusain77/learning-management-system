@@ -116,11 +116,11 @@ class StudentAssignmentRepository extends BaseRepository implements
             || (count($allParams) === 0)
         ) {
             return $this->searchQuery($relations)
-            ->where('id', '<=', $id)
+            ->where('id', '>=', $id)
             ->count($columns);
         } else {
             return $this->searchQuery($relations)
-            ->where('student_assignments_view.id', '<=', $id)
+            ->where('student_assignments_view.id', '>=', $id)
             ->count($columns);
         }
     }
