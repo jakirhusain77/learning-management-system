@@ -24,6 +24,7 @@ use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Requests\BypassLargeDataSetRequest;
 use Modules\StudentAssignment\Http\Requests\StoreRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateRequest;
+use Modules\StudentAssignment\Http\Resources\StudentAssignmentOldResource;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
 use Modules\StudentAssignment\Http\Traits\StudentAssignmentTrait;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
@@ -60,7 +61,7 @@ class StudentAssignmentController extends Controller
             (count($allParams) == 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
             || (count($allParams) === 0)
         ) {
-            return StudentAssignmentResource::collection(
+            return StudentAssignmentOldResource::collection(
             $this->studentAssignmentRepo->allWithSearch(
                 ['*'],
                 [
