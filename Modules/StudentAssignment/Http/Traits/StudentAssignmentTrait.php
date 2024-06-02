@@ -60,7 +60,7 @@ trait StudentAssignmentTrait
                     return abort(500, 'Cursor value is missing ID');
                 }
                 $totalBeforeCursor = $this->studentAssignmentRepo->allWithSearchCountWithNextPageCursor($id, ['*']);
-                
+
                 return [
                     'from' => $totalBeforeCursor + 1,
                     'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
@@ -219,35 +219,35 @@ trait StudentAssignmentTrait
         );
 
         $deletedStudentAssignments = StudentAssignment::withTrashed()
-        ->where('status', '!=', StudentAssignment::STATUS_SUBMITTED)
-        ->where('status', '!=', StudentAssignment::STATUS_EVALUATED)
-        ->whereIn('id', $request->ids)->get();
+            ->where('status', '!=', StudentAssignment::STATUS_SUBMITTED)
+            ->where('status', '!=', StudentAssignment::STATUS_EVALUATED)
+            ->whereIn('id', $request->ids)->get();
 
         $assignmentDetails = [];
         $studentAssignmetDetails = [];
 
-       foreach ($deletedStudentAssignments as $deletedStudentAssignment) {
-           $assignmentDetails[] = [
-               'student_assignment_id' => $deletedStudentAssignment->id,
-               'assignment_id' => $deletedStudentAssignment->assignment_id,
-           ];
-           $studentAssignmetDetails[] = [
-            'student_assignment_id' => $deletedStudentAssignment->id,
-            'assignment_id' => $deletedStudentAssignment->assignment_id,
-            'enrollment_id' => $deletedStudentAssignment->enrollment_id,
-           ];
-       }
+        foreach ($deletedStudentAssignments as $deletedStudentAssignment) {
+            $assignmentDetails[] = [
+                'student_assignment_id' => $deletedStudentAssignment->id,
+                'assignment_id' => $deletedStudentAssignment->assignment_id,
+            ];
+            $studentAssignmetDetails[] = [
+                'student_assignment_id' => $deletedStudentAssignment->id,
+                'assignment_id' => $deletedStudentAssignment->assignment_id,
+                'enrollment_id' => $deletedStudentAssignment->enrollment_id,
+            ];
+        }
 
-       $user =  auth()->user();
-       // Log the activity with accumulated data
-       activity()
-        //    ->on($studentAssignmentIds)
-           ->by(auth()->user())
-           ->withProperties([
-               'assignment_details' => $assignmentDetails,
-           ])
-           ->event('Multiple Student Assignments Are Deleted')
-           ->log('Multiple Student Assignments Are Deleted');
+        $user =  auth()->user();
+        // Log the activity with accumulated data
+        activity()
+            //    ->on($studentAssignmentIds)
+            ->by(auth()->user())
+            ->withProperties([
+                'assignment_details' => $assignmentDetails,
+            ])
+            ->event('Multiple Student Assignments Are Deleted')
+            ->log('Multiple Student Assignments Are Deleted');
 
         $this->multipleDeleteFirstAssignmentLog($studentAssignmetDetails);
 
@@ -395,7 +395,7 @@ trait StudentAssignmentTrait
 
         $assignment->update([
             'assignment_code' =>
-                'AL-' . $assignment->course_id . '-' . $assignment->id
+            'AL-' . $assignment->course_id . '-' . $assignment->id
         ]);
 
         return $assignment->fresh();
@@ -412,7 +412,7 @@ trait StudentAssignmentTrait
         $enrollmentId,
         $assignmentId
     ): Model {
-        $studentAssignment = $this->studentAssignmentRepo->create([
+        $studentAssignment = StudentAssignment::create([
             'enrollment_id' => $enrollmentId,
             'assignment_id' => $assignmentId,
             'submit_counter' => 4,
@@ -455,7 +455,7 @@ trait StudentAssignmentTrait
 
         if (
             $studentAssignment->status ===
-                StudentAssignment::STATUS_SUBMITTED &&
+            StudentAssignment::STATUS_SUBMITTED &&
             $pragData['plagiarism_result'] < 40
         ) {
             return apiResponse(
@@ -506,7 +506,7 @@ trait StudentAssignmentTrait
                 $passign_criteria
             ) {
                 $plagiarism = false; // added because unicheck has been removed
-                if ( $plagiarism ) { // Previously it was [ if ($studentAssignment->assignment['plagiarism'] == 1) { ]
+                if ($plagiarism) { // Previously it was [ if ($studentAssignment->assignment['plagiarism'] == 1) { ]
                     //Unicheck Related code will go here: Mayukh
 
                     $uniCheckResult = app(
@@ -534,7 +534,7 @@ trait StudentAssignmentTrait
 
                         $postArr1 = [
                             'student_id' =>
-                                $studentAssignment->enrollment->student_id,
+                            $studentAssignment->enrollment->student_id,
                             'assignment_id' => $studentAssignment->id,
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
@@ -550,11 +550,9 @@ trait StudentAssignmentTrait
                             'latest' => Result::ACTIVE,
                             // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
-                                $studentAssignment->enrollment->course[
-                                    'default_evaluator_id'
-                                ], //02-04-2020
+                            $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                             'bootcamp_id' =>
-                                $studentAssignment->enrollment['bootcamp_id']
+                            $studentAssignment->enrollment['bootcamp_id']
                         ];
 
                         if ($pragPer && $pragPer >= 40) {
@@ -563,9 +561,9 @@ trait StudentAssignmentTrait
                             // UPDATE STUDENT ASSIGNMENT TABLE
                             $arrUpdateAssignment = [
                                 'status' =>
-                                    StudentAssignment::STATUS_RESUBMITTED,
+                                StudentAssignment::STATUS_RESUBMITTED,
                                 'submit_counter' =>
-                                    $studentAssignment->submit_counter - 1,
+                                $studentAssignment->submit_counter - 1,
                                 'updated_at' => date('Y-m-d H:i:s')
                             ];
                             $this->studentAssignmentRepo->update(
@@ -579,7 +577,7 @@ trait StudentAssignmentTrait
                             $arrUpdateAssignment = [
                                 'status' => StudentAssignment::STATUS_SUBMITTED,
                                 'submit_counter' =>
-                                    $studentAssignment->submit_counter - 1,
+                                $studentAssignment->submit_counter - 1,
                                 'updated_at' => date('Y-m-d H:i:s')
                             ];
                             $this->studentAssignmentRepo->update(
@@ -612,7 +610,7 @@ trait StudentAssignmentTrait
                         $res = [
                             'status' => 2,
                             'msg' =>
-                                'some technical issue occured. Please try after some time!'
+                            'some technical issue occured. Please try after some time!'
                         ];
                     }
                 } else {
@@ -622,11 +620,11 @@ trait StudentAssignmentTrait
                             $studentAssignment->enrollment->student_id
                         )
                         ->where('assignment_id', $studentAssignment->id)
-                        ->update(['latest' => Result::DEACTIVE , 'updated_at' => DB::raw('updated_at') ]);
+                        ->update(['latest' => Result::DEACTIVE, 'updated_at' => DB::raw('updated_at')]);
 
                     $postArr1 = [
                         'student_id' =>
-                            $studentAssignment->enrollment->student_id,
+                        $studentAssignment->enrollment->student_id,
                         'assignment_id' => $studentAssignment->id,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
                         'evaluation_due_date' => $this->calculateEvaluationDueDate(
@@ -639,11 +637,9 @@ trait StudentAssignmentTrait
                         'latest' => Result::ACTIVE,
                         'status' => Result::ACTIVE,
                         'evaluator_id' =>
-                            $studentAssignment->enrollment->course[
-                                'default_evaluator_id'
-                            ], //02-04-2020
+                        $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                         'bootcamp_id' =>
-                            $studentAssignment->enrollment['bootcamp_id']
+                        $studentAssignment->enrollment['bootcamp_id']
                     ];
                     $result = $this->resultRepo->create($postArr1);
 
@@ -651,7 +647,7 @@ trait StudentAssignmentTrait
                     $arrUpdateAssignment = [
                         'status' => StudentAssignment::STATUS_SUBMITTED,
                         'submit_counter' =>
-                            $studentAssignment->submit_counter - 1,
+                        $studentAssignment->submit_counter - 1,
                         'updated_at' => date('Y-m-d H:i:s')
                     ];
                     $this->studentAssignmentRepo->update(
@@ -680,9 +676,9 @@ trait StudentAssignmentTrait
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
                                     'full_marks' =>
-                                        $passign_criteria[0]->perSubMarks > 0
-                                            ? $passign_criteria[0]->perSubMarks
-                                            : 10
+                                    $passign_criteria[0]->perSubMarks > 0
+                                        ? $passign_criteria[0]->perSubMarks
+                                        : 10
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray
@@ -703,9 +699,9 @@ trait StudentAssignmentTrait
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
                                     'full_marks' =>
-                                        $passign_criteria[0]->perWriMarkrs > 0
-                                            ? $passign_criteria[0]->perWriMarkrs
-                                            : 10
+                                    $passign_criteria[0]->perWriMarkrs > 0
+                                        ? $passign_criteria[0]->perWriMarkrs
+                                        : 10
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray
@@ -803,9 +799,9 @@ trait StudentAssignmentTrait
 
                 return $studentAssignment->update($updateArr);
             });
-        //    $studentId=Result::pluck('student_id','id');
-        //    $email = Student::where('id',  $studentId)->value('email');
-        $assignmentCode=$studentAssignment->assignment->assignment_code;
+            //    $studentId=Result::pluck('student_id','id');
+            //    $email = Student::where('id',  $studentId)->value('email');
+            $assignmentCode = $studentAssignment->assignment->assignment_code;
             Mail::to($studentAssignment->enrollment->student->email)->queue(
                 new AssignmentResubmit($assignmentCode)
             );
@@ -970,8 +966,8 @@ trait StudentAssignmentTrait
         }
 
         $alternativeSubjectiveAssignment = StudentAssignment::with(['assignment' => function ($query) {
-                $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
-            }])
+            $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
+        }])
             ->whereHas('assignment', function ($query) {
                 $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
             })
@@ -997,46 +993,44 @@ trait StudentAssignmentTrait
     public function multipleDeleteFirstAssignmentLog($studentAssignmetDetails)
     {
         $assignmentCollection = collect($studentAssignmetDetails);
-           $assignmentIds = $assignmentCollection->pluck('assignment_id')->toArray();
-           $enrollmentIds = $assignmentCollection->pluck('enrollment_id')->toArray();
-           $studentAssignmentIds = $assignmentCollection->pluck('id')->toArray();
+        $assignmentIds = $assignmentCollection->pluck('assignment_id')->toArray();
+        $enrollmentIds = $assignmentCollection->pluck('enrollment_id')->toArray();
+        $studentAssignmentIds = $assignmentCollection->pluck('id')->toArray();
 
 
-           $subjectiveAssignments = Assignment::where('assignment_type', Assignment::TYPE_SUBJECTIVE)
-                        ->whereIn('id',$assignmentIds)
-                        ->pluck('id');
+        $subjectiveAssignments = Assignment::where('assignment_type', Assignment::TYPE_SUBJECTIVE)
+            ->whereIn('id', $assignmentIds)
+            ->pluck('id');
 
-           $existEnrollmentIds = FirstAssignmentSendLog::whereIn('enrollment_id',$enrollmentIds)
-                            ->whereIn('assignment_id',$studentAssignmentIds)
-                            ->get();
+        $existEnrollmentIds = FirstAssignmentSendLog::whereIn('enrollment_id', $enrollmentIds)
+            ->whereIn('assignment_id', $studentAssignmentIds)
+            ->get();
 
-            if(count($existEnrollmentIds) > 0){
-            foreach($existEnrollmentIds as $existEnrollmentId){
+        if (count($existEnrollmentIds) > 0) {
+            foreach ($existEnrollmentIds as $existEnrollmentId) {
 
                 $alternativeSubjectiveAssignment = StudentAssignment::with(['assignment' => function ($query) {
                     $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
                 }])
-                ->whereHas('assignment', function ($query) {
-                    $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
-                })
-                ->where('enrollment_id', $existEnrollmentId->enrollment_id)
-                ->orderBy('id', 'asc')
-                ->offset(1)
-                ->limit(1)
-                ->first();
+                    ->whereHas('assignment', function ($query) {
+                        $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
+                    })
+                    ->where('enrollment_id', $existEnrollmentId->enrollment_id)
+                    ->orderBy('id', 'asc')
+                    ->offset(1)
+                    ->limit(1)
+                    ->first();
 
                 if ($alternativeSubjectiveAssignment) {
                     FirstAssignmentSendLog::where('id', $existEnrollmentId->id)
-                    ->update([
-                        'assignment_id' => $alternativeSubjectiveAssignment->id,
-                        'first_assignment_send_at' => $alternativeSubjectiveAssignment->created_at->format('Y-m-d'),
-                    ]);
-                }else{
+                        ->update([
+                            'assignment_id' => $alternativeSubjectiveAssignment->id,
+                            'first_assignment_send_at' => $alternativeSubjectiveAssignment->created_at->format('Y-m-d'),
+                        ]);
+                } else {
                     $existEnrollmentId->delete();
                 }
-
             }
-           }
+        }
     }
-
 }
