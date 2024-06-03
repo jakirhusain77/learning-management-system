@@ -274,7 +274,6 @@ trait AvailabilityTrait
                     ];
 
                     $availabilityResponse = Http::post($meetingApiBaseUrl . 'availabilities?apiKey=' . $apiKey, $availabilityData);
-                    Log::info($availabilityResponse);
                     $availability = $availabilityResponse->json()['availability'];
 
                     if ($availabilityResponse->successful()) {

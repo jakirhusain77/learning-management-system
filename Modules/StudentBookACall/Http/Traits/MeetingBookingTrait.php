@@ -193,57 +193,56 @@ trait MeetingBookingTrait
         }
     }
 
-public function myMeetings(Request $request, int $userId): AnonymousResourceCollection
-{
-    $timezone = TimezoneHelper::getUserTimezone($userId);
-    $rows = $request->has('rows') ? (int) $request->rows : 15;
+    public function myMeetings(Request $request, int $userId): AnonymousResourceCollection
+    {
+        $timezone = TimezoneHelper::getUserTimezone($userId);
+        $rows = $request->has('rows') ? (int) $request->rows : 15;
 
-    $meetingStatus = $request->meeting_status;
-    $meetingDate = null;
+        $meetingStatus = $request->meeting_status;
+        $meetingDate = null;
 
-    switch ($meetingStatus) {
-        case "missed_calls":
-            $request->merge(['meeting_status' => "MISSED"]);
-            break;
-        case "cancelled_calls":
-            $request->merge(['meeting_status' => "CANCELLED"]);
-            break;
-        case "today_calls":
-            $meetingDate = Carbon::today($timezone)->format('Y-m-d');
-            break;
-        case "upcoming_calls":
-            $meetingDate = Carbon::tomorrow($timezone)->format('Y-m-d');
-            break;
-        case "passed_calls":
-            $meetingDate = Carbon::yesterday($timezone)->format('Y-m-d');
-            break;
-        default:
-            $meetingDate = Carbon::today($timezone)->format('Y-m-d');
-            break;
+        switch ($meetingStatus) {
+            case "missed_calls":
+                $request->merge(['meeting_status' => "MISSED"]);
+                break;
+            case "cancelled_calls":
+                $request->merge(['meeting_status' => "CANCELLED"]);
+                break;
+            case "today_calls":
+                $meetingDate = Carbon::today($timezone)->format('Y-m-d');
+                break;
+            case "upcoming_calls":
+                $meetingDate = Carbon::tomorrow($timezone)->format('Y-m-d');
+                break;
+            case "passed_calls":
+                $meetingDate = Carbon::yesterday($timezone)->format('Y-m-d');
+                break;
+            default:
+                $meetingDate = Carbon::today($timezone)->format('Y-m-d');
+                break;
+        }
+
+        if ($meetingDate) {
+            $request->merge(['meeting_date' => $meetingDate]);
+        }
+
+        $meetings = $this->meetingRepository->allWithSearch(
+            ['*'],
+            ['student', 'event', 'instructor'],
+            $rows
+        );
+
+        return MeetingResource::collection($meetings)->additional([
+            'meta' => [
+                'range' => $this->calculateRangeForCursor($rows),
+                'today_calls' => BookACallMeeting::countTodayMeetings($timezone, $userId),
+                'upcoming_calls' => BookACallMeeting::countUpcomingMeetings($timezone,$userId),
+                'missed_calls' => BookACallMeeting::countMissedMeetings($userId),
+                'cancelled_calls' => BookACallMeeting::countCancelledMeetings($userId),
+                'passed_meetings_count' => BookACallMeeting::countPassedMeetings($timezone, $userId),
+            ],
+        ]);
     }
-
-    if ($meetingDate) {
-        $request->merge(['meeting_date' => $meetingDate]);
-    }
-
-    $meetings = $this->meetingRepository->allWithSearch(
-        ['*'],
-        ['student', 'event', 'instructor'],
-        $rows
-    );
-
-    return MeetingResource::collection($meetings)->additional([
-        'meta' => [
-            'range' => $this->calculateRangeForCursor($rows),
-            'today_calls' => BookACallMeeting::countTodayMeetings($timezone, $userId),
-            'upcoming_calls' => BookACallMeeting::countUpcomingMeetings($timezone,$userId),
-            'missed_calls' => BookACallMeeting::countMissedMeetings($userId),
-            'cancelled_calls' => BookACallMeeting::countCancelledMeetings($userId),
-            'passed_meetings_count' => BookACallMeeting::countPassedMeetings($timezone, $userId),
-        ],
-    ]);
-}
-
 
 
     public function export(int $userId): JsonResponse
@@ -313,7 +312,6 @@ public function myMeetings(Request $request, int $userId): AnonymousResourceColl
 
                 $booking = BookACallMeeting::where('meeting_id', $bookingId)
                     ->where('meeting_status', '!=', 'CANCELLED')
-                    ->whereDate('meeting_date', '>=', now()->toDateString())
                     ->first();
 
                 if ($booking) {
@@ -355,39 +353,59 @@ public function myMeetings(Request $request, int $userId): AnonymousResourceColl
         try {
             $apiKey = env('API_KEY');
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-            $instructorId = $request->instructor_id;
+
+            // Log the incoming request data
+            \Log::info('Request data:', $request->all());
+
             $requestData = [
                 "startTime" => $request->startTime,
                 "endTime" => $request->endTime
             ];
+
             $response = Http::patch("{$meetingApiBaseUrl}bookings/{$bookingId}?apiKey={$apiKey}", $requestData);
+
             if ($response->successful()) {
-                $responseData = $response->json()['booking'];
-                // Extract relevant data
-                $meetingId = $responseData['id'];
-                $startTime = $responseData['startTime'];
-                $endTime = $responseData['endTime'];
-                $status = $responseData['status'];
-                // Update database record
-                BookACallMeeting::where('meeting_id', $meetingId)
-                    ->where('instructor_id', $instructorId)
-                    ->update([
-                        'meeting_date' => date('Y-m-d', strtotime($startTime)),
-                        'start_time' => $startTime,
-                        'end_time' => $endTime,
-                        'meeting_status' => $status,
-                    ]);
-                // Return response
-                return response()->json([
-                    'status' => 'success',
-                    'data' => [
-                        'meeting_id' => $meetingId,
-                        'start_time' => $startTime,
-                        'end_time' => $endTime,
-                        'status' => $status,
-                    ],
-                    'message' => 'Meeting has been updated'
-                ], 200);
+                $responseData = $response->json();
+                if (isset($responseData['booking'])) {
+                    $booking = $responseData['booking'];
+
+                    // Log the API response data
+                    \Log::info('API response data:', $booking);
+
+                    $meetingId = $booking['id'];
+                    $startTime = $booking['startTime'];
+                    $endTime = $booking['endTime'];
+                    $status = $booking['status'];
+
+                    // Update database record
+                    $updateResult = BookACallMeeting::where('meeting_id', $meetingId)
+                        ->update([
+                            'meeting_date' => date('Y-m-d', strtotime($startTime)),
+                            'start_time' => $startTime,
+                            'end_time' => $endTime,
+                            'meeting_status' => $status,
+                        ]);
+
+                    // Check if update was successful
+                    if ($updateResult) {
+                        return response()->json([
+                            'status' => 'success',
+                            'data' => [
+                                'meeting_id' => $meetingId,
+                                'start_time' => $startTime,
+                                'end_time' => $endTime,
+                                'status' => $status,
+                            ],
+                            'message' => 'Meeting has been updated'
+                        ], 200);
+                    } else {
+                        \Log::error('Database update failed for meeting ID: ' . $meetingId);
+                        return response()->json(['error' => 'Database update failed'], 500);
+                    }
+                } else {
+                    \Log::error('Invalid API response structure: ' . json_encode($responseData));
+                    return response()->json(['error' => 'Invalid API response structure'], 500);
+                }
             } else {
                 // Handle unsuccessful response
                 $errorCode = $response->status();
@@ -401,6 +419,7 @@ public function myMeetings(Request $request, int $userId): AnonymousResourceColl
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
+
 
     public function personalMeetings(Request $request)
     {

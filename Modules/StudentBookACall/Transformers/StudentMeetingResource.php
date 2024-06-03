@@ -25,7 +25,6 @@ class StudentMeetingResource extends JsonResource
             "meeting_id" => $this->meeting_id,
             "instructor_id" => $this->instructor->id,
             "instructor_name" => $this->instructor->full_name,
-            "group_name" => null,
             "instructor_email" => $this->instructor->email,
             "instructor_phone" => $this->instructor->phone,
             "meeting_title" => $this->meeting_title,
