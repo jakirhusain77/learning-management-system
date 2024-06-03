@@ -32,6 +32,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/search/nps-type-filter' , [NPSController::class, 'npsTypeFilter'])->name('nps.type.filter');
 
         Route::get('/search/specific-nps-type-filter' , [NPSController::class, 'searchnpsTypeFilter'])->name('search.nps.type.filter');
+
+        Route::get('/nps-bootcamps', [NPSController::class, 'npsBootcampData'])->name('nps.bootcamps');
     });
 
     Route::middleware(['auth:sanctum', 'json.response'])
@@ -61,4 +63,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
 
         Route::get('/nps-options/{value}', [NPSController::class, 'npsReports'])->name('nps.reports');
+
+        
     });
