@@ -3,6 +3,8 @@
 namespace Modules\StudentBookACall\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use DateTime;
+use DateTimeZone;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -39,63 +41,78 @@ class StudentMeetingRepository extends BaseRepository implements
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
-   private function searchQuery($relations)
-    {
-        $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
-        $now = Carbon::now($timezone);
-        $now = $now->subHours(5)->subMinutes(30)->toIso8601String();
 
-        return $this->model
-            ::query()
-            ->where('event_status', BookACallMeeting::ACTIVE_EVENT)
-            ->where("student_id", request('studentId'))
-            ->when(
-                request('meeting_status') == "default",
-                fn (Builder $builder) => $builder->whereDate('start_time', '>', $now)->where('meeting_status','!=', "CANCELLED")
-            )
-            ->when(
-                request('meeting_status') == "cancelled_calls",
-                fn (Builder $builder) => $builder->where('meeting_status', "CANCELLED")
-            )
+private function searchQuery($relations)
+{
+    $nowIST = Carbon::now('Asia/Kolkata');
 
-            ->when(
-                request('meeting_status') == "passed_calls",
-                fn (Builder $builder) => $builder->whereDate('start_time', '<', $now)->where('meeting_status','!=', "CANCELLED")
-            )
+    $nowUTC = $nowIST->setTimezone('UTC');
 
-           ->when(
-                request('meeting_status') == "upcoming_calls",
-                fn (Builder $builder) => $builder->whereDate('start_time', '>', $now)->where('meeting_status','!=', "CANCELLED")
-            )
-            ->when(
-                !is_null(request('student_id')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query->Where('id', request('student_id'));
-                })
-            )
+    $formattedNow = $nowUTC->format('Y-m-d\TH:i:s.u\Z');
 
-            ->when(
-                !is_null(request('status')),
-                fn (Builder $builder) => $builder->where(
-                    'meeting_status',
-                    request('status')
-                )
-            )
-            ->when(
-                !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
-                            'name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
-            ->with($relations)
-            ->latest('id');
-    }
 
+    return $this->model
+        ::query()
+        ->where('event_status', BookACallMeeting::ACTIVE_EVENT)
+        ->where("student_id", request('studentId'))
+        ->when(
+            request('meeting_status') == "default",
+            function (Builder $builder) use ( $formattedNow) {
+                $builder->where(function ($query) use ( $formattedNow) {
+                    $query->where('start_time', '>',  $formattedNow)
+                          ->where('meeting_status', '!=', "CANCELLED");
+                });
+            }
+        )
+        ->when(
+            request('meeting_status') == "cancelled_calls",
+            function (Builder $builder) {
+                $builder->where('meeting_status', "CANCELLED");
+            }
+        )
+        ->when(
+            request('meeting_status') == "passed_calls",
+            function (Builder $builder) use ( $formattedNow) {
+                $builder->where(function ($query) use ( $formattedNow) {
+                    $query->where('start_time', '<',  $formattedNow)
+                          ->where('meeting_status', '!=', "CANCELLED");
+                });
+            }
+        )
+        ->when(
+            request('meeting_status') == "upcoming_calls",
+            function (Builder $builder) use ( $formattedNow) {
+                $builder->where(function ($query) use ( $formattedNow) {
+                    $query->where('start_time', '>',  $formattedNow)
+                          ->where('meeting_status', '!=', "CANCELLED");
+                });
+            }
+        )
+        ->when(
+            !is_null(request('student_id')),
+            function (Builder $builder) {
+                $builder->where(function ($query) {
+                    $query->where('id', request('student_id'));
+                });
+            }
+        )
+        ->when(
+            !is_null(request('status')),
+            function (Builder $builder) {
+                $builder->where('meeting_status', request('status'));
+            }
+        )
+        ->when(
+            !is_null(request('search')),
+            function (Builder $builder) {
+                $builder->where(function ($query) {
+                    $query->where('name', 'LIKE', '%' . request('search') . '%');
+                });
+            }
+        )
+        ->with($relations)
+        ->latest('id');
+}
 
     /**
      * @param array $columns
