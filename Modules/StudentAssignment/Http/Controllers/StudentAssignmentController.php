@@ -53,92 +53,92 @@ class StudentAssignmentController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $rows = 15;
-        
+
         $total = $this->studentAssignmentRepo->allWithSearchTotalCount();
         $allParams = request()->all();
-        if(
+        if (
             (count($allParams) == 1 && array_key_exists('rows', $allParams)) ||
             (count($allParams) == 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
             || (count($allParams) === 0)
         ) {
             return StudentAssignmentOldResource::collection(
-            $this->studentAssignmentRepo->allWithSearch(
-                ['*'],
-                [
-                    'enrollment' => function ($query) {
-                        $query
-                            ->select([
+                $this->studentAssignmentRepo->allWithSearch(
+                    ['*'],
+                    [
+                        'enrollment' => function ($query) {
+                            $query
+                                ->select([
+                                    'id',
+                                    'batch_id',
+                                    'student_id',
+                                    'course_id',
+                                    'enrollment_code',
+                                    'type',
+                                    'bootcamp_id',
+                                    'bootcamp_name',
+                                    'edmingle_batch_id'
+                                ])
+                                ->with([
+                                    'batch' => function ($query) {
+                                        $query->select(['id', 'batch_date']);
+                                    },
+                                    'student' => function ($query) {
+                                        $query->select(['id', 'full_name', 'email', 'phone', 'country_id']);
+                                    },
+                                    'course' => function ($query) {
+                                        $query->select(['id', 'course_name']);
+                                    },
+                                    'edmingleBatch' => function ($query) {
+                                        $query->select(['id', 'edmingle_batch_name']);
+                                    }
+                                ])
+                                ->withSum(
+                                    'studentAssignments as total_exercises',
+                                    'number_of_exercises'
+                                );
+                        },
+                        'assignment' => function ($query) {
+                            $query->select([
                                 'id',
-                                'batch_id',
-                                'student_id',
-                                'course_id',
-                                'enrollment_code',
-                                'type',
-                                'bootcamp_id',
-                                'bootcamp_name',
-                                'edmingle_batch_id'
-                            ])
-                            ->with([
-                                'batch' => function ($query) {
-                                    $query->select(['id', 'batch_date']);
-                                },
-                                'student' => function ($query) {
-                                    $query->select(['id', 'full_name', 'email', 'phone', 'country_id']);
-                                },
-                                'course' => function ($query) {
-                                    $query->select(['id', 'course_name']);
-                                },
-                                'edmingleBatch' => function ($query) {
-                                    $query->select(['id','edmingle_batch_name']);
-                                }
-                            ])
-                            ->withSum(
-                                'studentAssignments as total_exercises',
+                                'topic_id',
+                                'assignment_code',
+                                'word_count',
+                                'assignment_download_file',
+                                'plagiarism',
+                                'assignment_type',
                                 'number_of_exercises'
-                            );
-                    },
-                    'assignment' => function ($query) {
-                        $query->select([
-                            'id',
-                            'topic_id',
-                            'assignment_code',
-                            'word_count',
-                            'assignment_download_file',
-                            'plagiarism',
-                            'assignment_type',
-                            'number_of_exercises'
-                        ])
-                            ->with([
-                                'topic' => function ($query) {
-                                    $query->select(['id', 'title']);
+                            ])
+                                ->with([
+                                    'topic' => function ($query) {
+                                        $query->select(['id', 'title']);
+                                    },
+                                    'tags' => function ($query) {
+                                        $query->with(['creator', 'updater']);
+                                    }
+                                ]);
+                        },
+                        'results' => function ($query) {
+                            $query->with([
+                                'student_assignment' => function ($subQuery) {
+                                    $subQuery->latest();
                                 },
-                                'tags' => function ($query) {
-                                    $query->with(['creator', 'updater']);
+                                'evaluator' => function ($query) {
+                                    $query->select('id', 'full_name', 'email', 'phone');
+                                },
+                                'updater' => function ($query) {
+                                    $query->select('id', 'full_name', 'email', 'phone');
                                 }
                             ]);
-                    },
-                    'results' => function ($query) {
-                        $query->with([
-                            'student_assignment' => function ($subQuery) {
-                                $subQuery->latest();
-                            },
-                            'evaluator' => function ($query) {
-                                $query->select('id', 'full_name', 'email', 'phone');
-                            },
-                            'updater' => function ($query) {
-                                $query->select('id', 'full_name', 'email', 'phone');
-                            }
-                        ]);
-                    },
-                    'creator' => function ($query) {
-                        $query->select(['id', 'first_name', 'last_name']);
-                    },
-                    'updater' => function ($query) {
-                        $query->select(['id', 'first_name', 'last_name']);
-                    }
-                ],
-                request()?->has('rows') ? request('rows') : 15
-            )
+                        },
+                        'creator' => function ($query) {
+                            $query->select(['id', 'first_name', 'last_name']);
+                        },
+                        'updater' => function ($query) {
+                            $query->select(['id', 'first_name', 'last_name']);
+                        }
+                    ],
+                    request()?->has('rows') ? request('rows') : 15
+                )
             )->additional([
                 'meta' => [
                     'total' => $total,
@@ -149,7 +149,7 @@ class StudentAssignmentController extends Controller
                     'range' => $this->calculateRangeForCursor($rows)
                 ]
             ]);
-        }else{
+        } else {
             return StudentAssignmentResource::collection(
                 $this->studentAssignmentRepo->allWithSearch(
                     ['student_assignments_view.*'],
@@ -256,7 +256,7 @@ class StudentAssignmentController extends Controller
                     'range' => $this->calculateRangeForCursor($rows)
                 ]
             ]);
-        }     
+        }
     }
 
     /**
@@ -542,8 +542,7 @@ class StudentAssignmentController extends Controller
                 $topic->id,
                 $request->only(['title', 'updated_by'])
             );
-            $this->studentAssignmentRepo->update(
-                $studentAssignment->id,
+            $studentAssignment->update(
                 $request->only([
                     'submission_last_date',
                     'number_of_exercises',
