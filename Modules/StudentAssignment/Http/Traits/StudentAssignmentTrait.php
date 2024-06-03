@@ -301,15 +301,14 @@ trait StudentAssignmentTrait
     {
         $request->request->add(['topic_id' => $topic->id]);
         foreach ($request['ids'] as $id) {
-            $studentAssignment = $this->studentAssignmentRepo->find('id', $id);
+            $studentAssignment = StudentAssignment::find('id', $id);
             if ($studentAssignment !== null) {
                 $enrollment = Enrollment::where(
                     'id',
                     $studentAssignment->enrollment_id
                 )->first();
                 if ($enrollment->package_id == null) {
-                    $this->studentAssignmentRepo->update(
-                        $studentAssignment->id,
+                    $studentAssignment->update(
                         $request->only([
                             'submission_last_date',
                             'number_of_exercises',
@@ -318,8 +317,7 @@ trait StudentAssignmentTrait
                     );
                 } else {
                     // if package id exist, then we can neglect submission_last_date
-                    $this->studentAssignmentRepo->update(
-                        $studentAssignment->id,
+                    $studentAssignment->update(
                         $request->only(['number_of_exercises', 'updated_by'])
                     );
                 }
