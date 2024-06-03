@@ -301,7 +301,7 @@ trait StudentAssignmentTrait
     {
         $request->request->add(['topic_id' => $topic->id]);
         foreach ($request['ids'] as $id) {
-            $studentAssignment = StudentAssignment::find('id', $id);
+            $studentAssignment = StudentAssignment::find($id);
             if ($studentAssignment !== null) {
                 $enrollment = Enrollment::where(
                     'id',
