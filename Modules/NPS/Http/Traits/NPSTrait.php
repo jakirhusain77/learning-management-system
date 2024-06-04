@@ -643,26 +643,44 @@ trait NPSTrait
       * @return JsonResponse
       * This method will return Least and most liked reasons
       */
-     public function  npsReports($value)
-     {
-        $query = NPSFormReasonMapingV2::selectRaw('reason_id, COUNT(reason_id) as count')
-            ->groupBy('reason_id')
-            ->with([
-                'NPSFormReason' => function ($query) {
-                    $query->select('id', 'question');
-                }
-            ]);
-
-            if ($value == 0) {
-                $query->where('reason_parent_id', NPSFormReason::LikeQuestionId);
-            } else {
-                $query->where('reason_parent_id', NPSFormReason::DisLikeQuestionId);
-            }
-
-            $npsReasons = $query->get();
-
-            return NpsOptionResource::collection($npsReasons);
-    }
+      public function npsReports($value)
+      {
+          $query = NPSFormReasonMapingV2::selectRaw('reason_id, COUNT(reason_id) as count')
+              ->groupBy('reason_id')
+              ->with([
+                  'NPSFormReason' => function ($query) {
+                      $query->select('id', 'question');
+                  }
+              ]);
+      
+          if ($value == 0) {
+              $query->where('reason_parent_id', NPSFormReason::LikeQuestionId);
+          } else {
+              $query->where('reason_parent_id', NPSFormReason::DisLikeQuestionId);
+          }
+      
+          $npsReasons = $query->get();
+      
+          // Use the resource collection to transform the data
+          $resourceCollection = NpsOptionResource::collection($npsReasons);
+      
+          // Manually map the transformed collection to an array of arrays
+          $data = $resourceCollection->collection->map(function ($item) {
+              return [
+                  $item->reason_id,
+                  $item->NPSFormReason->question,
+                  $item->count,
+              ];
+          })->toArray();
+      
+          // Return the response with additional metadata
+          return response()->json([
+              'data' => $data,
+              'message' => 'Success',
+              'status' => 'success',
+          ]);
+      }
+      
 
     /**
      * @return JsonResponse
@@ -696,11 +714,11 @@ trait NPSTrait
                  'b.id',
                  'b.name',
                  DB::raw('
-                     SUM(CASE WHEN n.rating >= 7 THEN 1 ELSE 0 END) as promoters,
-                     SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END) as detractors,
+                     SUM(CASE WHEN n.rating >= 9 THEN 1 ELSE 0 END) as promoters,
+                     SUM(CASE WHEN n.rating <= 6 THEN 1 ELSE 0 END) as detractors,
                      COUNT(n.id) as total_responses,
                      COUNT(DISTINCT n.student_id) as total_students,
-                     ((SUM(CASE WHEN n.rating >= 7 THEN 1 ELSE 0 END) - SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END)) / NULLIF(COUNT(n.id), 0) * 100) as nps
+                     ((SUM(CASE WHEN n.rating >= 7 THEN 1 ELSE 0 END) - SUM(CASE WHEN n.rating <= 6 THEN 1 ELSE 0 END)) / NULLIF(COUNT(n.id), 0) * 100) as nps
                  ')
              )
              ->leftJoin('enrollments as e', 'b.id', '=', 'e.bootcamp_id')
@@ -738,10 +756,7 @@ trait NPSTrait
     }
 
 
-    /**
-     * @return JsonResponse
-     * This method will return Courses for which nps has been done with reports
-    */
+   
 
     // public function npsCourseData()
     // {
