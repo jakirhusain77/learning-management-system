@@ -3158,11 +3158,11 @@ trait EnrollmentTrait
                     $updateData['submission_last_date'] = $request->submission_last_date;
                 }
 
-                StudentAssignment::where('enrollment_id', $enrollment->id)
+                StudentAssignment::where('enrollment_id', $dbEnrollment->id)
                     ->update($updateData);
 
                 //this function will add new entry in first assignment log if type is subjective
-                $this->firstAssignmentLogForBatchMigration($enrollment->id, $bootcampEnrollmentId);
+                $this->firstAssignmentLogForBatchMigration($dbEnrollment->id, $bootcampEnrollmentId);
             }
 
             // if batch is exist at edmingle then remove student from old batch
