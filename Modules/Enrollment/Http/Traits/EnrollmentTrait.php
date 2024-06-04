@@ -1459,7 +1459,7 @@ trait EnrollmentTrait
         $request->request->add([
             'created_by' => auth()->user()->id ?? 1
         ]);
-       
+
 
         // Getting all the course that are associated with the Package
 
@@ -2826,7 +2826,7 @@ trait EnrollmentTrait
             }
         }
     }
-    
+
     /**
      * @param Course $course
      * @return jsonResponse
@@ -2836,10 +2836,10 @@ trait EnrollmentTrait
     public function makeDashboardJourneySteps($request)
     {
         // return $request;
-        
+
         $type = '';
         $dashboardJourneyStep = null;
-        $categoryId = '';        
+        $categoryId = '';
         if (!is_null($request['bootcamp_id'])) {
             $dashboardJourneyStep = $this->getBootcampSteps($request['bootcamp_id']);
             // $type = 'bootcamp';
@@ -2864,29 +2864,29 @@ trait EnrollmentTrait
             ->where('is_published', 1)
             ->where('stepable_id', $courseId)
             ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
-             ->get();
-
-        if($dashboardJourneyStep->isEmpty()){
-            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-            ->where('is_published', 1)
-            ->where('type', StudentDashboardJourneyStep::TYPE_CATEGORY)
-            ->where('stepable_id', $course->course_category_id)
             ->get();
+
+        if ($dashboardJourneyStep->isEmpty()) {
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_CATEGORY)
+                ->where('stepable_id', $course->course_category_id)
+                ->get();
         }
 
-        if($dashboardJourneyStep->isEmpty()){
+        if ($dashboardJourneyStep->isEmpty()) {
             $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-            ->where('is_published', 1)
-            ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
-            ->whereNull('stepable_id')
-            ->get();
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+                ->whereNull('stepable_id')
+                ->get();
         }
 
-        if($dashboardJourneyStep->isEmpty()){
+        if ($dashboardJourneyStep->isEmpty()) {
             $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-            ->where('is_published', 1)
-            ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
-            ->get();
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
+                ->get();
         }
 
         // $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($courseId, $course) {
@@ -2913,12 +2913,12 @@ trait EnrollmentTrait
     {
         $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($bootcampId) {
             $query->where('status', StudentDashboardJourneyStep::ACTIVE)
-                   ->where('is_published', 1)
-                   ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
-                   ->where( function ($query) use ($bootcampId) {
-                       $query->where('stepable_id', $bootcampId)
-                             ->orWhereNull('stepable_id');
-                   });
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
+                ->where(function ($query) use ($bootcampId) {
+                    $query->where('stepable_id', $bootcampId)
+                        ->orWhereNull('stepable_id');
+                });
         })->get();
 
         if ($dashboardJourneyStep->isEmpty()) {
@@ -2935,12 +2935,12 @@ trait EnrollmentTrait
     {
         $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($packageId) {
             $query->where('status', StudentDashboardJourneyStep::ACTIVE)
-                   ->where('is_published', 1)
-                   ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
-                   ->where( function ($query) use ($packageId) {
-                       $query->where('stepable_id', $packageId)
-                             ->orWhereNull('stepable_id');
-                   });
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
+                ->where(function ($query) use ($packageId) {
+                    $query->where('stepable_id', $packageId)
+                        ->orWhereNull('stepable_id');
+                });
         })->get();
 
         if ($dashboardJourneyStep->isEmpty()) {
@@ -2951,9 +2951,277 @@ trait EnrollmentTrait
         }
 
         return $dashboardJourneyStep;
-
-
     }
-    
-    
+    public function multipleMigrateBatch(
+        Request $request,
+        Enrollment $enrollment
+    ): JsonResponse {
+
+        try {
+            $request->request->add(['added_by' => auth()->user()->id]);
+            if ($request['status'] == 3) {
+                $newBatch = CourseBatch::create([
+                    'batch_date' => $request['batch_title'],
+                    'status' => CourseBatch::STATUS_ACTIVE,
+                    'start_date' => $request['start_date'] ?? null,
+                    'date_of_compilation' => $request['date_of_compilation'] ?? null,
+                    'added_by' => $request['added_by']
+                ]);
+                $request->request->add(['batch_id' => $newBatch->id]);
+            } else {
+                $batchId = CourseBatch::where('batch_date', $request['batch_title'])->first();
+                $request->request->add(['batch_id' => $batchId->id]);
+            }
+            $count_enrollment = count($request->enrollment_ids);
+            // dd($count_enrollment);
+            $enrollmentIds = $request->enrollment_ids;
+
+            foreach ($enrollmentIds as $enrollment) {
+
+                $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
+                $dbEnrollment->load('student');
+                $validated = $request->validate([
+                    'batch_id' => 'required|exists:course_batches,id|integer'
+                ]);
+
+                // check if same course, batch exist for same student
+                $check = Enrollment::query()
+                    ->where('course_id', $dbEnrollment->course_id)
+                    ->where('batch_id', $validated['batch_id'])
+                    ->where('student_id', $dbEnrollment->student_id)
+                    ->where('status', '!=', Enrollment::PENDING)
+                    ->first();
+
+                if ($check) {
+                    return apiResponse(
+                        '',
+                        'This Student is already enrolled with same batch for this course which enrollment is active, Please try with another batch',
+                        'error',
+                        422
+                    );
+                }
+
+                $pass_criteria = $this->make_passing_criteria($dbEnrollment->course_id);
+
+                $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
+
+                // get course_expiry_date
+                $course = Course::query()
+                    ->where('id', $dbEnrollment->course_id)
+                    ->first();
+
+                $expiry_date = Carbon::now()->addDays($course?->duration_days);
+
+                // DB::transaction(function () use (
+                //     $expiry_date,
+                //     $is_passing_condition_added,
+                //     $pass_criteria,
+                //     $validated,
+                //     $dbEnrollment,
+                //     $request
+                // ) {
+                    $newEnrollment = $this->enrollmentRepo->create([
+                        'course_id' => $dbEnrollment->course_id,
+                        'reference_package' => $dbEnrollment->reference_package,
+                        'bootcamp_id' => $dbEnrollment->bootcamp_id,
+                        'bootcamp_name' => $dbEnrollment->bootcamp_name,
+                        'batch_assigned_by' => auth()->user()->id,
+                        'type' => $dbEnrollment->type,
+                        'batch_id' => $validated['batch_id'],
+                        'passing_criteria' => $pass_criteria,
+                        'is_passing_condition_added' => $is_passing_condition_added,
+                        'student_id' => $dbEnrollment->student_id,
+                        'status' => $dbEnrollment->status,
+                        'is_certified' => $dbEnrollment->is_certified,
+                        'course_expiry_date' => $expiry_date,
+                        'enrollment_code_created_at' => now(),
+                        'enrollment_expire_at' => $expiry_date,
+                        'ls_order_id' => $dbEnrollment->ls_order_id,
+                        'created_by' => auth()->user()->id,
+                        'package_id' => $dbEnrollment->package_id,
+                        'dashboard_journey_steps' => $dbEnrollment->dashboard_journey_steps,
+                    ]);
+
+                    $apiData = Enrollment::where('batch_id', $validated['batch_id'])
+                        ->with(['student', 'batch'])->first();
+
+                    $apiUrl = config('app.REVENUE_API_GATEWAY') . '/student/batch/assign';
+                    $params = [
+                        'order_id' => $dbEnrollment->ls_order_id,
+                        'batch_id' =>  $apiData->batch_id,
+                        'batch_name' => $apiData->batch->batch_date,
+                        'student_email' => $dbEnrollment->student->email,
+                        'brand_id' => 1,
+                    ];
+                    Http::post($apiUrl, $params);
+                    $enrollmentCode = $this->generateEnrollmentCodeForCourse(
+                        $newEnrollment->id,
+                        $dbEnrollment->course_id,
+                        $validated['batch_id']
+                    );
+                    $this->enrollmentRepo->update($newEnrollment->id, [
+                        'batch_id' => $validated['batch_id'],
+                        'enrollment_code' => $enrollmentCode,
+                        'is_batch_migrated' => Enrollment::BATCH_MIGRATED
+                    ]);
+
+                    /**
+                     * code to store the btach migration in Activity log
+                     */
+
+                    // Find the second latest enrollment record
+                    $secondLatestEnrollment = Enrollment::where('course_id', $dbEnrollment->course_id)
+                        ->where('student_id', $dbEnrollment->student_id)
+                        ->latest('created_at')
+                        ->skip(1)
+                        ->first();
+
+                    if ($secondLatestEnrollment) {
+                        // Retrieve the batch date
+                        $old_batch_date = CourseBatch::where('id', $secondLatestEnrollment->batch_id)->value('batch_date');
+
+                        $new_batch_date = CourseBatch::where('id', $newEnrollment->batch_id)->value('batch_date');
+
+
+                        // Create the activity log
+                        // Common activity creation for batch migration
+                        Activity::create([
+                            'log_name' => 'Batch Migrated to ' . $new_batch_date,
+                            'description' => 'The batch migration to the ' . $new_batch_date . ' batch',
+                            'subject_type' => Enrollment::class,
+                            'event' => 'Batch is migrated to other Batch',
+                            'subject_id' => $secondLatestEnrollment->id,
+                            'causer_id' => auth()->user()->id,
+                        ]);
+
+                        // Determine the description based on conditions
+                        if ($request->shift_batch == 1 && $request->shift_assignment == 0) {
+                            $description = 'Batch migration successfull from the ' . $old_batch_date . ' batch, with all assignments in this batch assigned to this student';
+                        } elseif ($request->shift_batch == 0 && $request->shift_assignment == 1) {
+                            $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully, All assignments from previous batches have been assigned to this student';
+                        } else {
+                            $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully';
+                        }
+
+                        // Create activity for batch migration with dynamic description
+                        Activity::create([
+                            'log_name' => 'Batch Migration',
+                            'description' => $description,
+                            'subject_type' => Enrollment::class,
+                            'event' => 'Batch is migrated',
+                            'subject_id' => $newEnrollment->id,
+                            'causer_type' => null,
+                            'causer_id' =>  auth()->user()->id,
+                            'properties' => null, // You can modify this if needed
+                        ]);
+                    }
+
+                    /**
+                     * End of the Activity Log code
+                     */
+
+
+
+                    // Attach the batch migrated tag
+                    $tag = Tag::query()->firstOrCreate([
+                        'name' => 'Batch Migrated',
+                        'type' => Tag::ENROLLMENT_TAG,
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $newEnrollment->tags()->attach($tag->id, []);
+
+                    // Comment on the previous enrollment
+                    $dbEnrollment->comments()->save(
+                        DeactivatingComment::query()->create([
+                            'comment' =>
+                            'Migrated to ' .
+                                $newEnrollment->batch->batch_date .
+                                ' batch with enrollment code of ' .
+                                $enrollmentCode,
+                            'status' => DeactivatingComment::DEACTIVE,
+                            'created_by' => auth()->user()->id
+                        ])
+                    );
+
+                    //Deactivate the previous enrollment
+                    $dbEnrollment->update(['status' => Enrollment::PENDING]);
+            }
+                    // dispatch job for late batch assignments
+                    if ($request->shift_batch == 1) {
+                        $userId = auth()->user()->id ?? 1;
+                        $request->request->add(['course_id' => $newEnrollment->course_id]);
+                        $student = Student::find($newEnrollment->student_id);
+                        $studentEmail = $student ? $student->email : null;
+                        BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollment->id, $userId, $studentEmail);
+                    }
+
+                    // assign old assignments to new enrollment or assign new assignments
+                    $bootcampEnrollmentId = $newEnrollment->id;
+                    if ($request->shift_assignment == 1) {
+                        $updateData = ['enrollment_id' => $bootcampEnrollmentId];
+
+                        if ($request->has('submission_last_date')) {
+                            $updateData['submission_last_date'] = $request->submission_last_date;
+                        }
+
+                        StudentAssignment::where('enrollment_id', $enrollment->id)
+                            ->update($updateData);
+
+                        //this function will add new entry in first assignment log if type is subjective
+                        $this->firstAssignmentLogForBatchMigration($enrollment->id, $bootcampEnrollmentId);
+                    }
+
+                    // if batch is exist at edmingle then remove student from old batch
+                    if ($dbEnrollment->edmingle_batch_id  && $dbEnrollment->student_id) {
+                        $student = Student::find($dbEnrollment->student_id);
+                        $studentLmsId = $student->lms_id;
+                        $edmingleBatchId = EdmingleBatch::where('id', $dbEnrollment->edmingle_batch_id)->first();
+                        if ($edmingleBatchId->edmingle_batch_id) {
+                            $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
+                        }
+                    }
+            
+                    // if status == 1 then update enrollment edmingle batch id
+                    if ($request['status'] == 1) {
+                        $edmingleBatch_id =  EdmingleBatch::where('batch_id', $validated['batch_id'])
+                            ->where('course_id', $newEnrollment->course_id)
+                            ->first();
+                        if ($edmingleBatch_id) {
+                            $this->enrollmentRepo->update($newEnrollment->id, [
+                                'edmingle_batch_id' => $edmingleBatch_id->id,
+                            ]);
+                            $this->assignStudentToEdmingleBatch($request?->all(), $edmingleBatch_id->edmingle_batch_id, $newEnrollment, 1);
+                        }
+                    }
+                
+
+                    // call method to create batch at endmingle side
+                    if ($request['status'] == 3 || $request['status'] == 2) {
+                        $response = $this->createEdmingleBatch($request?->all(), $newEnrollment, null, migrate: 1,);
+
+                        // Check if the response is an error and return it as the main API response.
+                        if ($response && $response['status'] == 'error') {
+                            return apiResponse(
+                                '',
+                                'Batch is not added at edmingle, Please try again',
+                                'error',
+                                409
+                            );
+                        }
+                    }
+                    DB::commit();
+                // });
+            
+            return apiResponse('', 'Batch migrated successfully');
+        } catch (QueryException $e) {
+            if ($e->errorInfo[1] === 1062) {
+                return $this->apiResponse(
+                    [],
+                    'Batch is already exist in Database',
+                    400
+                );
+            }
+        }
+    }
 }
