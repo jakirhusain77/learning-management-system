@@ -664,7 +664,7 @@ trait NPSTrait
         // Manually map the results to an array of arrays
         $data = $npsReasons->map(function ($item) {
             return [
-                $item->reason_id,
+                // $item->reason_id,
                 $item->NPSFormReason->question,
                 $item->count,
             ];
@@ -685,73 +685,88 @@ trait NPSTrait
      * This method will return Bootcamps for which nps has been done with reports
      */
 
-     public function npsBootcampData()
-     {
-         // Define the number of items per page if limit is not provided
-         $rows = 15;
-         if (request()?->has('rows')) {
-             $rows = (int) request('rows');
-         }
- 
-         $page = 1;
-         if (request()?->has('page')) {
-             $page = (int) request('page');
-         }
- 
-         // Adjust the sort order for cursor pagination
-         if (request()?->has('sort')) {
-             $sort = request('sort');
-             $sortOrder = ($sort === 'asc') ? 'asc' : 'desc';
-         } else {
-             $sortOrder = 'desc';
-         }
- 
-         // Construct the query with NPS calculation
-         $bootcampsQuery = DB::table('bootcamps as b')
-             ->select(
-                 'b.id',
-                 'b.name',
-                 DB::raw('
-                     SUM(CASE WHEN n.rating >= 9 THEN 1 ELSE 0 END) as promoters,
-                     SUM(CASE WHEN n.rating <= 6 THEN 1 ELSE 0 END) as detractors,
-                     COUNT(n.id) as total_responses,
-                     COUNT(DISTINCT n.student_id) as total_students,
-                     ((SUM(CASE WHEN n.rating >= 7 THEN 1 ELSE 0 END) - SUM(CASE WHEN n.rating <= 6 THEN 1 ELSE 0 END)) / NULLIF(COUNT(n.id), 0) * 100) as nps
-                 ')
-             )
-             ->leftJoin('enrollments as e', 'b.id', '=', 'e.bootcamp_id')
-             ->leftJoin('students as s', 'e.student_id', '=', 's.id')
-             ->leftJoin('nps_form_v2 as n', 'n.student_id', '=', 's.id')
-             ->where('b.id', '>', 2)
-             ->groupBy('b.id')
-             ->orderBy('nps', $sortOrder);
- 
-         // Apply cursor pagination
-         // return ($bootcampsQuery->get());
-         $bootcamps = $bootcampsQuery->Paginate($rows,['*'],'',$page);
- 
-         // Transform the paginated results
-         $data = $bootcamps->map(function ($bootcamp) {
-             $nps = (float) $bootcamp->nps;
-             return [
-                 'bootcamp_id' => $bootcamp->id,
-                 'bootcamp_name' => $bootcamp->name,
-                 'nps' => floor($nps),
-                 'totalStudents' => (int) $bootcamp->total_students,
-                 'totalNpsSubmitted' => (int) $bootcamp->total_responses
-             ];
-         });
- 
-         return BootcampNPSResource::collection($data)->additional([
-                 'meta' => [
-                     'total' => $bootcamps->total(),
-                     'current_page' => $bootcamps->currentPage(),
-                     'last_page' => $bootcamps->lastPage(),
-                     'per_page' => $bootcamps->perPage(),
-                 ]
-             ]);
- 
+    public function npsBootcampData()
+    {
+
+        $totStudents = 0;
+        $totNpsSubmission = 0;
+        $promoter = 0;
+        $detractor = 0;
+
+        // Define the number of items per page if limit is not provided
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        $page = 1;
+        if (request()?->has('page')) {
+            $page = (int) request('page');
+        }
+
+        // Adjust the sort order for  pagination
+        if (request()?->has('sort')) {
+            $sort = request('sort');
+            $sortOrder = ($sort === 'asc') ? 'asc' : 'desc';
+        } else {
+            $sortOrder = 'desc';
+        }
+
+        $bootcampsQuery = DB::table('nps_bootcamp_data')
+                            ->select('*')
+                            ->orderBy('nps', $sortOrder);
+
+        // Apply cursor pagination
+        // return ($bootcampsQuery->get());
+        $bootcamps = $bootcampsQuery->Paginate($rows,['*'],'',$page);
+
+        // Transform the paginated results
+        $data = $bootcamps->map(function ($bootcamp) use (&$totStudents, &$totNpsSubmission, &$promoter, &$detractor) {
+            
+
+            $nps = (float) $bootcamp->nps;
+            $totStudents += $bootcamp->total_students;
+            $totNpsSubmission += $bootcamp->total_responses;
+
+            $promoter += $bootcamp->promoters;
+            $detractor += $bootcamp->detractors;
+
+            return [
+                'bootcamp_id' => $bootcamp->bootcamp_id,
+                'bootcamp_name' => $bootcamp->bootcamp_name,
+                'nps' => floor($nps),
+                'totalStudents' => (int) $bootcamp->total_students,
+                'totalNpsSubmitted' => (int) $bootcamp->total_responses
+            ];
+
+        });
+
+        return BootcampNPSResource::collection($data)->additional([
+                'meta' => [
+                    'total' => $bootcamps->total(),
+                    'current_page' => $bootcamps->currentPage(),
+                    'last_page' => $bootcamps->lastPage(),
+                    'per_page' => $bootcamps->perPage(),
+                    'nps' => floor((($promoter-$detractor)/$totNpsSubmission)*100),
+                    'totalStudents' => $totStudents,
+                    'totalNpsSubmitted' => $totNpsSubmission
+                ]
+            ]);
+
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
    
