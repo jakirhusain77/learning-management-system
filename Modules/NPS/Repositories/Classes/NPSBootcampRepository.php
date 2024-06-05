@@ -47,25 +47,69 @@ NPSBootcampRepositoryInterface
         return $this->model::query()
                 ->with($relations)
                 // ->latest('nps');
+                // ->searchAndFilter(request()->all())
                 ->orderBy('nps', $sortOrder);
     }
 
+
     /**
      * @param array $columns
-     * @return Collection
+     * @param array $relations
+     * @return int
      */
-    public function searchNPSReasonsWithArray(
-        array $columns = ['id', 'question', 'created_at', 'updated_at']
-    ): Collection {
-        return $this->model
-            ::query()
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'id',
-                    request('search')
-                )
-            )
-            ->get($columns);
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)->count($columns);
     }
+
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+     /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotal(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)->count();
+    }
+
+
+    
+
 }

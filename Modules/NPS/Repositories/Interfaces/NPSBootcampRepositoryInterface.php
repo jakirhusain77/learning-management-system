@@ -21,11 +21,41 @@ interface NPSBootcampRepositoryInterface
         int $count = 15
     ): CursorPaginator;
 
-   /**
+
+    /**
      * @param array $columns
-     * @return Collection
+     * @param array $relations
+     * @return int
      */
-    public function searchNPSReasonsWithArray(
-        array $columns = ['id', 'question', 'created_at', 'updated_at']
-    ): Collection;
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+
+     /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
 }

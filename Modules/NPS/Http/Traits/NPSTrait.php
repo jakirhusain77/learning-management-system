@@ -58,16 +58,16 @@ trait NPSTrait
      * @param $rows
      * @return array
      */
-    public function calculateRangeForCursor($rows): array
+    public function calculateRangeForCursor($rows, $repo): array
     {
-        $totalRecordsCount = $this->NPSFormRepository->allWithSearchWithOutPaginationCount();
+        $totalRecordsCount = $repo->allWithSearchWithOutPaginationCount();
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
                 return abort(500, 'Cursor value tempered');
             }
             if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->NPSFormRepository->allWithSearchCountWithNextPageCursor(
+                $totalBeforeCursor = $repo->allWithSearchCountWithNextPageCursor(
                     $cursor->id,
                     ['*']
                 );
@@ -78,7 +78,7 @@ trait NPSTrait
                 ];
             }
 
-            $totalAfterCursor = $this->NPSFormRepository->allWithSearchCountWithPreviousPageCursor(
+            $totalAfterCursor = $repo->allWithSearchCountWithPreviousPageCursor(
                 $cursor->id,
                 ['*']
             );
@@ -759,13 +759,15 @@ trait NPSTrait
 
         return $data->additional([
                 'meta' => [
-                    // 'total' => $bootcampsQuery->total(),
+                    'total' => $this->NPSBootcampRepository->allWithSearchTotal(),
                     // 'current_page' => $bootcampsQuery->currentPage(),
                     // 'last_page' => $bootcampsQuery->lastPage(),
                     // 'per_page' => $bootcampsQuery->perPage(),
-                     'nps' => floor((($promoter-$detractor)/$totNpsSubmission)*100),
+                    'nps' => floor((($promoter-$detractor)/$totNpsSubmission)*100),
                     'totalStudents' => $totStudents,
-                    'totalNpsSubmitted' => $totNpsSubmission
+                    'totalNpsSubmitted' => $totNpsSubmission,
+                    'range' => $this->calculateRangeForCursor($rows, $this->NPSBootcampRepository)
+
                 ]
             ]);
 

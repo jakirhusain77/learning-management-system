@@ -56,7 +56,7 @@ class NPSController extends Controller
         )->additional([
             'meta' => [
                 'total' => $this->NPSFormRepository->allWithSearchTotal(),
-                'range' => $this->calculateRangeForCursor($rows)
+                'range' => $this->calculateRangeForCursor($rows, $this->NPSFormRepository)
             ]
         ]);
     }
