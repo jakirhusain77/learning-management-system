@@ -191,8 +191,7 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function deleteMultipleWhereStatusIsNotSubmitted(array $ids): int
     {
-        return $this->model
-            ::query()
+        return StudentAssignment::query()
             ->where('status', '!=', StudentAssignment::STATUS_SUBMITTED)
             ->where('status', '!=', StudentAssignment::STATUS_EVALUATED)
             ->whereIn('id', $ids)

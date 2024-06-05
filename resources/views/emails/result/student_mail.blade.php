@@ -314,9 +314,9 @@
                                                             Assignment submitted by you on the topic,
                                                             "{{$data['resultTopic']}}" has
                                                             been evaluated <br /> <br />
-
+                                                            
                                                             @foreach($data['scores'] as $key => $val)
-                                                                The score of Exercise {{$val['sl_no']}}
+                                                                The score of Exercise {{$val['serial_number']}}
                                                                 = {{$val['obtain_marks']}} <br>
                                                             @endforeach
                                                         </td>
