@@ -42,9 +42,12 @@ NPSBootcampRepositoryInterface
 
     public function searchQuery(array $relations = []): Builder
     {
-        $sortOrder = request()->input('order', 'desc');
+        $sortOrder = request()->input('nps', 'desc');
 
         return $this->model::query()
+                ->when(request()->has('search'), function ($query) {
+                    $query->where('bootcamp_name', 'LIKE', '%' . request('search') . '%');   
+                })
                 ->with($relations)
                 // ->latest('nps');
                 // ->searchAndFilter(request()->all())

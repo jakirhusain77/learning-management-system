@@ -758,13 +758,15 @@ trait NPSTrait
 
         $data = BootcampNPSResource::collection($bootcampsQuery);
 
+        $nps = $totNpsSubmission != 0 ? floor((($promoter-$detractor)/$totNpsSubmission)*100) : 0;
+
         return $data->additional([
                 'meta' => [
                     'total' => $this->NPSBootcampRepository->allWithSearchTotal(),
                     // 'current_page' => $bootcampsQuery->currentPage(),
                     // 'last_page' => $bootcampsQuery->lastPage(),
                     // 'per_page' => $bootcampsQuery->perPage(),
-                    'nps' => floor((($promoter-$detractor)/$totNpsSubmission)*100),
+                    'nps' => $nps,
                     'totalStudents' => $totStudents,
                     'totalNpsSubmitted' => $totNpsSubmission,
                     'range' => $this->calculateRangeForCursor($rows)
