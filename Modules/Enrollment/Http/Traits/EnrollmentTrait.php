@@ -2976,14 +2976,16 @@ trait EnrollmentTrait
             // $count_enrollment = count($request->enrollment_ids);
             // dd($count_enrollment);
             $enrollmentIds = $request->enrollment_ids;
-            MultipleEnrollmentBatchMigration::dispatch($request?->all(), $enrollmentIds,$this->enrollmentRepo);
+            $validated = $request->validate([
+                            'batch_id' => 'required|exists:course_batches,id|integer'
+                        ]);
+                        // dd($validated);
+            MultipleEnrollmentBatchMigration::dispatch($request?->all(), $enrollmentIds,$this->enrollmentRepo,$validated,$enrollment);
         //     foreach ($enrollmentIds as $enrollment) {
 
         //         $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
         //         $dbEnrollment->load('student');
-        //         $validated = $request->validate([
-        //             'batch_id' => 'required|exists:course_batches,id|integer'
-        //         ]);
+        //         
 
         //         // check if same course, batch exist for same student
         //         $check = Enrollment::query()

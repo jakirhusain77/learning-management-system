@@ -27,18 +27,23 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
     protected $enrollmentIds;
     protected $request;
     protected $enrollmentRepo;
+    protected $validated;
+    protected $enrollment;
     use EnrollmentTrait;
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct($enrollmentIds, $request,$enrollmentRepo)
+    public function __construct($enrollmentIds, $request,$enrollmentRepo,$validated,$enrollment)
     {
 
         $this->enrollmentIds = $enrollmentIds;
         $this->request = $request;
         $this->enrollmentRepo = $enrollmentRepo;
+        $this->validated = $validated;
+        $this->enrollment = $enrollment;
+        
     }
     /**
      * Execute the job.
@@ -47,18 +52,18 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
      */
     public function handle()
     {
-        
+        dd($this->request);
 
             $dbEnrollment = Enrollment::where('id',$this->enrollmentIds)->get();
             $dbEnrollment->load('student');
-            $validated = Validator::make([
-                'batch_id' => 'required|exists:course_batches,id|integer'
-            ]);
+            // $validated = $this->request->validate([
+            //     'batch_id' => 'required|exists:course_batches,id|integer'
+            // ]);
 
             // check if same course, batch exist for same student
             $check = Enrollment::query()
                 ->where('course_id', $dbEnrollment->course_id)
-                ->where('batch_id', $validated['batch_id'])
+                ->where('batch_id', $this->validated['batch_id'])
                 ->where('student_id', $dbEnrollment->student_id)
                 ->where('status', '!=', Enrollment::PENDING)
                 ->first();
@@ -98,7 +103,7 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                 'bootcamp_name' => $dbEnrollment->bootcamp_name,
                 'batch_assigned_by' => auth()->user()->id,
                 'type' => $dbEnrollment->type,
-                'batch_id' => $validated['batch_id'],
+                'batch_id' => $this->validated['batch_id'],
                 'passing_criteria' => $pass_criteria,
                 'is_passing_condition_added' => $is_passing_condition_added,
                 'student_id' => $dbEnrollment->student_id,
@@ -113,7 +118,7 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                 'dashboard_journey_steps' => $dbEnrollment->dashboard_journey_steps,
             ]);
 
-            $apiData = Enrollment::where('batch_id', $validated['batch_id'])
+            $apiData = Enrollment::where('batch_id', $this->validated['batch_id'])
                 ->with(['student', 'batch'])->first();
 
             $apiUrl = config('app.REVENUE_API_GATEWAY') . '/student/batch/assign';
@@ -128,10 +133,10 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
             $enrollmentCode = $this->generateEnrollmentCodeForCourse(
                 $newEnrollment->id,
                 $dbEnrollment->course_id,
-                $validated['batch_id']
+                $this->validated['batch_id']
             );
             $this->enrollmentRepo->update($newEnrollment->id, [
-                'batch_id' => $validated['batch_id'],
+                'batch_id' => $this->validated['batch_id'],
                 'enrollment_code' => $enrollmentCode,
                 'is_batch_migrated' => Enrollment::BATCH_MIGRATED
             ]);
@@ -248,7 +253,7 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
 
             // if status == 1 then update enrollment edmingle batch id
             if ($this->request['status'] == 1) {
-                $edmingleBatch_id =  EdmingleBatch::where('batch_id', $validated['batch_id'])
+                $edmingleBatch_id =  EdmingleBatch::where('batch_id', $this->validated['batch_id'])
                     ->where('course_id', $newEnrollment->course_id)
                     ->first();
                 if ($edmingleBatch_id) {
