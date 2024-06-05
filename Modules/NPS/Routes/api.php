@@ -43,6 +43,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/nps-charts/{value}', [NPSController::class, 'npsReports'])->name('nps.reports');
 
         Route::get('/nps/bootcamps', [NPSController::class, 'npsBootcampData'])->name('nps.bootcamps');
+
+        Route::get('/nps/library', [NPSController::class, 'npsLibraryData'])->name('nps.library');
     });
 
     Route::middleware(['auth:sanctum', 'json.response'])

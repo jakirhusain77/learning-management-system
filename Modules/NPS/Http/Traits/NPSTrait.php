@@ -24,7 +24,10 @@ use Modules\NPS\Entities\NPSFormReasonMaping;
 use Modules\NPS\Entities\NPSFormReasonMapingV2;
 use Modules\NPS\Entities\NPSFormV2;
 use Modules\NPS\Http\Resources\BootcampNPSResource;
+use Modules\NPS\Http\Resources\LibraryNPSResource;
 use Modules\NPS\Http\Resources\NpsOptionResource;
+use Modules\NPS\Repositories\Classes\NPSBootcampRepository;
+use Modules\NPS\Repositories\Interfaces\NPSBootcampRepositoryInterface;
 
 trait NPSTrait
 {
@@ -32,6 +35,7 @@ trait NPSTrait
     private NPSFormReasonRepositoryInterface $NPSFormReasonRepository;
     private NPSFormReasonMapinRepositoryInterface $NPSFormReasonMapinRepository;
     private EnrollmentRepositoryInterface $EnrollmentRepository;
+    private NPSBootcampRepositoryInterface $NPSBootcampRepository;
     private Excel $excel;
 
     public function __construct(
@@ -39,6 +43,7 @@ trait NPSTrait
         NPSFormReasonRepositoryInterface $NPSFormReasonRepository,
         NPSFormReasonMapinRepositoryInterface $NPSFormReasonMapinRepository,
         EnrollmentRepositoryInterface $EnrollmentRepository,
+        NPSBootcampRepositoryInterface $NPSBootcampRepository,
         Excel $excel
     ) {
         $this->NPSFormReasonRepository = $NPSFormReasonRepository;
@@ -46,6 +51,7 @@ trait NPSTrait
         $this->NPSFormReasonMapinRepository = $NPSFormReasonMapinRepository;
         $this->NPSFormRepository = $NPSFormRepository;
         $this->excel = $excel;
+        $this->NPSBootcampRepository = $NPSBootcampRepository;
     }
 
     /**
@@ -712,16 +718,24 @@ trait NPSTrait
             $sortOrder = 'desc';
         }
 
-        $bootcampsQuery = DB::table('nps_bootcamp_data')
-                            ->select('*')
-                            ->orderBy('nps', $sortOrder);
+        // $bootcampsQuery = DB::table('nps_bootcamp_data')
+        //                     ->select('*')
+        //                     ->orderBy('nps', $sortOrder);
+
+        $bootcampsQuery =  $this->NPSBootcampRepository->allWithSearch(
+            ['*'],
+            [],
+            $rows, 
+        );
+
+        // return $bootcampsQuery;
 
         // Apply cursor pagination
         // return ($bootcampsQuery->get());
-        $bootcamps = $bootcampsQuery->Paginate($rows,['*'],'',$page);
+        // $bootcamps = $bootcampsQuery->Paginate($rows,['*'],'',$page);
 
         // Transform the paginated results
-        $data = $bootcamps->map(function ($bootcamp) use (&$totStudents, &$totNpsSubmission, &$promoter, &$detractor) {
+        $bootcampsQuery->map(function ($bootcamp) use (&$totStudents, &$totNpsSubmission, &$promoter, &$detractor) {
             
 
             $nps = (float) $bootcamp->nps;
@@ -741,20 +755,92 @@ trait NPSTrait
 
         });
 
-        return BootcampNPSResource::collection($data)->additional([
+        $data = BootcampNPSResource::collection($bootcampsQuery);
+
+        return $data->additional([
                 'meta' => [
-                    'total' => $bootcamps->total(),
-                    'current_page' => $bootcamps->currentPage(),
-                    'last_page' => $bootcamps->lastPage(),
-                    'per_page' => $bootcamps->perPage(),
-                    'nps' => floor((($promoter-$detractor)/$totNpsSubmission)*100),
+                    // 'total' => $bootcampsQuery->total(),
+                    // 'current_page' => $bootcampsQuery->currentPage(),
+                    // 'last_page' => $bootcampsQuery->lastPage(),
+                    // 'per_page' => $bootcampsQuery->perPage(),
+                     'nps' => floor((($promoter-$detractor)/$totNpsSubmission)*100),
                     'totalStudents' => $totStudents,
                     'totalNpsSubmitted' => $totNpsSubmission
                 ]
             ]);
 
     }
+    
+    
+    public function npsLibraryData()
+    {
 
+        $totStudents = 0;
+        $totNpsSubmission = 0;
+        $promoter = 0;
+        $detractor = 0;
+
+        // Define the number of items per page if limit is not provided
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        $page = 1;
+        if (request()?->has('page')) {
+            $page = (int) request('page');
+        }
+
+        // Adjust the sort order for  pagination
+        if (request()?->has('sort')) {
+            $sort = request('sort');
+            $sortOrder = ($sort === 'asc') ? 'asc' : 'desc';
+        } else {
+            $sortOrder = 'desc';
+        }
+
+        $bootcampsQuery = DB::table('nps_package_data')
+                            ->select('*')
+                            ->orderBy('nps', $sortOrder);
+
+        // Apply cursor pagination
+        // return ($bootcampsQuery->get());
+        $bootcamps = $bootcampsQuery->Paginate($rows,['*'],'',$page);
+
+        // Transform the paginated results
+        $data = $bootcamps->map(function ($bootcamp) use (&$totStudents, &$totNpsSubmission, &$promoter, &$detractor) {
+            
+
+            $nps = (float) $bootcamp->nps;
+            $totStudents += $bootcamp->total_students;
+            $totNpsSubmission += $bootcamp->total_responses;
+
+            $promoter += $bootcamp->promoters;
+            $detractor += $bootcamp->detractors;
+
+            return [
+                'package_id' => $bootcamp->package_id,
+                'package_name' => $bootcamp->package_name,
+                'nps' => floor($nps),
+                'totalStudents' => (int) $bootcamp->total_students,
+                'totalNpsSubmitted' => (int) $bootcamp->total_responses
+            ];
+
+        });
+
+        return LibraryNPSResource::collection($data)->additional([
+                'meta' => [
+                    'total' => $bootcamps->total(),
+                    'current_page' => $bootcamps->currentPage(),
+                    'last_page' => $bootcamps->lastPage(),
+                    'per_page' => $bootcamps->perPage(),
+                    'nps' => 0,
+                    'totalStudents' => $totStudents,
+                    'totalNpsSubmitted' => $totNpsSubmission
+                ]
+            ]);
+
+    }
 
 
 
