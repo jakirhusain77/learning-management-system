@@ -58,16 +58,17 @@ trait NPSTrait
      * @param $rows
      * @return array
      */
-    public function calculateRangeForCursor($rows, $repo): array
+    public function calculateRangeForCursor($rows): array
     {
-        $totalRecordsCount = $repo->allWithSearchWithOutPaginationCount();
+
+        $totalRecordsCount = $this->NPSFormRepository->allWithSearchWithOutPaginationCount();
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
                 return abort(500, 'Cursor value tempered');
             }
             if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $repo->allWithSearchCountWithNextPageCursor(
+                $totalBeforeCursor = $this->NPSFormRepository->allWithSearchCountWithNextPageCursor(
                     $cursor->id,
                     ['*']
                 );
@@ -78,7 +79,7 @@ trait NPSTrait
                 ];
             }
 
-            $totalAfterCursor = $repo->allWithSearchCountWithPreviousPageCursor(
+            $totalAfterCursor = $this->NPSFormRepository->allWithSearchCountWithPreviousPageCursor(
                 $cursor->id,
                 ['*']
             );
@@ -766,7 +767,7 @@ trait NPSTrait
                     'nps' => floor((($promoter-$detractor)/$totNpsSubmission)*100),
                     'totalStudents' => $totStudents,
                     'totalNpsSubmitted' => $totNpsSubmission,
-                    'range' => $this->calculateRangeForCursor($rows, $this->NPSBootcampRepository)
+                    'range' => $this->calculateRangeForCursor($rows)
 
                 ]
             ]);
