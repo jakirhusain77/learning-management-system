@@ -10,6 +10,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
@@ -25,13 +26,14 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
     protected $enrollmentIds;
     protected $request;
+    protected $enrollmentRepo;
     use EnrollmentTrait;
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct($enrollmentIds, $request, protected $enrollmentRepo)
+    public function __construct($enrollmentIds, $request,$enrollmentRepo)
     {
 
         $this->enrollmentIds = $enrollmentIds;
@@ -49,7 +51,7 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
 
             $dbEnrollment = Enrollment::where('id',$this->enrollmentIds)->get();
             $dbEnrollment->load('student');
-            $validated = $this->request->validate([
+            $validated = Validator::make([
                 'batch_id' => 'required|exists:course_batches,id|integer'
             ]);
 

@@ -2976,7 +2976,7 @@ trait EnrollmentTrait
             // $count_enrollment = count($request->enrollment_ids);
             // dd($count_enrollment);
             $enrollmentIds = $request->enrollment_ids;
-            MultipleEnrollmentBatchMigration::dispatch($request?->all(), $enrollmentIds);
+            MultipleEnrollmentBatchMigration::dispatch($request?->all(), $enrollmentIds,$this->enrollmentRepo);
         //     foreach ($enrollmentIds as $enrollment) {
 
         //         $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
