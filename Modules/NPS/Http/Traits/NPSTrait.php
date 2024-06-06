@@ -790,7 +790,7 @@ trait NPSTrait
                     'nps' => $nps,
                     'totalStudents' => $totStudents,
                     'totalNpsSubmitted' => $totNpsSubmission,
-                    'range' => $this->calculateRangeForCursor($rows, $this->NPSBootcampRepository)
+                    'range' => $this->calculateRangeForCursor($rows, $this->NPSPackageRepository)
 
                 ]
             ]);
