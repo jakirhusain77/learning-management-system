@@ -10,19 +10,13 @@ class BootcampNPSResource extends JsonResource
 
     public function toArray($request)
     {
-        return [
-
-            $this->merge(
-                Arr::only(parent::toArray($request), [
-                    'id',
-                    'bootcamp_id',
-                    'bootcamp_name',
-                    'nps',
-                    'totalStudents',
-                    'totalNpsSubmitted'
-                ])
-            )
-        ];
+            return [
+                'id' => $this->bootcamp_id,
+                'name' => $this->bootcamp_name,
+                'nps' => $this->nps,
+                'total_students' => $this->total_students,
+                'total_responses' => $this->total_responses
+            ];
     }
 
 }

@@ -25,9 +25,11 @@ use Modules\NPS\Entities\NPSFormReasonMapingV2;
 use Modules\NPS\Entities\NPSFormV2;
 use Modules\NPS\Http\Resources\BootcampNPSResource;
 use Modules\NPS\Http\Resources\LibraryNPSResource;
+use Modules\NPS\Http\Resources\NPSCourseResource;
 use Modules\NPS\Http\Resources\NpsOptionResource;
 use Modules\NPS\Repositories\Classes\NPSBootcampRepository;
 use Modules\NPS\Repositories\Interfaces\NPSBootcampRepositoryInterface;
+use Modules\NPS\Repositories\Interfaces\NPSCourseRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSPackageRepositoryInterface;
 
 trait NPSTrait
@@ -38,6 +40,7 @@ trait NPSTrait
     private EnrollmentRepositoryInterface $EnrollmentRepository;
     private NPSBootcampRepositoryInterface $NPSBootcampRepository;
     private NPSPackageRepositoryInterface $NPSPackageRepository;
+    private NPSCourseRepositoryInterface  $NPSCourseRepository;
     private Excel $excel;
 
     public function __construct(
@@ -47,6 +50,7 @@ trait NPSTrait
         EnrollmentRepositoryInterface $EnrollmentRepository,
         NPSBootcampRepositoryInterface $NPSBootcampRepository,
         NPSPackageRepositoryInterface $NPSPackageRepository,
+        NPSCourseRepositoryInterface $NPSCourseRepository,
         Excel $excel
     ) {
         $this->NPSFormReasonRepository = $NPSFormReasonRepository;
@@ -56,23 +60,24 @@ trait NPSTrait
         $this->excel = $excel;
         $this->NPSBootcampRepository = $NPSBootcampRepository;
         $this->NPSPackageRepository = $NPSPackageRepository;
+        $this->NPSCourseRepository = $NPSCourseRepository;
     }
 
     /**
      * @param $rows
      * @return array
      */
-    public function calculateRangeForCursor($rows, $repo): array
+    public function calculateRangeForCursor($rows): array
     {
 
-        $totalRecordsCount = $repo->allWithSearchWithOutPaginationCount();
+        $totalRecordsCount = $this->NPSFormRepository->allWithSearchWithOutPaginationCount();
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
                 return abort(500, 'Cursor value tempered');
             }
             if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $repo->allWithSearchCountWithNextPageCursor(
+                $totalBeforeCursor = $this->NPSFormRepository->allWithSearchCountWithNextPageCursor(
                     $cursor->id,
                     ['*']
                 );
@@ -83,7 +88,7 @@ trait NPSTrait
                 ];
             }
 
-            $totalAfterCursor = $repo->allWithSearchCountWithPreviousPageCursor(
+            $totalAfterCursor = $this->NPSFormRepository->allWithSearchCountWithPreviousPageCursor(
                 $cursor->id,
                 ['*']
             );
@@ -698,50 +703,27 @@ trait NPSTrait
 
     public function npsBootcampData()
     {
-        $totStudents = 0;
-        $totNpsSubmission = 0;
-        $promoter = 0;
-        $detractor = 0;
+        $rows = request('rows', 15);
 
-        $rows = request('rows') ?? 15;
+        $bootcampsData =  $this->NPSBootcampRepository->allWithSearch(['*'], [], $rows);
 
-        $bootcampsData =  $this->NPSBootcampRepository->allWithSearch(
-            ['*'],
-            [],
-            $rows, 
-        );
-
-         $data = BootcampNPSResource::collection($bootcampsData);
-
-        $bootcampsData->map(function ($bootcamp) use (&$totStudents, &$totNpsSubmission, &$promoter, &$detractor) {
-            $nps = (float) $bootcamp->nps;
-            $totStudents += $bootcamp->total_students;
-            $totNpsSubmission += $bootcamp->total_responses;
-
-            $promoter += $bootcamp->promoters;
-            $detractor += $bootcamp->detractors;
-
-            return [
-                'bootcamp_id' => $bootcamp->bootcamp_id,
-                'bootcamp_name' => $bootcamp->bootcamp_name,
-                'nps' => floor($nps),
-                'totalStudents' => (int) $bootcamp->total_students,
-                'totalNpsSubmitted' => (int) $bootcamp->total_responses
-            ];
-
-        });
+        $data = BootcampNPSResource::collection($bootcampsData);
+     
+        $totStudents = $bootcampsData->sum('total_students');
+        $totNpsSubmission = $bootcampsData->sum('total_responses');
+        $promoter = $bootcampsData->sum('promoters');
+        $detractor = $bootcampsData->sum('detractors');
 
         $nps = $totNpsSubmission != 0 ? floor((($promoter-$detractor)/$totNpsSubmission)*100) : 0;
 
         return $data->additional([
-                'meta' => [
-                    'nps' => $nps,
-                    'totalStudents' => $totStudents,
-                    'totalNpsSubmitted' => $totNpsSubmission,
-                    'range' => $this->calculateRangeForCursor($rows, $this->NPSBootcampRepository)
-
-                ]
-            ]);
+            'meta' => [
+                'nps' => $nps,
+                'totalStudents' => $totStudents,
+                'totalNpsSubmitted' => $totNpsSubmission,
+                'range' => $this->calculateRangeForNpsReportsData($rows, $this->NPSBootcampRepository),
+            ],
+        ]);
     }
 
     /**
@@ -765,23 +747,10 @@ trait NPSTrait
 
         $data = LibraryNPSResource::collection($packagesData);
 
-        $packagesData->map(function ($package) use (&$totStudents, &$totNpsSubmission, &$promoter, &$detractor) {
-            $nps = (float) $package->nps;
-            $totStudents += $package->total_students;
-            $totNpsSubmission += $package->total_responses;
-
-            $promoter += $package->promoters;
-            $detractor += $package->detractors;
-
-            return [
-                'package_id' => $package->bootcamp_id,
-                'bootcamp_name' => $package->bootcamp_name,
-                'nps' => floor($nps),
-                'totalStudents' => (int) $package->total_students,
-                'totalNpsSubmitted' => (int) $package->total_responses
-            ];
-
-        });
+        $totStudents = $packagesData->sum('total_students');
+        $totNpsSubmission = $packagesData->sum('total_responses');
+        $promoter = $packagesData->sum('promoters');
+        $detractor = $packagesData->sum('detractors');
 
         $nps = $totNpsSubmission != 0 ? floor((($promoter-$detractor)/$totNpsSubmission)*100) : 0;
 
@@ -790,10 +759,84 @@ trait NPSTrait
                     'nps' => $nps,
                     'totalStudents' => $totStudents,
                     'totalNpsSubmitted' => $totNpsSubmission,
-                    'range' => $this->calculateRangeForCursor($rows, $this->NPSPackageRepository)
+                    'range' => $this->calculateRangeForNpsReportsData($rows, $this->NPSPackageRepository)
 
                 ]
             ]);
+    }
+
+
+    public function npsCoureseData()
+    {
+        $totStudents = 0;
+        $totNpsSubmission = 0;
+        $promoter = 0;
+        $detractor = 0;
+
+        $rows = request('rows') ?? 15;
+
+        $packagesData =  $this->NPSCourseRepository->allWithSearch(
+            ['*'],
+            [],
+            $rows, 
+        );
+
+        $data = NPSCourseResource::collection($packagesData);
+
+        $totStudents = $packagesData->sum('total_students');
+        $totNpsSubmission = $packagesData->sum('total_responses');
+        $promoter = $packagesData->sum('promoters');
+        $detractor = $packagesData->sum('detractors');
+
+        $nps = $totNpsSubmission != 0 ? floor((($promoter-$detractor)/$totNpsSubmission)*100) : 0;
+
+        return $data->additional([
+                'meta' => [
+                    'nps' => $nps,
+                    'totalStudents' => $totStudents,
+                    'totalNpsSubmitted' => $totNpsSubmission,
+                    'range' => $this->calculateRangeForNpsReportsData($rows, $this->NPSCourseRepository)
+
+                ]
+            ]);
+    }
+
+    public function calculateRangeForNpsReportsData($rows, $repo): array
+    {
+
+        $totalRecordsCount = $repo->allWithSearchWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $repo->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $repo->allWithSearchCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
     
     

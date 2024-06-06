@@ -11,17 +11,11 @@ class LibraryNPSResource extends JsonResource
     public function toArray($request)
     {
         return [
-
-            $this->merge(
-                Arr::only(parent::toArray($request), [
-                    'id',
-                    'package_id',
-                    'package_name',
-                    'nps',
-                    'totalStudents',
-                    'totalNpsSubmitted'
-                ])
-            )
+            'id' => $this->package_id,
+            'name' => $this->package_name,
+            'nps' => $this->nps,
+            'total_students' => $this->total_students,
+            'total_responses' => $this->total_responses
         ];
     }
 

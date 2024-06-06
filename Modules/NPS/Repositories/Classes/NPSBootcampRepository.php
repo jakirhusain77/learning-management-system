@@ -47,14 +47,14 @@ NPSBootcampRepositoryInterface
         if($sortOrder == 'asc'){
             return $this->model::query()
                 ->when(request()->has('search'), function ($query) {
-                    $query->where('course_name', 'LIKE', '%' . request('search') . '%');
+                    $query->where('bootcamp_name', 'LIKE', '%' . request('search') . '%');
                 })
                 ->with($relations)
                 ->orderBy('id','asc');
         } else {
             return $this->model::query()
                 ->when(request()->has('search'), function ($query) {
-                    $query->where('course_name', 'LIKE', '%' . request('search') . '%');
+                    $query->where('bootcamp_name', 'LIKE', '%' . request('search') . '%');
                 })
                 ->with($relations)
                 ->latest('id');

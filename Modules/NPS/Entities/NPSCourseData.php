@@ -10,9 +10,11 @@ class NPSCourseData extends Model
     use HasFactory;
 
     protected $fillable = [];
+
+    protected $table = 'nps_course_data';
     
     protected static function newFactory()
     {
-        return \Modules\NPS\Database\factories\NPSCourseDataFactory::new();
+        // return \Modules\NPS\Database\factories\NPSCourseDataFactory::new();
     }
 }
