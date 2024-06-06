@@ -14,6 +14,7 @@ class BootcampNPSResource extends JsonResource
 
             $this->merge(
                 Arr::only(parent::toArray($request), [
+                    'id',
                     'bootcamp_id',
                     'bootcamp_name',
                     'nps',

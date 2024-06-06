@@ -58,17 +58,17 @@ trait NPSTrait
      * @param $rows
      * @return array
      */
-    public function calculateRangeForCursor($rows): array
+    public function calculateRangeForCursor($rows, $repo): array
     {
 
-        $totalRecordsCount = $this->NPSFormRepository->allWithSearchWithOutPaginationCount();
+        $totalRecordsCount = $repo->allWithSearchWithOutPaginationCount();
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
                 return abort(500, 'Cursor value tempered');
             }
             if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->NPSFormRepository->allWithSearchCountWithNextPageCursor(
+                $totalBeforeCursor = $repo->allWithSearchCountWithNextPageCursor(
                     $cursor->id,
                     ['*']
                 );
@@ -79,7 +79,7 @@ trait NPSTrait
                 ];
             }
 
-            $totalAfterCursor = $this->NPSFormRepository->allWithSearchCountWithPreviousPageCursor(
+            $totalAfterCursor = $repo->allWithSearchCountWithPreviousPageCursor(
                 $cursor->id,
                 ['*']
             );
@@ -736,6 +736,9 @@ trait NPSTrait
         // $bootcamps = $bootcampsQuery->Paginate($rows,['*'],'',$page);
 
         // Transform the paginated results
+
+         $data = BootcampNPSResource::collection($bootcampsQuery);
+
         $bootcampsQuery->map(function ($bootcamp) use (&$totStudents, &$totNpsSubmission, &$promoter, &$detractor) {
             
 
@@ -756,20 +759,20 @@ trait NPSTrait
 
         });
 
-        $data = BootcampNPSResource::collection($bootcampsQuery);
+       
 
         $nps = $totNpsSubmission != 0 ? floor((($promoter-$detractor)/$totNpsSubmission)*100) : 0;
 
         return $data->additional([
                 'meta' => [
-                    'total' => $this->NPSBootcampRepository->allWithSearchTotal(),
+                    // 'total' => $this->NPSBootcampRepository->allWithSearchTotal(),
                     // 'current_page' => $bootcampsQuery->currentPage(),
                     // 'last_page' => $bootcampsQuery->lastPage(),
                     // 'per_page' => $bootcampsQuery->perPage(),
                     'nps' => $nps,
                     'totalStudents' => $totStudents,
                     'totalNpsSubmitted' => $totNpsSubmission,
-                    'range' => $this->calculateRangeForCursor($rows)
+                    'range' => $this->calculateRangeForCursor($rows, $this->NPSBootcampRepository)
 
                 ]
             ]);
