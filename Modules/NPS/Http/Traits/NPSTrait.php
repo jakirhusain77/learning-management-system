@@ -483,12 +483,14 @@ trait NPSTrait
 
         return $this->apiResponse([
             'allData' => $allData,
-            'countDetractor' =>
-                $detractor . '(' . number_format($detractorPer, 2) . '%)',
-            'countPassive' =>
-                $passive . '(' . number_format($passivePer, 2) . '%)',
-            'countPro' =>
-                $promoter . '(' . number_format($promoterPer, 2) . '%)',
+            'countDetractor' => $detractor,
+            'dectractorPercentage' => number_format($detractorPer, 2) . '%',
+               
+            'countPassive' => $passive,
+            'passivePercentage' => number_format($passivePer, 2) . '%',
+
+            'countPro' => $promoter,
+            'promoterPercentage' => number_format($promoterPer, 2) . '%',
             'nps' => floor($nps),
             'responseCode' => 1,
             // 'totalEligible' => $totalEligible ? $totalEligible : 0,
