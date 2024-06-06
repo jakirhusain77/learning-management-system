@@ -13,7 +13,7 @@ class LibraryNPSResource extends JsonResource
         return [
             'id' => $this->package_id,
             'name' => $this->package_name,
-            'nps' => $this->nps,
+            'nps' => floor($this->nps),
             'total_students' => $this->total_students,
             'total_responses' => $this->total_responses
         ];

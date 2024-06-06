@@ -13,7 +13,7 @@ class NPSCourseResource extends JsonResource
             return [
                 'id' => $this->course_id,
                 'name' => $this->course_name,
-                'nps' => $this->nps,
+                'nps' => floor($this->nps),
                 'total_students' => $this->total_students,
                 'total_responses' => $this->total_responses
             ];

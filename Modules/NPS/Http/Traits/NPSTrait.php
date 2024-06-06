@@ -838,6 +838,48 @@ trait NPSTrait
             'total' => $totalRecordsCount
         ];
     }
+
+
+    /**
+     * @param $data
+     * This method will return nps data for all nps 
+     */
+    public function npsData($data)
+    {
+        $totStudents = 0;
+        $totNpsSubmission = 0;
+        $promoter = 0;
+        $detractor = 0;
+
+        $no_of_response = count($data); // total no. of responses
+       
+        for($i = 0; $i < $no_of_response; $i++){
+
+            if ($data[$i]->rating < 7) {
+                $detractor += 1;
+            }
+            if ($data[$i]->rating > 8) {
+                $promoter += 1;
+            }
+        }
+
+        $promoterPer = $no_of_response
+        ? number_format(($promoter / $no_of_response) * 100, 2)
+        : 0; // promoter percentage
+        $detractorPer = $no_of_response
+        ? number_format(($detractor / $no_of_response) * 100, 2)
+        : 0; // detractor percentage
+
+        $nps = $promoterPer - $detractorPer; 
+
+        $totalStudents = $data->groupBy('student_id')->count();
+
+        return [
+            'nps' => $nps,
+            'totalStudents' => $totalStudents,
+            'totalNpsSubmitted' => $no_of_response
+        ];
+    }
     
     
     // public function npsLibraryData()
