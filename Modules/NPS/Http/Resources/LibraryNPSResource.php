@@ -14,6 +14,7 @@ class LibraryNPSResource extends JsonResource
 
             $this->merge(
                 Arr::only(parent::toArray($request), [
+                    'id',
                     'package_id',
                     'package_name',
                     'nps',

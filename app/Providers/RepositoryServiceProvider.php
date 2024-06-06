@@ -91,10 +91,12 @@ use Modules\NPS\Repositories\Classes\NPSBootcampRepository;
 use Modules\NPS\Repositories\Classes\NPSFormReasonMapinRepository;
 use Modules\NPS\Repositories\Classes\NPSFormReasonRepository;
 use Modules\NPS\Repositories\Classes\NPSFormRepository;
+use Modules\NPS\Repositories\Classes\NPSPackageRepository;
 use Modules\NPS\Repositories\Interfaces\NPSBootcampRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormReasonMapinRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
+use Modules\NPS\Repositories\Interfaces\NPSPackageRepositoryInterface;
 use Modules\Package\Repositories\Classes\PackageCourseMappingRepository;
 use Modules\Package\Repositories\Classes\PackageRepository;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
@@ -537,6 +539,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             NPSBootcampRepositoryInterface::class,
             NPSBootcampRepository::class
+        );
+
+        $this->app->bind(
+            NPSPackageRepositoryInterface::class,
+            NPSPackageRepository::class
         );
     }
 
