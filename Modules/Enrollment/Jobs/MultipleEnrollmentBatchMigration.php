@@ -49,7 +49,7 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
      */
     public function handle()
     {
-
+        $this->request['created_by']=$this->request['added_by'];
 
         foreach ($this->enrollmentIds as $enrollments) {
             $dbEnrollment = Enrollment::where('id', $enrollments)->first();
