@@ -59,6 +59,11 @@ class InstructorRepository extends BaseRepository implements
                             'last_name',
                             'LIKE',
                             '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
                         );
                 })
             )

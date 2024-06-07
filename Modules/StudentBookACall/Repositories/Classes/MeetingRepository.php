@@ -86,7 +86,7 @@ class MeetingRepository extends BaseRepository implements
                 $builder->whereHas('student', function ($query) {
                     $query->where('full_name', 'LIKE', '%' . request('search') . '%')
                         ->orWhere('email', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere('phone', '%' . request('search') . '%');
+                        ->orWhere('phone', 'LIKE','%' . request('search') . '%');
                 });
             })
             ->with($relations)
