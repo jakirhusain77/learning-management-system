@@ -62,7 +62,7 @@ trait AvailabilityTrait
         return response()->json([
             'data' => $result,
             'meta' => [
-                'range' => $this->calculateRangeForCursor($rows),
+                'range' => $this->calculateAvailabilityRangeForCursor($rows, $userId),
                 'pagination' => [
                     'per_page' => $availabilities->perPage(),
                     'current_page' => $availabilities->currentPage(),
@@ -72,6 +72,45 @@ trait AvailabilityTrait
                 ],
             ],
         ]);
+    }
+
+/**
+     * @param $rows
+     * @return array
+     */
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateAvailabilityRangeForCursor($rows, $userId): array
+    {
+        $totalRecordsCount = BookACallUserAvailability::count(); // Assuming the total count of records is needed here
+
+        $from = 1;
+        $to = min($totalRecordsCount, $rows);
+
+        if (request()->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = BookACallUserAvailability::where('id', '<', $cursor->id)->where('user_id', $userId)->count();
+                $from = $totalBeforeCursor + 1;
+                $to = min($totalRecordsCount, $rows + $totalBeforeCursor);
+            } else {
+                $totalAfterCursor = BookACallUserAvailability::where('id', '>', $cursor->id)->where('user_id', $userId)->count();
+                $from = $totalRecordsCount - ($rows + $totalAfterCursor - 1);
+                $to = $totalRecordsCount - $totalAfterCursor;
+            }
+        }
+
+        return [
+            'from' => $from,
+            'to' => $to,
+            'total' => $totalRecordsCount
+        ];
     }
 
 
