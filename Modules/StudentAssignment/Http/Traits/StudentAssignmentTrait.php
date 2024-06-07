@@ -659,7 +659,7 @@ trait StudentAssignmentTrait
 
                 ModelsActivity::create([
                     'log_name' => 'Student Assignment Submission',
-                    'description' => 'Student Assignment Submitted successfully',
+                    'description' => 'Student Assignment Submitted successfully For This Enrollment',
                     'subject_type' => Enrollment::class,
                     'event' =>  'Assignment Is Submitted',
                     'subject_id' => $studentAssignment->enrollment->id,
@@ -812,10 +812,10 @@ trait StudentAssignmentTrait
                 new AssignmentResubmit($assignmentCode)
             );
             ModelsActivity::create([
-                'log_name' => 'Student Assignment Submission',
-                'description' => 'Student Assignment Submitted successfully',
+                'log_name' => 'Student Assignment Resubmission',
+                'description' => 'Student Assignment Resubmitted successfully For this enrollment',
                 'subject_type' => Enrollment::class,
-                'event' =>  'Assignment Is Submitted',
+                'event' =>  'Assignment Is Resubmitted',
                 'subject_id' => $studentAssignment->enrollment->id,
                 'causer_type' => null,
                 'causer_id' =>  auth()->user()->id,
