@@ -8,6 +8,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
 
 class InstructorRepository extends BaseRepository implements
@@ -59,17 +60,117 @@ class InstructorRepository extends BaseRepository implements
                             'last_name',
                             'LIKE',
                             '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
                         );
                 })
             )
             ->with($relations)
             ->whereNotNull('meeting_id')
             ->latest('id');
+    }
+
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function todayCalls(array $relations = []): int
+    {
+        $now = Carbon::today();
+        return $this->searchQuery($relations)
+            ->whereHas('meetings', function ($query) use($now) {
+            $query->where('meeting_date', $now)
+            ->where('event_status', BookACallMeeting::ACTIVE_EVENT)
+            ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
+            })->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function totalCallsCount(array $relations = ['meetings']): int
+    {
+        return $this->searchQuery($relations)
+        ->withCount(['meetings' => function ($query) {
+                $query->where('event_status', BookACallMeeting::ACTIVE_EVENT)
+                ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
+        }])
+        ->get()
+        ->pluck('meetings_count')
+        ->sum();
+    }
+
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function upcomingMeetingsCallsCount(array $relations = []): int
+    {
+        $now = Carbon::today();
+
+        return $this->searchQuery($relations)
+            ->withCount(['meetings' => function ($query) use ($now) {
+                $query->where('meeting_date', '>', $now)
+                    ->where('event_status', BookACallMeeting::ACTIVE_EVENT)
+                    ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
+            }])
+            ->get()
+            ->pluck('meetings_count')
+            ->sum();
+    }
+
+
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function missedCallsCount(array $relations = []): int
+    {
+        return $this->searchQuery($relations)
+        ->withCount(['meetings' => function ($query) {
+            $query->where('event_status', BookACallMeeting::ACTIVE_EVENT)
+                ->where('meeting_status',"MISSED");
+        }])
+        ->get()
+        ->pluck('meetings_count')
+        ->sum();
+    }
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function cancelledCallsCount(array $relations = []): int
+    {
+        return $this->searchQuery($relations)
+        ->withCount(['meetings' => function ($query) {
+            $query->where('event_status', BookACallMeeting::ACTIVE_EVENT)
+                ->where('meeting_status',"CANCELLED");
+        }])
+        ->get()
+        ->pluck('meetings_count')
+        ->sum();
+    }
+
+      /**
+     * @param array $relations
+     * @return int
+     */
+    public function passedCallsCount(array $relations = []): int
+    {
+
+        $now = Carbon::today();
+
+        return $this->searchQuery($relations)
+            ->withCount(['meetings' => function ($query) use ($now) {
+                $query->where('meeting_date', '<', $now)
+                    ->where('event_status', BookACallMeeting::ACTIVE_EVENT)
+                    ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
+            }])
+            ->get()
+            ->pluck('meetings_count')
+            ->sum();
+
     }
 
     /**

@@ -55,6 +55,43 @@ interface InstructorRepositoryInterface
     ): int;
 
     /**
+     * @param array $relations
+     * @return int
+     */
+    public function todayCalls(array $relations = []): int;
+
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function upcomingMeetingsCallsCount(array $relations = []): int;
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function totalCallsCount(array $relations = []): int;
+
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function missedCallsCount(array $relations = []): int;
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function cancelledCallsCount(array $relations = []): int;
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function passedCallsCount(array $relations = []): int;
+
+    /**
      * @param array $columns
      * @param array $relations
      * @return Collection
