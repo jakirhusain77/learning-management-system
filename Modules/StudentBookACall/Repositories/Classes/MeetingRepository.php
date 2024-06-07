@@ -94,6 +94,88 @@ class MeetingRepository extends BaseRepository implements
     }
 
 
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function todayCalls(array $relations = []): int
+    {
+        $userId = request('userId');
+        $timezone = TimezoneHelper::getUserTimezone($userId);
+
+         $now = Carbon::today($timezone);
+         return $this->searchQuery($relations)
+            ->where('meeting_date',$now)
+            ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
+            ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
+                    ->where('instructor_id', $userId)
+                    ->count();
+    }
+
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function upcomingMeetingsCallsCount(array $relations = []): int
+    {
+        $userId = request('userId');
+        $timezone = TimezoneHelper::getUserTimezone($userId);
+        $now = Carbon::today($timezone);
+
+         return $this->searchQuery($relations)
+            ->where('meeting_date', '>', $now)
+                ->where('instructor_id', $userId)
+                ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
+                ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
+                ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function missedCallsCount(array $relations = []): int
+    {
+        $userId = request('userId');
+       return $this->searchQuery($relations)
+        ->where('meeting_status', 'MISSED')
+        ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
+        ->where('instructor_id', $userId)->count();
+    }
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function cancelledCallsCount(array $relations = []): int
+    {
+        $userId = request('userId');
+       return $this->searchQuery($relations)
+        ->where('meeting_status', 'CANCELLED')
+        ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
+        ->where('instructor_id', $userId)->count();
+    }
+
+      /**
+     * @param array $relations
+     * @return int
+     */
+    public function passedCallsCount(array $relations = []): int
+    {
+         $userId = request('userId');
+        $timezone = TimezoneHelper::getUserTimezone($userId);
+        $now = Carbon::today($timezone);
+
+         return $this->searchQuery($relations)
+            ->where('meeting_date', '<', $now)
+            ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
+            ->where('instructor_id', $userId)
+            ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
+            ->count();
+    }
+
     /**
      * @param array $columns
      * @param array $relations

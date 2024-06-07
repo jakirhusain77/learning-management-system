@@ -234,12 +234,13 @@ trait MeetingBookingTrait
 
         return MeetingResource::collection($meetings)->additional([
             'meta' => [
+                $this->calculateRangeForCursor($rows),
                 'range' => $this->calculateRangeForCursor($rows),
-                'today_calls' => BookACallMeeting::countTodayMeetings($timezone, $userId),
-                'upcoming_calls' => BookACallMeeting::countUpcomingMeetings($timezone,$userId),
-                'missed_calls' => BookACallMeeting::countMissedMeetings($userId),
-                'cancelled_calls' => BookACallMeeting::countCancelledMeetings($userId),
-                'passed_meetings_count' => BookACallMeeting::countPassedMeetings($timezone, $userId),
+                'today_calls' => $this->meetingRepository->todayCalls(),
+                'upcoming_calls' => $this->meetingRepository->upcomingMeetingsCallsCount(),
+                'missed_calls' => $this->meetingRepository->missedCallsCount(),
+                'cancelled_calls' => $this->meetingRepository->cancelledCallsCount(),
+                'passed_meetings_count' => $this->meetingRepository->passedCallsCount(),
             ],
         ]);
     }

@@ -12,35 +12,66 @@ use Modules\StudentBookACall\Entities\BookACallUserEvent;
 
 trait AvailabilityTrait
 {
-    public function getUserAvailability($userId)
+   public function getUserAvailability(Request $request, $userId)
     {
-        $availabilities = BookACallUserAvailability::where('user_id', $userId)
-            ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED)
-            ->get();
-        $formattedAvailabilities = [];
-        foreach ($availabilities as $availability) {
-            $availabilitiesData = $availability->availabilities;
-            $formattedAvailabilities[$availability->schedule_id]['meeting_id'] = $availability->meeting_id;
-            $formattedAvailabilities[$availability->schedule_id]['schedule_id'] = $availability->schedule_id;
-            $formattedAvailabilities[$availability->schedule_id]['title'] = $availability->schedule_title;
-            $formattedAvailabilities[$availability->schedule_id]['timezone'] = $availability->timezone;
-            $formattedAvailabilities[$availability->schedule_id]['user_id'] = $availability->user_id;
-            $days = $availabilitiesData['days'];
-            foreach ($days as $day) {
-                $startTime = isset($availabilitiesData['startTime']) ? substr($availabilitiesData['startTime'], 11, 8) : null;
-                $endTime = isset($availabilitiesData['endTime']) ? substr($availabilitiesData['endTime'], 11, 8) : null;
-                $formattedAvailabilities[$availability->schedule_id]['workingDays'][$day][] = [
-                    'startTime' => $startTime,
-                    'endTime' => $endTime,
-                ];
-            }
+        $rows = 15;
+        if ($request->has('rows')) {
+            $rows = (int) $request->input('rows');
         }
-        $result = array_values($formattedAvailabilities);
+
+        $query = BookACallUserAvailability::where('user_id', $userId)
+            ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED);
+
+        // Apply search criteria
+        if ($request->has('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('schedule_title', 'like', "%$search%")
+                ->orWhere('timezone', 'like', "%$search%");
+                // Add more conditions as needed for other searchable fields
+            });
+        }
+
+        // Continue with other conditions or ordering as needed
+        $availabilities = $query->latest('id')->paginate($rows);
+
+            $formattedAvailabilities = [];
+
+                foreach ($availabilities as $availability) {
+                    $availabilitiesData = $availability->availabilities;
+                    $formattedAvailabilities[$availability->schedule_id]['meeting_id'] = $availability->meeting_id;
+                    $formattedAvailabilities[$availability->schedule_id]['schedule_id'] = $availability->schedule_id;
+                    $formattedAvailabilities[$availability->schedule_id]['title'] = $availability->schedule_title;
+                    $formattedAvailabilities[$availability->schedule_id]['timezone'] = $availability->timezone;
+                    $formattedAvailabilities[$availability->schedule_id]['user_id'] = $availability->user_id;
+                    $days = $availabilitiesData['days'];
+
+                    foreach ($days as $day) {
+                        $startTime = isset($availabilitiesData['startTime']) ? substr($availabilitiesData['startTime'], 11, 8) : null;
+                        $endTime = isset($availabilitiesData['endTime']) ? substr($availabilitiesData['endTime'], 11, 8) : null;
+
+                        $formattedAvailabilities[$availability->schedule_id]['workingDays'][$day][] = [
+                            'startTime' => $startTime,
+                            'endTime' => $endTime,
+                        ];
+                    }
+                }
+
+                $result = array_values($formattedAvailabilities);
+
         return response()->json([
-            'status' => 'success',
             'data' => $result,
-            'message' => 'Availability fetched successfully'
-        ], 200);
+            'meta' => [
+                'range' => $this->calculateRangeForCursor($rows),
+                'pagination' => [
+                    'per_page' => $availabilities->perPage(),
+                    'current_page' => $availabilities->currentPage(),
+                    'last_page' => $availabilities->lastPage(),
+                    'from' => $availabilities->firstItem(),
+                    'to' => $availabilities->lastItem(),
+                ],
+            ],
+        ]);
     }
 
 
