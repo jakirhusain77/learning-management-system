@@ -656,6 +656,16 @@ trait StudentAssignmentTrait
                     ];
                 }
 
+                Activity::create([
+                    'log_name' => 'Student Assignment Submission',
+                    'description' => 'Student Assignment Submitted successfully',
+                    'subject_type' => Enrollment::class,
+                    'event' =>  'Assignment Is Submitted',
+                    'subject_id' => $studentAssignment->enrollment->id,
+                    'causer_type' => null,
+                    'causer_id' =>  auth()->user()->id,
+                    'properties' => null,
+                ]);
                 if (isset($result)) {
                     if ($passign_criteria) {
                         if (
