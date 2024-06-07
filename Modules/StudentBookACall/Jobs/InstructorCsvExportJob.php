@@ -19,7 +19,7 @@ use Modules\StudentBookACall\Notifications\InstructorCsvCompletedNotification;
 
 class InstructorCsvExportJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     /**
      * Create a new job instance.
@@ -66,7 +66,7 @@ class InstructorCsvExportJob implements ShouldQueue
             'Events Count'
         ]);
 
-        $this->getMeeting()->each(function ($instructor) use (
+        $this->getPerformanceCoaches()->each(function ($instructor) use (
             $handle
         ) {
             fputcsv($handle, [
@@ -101,7 +101,7 @@ class InstructorCsvExportJob implements ShouldQueue
     /**
      * @return LazyCollection
      */
-    private function getMeeting(): LazyCollection
+    private function getPerformanceCoaches(): LazyCollection
     {
         return User::query()
             ->where('status', '!=', User::USER_DISABLED)
@@ -142,10 +142,7 @@ class InstructorCsvExportJob implements ShouldQueue
                 })
             )
 
-            ->with('roles')
-            ->whereHas('roles', function ($q) {
-                $q->where('name', 'instructor');
-            })
+            ->whereNotNull('meeting_id')
             ->latest('id')
             ->lazy();
     }
