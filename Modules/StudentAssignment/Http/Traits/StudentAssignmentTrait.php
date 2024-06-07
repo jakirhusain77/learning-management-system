@@ -811,6 +811,16 @@ trait StudentAssignmentTrait
             Mail::to($studentAssignment->enrollment->student->email)->queue(
                 new AssignmentResubmit($assignmentCode)
             );
+            ModelsActivity::create([
+                'log_name' => 'Student Assignment Submission',
+                'description' => 'Student Assignment Submitted successfully',
+                'subject_type' => Enrollment::class,
+                'event' =>  'Assignment Is Submitted',
+                'subject_id' => $studentAssignment->enrollment->id,
+                'causer_type' => null,
+                'causer_id' =>  auth()->user()->id,
+                'properties' => null,
+            ]);
             return $resubmitData
                 ? apiResponse(
                     $resubmitData,
