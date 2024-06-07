@@ -27,6 +27,7 @@ use Modules\NPS\Http\Resources\BootcampNPSResource;
 use Modules\NPS\Http\Resources\LibraryNPSResource;
 use Modules\NPS\Http\Resources\NPSCourseResource;
 use Modules\NPS\Http\Resources\NpsOptionResource;
+use Modules\NPS\Jobs\InsertNPSReportData;
 use Modules\NPS\Repositories\Classes\NPSBootcampRepository;
 use Modules\NPS\Repositories\Interfaces\NPSBootcampRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSCourseRepositoryInterface;
@@ -889,104 +890,21 @@ trait NPSTrait
             'totalNpsSubmitted' => $no_of_response
         ];
     }
-    
-    
-    // public function npsLibraryData()
+
+    // public function npsMethodCalls()
     // {
-
-    //     $totStudents = 0;
-    //     $totNpsSubmission = 0;
-    //     $promoter = 0;
-    //     $detractor = 0;
-
-    //     // Define the number of items per page if limit is not provided
-    //     $rows = 15;
-    //     if (request()?->has('rows')) {
-    //         $rows = (int) request('rows');
-    //     }
-
-    //     $page = 1;
-    //     if (request()?->has('page')) {
-    //         $page = (int) request('page');
-    //     }
-
-    //     // Adjust the sort order for  pagination
-    //     if (request()?->has('sort')) {
-    //         $sort = request('sort');
-    //         $sortOrder = ($sort === 'asc') ? 'asc' : 'desc';
-    //     } else {
-    //         $sortOrder = 'desc';
-    //     }
-
-    //     $bootcampsQuery = DB::table('nps_package_data')
-    //                         ->select('*')
-    //                         ->orderBy('nps', $sortOrder);
-
-    //     // Apply cursor pagination
-    //     // return ($bootcampsQuery->get());
-    //     $bootcamps = $bootcampsQuery->Paginate($rows,['*'],'',$page);
-
-    //     // Transform the paginated results
-    //     $data = $bootcamps->map(function ($bootcamp) use (&$totStudents, &$totNpsSubmission, &$promoter, &$detractor) {
-            
-
-    //         $nps = (float) $bootcamp->nps;
-    //         $totStudents += $bootcamp->total_students;
-    //         $totNpsSubmission += $bootcamp->total_responses;
-
-    //         $promoter += $bootcamp->promoters;
-    //         $detractor += $bootcamp->detractors;
-
-    //         return [
-    //             'package_id' => $bootcamp->package_id,
-    //             'package_name' => $bootcamp->package_name,
-    //             'nps' => floor($nps),
-    //             'totalStudents' => (int) $bootcamp->total_students,
-    //             'totalNpsSubmitted' => (int) $bootcamp->total_responses
-    //         ];
-
-    //     });
-
-    //     return LibraryNPSResource::collection($data)->additional([
-    //             'meta' => [
-    //                 'total' => $bootcamps->total(),
-    //                 'current_page' => $bootcamps->currentPage(),
-    //                 'last_page' => $bootcamps->lastPage(),
-    //                 'per_page' => $bootcamps->perPage(),
-    //                 'nps' => 0,
-    //                 'totalStudents' => $totStudents,
-    //                 'totalNpsSubmitted' => $totNpsSubmission
-    //             ]
-    //         ]);
-
-    // }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   
-
-    // public function npsCourseData()
-    // {
-    //     //define rows
-    //     $rows = request('rows') ? request('rows') : 15;
-
-    //     $short = 
+    //     $students = Enrollment::where('status', 1)
+    //                 ->select('student_id')
+    //                 ->distinct()
+    //                 ->limit(50)
+    //                 ->get()->toArray();
         
 
+    //     foreach($students as $student) {
+    //         $id = $student['student_id'];
+    //         InsertNPSReportData::dispatch($id);
+    //     }
+
     // }
-    
-
-
 
 }

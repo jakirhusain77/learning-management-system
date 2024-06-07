@@ -47,6 +47,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/nps/library', [NPSController::class, 'npsPackageData'])->name('nps.packages');
 
         Route::get('/nps/courses', [NPSController::class, 'npsCoureseData'])->name('nps.courses'); 
+
+        Route::get('/nps/method-calls', [NPSController::class, 'npsMethodCalls'])->name('nps.method-calls');
     });
 
     Route::middleware(['auth:sanctum', 'json.response'])

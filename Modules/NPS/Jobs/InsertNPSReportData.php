@@ -42,19 +42,22 @@ class InsertNPSReportData implements ShouldQueue
                       ->groupBy('bootcamp_id', 'package_id','course_id')
                       ->get();
 
-        Log::info("Enrollments Count: " . $enrollments);
+        // Log::info("Enrollments Count: " . $enrollments);
 
-        $couseExist = 0;
-        $bootcampExist = 0;
-        $packageExist = 0;
+        $bootcamp = 0;
+        $pacakge = 0;
+        $course = 0;
+
         foreach ($enrollments as $enrollment) {
             if($enrollment->bootcamp_id != null){
                 $this->addDataInBootcampReportTable();
-
+                // $bootcamp = $bootcamp + 1;
             } elseif($enrollment->package_id != null){
-                $packageExist = 1;
+                $this->addDataInPackageReportTable();
+                // $pacakge = $pacakge + 1;
             } else{
-                $couseExist = 1;
+                $this->addDataInCourseReportTable();
+                // $course = $course + 1;
             }
         }
     }
@@ -62,10 +65,11 @@ class InsertNPSReportData implements ShouldQueue
 
     public function addDataInBootcampReportTable()
     {
-        Log::info('method challla jakir');
-        DB::statement("TRUNCATE TABLE `nps_test_table`");
+        // Log::info("Bootcamp chala");
+        DB::statement("TRUNCATE TABLE `nps_bootcamp_data`");
+
         DB::statement("
-            INSERT INTO `nps_test_table` (`id`,`bootcamp_id`, `bootcamp_name`, `promoters`, `detractors`, `total_responses`, `total_students`, `nps`)
+            INSERT INTO `nps_bootcamp_data` (`id`,`bootcamp_id`, `bootcamp_name`, `promoters`, `detractors`, `total_responses`, `total_students`, `nps`)
             SELECT
                 ROW_NUMBER() OVER (ORDER BY IFNULL(
                     (
@@ -119,11 +123,125 @@ class InsertNPSReportData implements ShouldQueue
 
     public function addDataInPackageReportTable()
     {
+        // Log::info("Package chala");
+
+        DB::statement("TRUNCATE TABLE `nps_package_data`");
+
+        DB::statement("
+            INSERT INTO `nps_package_data` (`id`,`package_id`, `package_name`, `promoters`, `detractors`, `total_responses`, `total_students`, `nps`)
+            SELECT
+                ROW_NUMBER() OVER (ORDER BY IFNULL(
+                    (
+                        (SUM(CASE WHEN n.rating > 8 THEN 1 ELSE 0 END) - SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END))
+                        / NULLIF(COUNT(n.id), 0) * 100
+                    ), 0
+                ) ASC, p.id) AS id,
+                p.id AS package_id,
+                p.name AS package_name,
+                SUM(CASE WHEN n.rating > 8 THEN 1 ELSE 0 END) AS promoters,
+                SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END) AS detractors,
+                COUNT(n.id) AS total_responses,
+                COUNT(DISTINCT n.student_id) AS total_students,
+                IFNULL(
+                    (
+                        (SUM(CASE WHEN n.rating > 8 THEN 1 ELSE 0 END) - SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END))
+                        / NULLIF(COUNT(n.id), 0) * 100
+                    ), 0
+                ) AS nps
+            FROM
+                packages AS p
+            LEFT JOIN (
+                SELECT
+                    e.id,
+                    e.student_id,
+                    e.package_id
+                FROM
+                    enrollments e
+                INNER JOIN (
+                    SELECT
+                        student_id,
+                        package_id,
+                        MIN(id) AS min_id
+                    FROM
+                        enrollments
+                    WHERE
+                        package_id IS NOT NULL
+                    GROUP BY
+                        student_id, package_id
+                ) ue ON e.id = ue.min_id
+            ) e ON p.id = e.package_id
+            LEFT JOIN
+                students AS s ON e.student_id = s.id
+            LEFT JOIN
+                nps_form_v2 AS n ON n.student_id = s.id
+            GROUP BY
+                p.id"
+        );
         
     }
 
     public function addDataInCourseReportTable()
     {
+        // Log::info("Course chala");
+
+        DB::statement("TRUNCATE TABLE `nps_course_data`");
+
+        DB::statement("
+        INSERT INTO `nps_course_data` (`id`,`course_id`, `course_name`, `promoters`, `detractors`, `total_responses`, `total_students`, `nps`)
+        SELECT
+                ROW_NUMBER() OVER (ORDER BY IFNULL(
+                    (
+                        (SUM(CASE WHEN n.rating > 8 THEN 1 ELSE 0 END) - SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END))
+                        / NULLIF(COUNT(n.id), 0) * 100
+                    ), 0
+                ) ASC, c.id) AS id,
+                c.id AS course_id,
+                c.course_name AS course_name,
+                SUM(CASE WHEN n.rating > 8 THEN 1 ELSE 0 END) AS promoters,
+                SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END) AS detractors,
+                COUNT(n.id) AS total_responses,
+                COUNT(DISTINCT n.student_id) AS total_students,
+                IFNULL(
+                    (
+                        (SUM(CASE WHEN n.rating > 8 THEN 1 ELSE 0 END) - SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END))
+                        / NULLIF(COUNT(n.id), 0) * 100
+                    ), 0
+                ) AS nps
+            FROM
+                courses AS c
+            LEFT JOIN (
+                SELECT
+                    e.id,
+                    e.student_id,
+                    e.course_id
+                FROM
+                    enrollments e
+                INNER JOIN (
+                    SELECT
+                        student_id,
+                        course_id,
+                        MIN(id) AS min_id
+                    FROM
+                        enrollments
+                    WHERE
+                        bootcamp_id IS NULL
+                    AND
+                        package_id IS NULL
+                    AND
+                    course_id is NOT NULL
+                    GROUP BY
+                        student_id, course_id
+                ) ue ON e.id = ue.min_id
+            ) en ON c.id = en.course_id
+            LEFT JOIN
+                students AS s ON en.student_id = s.id
+            LEFT JOIN
+                nps_form_v2 AS n ON n.student_id = s.id
+            WHERE
+                c.id > 2
+            GROUP BY
+                c.id");
+
         
     }
     
