@@ -61,4 +61,7 @@ interface NPSBootcampRepositoryInterface
 
     public function allWithSearchTotal(array $relations = []): mixed;
 
+    public function calculateTotals(array $relations = []): mixed;
+
+
 }

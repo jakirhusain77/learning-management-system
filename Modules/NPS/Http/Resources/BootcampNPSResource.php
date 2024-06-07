@@ -11,6 +11,7 @@ class BootcampNPSResource extends JsonResource
     public function toArray($request)
     {
             return [
+                'main_id' => $this->id,
                 'id' => $this->bootcamp_id,
                 'name' => $this->bootcamp_name,
                 'nps' => floor($this->nps),

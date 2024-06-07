@@ -706,15 +706,22 @@ trait NPSTrait
     public function npsBootcampData()
     {
         $rows = request('rows', 15);
-
+     
         $bootcampsData =  $this->NPSBootcampRepository->allWithSearch(['*'], [], $rows);
 
         $data = BootcampNPSResource::collection($bootcampsData);
-     
-        $totStudents = $bootcampsData->sum('total_students');
-        $totNpsSubmission = $bootcampsData->sum('total_responses');
-        $promoter = $bootcampsData->sum('promoters');
-        $detractor = $bootcampsData->sum('detractors');
+
+        $totStudents = 0;
+        $totNpsSubmission = 0;
+        $promoter = 0;
+        $detractor = 0;
+
+        $totals = $this->NPSBootcampRepository->calculateTotals();
+    
+        $totStudents = $totals['total_students'];
+        $totNpsSubmission = $totals['total_responses'];
+        $promoter = $totals['total_promoters'];
+        $detractor = $totals['total_detractors'];
 
         $nps = $totNpsSubmission != 0 ? floor((($promoter-$detractor)/$totNpsSubmission)*100) : 0;
 

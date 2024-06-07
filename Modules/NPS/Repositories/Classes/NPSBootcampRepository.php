@@ -61,6 +61,39 @@ NPSBootcampRepositoryInterface
         }
     }
 
+    /**
+     * @param array $relations
+     * @return mixed
+     * This method will return total promoters , detractors , total students , total responses
+     */
+
+     public function calculateTotals(array $relations = []): mixed
+     {
+         $sortOrder = request()->input('nps', 'desc');
+ 
+         $query = $this->model::query()
+                 ->when(request()->has('search'), function ($query) {
+                     $query->where('bootcamp_name', 'LIKE', '%' . request('search') . '%');
+                 })
+                 ->with($relations);
+ 
+         $totals = $query->selectRaw('
+                 SUM(total_students) as total_students,
+                 SUM(total_responses) as total_responses,
+                 SUM(promoters) as total_promoters,
+                 SUM(detractors) as total_detractors
+                 ')->first();
+ 
+         return  [
+                     'total_students' => $totals->total_students ?? 0,
+                     'total_responses' => $totals->total_responses ?? 0,
+                     'total_promoters' => $totals->total_promoters ?? 0,
+                     'total_detractors' => $totals->total_detractors ?? 0,
+                 ];
+ 
+ 
+     }
+
 
     /**
      * @param array $columns
