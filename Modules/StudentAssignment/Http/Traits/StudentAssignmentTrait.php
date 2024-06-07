@@ -34,7 +34,8 @@ use Modules\StudentAssignment\Jobs\StudentAssignmentCsvImport;
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 use Throwable;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
-
+use Spatie\Activitylog\Contracts\Activity;
+use Spatie\Activitylog\Models\Activity as ModelsActivity;
 
 trait StudentAssignmentTrait
 {
@@ -656,7 +657,7 @@ trait StudentAssignmentTrait
                     ];
                 }
 
-                Activity::create([
+                ModelsActivity::create([
                     'log_name' => 'Student Assignment Submission',
                     'description' => 'Student Assignment Submitted successfully',
                     'subject_type' => Enrollment::class,
