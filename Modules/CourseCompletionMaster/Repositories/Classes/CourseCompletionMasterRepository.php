@@ -14,6 +14,7 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
 use Modules\Result\Entities\ResultExerciseScore;
 
+
 class CourseCompletionMasterRepository extends BaseRepository implements
     CourseCompletionMasterRepositoryInterface
 {
@@ -287,36 +288,18 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     ): mixed {
         return $this->resultExerciseScore
             ::query()
-            ->whereRelation('result', 'student_id', '=', $student_id)
-            ->whereRelation('result', 'latest', Result::ACTIVE)
-            ->whereRelation('result', 'is_review_done', 1)
-            ->whereHas('result', function ($query) use ($bootcamp_id) {
-                $query->whereHas('student_assignment', function ($query) use (
-                    $bootcamp_id
-                ) {
-                    $query->whereHas('enrollment', function ($query) use (
-                        $bootcamp_id
-                    ) {
-                        $query->where('bootcamp_id', $bootcamp_id);
-                    });
-                });
+            ->whereHas('result', function (Builder $query) use ($student_id, $bootcamp_id) {
+                $query->where('student_id', $student_id)
+                      ->where('latest', Result::ACTIVE)
+                      ->where('is_review_done', 1)
+                      ->whereHas('student_assignment.enrollment', function (Builder $query) use ($bootcamp_id) {
+                          $query->where('bootcamp_id', $bootcamp_id);
+                      })
+                      ->whereHas('student_assignment.enrollment.course', function (Builder $query) {
+                          $query->where('course_type', Course::BOOTCAMP_COURSE);
+                      });
             })
-            ->whereHas('result', function ($query) use ($enrollment_id) {
-                $query->whereHas('student_assignment', function ($query) use (
-                    $enrollment_id
-                ) {
-                    $query->whereHas('enrollment', function ($query) use (
-                        $enrollment_id
-                    ) {
-                        $query->where('enrollment_id', $enrollment_id);
-                    });
-                });
-            })
-            ->whereHas('result', function ($query) use ($enrollment_id) {
-                $query->whereHas('student_assignment.enrollment.course', function ($query) {
-                    $query->where('course_type', Course::BOOTCAMP_COURSE);
-                });
-            })->count();
+            ->count();
     }
 
     /**
@@ -335,34 +318,16 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     ): mixed {
         return $this->resultExerciseScore
             ::query()
-            ->whereRelation('result', 'student_id', $student_id)
-            ->whereRelation('result', 'latest', Result::ACTIVE)
-            ->whereRelation('result', 'is_review_done', 1)
-            ->whereHas('result', function ($query) {
-                $query->whereHas('student_assignment', function ($query) {
-                    $query->whereHas('assignment', function ($query) {
-                        $query->where(
-                            'assignment_type',
-                            Assignment::TYPE_WRITTEN
-                        );
-                    });
-                });
-            })
-            ->whereHas('result', function ($query) use ($enrollment_id) {
-                $query->whereHas('student_assignment', function ($query) use (
-                    $enrollment_id
-                ) {
-                    $query->whereHas('enrollment', function ($query) use (
-                        $enrollment_id
-                    ) {
-                        $query->where('enrollment_id', $enrollment_id);
-                    });
-                });
-            })
-            ->whereHas('result', function ($query) use ($enrollment_id) {
-                $query->whereHas('student_assignment.enrollment.course', function ($query) {
-                    $query->where('course_type', Course::BOOTCAMP_COURSE);
-                });
+            ->whereHas('result', function (Builder $query) use ($student_id, $enrollment_id) {
+                $query->where('student_id', $student_id)
+                      ->where('latest', Result::ACTIVE)
+                      ->where('is_review_done', 1)
+                      ->whereHas('student_assignment.enrollment', function (Builder $query) use ($enrollment_id) {
+                          $query->where('enrollment_id', $enrollment_id);
+                      })
+                      ->whereHas('student_assignment.assignment', function (Builder $query) {
+                          $query->where('assignment_type', Assignment::TYPE_WRITTEN);
+                      });
             })
             ->count();
     }
@@ -376,16 +341,18 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     {
         return $this->resultExerciseScore
             ::query()
-            ->whereRelation('result', 'student_id', $student_id)
-            ->whereRelation('result', 'latest', Result::ACTIVE)
-            ->whereRelation('result', 'is_review_done', 1)
-            ->whereHas('result.student_assignment.assignment', function ($query) {
-                $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
+            ->whereHas('result', function (Builder $query) use ($student_id, $enrollment_id) {
+                $query->where('student_id', $student_id)
+                    ->where('latest', Result::ACTIVE)
+                    ->where('is_review_done', 1)
+                    ->whereHas('student_assignment.enrollment', function (Builder $query) use ($enrollment_id) {
+                        $query->where('enrollment_id', $enrollment_id);
+                    })
+                    ->whereHas('student_assignment.assignment', function (Builder $query) {
+                        $query->where('assignment_type', Assignment::TYPE_SUBJECTIVE);
+                    })
+                    ->whereNotNull('obtain_marks');
             })
-            ->whereHas('result.student_assignment.enrollment', function ($query) use ($enrollment_id) {
-                $query->where('enrollment_id', $enrollment_id);
-            })
-            ->whereNotNull('obtain_marks')
             ->count();
     }
 

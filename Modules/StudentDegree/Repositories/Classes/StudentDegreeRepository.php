@@ -90,23 +90,18 @@ class StudentDegreeRepository extends BaseRepository implements
      */
     public function searchDegreeCount(array $relations = []): int
     {
-        return $this->model
-            ::query()
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where('answer', 'LIKE', '%' . request('search') . '%');
-                })
-            )
-            ->select('answer')
-            ->distinct('answer')
-            ->WhereRelation(
-                'question',
-                'question',
-                'LIKE',
-                '%What are the educational degrees and diplomas that you hold?%'
-            )
-            ->count();
+        $searchTerm = request('search');
+
+        $query = $this->model::query();
+
+        if (!is_null($searchTerm)) {
+            $query->where('answer', 'LIKE', '%' . $searchTerm . '%');
+        }
+
+        $query->whereHas('question', function($q) {
+            $q->where('question', 'LIKE', '%What are the educational degrees and diplomas that you hold?%');
+        });
+
+        return $query->distinct('answer')->count('answer');
     }
 }
