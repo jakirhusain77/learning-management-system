@@ -74,14 +74,7 @@ trait AvailabilityTrait
         ]);
     }
 
-/**
-     * @param $rows
-     * @return array
-     */
-    /**
-     * @param $rows
-     * @return array
-     */
+
     public function calculateAvailabilityRangeForCursor($rows, $userId): array
     {
         $totalRecordsCount = BookACallUserAvailability::count(); // Assuming the total count of records is needed here
@@ -171,8 +164,6 @@ trait AvailabilityTrait
                                 $saveAvailability->timezone = $scheduleTimeZone;
                                 $saveAvailability->save();
                             }
-
-                            Log::info($availabilityResponse);
                         }
                     }
                 }
