@@ -659,7 +659,7 @@ trait StudentAssignmentTrait
 
                 ModelsActivity::create([
                     'log_name' => 'Student Assignment Submission',
-                    'description' => 'Student Assignment Submitted successfully For This Enrollment with Assignment Id ' . $studentAssignment->assignment->assignment_code,,
+                    'description' => 'Student Assignment Submitted successfully For This Enrollment with Assignment Id ' . $studentAssignment->assignment->assignment_code,
                     'subject_type' => Enrollment::class,
                     'event' =>  'Assignment Submitted',
                     'subject_id' => $studentAssignment->enrollment->id,
