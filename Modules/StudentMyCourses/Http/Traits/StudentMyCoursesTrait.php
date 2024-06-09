@@ -1440,7 +1440,7 @@ trait StudentMyCoursesTrait
             'event' =>  'Assignment Submitted',
             'subject_id' => $studentAssignment->enrollment->id,
             'causer_type' => null,
-            'causer_id' =>  auth()->user->id,
+            // 'causer_id' =>  auth()->user->id,
             'properties' => null,
                              ]);
             // }
