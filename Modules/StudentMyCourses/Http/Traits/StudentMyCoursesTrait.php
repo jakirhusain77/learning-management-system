@@ -39,6 +39,7 @@ use Modules\StudentMyCourses\Http\Resources\StudentResultPreviewResource;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
 use Modules\Topic\Entities\StudentAssignmentVideoMapping;
 use Modules\Topic\Entities\TopicDocDetail;
+use Spatie\Activitylog\Models\Activity;
 
 trait StudentMyCoursesTrait
 {
@@ -1429,6 +1430,20 @@ trait StudentMyCoursesTrait
 
                 return $res;
             });
+            if (Request::get('admin_id'))
+            { 
+             $id = Request::get('admin_id');
+             Activity::create([
+            'log_name' => 'Student Assignment Submission',
+            'description' => 'Student Assignment Submitted successfully For This Enrollment with Assignment Id '. $studentAssignment->assignment->assignment_code,
+            'subject_type' => Enrollment::class,
+            'event' =>  'Assignment Submitted',
+            'subject_id' => $studentAssignment->enrollment->id,
+            'causer_type' => null,
+            'causer_id' =>  $id,
+            'properties' => null,
+                             ]);
+            }
             $response = $submit;
             if ($response['status'] == 1) {
                 return [
