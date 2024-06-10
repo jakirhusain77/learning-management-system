@@ -3,6 +3,7 @@
 namespace Modules\Enrollment\Jobs;
 
 use App\Models\DeactivatingComment;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Queue\SerializesModels;
@@ -10,6 +11,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
@@ -49,7 +51,12 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
      */
     public function handle()
     {
+        
         $this->request['created_by']=$this->request['added_by'];
+       $existingBatchCount = 0;
+       $batchCreated=false;
+       $remove=0;
+       $enrollmentCount=count($this->enrollmentIds);
 
         foreach ($this->enrollmentIds as $enrollments) {
             $dbEnrollment = Enrollment::where('id', $enrollments)->first();
@@ -235,6 +242,7 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                     $edmingleBatchId = EdmingleBatch::where('id', $dbEnrollment->edmingle_batch_id)->first();
                     if ($edmingleBatchId->edmingle_batch_id) {
                         $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
+                        $remove++;
                         sleep(2);
                     }
                 }
@@ -264,9 +272,13 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                             'edmingle_batch_id' => $edmingleBatch_id->id,
                         ]);
                         $this->assignStudentToEdmingleBatch($this->request, $edmingleBatch_id->edmingle_batch_id, $newEnrollment, 1);
+                        $existingBatchCount++;
                         sleep(2);
                     } else {
                         $response = $this->createEdmingleBatch($this->request, $newEnrollment, null, migrate: 1,);
+                        if ($response) {
+                            $batchCreated = true;
+                        }
                         sleep(2);
                     }
                 }
@@ -274,5 +286,15 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                 \Log::info('ed3');
             }
         }
+        $user=$this->request['added_by'];
+                    \Log::info($user);
+                    $email=User::where('id',$user)->pluck('email');
+                    \Log::info($email);
+                    \Log::info($existingBatchCount);
+                \Log::info($remove);
+                \Log::info($batchCreated);
+            Mail::to($email)->queue(
+                new EmailsEdmingleBatch($existingBatchCount,$remove,$batchCreated,$enrollmentCount)
+            );
     }
 }
