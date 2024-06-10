@@ -442,7 +442,7 @@ class NPSController extends Controller
                 }
 
                 // Dispatch job to insert nps calculated data in nps reports table for courses, bootcamps, and pacakges
-                InsertNPSReportData::dispatch(auth('student')->user()->id);
+                InsertNPSReportData::dispatch(auth('student')->user()->id, $nps);
 
 
                 return true;
