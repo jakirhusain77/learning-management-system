@@ -34,18 +34,6 @@ class InstructorController extends Controller
         $user_id = null;
         $timezone = TimezoneHelper::getUserTimezone($user_id);
 
-        // $today = Carbon::today($timezone);
-
-        // $meetings = BookACallMeeting::select('meeting_date', 'meeting_status')->where('event_status',BookACallMeeting::ACTIVE_EVENT)->get();
-
-        // Calculate counts in memory
-        // $totalCalls = $meetings->count();
-        // $passedCalls = $meetings->where('meeting_date', '<', $today)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
-        // $todaysCalls = $meetings->where('meeting_date','=', $today)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
-        // $upcomingCalls = $meetings->where('meeting_date', '>', $today)->whereNotIn('meeting_status', ['MISSED', 'CANCELLED'])->count();
-        // $cancelledCalls = $meetings->where('meeting_status', 'CANCELLED')->count();
-        // $missedCalls = $meetings->where('meeting_status', 'MISSED')->count();
-
         // Eager load instructors with their relationships
         $instructors = $this->instructorRepository->allWithSearch(
             ['*'],
@@ -68,17 +56,6 @@ class InstructorController extends Controller
             ]
         ]);
 
-        //  return MeetingResource::collection($meetings)->additional([
-        //     'meta' => [
-        //         $this->calculateRangeForCursor($rows),
-        //         // 'range' => $this->calculateRangeForCursor($rows),
-        //         // 'today_calls' => $this->meetingRepository->todayCalls(),
-        //         // 'upcoming_calls' => $this->meetingRepository->upcomingMeetingsCallsCount(),
-        //         // 'missed_calls' => $this->meetingRepository->missedCallsCount(),
-        //         // 'cancelled_calls' => $this->meetingRepository->cancelledCallsCount(),
-        //         // 'passed_meetings_count' => $this->meetingRepository->passedCallsCount(),
-        //     ],
-        // ]);
     }
 
 
