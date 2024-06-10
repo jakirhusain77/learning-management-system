@@ -661,7 +661,7 @@ trait StudentAssignmentTrait
                  $user=User::where('id',$userId)->select('full_name','email');
                 ModelsActivity::create([
                     'log_name' => 'Student Assignment Submission',
-                    'description' => $user->full_name.'Has Submitted Student Assignment Successfully on Behalf of Student For This Enrollment with Assignment Id ' . $studentAssignment->id,
+                    'description' => $user->full_name.' Has Submitted Student Assignment Successfully on Behalf of Student For This Enrollment with Assignment Id ' . $studentAssignment->id,
                     'subject_type' => Enrollment::class,
                     'event' =>  'Assignment Submitted',
                     'subject_id' => $studentAssignment->enrollment->id,
@@ -817,7 +817,7 @@ trait StudentAssignmentTrait
             $user=User::where('id',$userId)->select('full_name','email');
            ModelsActivity::create([
                'log_name' => 'Student Assignment Submission',
-               'description' => $user->full_name.'Has Submitted Student Assignment Successfully on Behalf of Student For This Enrollment with Assignment Id ' . $studentAssignment->id,
+               'description' => $user->full_name.' Has Submitted Student Assignment Successfully on Behalf of Student For This Enrollment with Assignment Id ' . $studentAssignment->id,
                'subject_type' => Enrollment::class,
                'event' =>  'Assignment Submitted',
                'subject_id' => $studentAssignment->enrollment->id,
