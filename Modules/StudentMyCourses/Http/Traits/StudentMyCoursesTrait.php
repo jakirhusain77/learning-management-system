@@ -1430,9 +1430,8 @@ trait StudentMyCoursesTrait
 
                 return $res;
             });
-            // if (Request::get('admin_id'))
-            // { 
-            //  $id = Request::get('admin_id');
+            if($request->has('adminId')){
+                $id=$request->adminId;
              Activity::create([
             'log_name' => 'Student Assignment Submission',
             'description' => 'Student Assignment Submitted successfully For This Enrollment with Assignment Id '. $studentAssignment->assignment->assignment_code,
@@ -1440,10 +1439,10 @@ trait StudentMyCoursesTrait
             'event' =>  'Assignment Submitted',
             'subject_id' => $studentAssignment->enrollment->id,
             'causer_type' => null,
-            // 'causer_id' =>  auth()->user->id,
+            'causer_id' =>  $id,
             'properties' => null,
                              ]);
-            // }
+            }
             $response = $submit;
             if ($response['status'] == 1) {
                 return [
