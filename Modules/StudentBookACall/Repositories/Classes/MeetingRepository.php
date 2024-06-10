@@ -105,7 +105,7 @@ class MeetingRepository extends BaseRepository implements
         $timezone = TimezoneHelper::getUserTimezone($userId);
 
          $now = Carbon::today($timezone);
-         return $this->searchQuery($relations)
+            return $this->model::query()
             ->where('meeting_date',$now)
             ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
             ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
@@ -124,12 +124,12 @@ class MeetingRepository extends BaseRepository implements
         $timezone = TimezoneHelper::getUserTimezone($userId);
         $now = Carbon::today($timezone);
 
-         return $this->searchQuery($relations)
+         return $this->model::query()
             ->where('meeting_date', '>', $now)
-                ->where('instructor_id', $userId)
-                ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
-                ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
-                ->count();
+            ->where('instructor_id', $userId)
+            ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
+            ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
+            ->count();
     }
 
     /**
@@ -139,10 +139,10 @@ class MeetingRepository extends BaseRepository implements
     public function missedCallsCount(array $relations = []): int
     {
         $userId = request('userId');
-       return $this->searchQuery($relations)
-        ->where('meeting_status', 'MISSED')
-        ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
-        ->where('instructor_id', $userId)->count();
+            return $this->model::query()
+            ->where('meeting_status', 'MISSED')
+            ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
+            ->where('instructor_id', $userId)->count();
     }
 
      /**
@@ -152,10 +152,10 @@ class MeetingRepository extends BaseRepository implements
     public function cancelledCallsCount(array $relations = []): int
     {
         $userId = request('userId');
-       return $this->searchQuery($relations)
-        ->where('meeting_status', 'CANCELLED')
-        ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
-        ->where('instructor_id', $userId)->count();
+            return $this->model::query()
+            ->where('meeting_status', 'CANCELLED')
+            ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
+            ->where('instructor_id', $userId)->count();
     }
 
       /**
@@ -168,7 +168,7 @@ class MeetingRepository extends BaseRepository implements
         $timezone = TimezoneHelper::getUserTimezone($userId);
         $now = Carbon::today($timezone);
 
-         return $this->searchQuery($relations)
+         return $this->model::query()
             ->where('meeting_date', '<', $now)
             ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
             ->where('instructor_id', $userId)
