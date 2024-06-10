@@ -34,7 +34,6 @@ trait StudentMeetingTrait
             )
         )->additional([
             'meta' => [
-                'total_meeting' => BookACallMeeting::totalStudentCalls($studentId),
                 'range' => $this->calculateRangeForCursor($rows)
             ],
         ]);
