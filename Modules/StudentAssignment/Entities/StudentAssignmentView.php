@@ -20,12 +20,12 @@ use Modules\Result\Entities\Result;
 use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\Topic\Entities\Topic;
 use Illuminate\Database\Eloquent\Builder;
-
-
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 class StudentAssignmentView extends Model
 {
-    use HasFactory;
+    use HasFactory, InteractsWithMedia,SoftDeletes;
 
     protected $fillable = [];
 
