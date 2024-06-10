@@ -260,13 +260,13 @@
                                                                                 <td class="em_dark_grey_txt" style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">
                                                                                 <?php if($batchCreated)
                                                                                      {$existingBatchCount=$existingBatchCount+1;
-                                                                                      echo 'Edmingle Batch has been created';
-                                                                                       echo 'The new batch assign in Edmingle to '.$existingBatchCount .'student out of' .$enrollmentCount .'student';
-                                                                                       echo 'Previous batch has been removed from edmingle to'.$remove. 'Student Out Of ' .$enrollmentCount.'Student';
+                                                                                      echo 'Edmingle batch has been created'.'<br>';
+                                                                                       echo 'The new batch assign in edmingle to '.$existingBatchCount .'student out of' .$enrollmentCount .'student'.'<br>';
+                                                                                       echo 'Previous batch has been removed from edmingle to'.$remove. 'student Out Of ' .$enrollmentCount.'student'.'<br>';
                                                                                     }
                                                                                     else{
-                                                                                        echo 'The batch assign in Edmingle to'. $existingBatchCount.' student out of'. $enrollmentCount. 'student';
-                                                                                        echo 'Previous batch has been removed from edmingle to'.$remove. 'Student Out Of ' .$enrollmentCount.'Student';
+                                                                                        echo 'The batch assign in edmingle to'. $existingBatchCount.' student out of'. $enrollmentCount. 'student'.'<br>';
+                                                                                        echo 'Previous batch has been removed from edmingle to'.$remove. 'student Out Of ' .$enrollmentCount.'student';
                                                                                     }
                                                                                     ?>
                                                                                    
