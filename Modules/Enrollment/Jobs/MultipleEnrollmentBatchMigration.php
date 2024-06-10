@@ -17,6 +17,7 @@ use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseBatch\Entities\EdmingleBatch;
+use Modules\Enrollment\Emails\EdmingleBatch as EmailsEdmingleBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Traits\EnrollmentTrait;
 use Modules\Student\Entities\Student;
