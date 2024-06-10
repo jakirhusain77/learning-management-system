@@ -40,6 +40,7 @@ class StudentMeetingResource extends JsonResource
             "student_response" => $this->getStudentresponse($request),
             "team_id" => $this->team?->id,
             "team_title" => $this->team?->title,
+            "event_status" => $this->event_status,
             "course_id" => $this->course?->id,
             "course_name" => $this->course?->course_name,
 

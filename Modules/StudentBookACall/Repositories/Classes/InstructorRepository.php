@@ -79,7 +79,6 @@ class InstructorRepository extends BaseRepository implements
         return $this->searchQuery($relations)
             ->whereHas('meetings', function ($query) use($now) {
             $query->where('meeting_date', $now)
-            ->where('event_status', BookACallMeeting::ACTIVE_EVENT)
             ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
             })->count();
     }
@@ -92,8 +91,7 @@ class InstructorRepository extends BaseRepository implements
     {
         return $this->searchQuery($relations)
         ->withCount(['meetings' => function ($query) {
-                $query->where('event_status', BookACallMeeting::ACTIVE_EVENT)
-                ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
+                $query->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
         }])
         ->get()
         ->pluck('meetings_count')
@@ -112,7 +110,6 @@ class InstructorRepository extends BaseRepository implements
         return $this->searchQuery($relations)
             ->withCount(['meetings' => function ($query) use ($now) {
                 $query->where('meeting_date', '>', $now)
-                    ->where('event_status', BookACallMeeting::ACTIVE_EVENT)
                     ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
             }])
             ->get()
@@ -129,8 +126,7 @@ class InstructorRepository extends BaseRepository implements
     {
         return $this->searchQuery($relations)
         ->withCount(['meetings' => function ($query) {
-            $query->where('event_status', BookACallMeeting::ACTIVE_EVENT)
-                ->where('meeting_status',"MISSED");
+            $query->where('meeting_status',"MISSED");
         }])
         ->get()
         ->pluck('meetings_count')
@@ -145,8 +141,7 @@ class InstructorRepository extends BaseRepository implements
     {
         return $this->searchQuery($relations)
         ->withCount(['meetings' => function ($query) {
-            $query->where('event_status', BookACallMeeting::ACTIVE_EVENT)
-                ->where('meeting_status',"CANCELLED");
+            $query->where('meeting_status',"CANCELLED");
         }])
         ->get()
         ->pluck('meetings_count')
@@ -165,7 +160,6 @@ class InstructorRepository extends BaseRepository implements
         return $this->searchQuery($relations)
             ->withCount(['meetings' => function ($query) use ($now) {
                 $query->where('meeting_date', '<', $now)
-                    ->where('event_status', BookACallMeeting::ACTIVE_EVENT)
                     ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
             }])
             ->get()

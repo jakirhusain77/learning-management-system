@@ -18,75 +18,73 @@ use Modules\StudentBookACall\Transformers\PersonalMeetingResource;
 trait MeetingBookingTrait
 {
     public function createBooking(Request $request)
-{
-    $studentId = Auth::user()->id;
+    {
+        $studentId = Auth::user()->id;
+        try {
+            $apiKey = env('API_KEY');
+            $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+            $requestData = $request->all();
+            $requestData = array_merge($requestData, ['metadata' => (object) []]);
+            $requestData = array_merge($requestData, ['status' => "ACCEPTED"]);
 
-    try {
-        $apiKey = env('API_KEY');
-        $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-        $requestData = $request->all();
-        $requestData['metadata'] = (object) [];
-        $requestData['status'] = "ACCEPTED";
-        $location = [
-            "value" => "integrations:google:meet",
-            "optionValue" => "integrations:google:meet"
-        ];
-        $requestData['responses']['location'] = $location;
+            $location = [
+                "value"=> "integrations:google:meet",
+                "optionValue"=> "integrations:google:meet"
+            ];
+            $requestData['responses'] += ['location' => $location];
 
-        $response = Http::withHeaders([])->post("{$meetingApiBaseUrl}bookings?apiKey={$apiKey}", $requestData);
+            $response = Http::withHeaders([])->post($meetingApiBaseUrl . 'bookings?apiKey=' . $apiKey, $requestData);
 
-        if ($response->successful()) {
-            $responseData = $response->json();
-            $instructor_id = User::where('meeting_id', $responseData['userId'])->pluck('id')->first();
-            $meetingId = $responseData['id'];
-            $title = $responseData['title'];
-            $description = $responseData['description'];
-            $startTime = $responseData['startTime'];
-            $endTime = $responseData['endTime'];
-            $eventTypeId = $responseData['eventTypeId'];
-            $status = $responseData['status'];
+            if ($response->successful()) {
+                $responseData = $response->json();
+                $instructor_id = User::where('meeting_id', $responseData['userId'])->pluck('id')->first();
+                $meetingId = $responseData['id'];
+                $title = $responseData['title'];
+                $description = $responseData['description'];
+                $startTime = $responseData['startTime'];
+                $endTime = $responseData['endTime'];
+                $eventTypeId = $responseData['eventTypeId'];
+                $status = $responseData['status'];
+                $bookData = BookACallMeeting::create([
+                    'meeting_id' => $meetingId,
+                    'meeting_title' => $title,
+                    'event_id' => $eventTypeId,
+                    'meeting_date' => date('Y-m-d', strtotime($startTime)),
+                    'start_time' => $startTime,
+                    'end_time' => $endTime,
+                    'meeting_status' => $status,
+                    'meeting_link' => $responseData['references'][0]['meetingUrl'],
+                    'meeting_description' => $description ?? null,
+                    'student_id' => $studentId,
+                    'student_option' => '',
+                    'instructor_id' => $instructor_id,
+                    'instructor_option' => '',
+                    'team_id' => $request->team_id,
+                    'course_id' => $request->course_id
 
-            $bookData = BookACallMeeting::create([
-                'meeting_id' => $meetingId,
-                'meeting_title' => $title,
-                'event_id' => $eventTypeId,
-                'meeting_date' => date('Y-m-d', strtotime($startTime)),
-                'start_time' => $startTime,
-                'end_time' => $endTime,
-                'meeting_status' => $status,
-                'meeting_description' => $description ?? null,
-                'student_id' => $studentId,
-                'student_option' => '',
-                'instructor_id' => $instructor_id,
-                'meeting_link' => $responseData['references'][0]['meetingUrl'] ?? null,
-                'instructor_option' => '',
-                'team_id' => $request->team_id,
-                'course_id' => $request->course_id
-            ]);
-
-            return response()->json([
-                'status' => 'success',
-                'data' => $bookData,
-                'message' => 'Booking has been created'
-            ], 200);
-        } else {
-            $errorCode = $response->status();
-            $errorBody = $response->body();
-            \Log::error('Error occurred while creating meeting', [
-                'status' => $errorCode,
-                'body' => $errorBody,
-                'headers' => $response->headers(),
-            ]);
-            return response()->json(['error' => 'Something went wrong while creating the meeting'], $errorCode);
+                ]);
+                return response()->json([
+                    'status' => 'success',
+                    'data' => $bookData,
+                    'message' => 'Booking has been created'
+                ], 200);
+            } else {
+                $errorCode = $response->status();
+                $errorBody = $response->body();
+                if ($response->collect()->has('headers')) {
+                    \Log::info('Response Headers: ' . json_encode($response->collect()['headers']));
+                } else {
+                    \Log::info('Response Headers: N/A');
+                }
+                \Log::error('Error occurred while creating meeting. Response body: ' . $errorBody);
+                return response()->json(['error' => 'Something went wrong'], $errorCode);
+            }
+        } catch (\Exception $e) {
+            \Log::error('Exception occurred: ' . $e->getMessage());
+            return response()->json(['error' => 'Something went wrong'], 500);
         }
-    } catch (\Illuminate\Http\Client\RequestException $e) {
-        \Log::error('RequestException occurred: ' . $e->getMessage(), ['exception' => $e]);
-        return response()->json(['error' => 'Failed to communicate with the meeting API'], 500);
-    } catch (\Exception $e) {
-        \Log::error('Exception occurred: ' . $e->getMessage(), ['exception' => $e]);
-        return response()->json(['error' => 'Something went wrong'], 500);
     }
-}
+
 
 
     public function editBooking(Request $request, $bookingId)

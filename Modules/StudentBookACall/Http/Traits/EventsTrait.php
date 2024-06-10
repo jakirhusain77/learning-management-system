@@ -153,7 +153,7 @@ trait EventsTrait
     }
 
 
-    public function removeSpecificEvent($eventId)
+   public function removeSpecificEvent($eventId)
     {
         $teamEventId = Team::where('event_id', $eventId)->first();
         if ($teamEventId) {
@@ -172,43 +172,8 @@ trait EventsTrait
                 // Update event status in BookACallUserEvent table
                 BookACallUserEvent::where('event_id', $eventId)->update(['event_status' => BookACallUserEvent::CANCELLED_EVENT]);
 
-                // Get all meetings with the given event ID
-                $meetings = BookACallMeeting::where('event_id', $eventId)->get();
-
-                if (!$meetings->isEmpty()) {
-                    foreach ($meetings as $meeting) {
-                        $meetingId = $meeting->meeting_id;
-
-                        // Update event status in BookACallMeeting table
-                        BookACallMeeting::where('event_id', $eventId)->update(['event_status' => BookACallMeeting::DELETED_EVENT]);
-
-                        try {
-                            // Cancel meeting via API
-                            $meetingUrl = env('MEETING_API_BASE_URL') . 'bookings/' . $meetingId . '/cancel?apiKey=' . env('API_KEY');
-                            $meetingResponse = Http::delete($meetingUrl);
-
-                            if ($meetingResponse->successful()) {
-                                return response()->json([
-                                    'data' => [],
-                                    'status' => 'success',
-                                    'message' => 'Event deleted successfully and its related meetings are also Deleted.'
-                                ], 200);
-                            } else {
-                                return response()->json([
-                                    'data' => [],
-                                    'status' => 'error',
-                                    'message' => 'Failed to cancel meetings related to the event.'
-                                ], $meetingResponse->status());
-                            }
-                        } catch (\Exception $e) {
-                            return response()->json([
-                                'data' => [],
-                                'status' => 'error',
-                                'message' => 'An error occurred while cancelling a meeting.'
-                            ], 500);
-                        }
-                    }
-                }
+                // Update all meetings with the given event ID
+                BookACallMeeting::where('event_id', $eventId)->update(['event_status' => BookACallMeeting::DELETED_EVENT]);
 
                 return response()->json([
                     'data' => [],

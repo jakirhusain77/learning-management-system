@@ -27,6 +27,7 @@ class MeetingResource extends JsonResource
             "student_email" => $this->student->email,
             "student_phone" => $this->student->phone,
             "meeting_title" => $this->meeting_title,
+            "event_status" => $this->event_status,
             "meeting_start_time" => $this->start_time,
             "meeting_end_time" => $this->end_time,
             "meeting_link" => $this->meeting_link,

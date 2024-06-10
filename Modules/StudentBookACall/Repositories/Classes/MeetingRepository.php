@@ -45,7 +45,6 @@ class MeetingRepository extends BaseRepository implements
 
         return $this->model
             ::query()
-            ->where("event_status", BookACallMeeting::ACTIVE_EVENT)
             ->where("instructor_id", $userId)
             ->when(
                 request('meeting_status') == "default",
@@ -106,7 +105,6 @@ class MeetingRepository extends BaseRepository implements
          $now = Carbon::today($timezone);
             return $this->model::query()
             ->where('meeting_date',$now)
-            ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
             ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
                     ->where('instructor_id', $userId)
                     ->count();
@@ -126,7 +124,6 @@ class MeetingRepository extends BaseRepository implements
          return $this->model::query()
             ->where('meeting_date', '>', $now)
             ->where('instructor_id', $userId)
-            ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
             ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
             ->count();
     }
@@ -140,7 +137,6 @@ class MeetingRepository extends BaseRepository implements
         $userId = request('userId');
             return $this->model::query()
             ->where('meeting_status', 'MISSED')
-            ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
             ->where('instructor_id', $userId)->count();
     }
 
@@ -153,7 +149,6 @@ class MeetingRepository extends BaseRepository implements
         $userId = request('userId');
             return $this->model::query()
             ->where('meeting_status', 'CANCELLED')
-            ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
             ->where('instructor_id', $userId)->count();
     }
 
@@ -169,7 +164,6 @@ class MeetingRepository extends BaseRepository implements
 
          return $this->model::query()
             ->where('meeting_date', '<', $now)
-            ->where('event_status',BookACallMeeting::ACTIVE_EVENT)
             ->where('instructor_id', $userId)
             ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
             ->count();
