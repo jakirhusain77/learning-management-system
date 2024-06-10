@@ -21,11 +21,6 @@ trait MeetingBookingTrait
 {
     $studentId = Auth::user()->id;
 
-    $request->validate([
-        'team_id' => 'required|integer',
-        'course_id' => 'required|integer',
-    ]);
-
     try {
         $apiKey = env('API_KEY');
         $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
