@@ -2,6 +2,7 @@
 
 namespace Modules\StudentMyCourses\Http\Traits;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -1432,13 +1433,14 @@ trait StudentMyCoursesTrait
             });
             if($request->has('adminId')){
                 $id=$request->adminId;
+                $user=User::where('id',$id)->select('full_name','email')->first();
              Activity::create([
             'log_name' => 'Student Assignment Submission',
-            'description' => 'Student Assignment Submitted successfully For This Enrollment with Assignment Id '. $studentAssignment->assignment->assignment_code,
+            'description' => $user->full_name.'Has Submitted Student Assignment successfully on Behalf of Student  For This Enrollment with Assignment Id '. $studentAssignment->id,
             'subject_type' => Enrollment::class,
             'event' =>  'Assignment Submitted',
             'subject_id' => $studentAssignment->enrollment->id,
-            'causer_type' => null,
+            'causer_type' => User::class,
             'causer_id' =>  $id,
             'properties' => null,
                              ]);
