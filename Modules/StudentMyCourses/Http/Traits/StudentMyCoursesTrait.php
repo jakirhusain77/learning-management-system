@@ -1436,7 +1436,7 @@ trait StudentMyCoursesTrait
                 $user=User::where('id',$id)->select('full_name','email')->first();
              Activity::create([
             'log_name' => 'Student Assignment Submission',
-            'description' => $user->full_name.' has submitted student assignment successfully on behalf of student  For This enrollment with assignment id '. $studentAssignment->id,
+            'description' => $user->full_name.' has submitted student assignment successfully on behalf of student  for this enrollment with assignment id '. $studentAssignment->id,
             'subject_type' => Enrollment::class,
             'event' =>  'Assignment Submitted',
             'subject_id' => $studentAssignment->enrollment->id,
