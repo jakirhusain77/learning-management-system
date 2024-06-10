@@ -2,6 +2,7 @@
 
 namespace Modules\StudentAssignment\Http\Traits;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -656,15 +657,16 @@ trait StudentAssignmentTrait
                         'msg' => 'success'
                     ];
                 }
-
+                 $userId=auth()->user()->id;
+                 $user=User::where('id',$userId)->select('full_name','email');
                 ModelsActivity::create([
                     'log_name' => 'Student Assignment Submission',
-                    'description' => 'Student Assignment Submitted successfully For This Enrollment with Assignment Id ' . $studentAssignment->assignment->assignment_code,
+                    'description' => $user->full_name.'Has Submitted Student Assignment Successfully on Behalf of Student For This Enrollment with Assignment Id ' . $studentAssignment->id,
                     'subject_type' => Enrollment::class,
                     'event' =>  'Assignment Submitted',
                     'subject_id' => $studentAssignment->enrollment->id,
-                    'causer_type' => null,
-                    'causer_id' =>  auth()->user()->id,
+                    'causer_type' => User::class,
+                    'causer_id' =>  $userId,
                     'properties' => null,
                 ]);
                 if (isset($result)) {
@@ -811,16 +813,18 @@ trait StudentAssignmentTrait
             Mail::to($studentAssignment->enrollment->student->email)->queue(
                 new AssignmentResubmit($assignmentCode)
             );
-            ModelsActivity::create([
-                'log_name' => 'Student Assignment Resubmission',
-                'description' => 'Student Assignment Resubmitted successfully For this enrollment with Assignment Id ' . $studentAssignment->assignment->assignment_code,
-                'subject_type' => Enrollment::class,
-                'event' =>  'Assignment Resubmitted',
-                'subject_id' => $studentAssignment->enrollment->id,
-                'causer_type' => null,
-                'causer_id' =>  auth()->user()->id,
-                'properties' => null,
-            ]);
+            $userId=auth()->user()->id;
+            $user=User::where('id',$userId)->select('full_name','email');
+           ModelsActivity::create([
+               'log_name' => 'Student Assignment Submission',
+               'description' => $user->full_name.'Has Submitted Student Assignment Successfully on Behalf of Student For This Enrollment with Assignment Id ' . $studentAssignment->id,
+               'subject_type' => Enrollment::class,
+               'event' =>  'Assignment Submitted',
+               'subject_id' => $studentAssignment->enrollment->id,
+               'causer_type' => User::class,
+               'causer_id' =>  $userId,
+               'properties' => null,
+           ]);
             return $resubmitData
                 ? apiResponse(
                     $resubmitData,
