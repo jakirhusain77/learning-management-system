@@ -140,7 +140,7 @@ class MeetingRepository extends BaseRepository implements
             ->where('instructor_id', $userId)->count();
     }
 
-     /**
+    /**
      * @param array $relations
      * @return int
      */
@@ -152,7 +152,7 @@ class MeetingRepository extends BaseRepository implements
             ->where('instructor_id', $userId)->count();
     }
 
-      /**
+    /**
      * @param array $relations
      * @return int
      */
