@@ -32,7 +32,7 @@ class StoreStudentMeetingReviewTest extends StudentAuthenticatedTest
 
         $response->assertJson([
             'status' => 'success',
-            'message' => 'Review Submitted Successfully'
+            'message' => 'Feedback Submitted Successfully'
         ]);
     }
 

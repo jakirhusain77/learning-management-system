@@ -91,7 +91,7 @@ trait StudentMeetingTrait
             if ($meeting) {
                 return response()->json([
                     'status' => 'success',
-                    'message' => 'Review Submitted Successfully'
+                    'message' => 'Feedback Submitted Successfully'
                 ], 200);
             } else {
                 throw new \Exception('Failed to add review', 500);
