@@ -92,9 +92,7 @@ class InstructorRepository extends BaseRepository implements
         ->withCount(['meetings' => function ($query) {
                 $query->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
         }])
-        ->get()
-        ->pluck('meetings_count')
-        ->sum();
+        ->count();
     }
 
 
@@ -113,7 +111,7 @@ class InstructorRepository extends BaseRepository implements
             }])
             ->get()
             ->pluck('meetings_count')
-            ->sum();
+            ->count();
     }
 
 
@@ -127,9 +125,7 @@ class InstructorRepository extends BaseRepository implements
         ->withCount(['meetings' => function ($query) {
             $query->where('meeting_status',"MISSED");
         }])
-        ->get()
-        ->pluck('meetings_count')
-        ->sum();
+        ->count();
     }
 
      /**
@@ -142,9 +138,7 @@ class InstructorRepository extends BaseRepository implements
         ->withCount(['meetings' => function ($query) {
             $query->where('meeting_status',"CANCELLED");
         }])
-        ->get()
-        ->pluck('meetings_count')
-        ->sum();
+        ->count();
     }
 
      /**
