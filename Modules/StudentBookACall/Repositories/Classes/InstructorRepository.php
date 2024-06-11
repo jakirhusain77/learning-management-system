@@ -8,7 +8,6 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
 
 class InstructorRepository extends BaseRepository implements
