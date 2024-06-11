@@ -12,6 +12,7 @@ use Modules\NPS\Repositories\Interfaces\NPSBootcampRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Modules\NPS\Entities\NPSPackageData;
+use Illuminate\Contracts\Pagination\Paginator;
 use Modules\NPS\Repositories\Interfaces\NPSPackageRepositoryInterface;
 
 class NPSPackageRepository extends BaseRepository implements
@@ -31,15 +32,15 @@ NPSPackageRepositoryInterface
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return CursorPaginator
+     * @return Paginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15,
-    ): CursorPaginator
+    ): Paginator
     {
-        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
+        return $this->searchQuery($relations)->paginate($count, $columns, 'cursor');
     }
 
     public function searchQuery(array $relations = []): Builder
@@ -121,7 +122,38 @@ NPSPackageRepositoryInterface
         return $this->searchQuery($relations)->count();
     }
 
+      /**
+     * @param array $relations
+     * @return mixed
+     * This method will return total promoters , detractors , total students , total responses
+     */
 
+     public function calculateTotals(array $relations = []): mixed
+     {
+         $sortOrder = request()->input('nps', 'desc');
+ 
+         $query = $this->model::query()
+                 ->when(request()->has('search'), function ($query) {
+                     $query->where('package_name', 'LIKE', '%' . request('search') . '%');
+                 })
+                 ->with($relations);
+ 
+         $totals = $query->selectRaw('
+                 SUM(total_students) as total_students,
+                 SUM(total_responses) as total_responses,
+                 SUM(promoters) as total_promoters,
+                 SUM(detractors) as total_detractors
+                 ')->first();
+ 
+         return  [
+                     'total_students' => $totals->total_students ?? 0,
+                     'total_responses' => $totals->total_responses ?? 0,
+                     'total_promoters' => $totals->total_promoters ?? 0,
+                     'total_detractors' => $totals->total_detractors ?? 0,
+                 ];
+ 
+ 
+     }
     
 
 }

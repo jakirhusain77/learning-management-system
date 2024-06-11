@@ -731,7 +731,7 @@ trait NPSTrait
                 'nps' => $nps,
                 'totalStudents' => $totStudents,
                 'totalNpsSubmitted' => $totNpsSubmission,
-                'range' => $this->calculateRangeForNpsReportsData($rows, $this->NPSBootcampRepository),
+                'range' =>rangeForPagination($bootcampsData),
             ],
         ]);
     }
@@ -742,35 +742,37 @@ trait NPSTrait
      */
     public function npsPackageData()
     {
-        $totStudents = 0;
-        $totNpsSubmission = 0;
-        $promoter = 0;
-        $detractor = 0;
-
         $rows = request('rows') ?? 15;
 
         $packagesData =  $this->NPSPackageRepository->allWithSearch(
             ['*'],
             [],
-            $rows, 
+            $rows,
         );
 
         $data = LibraryNPSResource::collection($packagesData);
 
-        $totStudents = $packagesData->sum('total_students');
-        $totNpsSubmission = $packagesData->sum('total_responses');
-        $promoter = $packagesData->sum('promoters');
-        $detractor = $packagesData->sum('detractors');
+       
+        $totStudents = 0;
+        $totNpsSubmission = 0;
+        $promoter = 0;
+        $detractor = 0;
+
+        $totals = $this->NPSPackageRepository->calculateTotals();
+    
+        $totStudents = $totals['total_students'];
+        $totNpsSubmission = $totals['total_responses'];
+        $promoter = $totals['total_promoters'];
+        $detractor = $totals['total_detractors'];
 
         $nps = $totNpsSubmission != 0 ? floor((($promoter-$detractor)/$totNpsSubmission)*100) : 0;
-
+        
         return $data->additional([
                 'meta' => [
                     'nps' => $nps,
                     'totalStudents' => $totStudents,
                     'totalNpsSubmitted' => $totNpsSubmission,
-                    'range' => $this->calculateRangeForNpsReportsData($rows, $this->NPSPackageRepository)
-
+                    'range' => rangeForPagination($packagesData)
                 ]
             ]);
     }
@@ -778,35 +780,37 @@ trait NPSTrait
 
     public function npsCoureseData()
     {
-        $totStudents = 0;
-        $totNpsSubmission = 0;
-        $promoter = 0;
-        $detractor = 0;
-
         $rows = request('rows') ?? 15;
 
-        $packagesData =  $this->NPSCourseRepository->allWithSearch(
+        $coursesQuery =  $this->NPSCourseRepository->allWithSearch(
             ['*'],
             [],
             $rows, 
         );
 
-        $data = NPSCourseResource::collection($packagesData);
+        $data = NPSCourseResource::collection($coursesQuery);
 
-        $totStudents = $packagesData->sum('total_students');
-        $totNpsSubmission = $packagesData->sum('total_responses');
-        $promoter = $packagesData->sum('promoters');
-        $detractor = $packagesData->sum('detractors');
+        $totStudents = 0;
+        $totNpsSubmission = 0;
+        $promoter = 0;
+        $detractor = 0;
+
+        $totals = $this->NPSCourseRepository->calculateTotals();
+    
+        $totStudents = $totals['total_students'];
+        $totNpsSubmission = $totals['total_responses'];
+        $promoter = $totals['total_promoters'];
+        $detractor = $totals['total_detractors'];
 
         $nps = $totNpsSubmission != 0 ? floor((($promoter-$detractor)/$totNpsSubmission)*100) : 0;
 
+        
         return $data->additional([
                 'meta' => [
                     'nps' => $nps,
                     'totalStudents' => $totStudents,
                     'totalNpsSubmitted' => $totNpsSubmission,
-                    'range' => $this->calculateRangeForNpsReportsData($rows, $this->NPSCourseRepository)
-
+                    'range' => rangeForPagination($coursesQuery)
                 ]
             ]);
     }
@@ -891,20 +895,5 @@ trait NPSTrait
         ];
     }
 
-    // public function npsMethodCalls()
-    // {
-    //     $students = Enrollment::where('status', 1)
-    //                 ->select('student_id')
-    //                 ->distinct()
-    //                 ->limit(50)
-    //                 ->get()->toArray();
-        
-
-    //     foreach($students as $student) {
-    //         $id = $student['student_id'];
-    //         InsertNPSReportData::dispatch($id);
-    //     }
-
-    // }
 
 }

@@ -29,33 +29,31 @@ class InsertNPSReportData implements ShouldQueue
         $this->nps = $nps;
     }
 
-    /**
+     /**
      * Execute the job.
      *
      * @return void
      */
     public function handle()
     {
-         $enrollments = Enrollment::where('student_id', $this->studentId)
-                      ->where('status', Enrollment::ACTIVE)
-                      ->select('bootcamp_id', 'package_id','course_id')
-                      ->groupBy('bootcamp_id', 'package_id','course_id')
-                      ->get();
-
-        $bootcamp = 0;
-        $pacakge = 0;
-        $course = 0;
-
-        foreach ($enrollments as $enrollment) {
-            if($enrollment->bootcamp_id != null){
-                $this->updateDataInBootcampReportTable($enrollment->bootcamp_id);
-                // $bootcamp = $bootcamp + 1;
-            } elseif($enrollment->package_id != null){
-                $this->addDataInPackageReportTable($enrollment->package_id);
-                $pacakge = $pacakge + 1;
-            } else{
-                $this->addDataInCourseReportTable($enrollment->course_id);
-                 $course = $course + 1;
+        $enrollmentTypes = [
+            Enrollment::BOOTCAMP_ENROLLMENT => ['field' => 'bootcamp_id', 'method' => 'updateDataInBootcampReportTable'],
+            Enrollment::PACKAGE_ENROLLMENT => ['field' => 'package_id', 'method' => 'addDataInPackageReportTable'],
+            Enrollment::NORMAL_ENROLLMENT => ['field' => 'course_id', 'method' => 'addDataInCourseReportTable']
+        ];
+        
+        foreach ($enrollmentTypes as $type => $info) {
+            $enrollments = Enrollment::where('student_id', $this->studentId)
+                ->where('status', Enrollment::ACTIVE)
+                ->where('type', $type)
+                ->select($info['field'])
+                ->groupBy($info['field'])
+                ->get();
+            
+            if (!$enrollments->isEmpty()) {
+                foreach ($enrollments as $enrollment) {
+                    $this->{$info['method']}($enrollment->{$info['field']});
+                }
             }
         }
     }
@@ -69,7 +67,7 @@ class InsertNPSReportData implements ShouldQueue
             if ($bootcamp) {
                 if ($this->nps->rating > 8) {
                     $bootcamp->promoters += 1;
-                } else {
+                } elseif($this->nps->rating < 7) {
                     $bootcamp->detractors += 1;
                 }
                 $bootcamp->total_responses += 1;
@@ -115,173 +113,112 @@ class InsertNPSReportData implements ShouldQueue
         }
     }
 
-
-
-
-        
-
-        // Log::info("Bootcamp chala");
-        // DB::statement("TRUNCATE TABLE `nps_bootcamp_data`");
-
-        // DB::statement("
-        //     INSERT INTO `nps_bootcamp_data` (`id`,`bootcamp_id`, `bootcamp_name`, `promoters`, `detractors`, `total_responses`, `total_students`, `nps`)
-        //     SELECT
-        //         b.id AS bootcamp_id,
-        //         COUNT(DISTINCT n.student_id) AS total_students,
-        //     FROM
-        //         bootcamps AS b
-        //     LEFT JOIN (
-        //         SELECT
-        //             e.id,
-        //             e.student_id,
-        //             e.bootcamp_id
-        //         FROM
-        //             enrollments e
-        //         INNER JOIN (
-        //             SELECT
-        //                 student_id,
-        //                 bootcamp_id,
-        //                 MIN(id) AS min_id
-        //             FROM
-        //                 enrollments
-        //             GROUP BY
-        //                 student_id, bootcamp_id
-        //         ) ue ON e.id = ue.min_id
-        //     ) ue ON b.id = ue.bootcamp_id
-        //     LEFT JOIN
-        //         students AS s ON ue.student_id = s.id
-        //     LEFT JOIN
-        //         nps_form_v2 AS n ON n.student_id = s.id
-        //     WHERE
-        //         b.id > 2
-        //     GROUP BY
-        //         b.id
-        // ");
-    // }
-
-
-    public function addDataInPackageReportTable()
+    public function addDataInPackageReportTable($packageId)
     {
-        // Log::info("Package chala");
+        try {
+            $package = DB::table('nps_package_data')->where('package_id', $packageId)->first();
 
-        // DB::statement("TRUNCATE TABLE `nps_package_data`");
+            if ($package) {
+                if ($this->nps->rating > 8) {
+                    $package->promoters += 1;
+                } elseif($this->nps->rating < 7) {
+                    $package->detractors += 1;
+                }
+                $package->total_responses += 1;
 
-        // DB::statement("
-        //     INSERT INTO `nps_package_data` (`id`,`package_id`, `package_name`, `promoters`, `detractors`, `total_responses`, `total_students`, `nps`)
-        //     SELECT
-        //         ROW_NUMBER() OVER (ORDER BY IFNULL(
-        //             (
-        //                 (SUM(CASE WHEN n.rating > 8 THEN 1 ELSE 0 END) - SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END))
-        //                 / NULLIF(COUNT(n.id), 0) * 100
-        //             ), 0
-        //         ) ASC, p.id) AS id,
-        //         p.id AS package_id,
-        //         p.name AS package_name,
-        //         SUM(CASE WHEN n.rating > 8 THEN 1 ELSE 0 END) AS promoters,
-        //         SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END) AS detractors,
-        //         COUNT(n.id) AS total_responses,
-        //         COUNT(DISTINCT n.student_id) AS total_students,
-        //         IFNULL(
-        //             (
-        //                 (SUM(CASE WHEN n.rating > 8 THEN 1 ELSE 0 END) - SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END))
-        //                 / NULLIF(COUNT(n.id), 0) * 100
-        //             ), 0
-        //         ) AS nps
-        //     FROM
-        //         packages AS p
-        //     LEFT JOIN (
-        //         SELECT
-        //             e.id,
-        //             e.student_id,
-        //             e.package_id
-        //         FROM
-        //             enrollments e
-        //         INNER JOIN (
-        //             SELECT
-        //                 student_id,
-        //                 package_id,
-        //                 MIN(id) AS min_id
-        //             FROM
-        //                 enrollments
-        //             WHERE
-        //                 package_id IS NOT NULL
-        //             GROUP BY
-        //                 student_id, package_id
-        //         ) ue ON e.id = ue.min_id
-        //     ) e ON p.id = e.package_id
-        //     LEFT JOIN
-        //         students AS s ON e.student_id = s.id
-        //     LEFT JOIN
-        //         nps_form_v2 AS n ON n.student_id = s.id
-        //     GROUP BY
-        //         p.id"
-        // );
-        
+                // Calculate NPS score
+                $package->nps = ($package->promoters - $package->detractors) / ($package->total_responses) * 100;
+
+                // Calculate promoter and detractor percentages
+                $promoterPer = $package->total_responses
+                    ? number_format(($package->promoters / $package->total_responses) * 100, 2)
+                    : 0;
+                $detractorPer = $package->total_responses
+                    ? number_format(($package->detractors / $package->total_responses) * 100, 2)
+                    : 0;
+
+                $nps = $promoterPer - $detractorPer;
+
+                Log::info("nps: " . $nps);
+
+                // Calculate total unique students
+                $totalStudents = DB::table('packages as p')
+                    ->leftJoin('enrollments as e', 'e.package_id', '=', 'p.id')
+                    ->leftJoin('nps_form_v2 as n', 'n.student_id', '=', 'e.student_id')
+                    ->where('p.id', $packageId)
+                    ->distinct('n.student_id')
+                    ->count('n.student_id');
+
+                $package->total_students = $totalStudents;
+
+                // Update the Package data
+                DB::table('nps_package_data')
+                    ->where('package_id', $packageId)
+                    ->update([
+                        'promoters' => $package->promoters,
+                        'detractors' => $package->detractors,
+                        'total_responses' => $package->total_responses,
+                        'total_students' => $package->total_students,
+                        'nps' => $nps,
+                    ]);
+            }
+        } catch (\Exception $e) {
+            Log::info($e->getMessage());
+        }
     }
 
-    public function addDataInCourseReportTable()
+    public function addDataInCourseReportTable($courseId)
     {
-        // Log::info("Course chala");
+        try {
+            $course = DB::table('nps_course_data')->where('course_id', $courseId)->first();
 
-        DB::statement("TRUNCATE TABLE `nps_course_data`");
+            if ($course) {
+                if ($this->nps->rating > 8) {
+                    $course->promoters += 1;
+                } elseif($this->nps->rating < 7) {
+                    $course->detractors += 1;
+                }
+                $course->total_responses += 1;
 
-        DB::statement("
-        INSERT INTO `nps_course_data` (`id`,`course_id`, `course_name`, `promoters`, `detractors`, `total_responses`, `total_students`, `nps`)
-        SELECT
-                ROW_NUMBER() OVER (ORDER BY IFNULL(
-                    (
-                        (SUM(CASE WHEN n.rating > 8 THEN 1 ELSE 0 END) - SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END))
-                        / NULLIF(COUNT(n.id), 0) * 100
-                    ), 0
-                ) ASC, c.id) AS id,
-                c.id AS course_id,
-                c.course_name AS course_name,
-                SUM(CASE WHEN n.rating > 8 THEN 1 ELSE 0 END) AS promoters,
-                SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END) AS detractors,
-                COUNT(n.id) AS total_responses,
-                COUNT(DISTINCT n.student_id) AS total_students,
-                IFNULL(
-                    (
-                        (SUM(CASE WHEN n.rating > 8 THEN 1 ELSE 0 END) - SUM(CASE WHEN n.rating < 7 THEN 1 ELSE 0 END))
-                        / NULLIF(COUNT(n.id), 0) * 100
-                    ), 0
-                ) AS nps
-            FROM
-                courses AS c
-            LEFT JOIN (
-                SELECT
-                    e.id,
-                    e.student_id,
-                    e.course_id
-                FROM
-                    enrollments e
-                INNER JOIN (
-                    SELECT
-                        student_id,
-                        course_id,
-                        MIN(id) AS min_id
-                    FROM
-                        enrollments
-                    WHERE
-                        bootcamp_id IS NULL
-                    AND
-                        package_id IS NULL
-                    AND
-                    course_id is NOT NULL
-                    GROUP BY
-                        student_id, course_id
-                ) ue ON e.id = ue.min_id
-            ) en ON c.id = en.course_id
-            LEFT JOIN
-                students AS s ON en.student_id = s.id
-            LEFT JOIN
-                nps_form_v2 AS n ON n.student_id = s.id
-            WHERE
-                c.id > 2
-            GROUP BY
-                c.id");
+                // Calculate NPS score
+                $course->nps = ($course->promoters - $course->detractors) / ($course->total_responses) * 100;
 
-        
+                // Calculate promoter and detractor percentages
+                $promoterPer = $course->total_responses
+                    ? number_format(($course->promoters / $course->total_responses) * 100, 2)
+                    : 0;
+                $detractorPer = $course->total_responses
+                    ? number_format(($course->detractors / $course->total_responses) * 100, 2)
+                    : 0;
+
+                $nps = $promoterPer - $detractorPer;
+
+                Log::info("nps: " . $nps);
+
+                // Calculate total unique students
+                $totalStudents = DB::table('courses as b')
+                    ->leftJoin('enrollments as e', 'e.course_id', '=', 'b.id')
+                    ->leftJoin('nps_form_v2 as n', 'n.student_id', '=', 'e.student_id')
+                    ->where('b.id', $courseId)
+                    ->distinct('n.student_id')
+                    ->count('n.student_id');
+
+                $course->total_students = $totalStudents;
+
+                // Update the course data
+                DB::table('nps_course_data')
+                    ->where('course_id', $courseId)
+                    ->update([
+                        'promoters' => $course->promoters,
+                        'detractors' => $course->detractors,
+                        'total_responses' => $course->total_responses,
+                        'total_students' => $course->total_students,
+                        'nps' => $nps,
+                    ]);
+            }
+        } catch (\Exception $e) {
+            Log::info($e->getMessage());
+        }
     }
     
 }

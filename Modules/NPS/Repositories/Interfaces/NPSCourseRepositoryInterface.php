@@ -3,6 +3,7 @@
 namespace Modules\NPS\Repositories\Interfaces;
 use Illuminate\Support\Collection;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 interface NPSCourseRepositoryInterface
@@ -13,13 +14,13 @@ interface NPSCourseRepositoryInterface
      * @param array $relations
      * @param int $count
      * @param string $order
-     * @return CursorPaginator
+     * @return Paginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator;
+    ): Paginator;
 
 
     /**
@@ -60,5 +61,8 @@ interface NPSCourseRepositoryInterface
 
 
     public function allWithSearchTotal(array $relations = []): mixed;
+
+    public function calculateTotals(array $relations = []): mixed;
+
 
 }
