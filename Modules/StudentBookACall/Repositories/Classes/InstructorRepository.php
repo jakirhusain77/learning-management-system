@@ -158,9 +158,7 @@ class InstructorRepository extends BaseRepository implements
                 $query->where('meeting_date', '<', $now)
                     ->whereNotIn('meeting_status', ['CANCELLED', 'MISSED']);
             }])
-            ->get()
-            ->pluck('meetings_count')
-            ->sum();
+            ->count();
     }
 
     /**
