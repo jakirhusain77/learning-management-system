@@ -318,16 +318,16 @@ trait MeetingBookingTrait
                     ->where('meeting_status', '!=', 'CANCELLED')
                     ->first();
 
-                // if ($booking) {
+                if ($booking) {
                     $booking->update(['meeting_status' => 'CANCELLED']);
-                // }
-                // else {
-                //     return response()->json([
-                //         'data' => [],
-                //         'status' => 'error',
-                //         'message' => 'Cannot Cancel the Booking'
-                //     ], 200);
-                // }
+                }
+                else {
+                    return response()->json([
+                        'data' => [],
+                        'status' => 'error',
+                        'message' => 'Cannot Cancel the Booking'
+                    ], 200);
+                }
 
                 return response()->json([
                     'data' => [],
