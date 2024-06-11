@@ -44,7 +44,7 @@ class InsertNPSReportData implements ShouldQueue
         
         foreach ($enrollmentTypes as $type => $info) {
             $enrollments = Enrollment::where('student_id', $this->studentId)
-                ->where('status', Enrollment::ACTIVE)
+                // ->where('status', Enrollment::ACTIVE)
                 ->where('type', $type)
                 ->select($info['field'])
                 ->groupBy($info['field'])
