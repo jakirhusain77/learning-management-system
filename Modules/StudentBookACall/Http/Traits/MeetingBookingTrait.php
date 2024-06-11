@@ -17,7 +17,7 @@ use Modules\StudentBookACall\Transformers\PersonalMeetingResource;
 
 trait MeetingBookingTrait
 {
-    public function createBooking(Request $request)
+  public function createBooking(Request $request)
     {
         $studentId = Auth::user()->id;
         try {
@@ -70,14 +70,36 @@ trait MeetingBookingTrait
                 ], 200);
             } else {
                 $errorCode = $response->status();
-                $errorBody = $response->body();
-                if ($response->collect()->has('headers')) {
-                    \Log::info('Response Headers: ' . json_encode($response->collect()['headers']));
+                $errorBody = $response->json();
+
+                if (isset($errorBody['message'])) {
+                    $errorMessage = $errorBody['message'];
+
+                    switch ($errorMessage) {
+                        case 'no_available_users_found_error':
+                            return response()->json([
+                                'data' => [],
+                                'status' => 400,
+                                'message' => 'No available User Found in this time slot'
+                            ], 400);
+                        case "custom in 'responses': {phone}invalid_number":
+                            return response()->json([
+                                'data' => [],
+                                'status' => 400,
+                                'message' => 'Invalid phone number, please enter a valid phone number'
+                            ], 400);
+                        default:
+                            \Log::error('Error occurred while creating meeting. Response body: ' . json_encode($errorBody));
+                            return response()->json([
+                                'data' => [],
+                                'status' => $errorCode,
+                                'message' => 'Something went wrong. Try again later.'
+                            ], $errorCode);
+                    }
                 } else {
-                    \Log::info('Response Headers: N/A');
+                    \Log::error('Error occurred while creating meeting. Response body: ' . json_encode($errorBody));
+                    return response()->json(['error' => 'Something went wrong'], $errorCode);
                 }
-                \Log::error('Error occurred while creating meeting. Response body: ' . $errorBody);
-                return response()->json(['error' => 'Something went wrong'], $errorCode);
             }
         } catch (\Exception $e) {
             \Log::error('Exception occurred: ' . $e->getMessage());
