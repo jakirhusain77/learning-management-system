@@ -200,6 +200,7 @@ class InsertNPSReportData implements ShouldQueue
                     ->leftJoin('enrollments as e', 'e.course_id', '=', 'b.id')
                     ->leftJoin('nps_form_v2 as n', 'n.student_id', '=', 'e.student_id')
                     ->where('b.id', $courseId)
+                    ->where('e.type', Enrollment::NORMAL_ENROLLMENT)
                     ->distinct('n.student_id')
                     ->count('n.student_id');
 
