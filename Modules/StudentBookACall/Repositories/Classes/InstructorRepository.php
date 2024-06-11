@@ -70,17 +70,18 @@ class InstructorRepository extends BaseRepository implements
     }
 
     /**
- * @param array $relations
- * @return int
- */
-public function todayCalls(array $relations = []): int
-{
-    $now = Carbon::today();
-    return BookACallMeeting::with($relations)
-        ->where('meeting_date', $now)
-        ->whereNotIn('meeting_status', ['CANCELLED', 'MISSED'])
-        ->count();
-}
+     * @param array $relations
+     * @return int
+     */
+    public function todayCalls(array $relations = []): int
+    {
+        $now = Carbon::today();
+        return $this->searchQuery($relations)
+            ->whereHas('meetings', function ($query) use($now) {
+            $query->where('meeting_date', $now)
+            ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
+            })->count();
+    }
 
     /**
      * @param array $relations
@@ -147,27 +148,24 @@ public function todayCalls(array $relations = []): int
         ->sum();
     }
 
-     /**
- * @param array $relations
- * @return int
- */
-public function passedCallsCount(array $relations = []): int
-{
-    $now = Carbon::today();
+      /**
+     * @param array $relations
+     * @return int
+     */
+    public function passedCallsCount(array $relations = []): int
+    {
+        $now = Carbon::today();
 
-    return $this->searchQuery($relations)
-        ->whereHas('meetings', function ($query) use ($now) {
-            $query->where('meeting_date', '<', $now)
-                ->whereNotIn('meeting_status', ['CANCELLED', 'MISSED']);
-        })
-        ->withCount(['meetings' => function ($query) use ($now) {
-            $query->where('meeting_date', '<', $now)
-                ->whereNotIn('meeting_status', ['CANCELLED', 'MISSED']);
-        }])
-        ->get()
-        ->pluck('meetings_count')
-        ->sum();
-}
+        return $this->searchQuery($relations)
+            ->withCount(['meetings' => function ($query) use ($now) {
+                $query->where('meeting_date', '<', $now)
+                    ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
+            }])
+            ->get()
+            ->pluck('meetings_count')
+            ->sum();
+
+    }
 
     /**
      * @param array $columns
