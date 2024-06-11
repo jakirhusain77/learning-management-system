@@ -305,24 +305,21 @@ trait MeetingBookingTrait
         ];
     }
 
-    public function cancelBooking($bookingId)
+   public function cancelBooking($bookingId)
     {
         try {
             $url = env('MEETING_API_BASE_URL') . 'bookings/' . $bookingId . '?apiKey=' . env('API_KEY');
 
             $response = Http::delete($url);
-
+            \Log::info($response);
             if ($response->successful()) {
 
-                $booking = BookACallMeeting::where('meeting_id', $bookingId)
-                    ->where('meeting_status', '!=', 'CANCELLED')
-                    ->first();
-
+                $booking = BookACallMeeting::where('meeting_id', $bookingId)->first();
+                return $booking;
 
                 if ($booking) {
                     $booking->update(['meeting_status' => 'CANCELLED']);
-                }
-                else {
+                } else {
                     return response()->json([
                         'data' => [],
                         'status' => 'error',
