@@ -318,6 +318,7 @@ trait MeetingBookingTrait
                     ->where('meeting_status', '!=', 'CANCELLED')
                     ->first();
 
+
                 if ($booking) {
                     $booking->update(['meeting_status' => 'CANCELLED']);
                 }
@@ -468,13 +469,15 @@ trait MeetingBookingTrait
         );
 
         return PersonalMeetingResource::collection($meetings)->additional([
-            'meta' => [
+
+             'meta' => [
+                $this->calculateRangeForCursor($rows),
                 'range' => $this->calculateRangeForCursor($rows),
-                'today_calls' => BookACallMeeting::countTodayMeetings($timezone, $userId),
-                'upcoming_calls' => BookACallMeeting::countUpcomingMeetings($timezone,$userId),
-                'missed_calls' => BookACallMeeting::countMissedMeetings($userId),
-                'cancelled_calls' => BookACallMeeting::countCancelledMeetings($userId),
-                'passed_meetings_count' => BookACallMeeting::countPassedMeetings($timezone, $userId),
+                'today_calls' => $this->personalRepository->todayCalls(),
+                'upcoming_calls' => $this->personalRepository->upcomingMeetingsCallsCount(),
+                'missed_calls' => $this->personalRepository->missedCallsCount(),
+                'cancelled_calls' => $this->personalRepository->cancelledCallsCount(),
+                'passed_meetings_count' => $this->personalRepository->passedCallsCount(),
             ],
         ]);
     }

@@ -95,6 +95,81 @@ private function searchQuery($relations)
             ->latest('id');
     }
 
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function todayCalls(array $relations = []): int
+    {
+       $userId = Auth::user()->id;
+        $timezone = TimezoneHelper::getUserTimezone($userId);
+
+         $now = Carbon::today($timezone);
+            return $this->model::query()
+            ->where('meeting_date',$now)
+            ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
+                    ->where('instructor_id', $userId)
+                    ->count();
+    }
+
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function upcomingMeetingsCallsCount(array $relations = []): int
+    {
+        $userId = Auth::user()->id;
+        $timezone = TimezoneHelper::getUserTimezone($userId);
+        $now = Carbon::today($timezone);
+
+         return $this->model::query()
+            ->where('meeting_date', '>', $now)
+            ->where('instructor_id', $userId)
+            ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
+            ->count();
+    }
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function missedCallsCount(array $relations = []): int
+    {
+        $userId = Auth::user()->id;
+            return $this->model::query()
+            ->where('meeting_status', 'MISSED')
+            ->where('instructor_id', $userId)->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function cancelledCallsCount(array $relations = []): int
+    {
+        $userId = Auth::user()->id;
+        return $this->model::query()
+        ->where('meeting_status', 'CANCELLED')
+        ->where('instructor_id', $userId)->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function passedCallsCount(array $relations = []): int
+    {
+         $userId = Auth::user()->id;
+        $timezone = TimezoneHelper::getUserTimezone($userId);
+        $now = Carbon::today($timezone);
+
+         return $this->model::query()
+            ->where('meeting_date', '<', $now)
+            ->where('instructor_id', $userId)
+            ->whereNotIn('meeting_status', ["CANCELLED","MISSED"])
+            ->count();
+    }
 
     /**
      * @param array $columns

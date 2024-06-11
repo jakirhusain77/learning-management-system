@@ -29,6 +29,38 @@ interface PersonalMeetingRepositoryInterface
         array $relations = []
     ): int;
 
+
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function todayCalls(array $relations = []): int;
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function upcomingMeetingsCallsCount(array $relations = []): int;
+
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function missedCallsCount(array $relations = []): int;
+
+     /**
+     * @param array $relations
+     * @return int
+     */
+    public function cancelledCallsCount(array $relations = []): int;
+
+
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function passedCallsCount(array $relations = []): int;
+
     /**
      * @param int $id
      * @param array $columns
