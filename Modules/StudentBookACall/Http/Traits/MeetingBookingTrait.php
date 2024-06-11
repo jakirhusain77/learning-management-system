@@ -161,7 +161,7 @@ trait MeetingBookingTrait
                     'student_id' => $meeting->student_id,
                     'student_comment' => $meeting->student_comment,
                     'instructor_comment' => $meeting->instructor_comment,
-                    'meeting_link' => $meeting->meeting_link,
+                    'meeting_link' => $meeting->meeting_link ?? null,
                     'created_at' => $meeting->created_at,
                     'updated_at' => $meeting->updated_at,
                 ],
