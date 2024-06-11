@@ -305,7 +305,7 @@ trait MeetingBookingTrait
         ];
     }
 
-   public function cancelBooking($bookingId)
+  public function cancelBooking($bookingId)
     {
         try {
             $url = env('MEETING_API_BASE_URL') . 'bookings/' . $bookingId . '?apiKey=' . env('API_KEY');
@@ -315,7 +315,6 @@ trait MeetingBookingTrait
             if ($response->successful()) {
 
                 $booking = BookACallMeeting::where('meeting_id', $bookingId)->first();
-                return $booking;
 
                 if ($booking) {
                     $booking->update(['meeting_status' => 'CANCELLED']);
