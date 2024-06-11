@@ -32,7 +32,6 @@ class InstructorController extends Controller
     {
         $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
 
-        // Eager load instructors with their relationships
         $instructors = $this->instructorRepository->allWithSearch(
             ['*'],
             ['meetings'],

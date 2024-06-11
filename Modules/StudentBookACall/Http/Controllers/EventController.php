@@ -55,20 +55,15 @@ class EventController extends Controller
         );
         $apiKey = env('API_KEY');
         $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-        // Iterate through each event and fetch additional data from the third-party API
         foreach ($events as $event) {
-            // Make the third-party API call
             $response = Http::get($meetingApiBaseUrl . 'event-types/' . $event->event_id, [
                 'apiKey' => $apiKey
             ]);
-            // Check if the API call was successful
             if ($response->successful()) {
-                // Process the response data
                 $thirdPartyData = $response->json();
                 $event->thirdPartyData = $thirdPartyData;
             }
         }
-        // Return the event resources
         return EventResource::collection($events)->additional([
             'meta' => [
                 'totalEvents' => $this->eventRepository->totalEvents(),

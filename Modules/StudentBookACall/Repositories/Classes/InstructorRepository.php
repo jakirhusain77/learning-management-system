@@ -78,11 +78,11 @@ class InstructorRepository extends BaseRepository implements
     {
         return $this->searchQuery($relations)
             ->whereHas('meetings', function ($query) {
-                $query->whereNotNull('id'); // Ensures we are counting only existing meetings
+                $query->whereNotNull('id');
             })
             ->withCount('meetings')
             ->get()
-            ->sum('meetings_count'); // Sums up the count of meetings
+            ->sum('meetings_count');
     }
 
     /**
