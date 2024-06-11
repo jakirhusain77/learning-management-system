@@ -53,14 +53,14 @@ NPSCourseRepositoryInterface
                     $query->where('course_name', 'LIKE', '%' . request('search') . '%');
                 })
                 ->with($relations)
-                ->orderBy('id','asc');
+                ->orderBy('nps','asc');
         } else {
             return $this->model::query()
                 ->when(request()->has('search'), function ($query) {
                     $query->where('course_name', 'LIKE', '%' . request('search') . '%');
                 })
                 ->with($relations)
-                ->latest('id');
+                ->latest('nps');
         }
     }
 
