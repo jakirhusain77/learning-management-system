@@ -16,17 +16,15 @@ class InstructorResource extends JsonResource
      * @param  \Illuminate\Http\Request
      * @return array
      */
-    public function toArray($request)
+   public function toArray($request)
     {
         $instructorId = $this->id;
         $timezone = TimezoneHelper::getUserTimezone($instructorId);
 
         // Get the current date and time based on the user's timezone
-        $today = Carbon::today($timezone);
-        $tomorrow = Carbon::tomorrow($timezone);
+        $today = Carbon::today($timezone)->toDateString();
 
         // Initialize counters
-        $onScheduleCount = 0;
         $cancelledCalls = 0;
         $instructorMissedCount = 0;
         $upcomingCalls = 0;
@@ -34,8 +32,9 @@ class InstructorResource extends JsonResource
         $passedCalls = 0; // Added for clarity
 
         // Iterate over meetings once to calculate all the counts
-        $activeMeetings = $this->meetings->where('event_status', BookACallMeeting::ACTIVE_EVENT);
+        // $activeMeetings = $this->meetings->where('event_status', BookACallMeeting::ACTIVE_EVENT);
 
+        $activeMeetings = $this->meetings;
             foreach ($activeMeetings as $meeting) {
                 $meetingDate = Carbon::parse($meeting->meeting_date)->setTimezone($timezone);
 
@@ -49,20 +48,16 @@ class InstructorResource extends JsonResource
                     continue;
                 }
 
-                if ($meetingDate->isToday()) {
+                if ($meeting->meeting_date == $today && $meeting->meeting_status != 'MISSED' && $meeting->meeting_status != 'CANCELLED') {
                     $instructorTodayCount++;
                 }
 
-                if ($meetingDate < $today) {
+                if ($meeting->meeting_date < $today && $meeting->meeting_status != 'MISSED' && $meeting->meeting_status != 'CANCELLED') {
                     $passedCalls++;
                 }
 
-                if ($meetingDate >= $tomorrow) {
+                if ($meeting->meeting_date > $today && $meeting->meeting_status != 'MISSED' && $meeting->meeting_status != 'CANCELLED') {
                     $upcomingCalls++;
-                }
-
-                if ($meetingDate >= $today && $meeting->meeting_status === 'ON_SCHEDULE') {
-                    $onScheduleCount++;
                 }
             }
 
@@ -71,7 +66,6 @@ class InstructorResource extends JsonResource
             'id' => $this->id,
             'full_name' => $this->full_name,
             'status' => $this->status,
-            'on_schedule_calls' => $onScheduleCount,
             'missed_calls' => $instructorMissedCount,
             'upcoming_calls' => $upcomingCalls,
             'cancelled_calls' => $cancelledCalls,

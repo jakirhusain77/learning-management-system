@@ -86,34 +86,73 @@ class InstructorRepository extends BaseRepository implements
      * @param array $relations
      * @return int
      */
-    public function totalCallsCount(array $relations = ['meetings']): int
+    public function totalCallsCount(array $relations = []): int
     {
         return $this->searchQuery($relations)
-        ->withCount(['meetings' => function ($query) {
-                $query->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
-        }])
-        ->count();
+            ->whereHas('meetings', function ($query) {
+                $query->whereNotNull('id'); // Ensures we are counting only existing meetings
+            })
+            ->withCount('meetings')
+            ->get()
+            ->sum('meetings_count'); // Sums up the count of meetings
     }
 
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function todayCalls(array $relations = []): int
+    {
+        $userId = request('userId');
+        $timezone = TimezoneHelper::getUserTimezone($userId);
+        $today = Carbon::today($timezone)->toDateString();
 
-     /**
+        return $this->searchQuery($relations)
+            ->withCount(['meetings as today_meetings_count' => function ($query) use ($today) {
+                $query->where('meeting_date', $today)
+                    ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
+            }])
+            ->get()
+            ->sum('today_meetings_count');
+    }
+
+    /**
      * @param array $relations
      * @return int
      */
     public function upcomingMeetingsCallsCount(array $relations = []): int
     {
-        $now = Carbon::today();
+        $userId = request('userId');
+        $timezone = TimezoneHelper::getUserTimezone($userId);
+        $today = Carbon::today($timezone)->toDateString();
 
         return $this->searchQuery($relations)
-            ->withCount(['meetings' => function ($query) use ($now) {
-                $query->where('meeting_date', '>', $now)
+            ->withCount(['meetings as upcoming_meetings_count' => function ($query) use ($today) {
+                $query->where('meeting_date', '>' , $today)
                     ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
             }])
             ->get()
-            ->pluck('meetings_count')
-            ->count();
+            ->sum('upcoming_meetings_count');
     }
 
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function passedCallsCount(array $relations = []): int
+    {
+        $userId = request('userId');
+        $timezone = TimezoneHelper::getUserTimezone($userId);
+        $today = Carbon::today($timezone)->toDateString();
+
+        return $this->searchQuery($relations)
+            ->withCount(['meetings as passed_meetings_count' => function ($query) use ($today) {
+                $query->where('meeting_date', '<' , $today)
+                    ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
+            }])
+            ->get()
+            ->sum('passed_meetings_count');
+    }
 
     /**
      * @param array $relations
@@ -122,43 +161,25 @@ class InstructorRepository extends BaseRepository implements
     public function missedCallsCount(array $relations = []): int
     {
         return $this->searchQuery($relations)
-        ->withCount(['meetings' => function ($query) {
-            $query->where('meeting_status',"MISSED");
-        }])
-        ->count();
+            ->withCount(['meetings as missed_meetings_count' => function ($query) {
+                $query->where('meeting_status', "MISSED");
+            }])
+            ->get()
+            ->sum('missed_meetings_count');
     }
 
-     /**
+    /**
      * @param array $relations
      * @return int
      */
     public function cancelledCallsCount(array $relations = []): int
     {
         return $this->searchQuery($relations)
-        ->withCount(['meetings' => function ($query) {
-            $query->where('meeting_status',"CANCELLED");
-        }])
-        ->count();
-    }
-
-     /**
-     * @param array $relations
-     * @return int
-     */
-    public function passedCallsCount(array $relations = []): int
-    {
-        $now = Carbon::today();
-
-        return $this->searchQuery($relations)
-            ->whereHas('meetings', function ($query) use ($now) {
-                $query->where('meeting_date', '<', $now)
-                    ->whereNotIn('meeting_status', ['CANCELLED', 'MISSED']);
-            })
-            ->withCount(['meetings' => function ($query) use ($now) {
-                $query->where('meeting_date', '<', $now)
-                    ->whereNotIn('meeting_status', ['CANCELLED', 'MISSED']);
+            ->withCount(['meetings as cancelled_meetings_count' => function ($query) {
+                $query->where('meeting_status', "CANCELLED");
             }])
-            ->count();
+            ->get()
+            ->sum('cancelled_meetings_count');
     }
 
     /**
