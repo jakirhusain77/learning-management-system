@@ -148,7 +148,7 @@ class InstructorRepository extends BaseRepository implements
         ->sum();
     }
 
-      /**
+     /**
      * @param array $relations
      * @return int
      */
@@ -157,14 +157,17 @@ class InstructorRepository extends BaseRepository implements
         $now = Carbon::today();
 
         return $this->searchQuery($relations)
+            ->whereHas('meetings', function ($query) use ($now) {
+                $query->where('meeting_date', '<', $now)
+                    ->whereNotIn('meeting_status', ['CANCELLED', 'MISSED']);
+            })
             ->withCount(['meetings' => function ($query) use ($now) {
                 $query->where('meeting_date', '<', $now)
-                    ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
+                    ->whereNotIn('meeting_status', ['CANCELLED', 'MISSED']);
             }])
             ->get()
             ->pluck('meetings_count')
             ->sum();
-
     }
 
     /**
