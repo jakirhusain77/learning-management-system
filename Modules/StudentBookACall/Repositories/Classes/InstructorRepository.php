@@ -8,6 +8,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
 
 class InstructorRepository extends BaseRepository implements
@@ -68,19 +69,6 @@ class InstructorRepository extends BaseRepository implements
             ->latest('id');
     }
 
-    /**
-     * @param array $relations
-     * @return int
-     */
-    public function todayCalls(array $relations = []): int
-    {
-        $now = Carbon::today();
-        return $this->searchQuery($relations)
-            ->whereHas('meetings', function ($query) use($now) {
-            $query->where('meeting_date', $now)
-            ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
-            })->count();
-    }
 
     /**
      * @param array $relations
