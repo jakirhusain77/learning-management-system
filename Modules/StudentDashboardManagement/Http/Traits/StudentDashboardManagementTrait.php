@@ -132,7 +132,7 @@ trait StudentDashboardManagementTrait
             'image' => $step->image,
             'old_id' => $step->old_id ?? null,
             'idDeletable' => ($step->is_published == 0 && $step->old_id == null) ? 'Yes' : 'No',
-            'reference_id' => $step->reference_id ?? null,
+            'reference_id' => $step->reference_id ?? 0,
             'is_editable' => isset($step->is_editable) ? $step->is_editable : 'Yes',
         ];
         
@@ -1185,6 +1185,7 @@ trait StudentDashboardManagementTrait
       {
           $subjectId = $request->id;
           $subjectType = $request->type;
+
           $updatedSteps = [];
           $filters = $request->all();
   
@@ -1199,7 +1200,7 @@ trait StudentDashboardManagementTrait
           
               
           
-          if($subjectType == StudentDashboardJourneyStep::TYPE_CATEGORY){
+          if($subjectType == StudentDashboardJourneyStep::TYPE_COURSE){
               $parentSteps = $this->getAllCourseSteps($subjectId);
           }else{
               $parentSteps = StudentDashboardJourneyStep::where('type', $subjectType)
