@@ -1201,8 +1201,10 @@ trait StudentDashboardManagementTrait
               
           
           if($subjectType == StudentDashboardJourneyStep::TYPE_COURSE){
-              $parentSteps = $this->getAllCourseSteps($subjectId);
-          }else{
+              $parentSteps = $this->getParentCategorySteps($subjectId);
+          } elseif($subjectType == StudentDashboardJourneyStep::TYPE_CATEGORY){
+              $parentSteps = $this->getAllCourseSteps();
+          } else{
               $parentSteps = StudentDashboardJourneyStep::where('type', $subjectType)
               ->where('is_published', StudentDashboardJourneyStep::IS_PUBLISHED)
               ->orderBy('sequence_id')
