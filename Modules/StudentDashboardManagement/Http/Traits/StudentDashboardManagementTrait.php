@@ -120,8 +120,9 @@ trait StudentDashboardManagementTrait
      */
     protected function formatStep($step, $steps)
     {
-        
+      
         try{
+            
         $formattedStep = [
             'id' => $step->id,
             'title' => $step->title,
@@ -135,12 +136,13 @@ trait StudentDashboardManagementTrait
             'reference_id' => $step->reference_id ?? 0,
             'is_editable' => isset($step->is_editable) ? $step->is_editable : 'Yes',
         ];
+       
+       
         
         // Check if the current step is a root step (parent_id is null)
         if ($step->parent_id === null) {
             $formattedStep['stepId'] = $step->sequence_id;
         }
-        
         foreach ($steps as $subStep) {
             $subStep = (object)$subStep;
             if ($subStep->parent_id === $step->id) {
@@ -1195,6 +1197,7 @@ trait StudentDashboardManagementTrait
           ->orderBy('sequence_id')
           ->orderBy('id')
           ->get();
+
           
               
           
@@ -1307,9 +1310,21 @@ trait StudentDashboardManagementTrait
                       return !in_array($step['id'], $selfStepReferenceIds);
                   });
   
-                  foreach ($newParentSteps as &$newParentStep) {
-                      $newParentStep['is_editable'] = 'No';
-                  }
+                //   foreach ($newParentSteps as &$newParentStep) {
+                //       $newParentStep['is_editable'] = 'No';
+                //   }
+                foreach ($newParentSteps as &$newParentStep) {
+                    if ($newParentStep['parent_id'] != null) {
+                    foreach ($selfStepsArray as $selfStep) {
+                        if ($newParentStep['parent_id'] === $selfStep['reference_id']) {
+                            $newParentStep['parent_id'] = $selfStep['id'];
+                            break;  // Exit inner loop once a match is found
+                        }
+                    }
+                   }
+                    $newParentStep['is_editable'] = 'No';
+                }
+  
                   
                   // return $newParentSteps;
   
@@ -1320,31 +1335,14 @@ trait StudentDashboardManagementTrait
                   usort($updatedSteps, function ($a, $b) {
                       return $a['sequence_id'] <=> $b['sequence_id'];
                   });
+
+                  $rootSteps = collect($updatedSteps)->where('parent_id', null);
                   
-                      // Create a map of steps by ID for easy access
-                  $stepsById = [];
-                  foreach ($updatedSteps as $step) {
-                      $stepsById[$step['id']] = $step;
-                      $stepsById[$step['id']]['subSteps'] = [];
-                  }
-                  
-                  // Build the hierarchy
-                  $rootSteps = [];
-                  foreach ($stepsById as &$step) {
-                      if (!isset($step['parent_id']) || $step['parent_id'] === null) {
-                          $rootSteps[] = &$step;
-                      } else {
-                          if (isset($stepsById[$step['parent_id']])) {
-                              $stepsById[$step['parent_id']]['subSteps'][] = &$step;
-                          }
-                      }
-                  }
-                 
-                  // Format steps for response
                   $formattedSteps = [];
                   foreach ($rootSteps as $rootStep) {
                       $formattedSteps[] = $this->formatStep((object)$rootStep, collect($updatedSteps));
                   }
+
                   
                   $isDrafted = $this->isDraftedCheck($request->all());
                   $isDrafted = $isDrafted > 0 ? 'Yes' : 'No';
