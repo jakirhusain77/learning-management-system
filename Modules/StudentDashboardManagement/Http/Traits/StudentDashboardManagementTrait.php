@@ -133,7 +133,7 @@ trait StudentDashboardManagementTrait
             'old_id' => $step->old_id ?? null,
             'idDeletable' => ($step->is_published == 0 && $step->old_id == null) ? 'Yes' : 'No',
             'reference_id' => $step->reference_id ?? null,
-            'is_ediable' => isset($step->is_editable) ? $step->is_editable : 'Yes',
+            'is_editable' => isset($step->is_editable) ? $step->is_editable : 'Yes',
         ];
         
         // Check if the current step is a root step (parent_id is null)
