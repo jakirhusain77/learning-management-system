@@ -12,12 +12,11 @@ use Modules\StudentBookACall\Entities\BookACallUserEvent;
 
 trait AvailabilityTrait
 {
-public function getUserAvailability(Request $request, $userId)
+   public function getUserAvailability(Request $request, $userId)
     {
-        $rows = 15;
-        if ($request->has('rows')) {
-            $rows = (int) $request->input('rows');
-        }
+        $rows = $request->input('rows', 15);
+        $cursor = $request->input('cursor', null);
+        $direction = $request->input('direction', 'next');
 
         $query = BookACallUserAvailability::where('user_id', $userId)
             ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED);
@@ -28,52 +27,63 @@ public function getUserAvailability(Request $request, $userId)
             $query->where(function ($q) use ($search) {
                 $q->where('schedule_title', 'like', "%$search%")
                 ->orWhere('timezone', 'like', "%$search%");
-                // Add more conditions as needed for other searchable fields
             });
         }
 
-        // Continue with other conditions or ordering as needed
-        $availabilities = $query->latest('id')->paginate($rows);
+        if ($cursor) {
+            $decodedCursor = json_decode(base64_decode($cursor));
+            if ($direction === 'next') {
+                $query->where('id', '>', $decodedCursor->id);
+            } else {
+                $query->where('id', '<', $decodedCursor->id);
+            }
+        }
 
-            $formattedAvailabilities = [];
+        $availabilities = $query->orderBy('id', $direction === 'next' ? 'asc' : 'desc')->limit($rows + 1)->get();
 
-                foreach ($availabilities as $availability) {
-                    $availabilitiesData = $availability->availabilities;
-                    $formattedAvailabilities[$availability->schedule_id]['meeting_id'] = $availability->meeting_id;
-                    $formattedAvailabilities[$availability->schedule_id]['schedule_id'] = $availability->schedule_id;
-                    $formattedAvailabilities[$availability->schedule_id]['title'] = $availability->schedule_title;
-                    $formattedAvailabilities[$availability->schedule_id]['timezone'] = $availability->timezone;
-                    $formattedAvailabilities[$availability->schedule_id]['user_id'] = $availability->user_id;
-                    $days = $availabilitiesData['days'];
+        $formattedAvailabilities = [];
+        foreach ($availabilities->slice(0, $rows) as $availability) {
+            $availabilitiesData = $availability->availabilities;
+            $formattedAvailabilities[$availability->schedule_id]['meeting_id'] = $availability->meeting_id;
+            $formattedAvailabilities[$availability->schedule_id]['schedule_id'] = $availability->schedule_id;
+            $formattedAvailabilities[$availability->schedule_id]['title'] = $availability->schedule_title;
+            $formattedAvailabilities[$availability->schedule_id]['timezone'] = $availability->timezone;
+            $formattedAvailabilities[$availability->schedule_id]['user_id'] = $availability->user_id;
+            $days = $availabilitiesData['days'];
 
-                    foreach ($days as $day) {
-                        $startTime = isset($availabilitiesData['startTime']) ? substr($availabilitiesData['startTime'], 11, 8) : null;
-                        $endTime = isset($availabilitiesData['endTime']) ? substr($availabilitiesData['endTime'], 11, 8) : null;
+            foreach ($days as $day) {
+                $startTime = isset($availabilitiesData['startTime']) ? substr($availabilitiesData['startTime'], 11, 8) : null;
+                $endTime = isset($availabilitiesData['endTime']) ? substr($availabilitiesData['endTime'], 11, 8) : null;
 
-                        $formattedAvailabilities[$availability->schedule_id]['workingDays'][$day][] = [
-                            'startTime' => $startTime,
-                            'endTime' => $endTime,
-                        ];
-                    }
-                }
+                $formattedAvailabilities[$availability->schedule_id]['workingDays'][$day][] = [
+                    'startTime' => $startTime,
+                    'endTime' => $endTime,
+                ];
+            }
+        }
 
-                $result = array_values($formattedAvailabilities);
+        $nextCursor = null;
+        $prevCursor = null;
+        if ($availabilities->count() > $rows) {
+            $nextCursor = base64_encode(json_encode(['id' => $availabilities[$rows - 1]->id]));
+            $availabilities = $availabilities->slice(0, $rows);
+        }
+
+        if ($cursor) {
+            $prevCursor = base64_encode(json_encode(['id' => $availabilities[0]->id]));
+        }
 
         return response()->json([
-            'data' => $result,
+            'data' => array_values($formattedAvailabilities),
             'meta' => [
                 'range' => $this->calculateAvailabilityRangeForCursor($rows, $userId),
                 'pagination' => [
-                    'per_page' => $availabilities->perPage(),
-                    'current_page' => $availabilities->currentPage(),
-                    'last_page' => $availabilities->lastPage(),
-                    'from' => $availabilities->firstItem(),
-                    'to' => $availabilities->lastItem(),
+                    'next_page_url' => $nextCursor ? url()->current() . "?cursor=$nextCursor&rows=$rows&direction=next" : null,
+                    'prev_page_url' => $prevCursor ? url()->current() . "?cursor=$prevCursor&rows=$rows&direction=prev" : null,
                 ],
             ],
         ]);
     }
-
 
     public function calculateAvailabilityRangeForCursor($rows, $userId)
     {
@@ -84,36 +94,36 @@ public function getUserAvailability(Request $request, $userId)
         $from = 1;
         $to = min($totalRecordsCount, $rows);
 
-            if (request()->has('cursor')) {
-                $cursor = json_decode(base64_decode(request('cursor')));
-                if (is_null($cursor)) {
-                    return abort(500, 'Cursor value tampered');
-                }
-
-                    if ($cursor->_pointsToNextItems) {
-                        $totalBeforeCursor = BookACallUserAvailability::where('id', '<', $cursor->id)
-                            ->where('user_id', $userId)
-                            ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED)
-                            ->count();
-
-                        $from = $totalBeforeCursor + 1;
-                        $to = min($totalRecordsCount, $rows + $totalBeforeCursor);
-                    } else {
-                        $totalAfterCursor = BookACallUserAvailability::where('id', '>', $cursor->id)
-                            ->where('user_id', $userId)
-                            ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED)
-                            ->count();
-
-                        $from = $totalRecordsCount - ($rows + $totalAfterCursor - 1);
-                        $to = $totalRecordsCount - $totalAfterCursor;
-                    }
+        if (request()->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tampered');
             }
 
-            return [
-                'from' => $from,
-                'to' => $to,
-                'total' => $totalRecordsCount,
-            ];
+            if (request()->input('direction', 'next') === 'next') {
+                $totalBeforeCursor = BookACallUserAvailability::where('id', '<', $cursor->id)
+                    ->where('user_id', $userId)
+                    ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED)
+                    ->count();
+
+                $from = $totalBeforeCursor + 1;
+                $to = min($totalRecordsCount, $rows + $totalBeforeCursor);
+            } else {
+                $totalAfterCursor = BookACallUserAvailability::where('id', '>', $cursor->id)
+                    ->where('user_id', $userId)
+                    ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED)
+                    ->count();
+
+                $from = $totalRecordsCount - ($rows + $totalAfterCursor - 1);
+                $to = $totalRecordsCount - $totalAfterCursor;
+            }
+        }
+
+        return [
+            'from' => $from,
+            'to' => $to,
+            'total' => $totalRecordsCount,
+        ];
     }
 
 
