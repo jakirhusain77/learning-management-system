@@ -1680,7 +1680,7 @@ trait StudentTrait
     $enrollment_id = $request->enrollment_id;
     $enrollmentExists=MockAnswer::where('enrollment_id',$enrollment_id)->first();
     if($enrollmentExists){
-        return 'question answer already submitted';
+        return 'Question answer already submitted for this enrollment';
     }
     else{
     // Fetch the enrollment record once
