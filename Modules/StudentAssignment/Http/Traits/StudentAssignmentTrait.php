@@ -491,13 +491,13 @@ trait StudentAssignmentTrait
 
             $data['raw_name'] = $fileName;
 
-            $submit = DB::transaction(function () use (
-                $fileS3Path,
-                $studentAssignment,
-                $fileName,
-                $data,
-                $passign_criteria
-            ) {
+            // $submit = DB::transaction(function () use (
+            //     $fileS3Path,
+            //     $studentAssignment,
+            //     $fileName,
+            //     $data,
+            //     $passign_criteria
+            // ) {
                 $plagiarism = false; // added because unicheck has been removed
                 if ( $plagiarism ) { // Previously it was [ if ($studentAssignment->assignment['plagiarism'] == 1) { ]
                     //Unicheck Related code will go here: Mayukh
@@ -734,8 +734,8 @@ trait StudentAssignmentTrait
                     }
                 }
 
-                return $res;
-            });
+                $submit = $res;
+            // });
             $response = $submit;
             \Log::info('response'.$response);
             if ($response['status'] == 1) {
