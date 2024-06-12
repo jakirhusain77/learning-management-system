@@ -12,11 +12,12 @@ use Modules\StudentBookACall\Entities\BookACallUserEvent;
 
 trait AvailabilityTrait
 {
-   public function getUserAvailability(Request $request, $userId)
+  public function getUserAvailability(Request $request, $userId)
     {
-        $rows = $request->input('rows', 15);
-        $cursor = $request->input('cursor', null);
-        $direction = $request->input('direction', 'next');
+        $rows = 15;
+        if ($request->has('rows')) {
+            $rows = (int) $request->input('rows');
+        }
 
         $query = BookACallUserAvailability::where('user_id', $userId)
             ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED);
@@ -27,59 +28,103 @@ trait AvailabilityTrait
             $query->where(function ($q) use ($search) {
                 $q->where('schedule_title', 'like', "%$search%")
                 ->orWhere('timezone', 'like', "%$search%");
+                // Add more conditions as needed for other searchable fields
             });
         }
+
+        $cursor = $request->input('cursor', null);
+        $direction = $request->input('direction', 'next');
 
         if ($cursor) {
             $decodedCursor = json_decode(base64_decode($cursor));
             if ($direction === 'next') {
-                $query->where('id', '>', $decodedCursor->id);
-            } else {
                 $query->where('id', '<', $decodedCursor->id);
+            } else {
+                $query->where('id', '>', $decodedCursor->id);
             }
         }
 
-        $availabilities = $query->orderBy('id', $direction === 'next' ? 'asc' : 'desc')->limit($rows + 1)->get();
+        // Continue with other conditions or ordering as needed
+        $availabilities = $query->latest('id')->get()->groupBy('schedule_id');
 
+        // Initialize the formatted availabilities array
         $formattedAvailabilities = [];
-        foreach ($availabilities->slice(0, $rows) as $availability) {
-            $availabilitiesData = $availability->availabilities;
-            $formattedAvailabilities[$availability->schedule_id]['meeting_id'] = $availability->meeting_id;
-            $formattedAvailabilities[$availability->schedule_id]['schedule_id'] = $availability->schedule_id;
-            $formattedAvailabilities[$availability->schedule_id]['title'] = $availability->schedule_title;
-            $formattedAvailabilities[$availability->schedule_id]['timezone'] = $availability->timezone;
-            $formattedAvailabilities[$availability->schedule_id]['user_id'] = $availability->user_id;
-            $days = $availabilitiesData['days'];
 
-            foreach ($days as $day) {
-                $startTime = isset($availabilitiesData['startTime']) ? substr($availabilitiesData['startTime'], 11, 8) : null;
-                $endTime = isset($availabilitiesData['endTime']) ? substr($availabilitiesData['endTime'], 11, 8) : null;
+        foreach ($availabilities as $scheduleAvailabilities) {
+            // Process each availability for the current schedule_id
+            foreach ($scheduleAvailabilities as $availability) {
+                $availabilitiesData = $availability->availabilities;
+                $scheduleId = $availability->schedule_id; // Store schedule_id temporarily
 
-                $formattedAvailabilities[$availability->schedule_id]['workingDays'][$day][] = [
-                    'startTime' => $startTime,
-                    'endTime' => $endTime,
-                ];
+                // Check if the schedule_id exists in formattedAvailabilities
+                if (!isset($formattedAvailabilities[$scheduleId])) {
+                    // If not, initialize it
+                    $formattedAvailabilities[$scheduleId] = [
+                        'id' => $availability->id,
+                        'meeting_id' => $availability->meeting_id,
+                        'schedule_id' => $availability->schedule_id,
+                        'title' => $availability->schedule_title,
+                        'timezone' => $availability->timezone,
+                        'user_id' => $availability->user_id,
+                        'workingDays' => [],
+                    ];
+                }
+
+                $days = $availabilitiesData['days'];
+
+                foreach ($days as $day) {
+                    $startTime = isset($availabilitiesData['startTime']) ? substr($availabilitiesData['startTime'], 11, 8) : null;
+                    $endTime = isset($availabilitiesData['endTime']) ? substr($availabilitiesData['endTime'], 11, 8) : null;
+
+                    // Append to the workingDays array for the current schedule_id
+                    $formattedAvailabilities[$scheduleId]['workingDays'][$day][] = [
+                        'startTime' => $startTime,
+                        'endTime' => $endTime,
+                    ];
+                }
             }
         }
+
+        // Paginate the formatted availabilities manually
+        $currentPage = $request->input('page', 1);
+        $offset = ($currentPage - 1) * $rows;
+        $paginatedAvailabilities = array_slice($formattedAvailabilities, $offset, $rows, true);
+
+        $availabilities = array_values($paginatedAvailabilities);
 
         $nextCursor = null;
         $prevCursor = null;
-        if ($availabilities->count() > $rows) {
-            $nextCursor = base64_encode(json_encode(['id' => $availabilities[$rows - 1]->id]));
-            $availabilities = $availabilities->slice(0, $rows);
+
+        $firstAvailability = reset($availabilities);
+        $lastAvailability = end($availabilities);
+
+        if (count($formattedAvailabilities) > $rows) {
+            $nextCursor = base64_encode(json_encode(['id' => $lastAvailability['id']]));
         }
 
         if ($cursor) {
-            $prevCursor = base64_encode(json_encode(['id' => $availabilities[0]->id]));
+            $prevCursor = base64_encode(json_encode(['id' => $firstAvailability['id']]));
         }
 
+        // Generate URLs for pagination links
+        $links = [
+            'first' => null,
+            'last' => null,
+            'next' => $nextCursor ? url()->current() . "?cursor=$nextCursor&rows=$rows&direction=next" : null,
+            'prev' => $prevCursor ? url()->current() . "?cursor=$prevCursor&rows=$rows&direction=prev" : null,
+        ];
+
         return response()->json([
-            'data' => array_values($formattedAvailabilities),
+            'data' => $availabilities,
+            'links' => $links,
             'meta' => [
                 'range' => $this->calculateAvailabilityRangeForCursor($rows, $userId),
                 'pagination' => [
-                    'next_page_url' => $nextCursor ? url()->current() . "?cursor=$nextCursor&rows=$rows&direction=next" : null,
-                    'prev_page_url' => $prevCursor ? url()->current() . "?cursor=$prevCursor&rows=$rows&direction=prev" : null,
+                    'per_page' => $rows,
+                    'current_page' => $currentPage,
+                    'last_page' => ceil(count($formattedAvailabilities) / $rows),
+                    'from' => $offset + 1,
+                    'to' => min($offset + $rows, count($formattedAvailabilities)),
                 ],
             ],
         ]);
@@ -125,6 +170,7 @@ trait AvailabilityTrait
             'total' => $totalRecordsCount,
         ];
     }
+
 
 
     public function createAvailability(Request $request)
