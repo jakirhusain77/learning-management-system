@@ -56,7 +56,7 @@ class BookACallCourseController extends Controller
      * Display a listing of the courses for specific student.
      * @return Renderable
      */
-    public function getCoursesForStudent()
+   public function getCoursesForStudent()
     {
         $studentId = Auth::user()->id;
         $student = Student::with('courses')->find($studentId);
@@ -65,7 +65,14 @@ class BookACallCourseController extends Controller
             return response()->json(['error' => 'Student not found'], 404);
         }
 
-        $courses = $student->courses;
+        $uniqueCourses = $student->courses
+        ->map(function($course) {
+             return $course;
+        })
+        ->unique('course_id')
+        ->values(); // reindex the collection
+
+        $courses = $uniqueCourses;
 
         return response()->json([
             'status' => 'success',
