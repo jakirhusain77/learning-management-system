@@ -737,7 +737,7 @@ trait StudentAssignmentTrait
                 $submit = $res;
             // });
             $response = $submit;
-            \Log::info('response'.$response);
+            // \Log::info('response'.$response);
             if ($response['status'] == 1) {
                 return apiResponse(
                     [],
