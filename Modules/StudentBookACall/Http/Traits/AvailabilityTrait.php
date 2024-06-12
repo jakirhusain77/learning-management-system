@@ -47,6 +47,8 @@ trait AvailabilityTrait
         // Continue with other conditions or ordering as needed
         $availabilities = $query->latest('id')->get()->groupBy('schedule_id');
 
+        $totalInThisPage = count($availabilities);
+
         // Initialize the formatted availabilities array
         $formattedAvailabilities = [];
 
@@ -98,6 +100,16 @@ trait AvailabilityTrait
         $firstAvailability = reset($availabilities);
         $lastAvailability = end($availabilities);
 
+        $cursorId = request('cursor');
+        $position = null;
+
+        foreach ($formattedAvailabilities as $index => $availability) {
+            if ($availability['id'] == $cursorId) {
+                $position = $index;
+                break;
+            }
+        }
+
         if (count($formattedAvailabilities) > $rows) {
             $nextCursor = base64_encode(json_encode(['id' => $lastAvailability['id']]));
         }
@@ -106,19 +118,20 @@ trait AvailabilityTrait
             $prevCursor = base64_encode(json_encode(['id' => $firstAvailability['id']]));
         }
 
+        $currentUrl = request()->url();
         // Generate URLs for pagination links
         $links = [
             'first' => null,
             'last' => null,
-            'next' => $nextCursor ? url()->current() . "?cursor=$nextCursor&rows=$rows&direction=next" : null,
-            'prev' => $prevCursor ? url()->current() . "?cursor=$prevCursor&rows=$rows&direction=prev" : null,
+            'next' => $nextCursor ? $currentUrl . "?cursor=$nextCursor&rows=$rows&direction=next" : null,
+            'prev' => $prevCursor ? $currentUrl . "?cursor=$prevCursor&rows=$rows&direction=prev" : null,
         ];
 
         return response()->json([
             'data' => $availabilities,
             'links' => $links,
             'meta' => [
-                'range' => $this->calculateAvailabilityRangeForCursor($rows, $userId),
+                'range' => $this->calculateAvailabilityRangeForCursor($rows, $userId, $position, $totalInThisPage),
                 'pagination' => [
                     'per_page' => $rows,
                     'current_page' => $currentPage,
