@@ -561,10 +561,20 @@ trait StudentAssignmentTrait
                                     $studentAssignment->submit_counter - 1,
                                 'updated_at' => date('Y-m-d H:i:s')
                             ];
-                            $this->studentAssignmentRepo->update(
-                                $studentAssignment->id,
-                                $arrUpdateAssignment
-                            );
+                            $assignment = StudentAssignment::find($studentAssignment->id);
+                            if($assignment){
+                                // $submitAssignment = new StudentAssignment();
+                                $assignment->id=$studentAssignment->id;
+                                $assignment->status=StudentAssignment::STATUS_RESUBMITTED;
+                                $assignment->submit_counter=$studentAssignment->submit_counter - 1;
+                                $assignment->updated_at=date('Y-m-d H:i:s');
+                                $assignment->save();
+                            }
+                            // $this->update(
+                            //     $studentAssignment->id,
+                            //     $arrUpdateAssignment
+                            // );
+                        
                         } elseif (!is_null($pragPer) && $pragPer < 40) {
                             $postArr1['status'] = Result::ACTIVE;
 
@@ -575,10 +585,15 @@ trait StudentAssignmentTrait
                                     $studentAssignment->submit_counter - 1,
                                 'updated_at' => date('Y-m-d H:i:s')
                             ];
-                            $this->studentAssignmentRepo->update(
-                                $studentAssignment->id,
-                                $arrUpdateAssignment
-                            );
+                             $assignment = StudentAssignment::find($studentAssignment->id);
+                            if($assignment){
+                                // $submitAssignment = new StudentAssignment();
+                                $assignment->id=$studentAssignment->id;
+                                $assignment->status=StudentAssignment::STATUS_SUBMITTED;
+                                $assignment->submit_counter=$studentAssignment->submit_counter - 1;
+                                $assignment->updated_at=date('Y-m-d H:i:s');
+                                $assignment->save();
+                            }
                         } else {
                             $postArr1['status'] = Result::ACTIVE;
                         }
@@ -647,10 +662,15 @@ trait StudentAssignmentTrait
                             $studentAssignment->submit_counter - 1,
                         'updated_at' => date('Y-m-d H:i:s')
                     ];
-                    $this->studentAssignmentRepo->update(
-                        $studentAssignment->id,
-                        $arrUpdateAssignment
-                    );
+                    $assignment = StudentAssignment::find($studentAssignment->id);
+                    if($assignment){
+                        // $submitAssignment = new StudentAssignment();
+                        $assignment->id=$studentAssignment->id;
+                        $assignment->status=StudentAssignment::STATUS_SUBMITTED;
+                        $assignment->submit_counter=$studentAssignment->submit_counter - 1;
+                        $assignment->updated_at=date('Y-m-d H:i:s');
+                        $assignment->save();
+                    }
 
                     $res = [
                         'status' => 1,
