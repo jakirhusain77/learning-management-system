@@ -205,7 +205,7 @@ trait StudentDashboardManagementTrait
             try{
                 $draftStepIds = [];
                 foreach ($data['steps'] as $step){
-                    if(isset($step['id']) && $step['id'] != '' && ($step['is_editable'] == "Yes" || $step['reference_id'] != null)){
+                    if(isset($step['id']) && $step['id'] != '' && ($step['is_editable'] == "Yes" || $step['reference_id'] != 0)){
                         if(isset($step['old_id']) && $step['old_id'] != ''){
                             $stepExist = StudentDashboardJourneyStep::find($step['old_id']); 
                             $draftStep = StudentDashboardJourneyStep::find($step['id']);
@@ -258,7 +258,7 @@ trait StudentDashboardManagementTrait
                     ]);
                     }
                     foreach($step['subSteps'] as $substeps){
-                        if(isset($substeps['id']) && $substeps['id'] != '' && ($substeps['is_editable'] == "Yes" || $step['reference_id'] != null)){
+                        if(isset($substeps['id']) && $substeps['id'] != '' && ($substeps['is_editable'] == "Yes" || $step['reference_id'] != 0)){
                             if(isset($substeps['old_id']) && $substeps['old_id'] != ''){
                                 $substepExist = StudentDashboardJourneyStep::find($substeps['old_id']);
                                 $draftSubStep = StudentDashboardJourneyStep::find($substeps['id']);
