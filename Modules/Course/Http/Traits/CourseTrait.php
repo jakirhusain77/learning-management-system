@@ -9,6 +9,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Course\Entities\Course;
+use Modules\Course\Entities\MockQuestion;
 use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
 use Modules\Course\Http\Resources\CourseBatchesResource;
 use Modules\Course\Http\Resources\courseIndexForAssignmentLibraryResource;
@@ -165,8 +166,8 @@ trait CourseTrait
         // If the course is related to Enrollments then we will transfer it
         if (
             $this->courseRepo
-                ->findById($request->current_id)
-                ?->enrollments->count() > 0
+            ->findById($request->current_id)
+            ?->enrollments->count() > 0
         ) {
             $this->enrollmentRepo->updateTheCourseIdToNewId(
                 $request->current_id,
@@ -459,7 +460,7 @@ trait CourseTrait
             ->whereIn('id', $batchIds)
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'batch_date',
                     'LIKE',
                     '%' . request('search') . '%'
@@ -718,7 +719,7 @@ trait CourseTrait
         $query = Course::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function (
+                fn (Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
                     $query->where(
@@ -742,6 +743,152 @@ trait CourseTrait
                 ]
             ],
             200
+        );
+    }
+
+    // public function addQuestion($request)
+    // {
+    //     $request->validate([
+    //         'course_id' => 'exists:courses,id',
+    //         'question' => 'array',
+    //         'is_mandatory' => 'boolean',
+    //         'status' => 'boolean',
+    //     ]);
+    //     $courseId = $request->course_id;
+    //     $isMandatory = $request->is_mandatory ?? 1;
+    //     $status = $request->status ?? 1;
+
+    //     $questions = $request->input('question');
+    //     MockQuestion::where('course_id', $courseId)
+    //             ->where('status', 1)
+    //             ->update(['status' => 0]);
+    //     $savedQuestions = [];
+
+    //     foreach ($questions as $questionData) {
+    //         $data = [
+    //             'course_id' => $courseId,
+    //             'question' => $questionData,
+    //             'is_mandatory' => $isMandatory,
+    //             'status' => $status,
+    //             'updated_by' => auth()->id(),
+    //         ];
+    //         $mockQuestion = MockQuestion::create($data);
+    //         $savedQuestions[] = $mockQuestion;
+    //     }
+    //     return response()->json($savedQuestions);
+    // }
+
+    //     public function addOrUpdateQuestions(Request $request)
+    //     {
+
+    //     $request->validate([
+    //         'course_id' => 'required|exists:courses,id',
+    //         'questions' => 'required|array',
+    //         'questions.*' => 'required|string',
+    //         'is_mandatory' => 'boolean',
+    //         'status' => 'boolean',
+    //     ]);
+
+    //     $courseId = $request->course_id;
+    //     $isMandatory = $request->is_mandatory ?? 1;
+    //     $status = $request->status ?? 1;
+    //     $questions = $request->input('questions');
+
+
+    //     $existingQuestions = MockQuestion::where('course_id', $courseId)->get();
+    //     $existingQuestionsMap = $existingQuestions->keyBy('question');
+    //     $processedQuestions = [];
+
+    //     foreach ($questions as $questionText) {
+    //         $data = [
+    //             'course_id' => $courseId,
+    //             'question' => $questionText,
+    //             'is_mandatory' => $isMandatory,
+    //             'status' => $status,
+    //             'updated_by' => auth()->id(),
+    //         ];
+
+    //         if (isset($existingQuestionsMap[$questionText])) {
+
+    //             $mockQuestion = $existingQuestionsMap[$questionText];
+    //             $mockQuestion->update($data);
+    //             $processedQuestions[] = $mockQuestion->id;
+    //         } else {
+
+    //             MockQuestion::where('course_id', $courseId)->update(['status' => 0]);
+
+
+    //             $data['created_by'] = auth()->id();
+    //             $mockQuestion = MockQuestion::create($data);
+    //             $processedQuestions[] = $mockQuestion->id;
+    //         }
+    //     }
+
+
+    //     return response()->json($processedQuestions);
+    // }
+    public function addOrUpdateQuestions(Request $request)
+    {
+        // Validate the request data
+        $request->validate([
+            'course_id' => 'required|exists:courses,id',
+            'questions' => 'required|array',
+            'questions.*' => 'required|string',
+
+        ]);
+
+        $courseId = $request->course_id;
+        $status = $request->status ?? 1;
+        $questions = $request->input('questions');
+        $savedQuestions = [];
+
+        MockQuestion::where(['course_id' => $courseId, 'status' => 1])->update([
+            'status' => 0,
+            'updated_by' => auth()->id(),
+        ]);
+
+        foreach ($questions as $questionText) {
+            $data = [
+                'course_id' => $courseId,
+                'question' => $questionText,
+                'is_mandatory' => 1,
+                'status' => 1,
+                'created_by' => auth()->id(),
+                'created_at' => now(),
+            ];
+
+            $newQuestion = MockQuestion::create($data);
+            $savedQuestions[] = $newQuestion;
+        }
+
+
+        return response()->json(['status' => 'success'], 200);
+    }
+    public function getQuestion($courseId)
+    {
+
+        $query = MockQuestion::where('status', 1)
+            ->select('question', 'course_id');
+
+        // If a specific course ID is provided, add the filter
+        if ($courseId) {
+            $query->where('course_id', $courseId);
+        }
+
+        // Fetch and group questions by course_id
+        $questions = $query->get()->groupBy('course_id');
+
+        // Prepare the response data
+        $response = [];
+        foreach ($questions as $courseId => $courseQuestions) {
+            $response = $courseQuestions->pluck('question');
+        }
+
+        // Return the JSON response
+        return $this->apiResponse(
+            ['question' => $response],
+            'question fetched successfully',
+            statusCode: 201
         );
     }
 }

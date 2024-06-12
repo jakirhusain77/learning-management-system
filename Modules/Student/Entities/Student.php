@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Validator;
 use Modules\Class\Entities\ClassParticipants;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\Country\Entities\Country;
+use Modules\Course\Entities\MockAnswer;
 use Modules\EmailTemplate\Entities\EmailTemplate;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
@@ -81,6 +82,12 @@ class Student extends Authenticatable
             'student_id'
         );
     }
+
+    public function courseOptionalQuestionAnswers()
+{
+    return $this->hasMany(MockAnswer::class);
+}
+
 
     public function scopeWithSearchAndFilters(
         Builder $query,

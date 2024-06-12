@@ -103,4 +103,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'activity'
         ])->name('students.activity');
+
+        Route::post('/students/question_answer', [
+            StudentController::class,
+            'storeQuestionAnswer'
+        ])->name('students.questionanswer');
     });

@@ -48,6 +48,9 @@ use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
 use Illuminate\Database\QueryException;
+use Modules\Course\Entities\Course;
+use Modules\Course\Entities\MockAnswer;
+use Modules\Course\Entities\MockQuestion;
 use Modules\Student\Http\Resources\SearchCityResource;
 
 
@@ -1655,4 +1658,54 @@ trait StudentTrait
             'meta' => ['total' => $this->studentRepo->searchCitiesCount()]
         ]);
     }
+
+    public function storeQuestionAnswer(Request $request)
+{
+    // Validate the request data
+    $validator = Validator::make($request->all(), [
+        'question' => 'required|array',
+        'question.*' => 'required|string',
+        'answer' => 'required|array',
+        'answer.*' => 'required|string',
+        'enrollment_id' => 'required|integer|exists:enrollments,id',
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json(['error' => $validator->errors()], 400);
+    }
+
+    // Retrieve the validated data
+    $questions = $request->question;
+    $answerText = $request->answer;
+    $enrollment_id = $request->enrollment_id;
+    $enrollmentExists=MockAnswer::where('enrollment_id',$enrollment_id)->first();
+    if($enrollmentExists){
+        return 'question answer already submitted';
+    }
+    else{
+    // Fetch the enrollment record once
+    $enrollment = Enrollment::findOrFail($enrollment_id);
+
+    // Prepare the data for bulk insert
+    $data = [];
+    foreach ($questions as $key => $question) {
+        $data[] = [
+            'enrollment_id' => $enrollment_id,
+            'student_id' => $enrollment->student_id,
+            'question' => $question,
+            'answer' => $answerText[$key],
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+    }
+
+    // Perform the bulk insert
+    MockAnswer::insert($data);
+    }
+    return apiResponse(
+        [],
+        'Question answer stored successfully',
+        statusCode: 200
+    );
+}
 }
