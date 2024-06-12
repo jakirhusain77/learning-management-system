@@ -32,6 +32,7 @@ use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Request as FacadesRequest;
 use Illuminate\Support\Facades\Storage;
 use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\CourseCategory\Entities\CourseCategory;
@@ -78,7 +79,7 @@ trait StudentDashboardManagementTrait
             } else {
                 // Find the root steps (those with parent_id null)
                 $rootSteps = $steps->where('parent_id', null);
-    
+                
                 $formatedSteps = [];
                 // Loop through root steps and format each
                 foreach ($rootSteps as $rootStep) {
@@ -119,6 +120,7 @@ trait StudentDashboardManagementTrait
      */
     protected function formatStep($step, $steps)
     {
+        
         try{
         $formattedStep = [
             'id' => $step->id,
@@ -130,19 +132,22 @@ trait StudentDashboardManagementTrait
             'image' => $step->image,
             'old_id' => $step->old_id ?? null,
             'idDeletable' => ($step->is_published == 0 && $step->old_id == null) ? 'Yes' : 'No',
+            'reference_id' => $step->reference_id ?? null,
+            'is_ediable' => isset($step->is_editable) ? $step->is_editable : 'Yes',
         ];
-    
+        
         // Check if the current step is a root step (parent_id is null)
         if ($step->parent_id === null) {
             $formattedStep['stepId'] = $step->sequence_id;
         }
-    
+        
         foreach ($steps as $subStep) {
+            $subStep = (object)$subStep;
             if ($subStep->parent_id === $step->id) {
                 $formattedStep['subSteps'][] = $this->formatStep($subStep, $steps);
             }
         }
-    
+        
         return $formattedStep;
        } catch (Exception $e){
         \Log::error($e->getMessage());
@@ -200,7 +205,7 @@ trait StudentDashboardManagementTrait
             try{
                 $draftStepIds = [];
                 foreach ($data['steps'] as $step){
-                    if(isset($step['id']) && $step['id'] != ''){
+                    if(isset($step['id']) && $step['id'] != '' && ($step['is_editable'] == "Yes" || $step['reference_id'] != null)){
                         if(isset($step['old_id']) && $step['old_id'] != ''){
                             $stepExist = StudentDashboardJourneyStep::find($step['old_id']); 
                             $draftStep = StudentDashboardJourneyStep::find($step['id']);
@@ -221,6 +226,7 @@ trait StudentDashboardManagementTrait
                                 'type' => $data['type'] ?? null,
                                 'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
                                 'old_id' =>  null,
+                                'reference_id' => $stepExist['reference_id'] ?? null,
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
                             ]);
@@ -229,7 +235,11 @@ trait StudentDashboardManagementTrait
                             $parentStep = $stepExist;
                         }
         
-                    }else{
+                    }else{     
+                        // if(isset($step['id']) && $step['id'] != ''){
+                        //     $reference_id = $step['id'];
+                        // }
+              
                     $parentStep = StudentDashboardJourneyStep::create([
                         'title' => $step['title'] ?? null,
                         'description' => $step['description'] ?? null,
@@ -242,12 +252,13 @@ trait StudentDashboardManagementTrait
                         'type' => $data['type'] ?? null,
                         'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
                         'old_id' =>  null,
+                        'reference_id' => $step['id'] ?? null,
                         'created_by' => auth()->user()->id ?? 1,
                         'updated_by' => auth()->user()->id ?? 1,
                     ]);
                     }
                     foreach($step['subSteps'] as $substeps){
-                        if(isset($substeps['id']) && $substeps['id'] != ''){
+                        if(isset($substeps['id']) && $substeps['id'] != '' && ($substeps['is_editable'] == "Yes" || $step['reference_id'] != null)){
                             if(isset($substeps['old_id']) && $substeps['old_id'] != ''){
                                 $substepExist = StudentDashboardJourneyStep::find($substeps['old_id']);
                                 $draftSubStep = StudentDashboardJourneyStep::find($substeps['id']);
@@ -268,32 +279,11 @@ trait StudentDashboardManagementTrait
                                     'type' => $data['type'] ?? null,
                                     'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
                                     'old_id' =>  null,
+                                    'reference_id' => $substepExist['reference_id'] ?? null,
                                     'created_by' => auth()->user()->id ?? 1,
                                     'updated_by' => auth()->user()->id ?? 1,
                                 ]);
-                                // if(isset($substeps['imageFile'])){
-                                //     $file = $substeps['imageFile'];
-                                //     // $fileName = 'file_' . auth()->user()->id() .
-                                //     //  '_' . time() . '.' . 
-                                //     //  $file->getClientOriginalExtension();
-                                //      $fileName = 'file_' . auth()->user()->id .
-                                //       '_' . time() . '.' . 
-                                //       $file->getClientOriginalExtension();
-
-
-                                //     $originalFileName = $file->getClientOriginalName();
-                            
-                                //         $file->storeAs('uploads/result/feedback', $fileName, 's3');
-                            
-                                //         $path = Storage::disk('s3')->url(
-                                //             "uploads/result/feedback/{$fileName}"
-                                //         );
-                                //         $substeps['image'] = $path;
-                                //     $substepExist->update([
-                                //     'image' => $substeps['image']
-                                //     ]);
-                                // }        
-                                //  $substepExist->refresh();
+                                // $substepExist->refresh();
                             }
                         }else{
                             $substepData = [
@@ -306,6 +296,7 @@ trait StudentDashboardManagementTrait
                                 'type' => $data['type'] ?? null,
                                 'is_published' => StudentDashboardJourneyStep::IS_PUBLISHED,
                                 'old_id' => null,
+                                'reference_id' => $substeps['reference_id'] ?? null,
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
                             ];
@@ -1183,4 +1174,220 @@ trait StudentDashboardManagementTrait
 
 
      }
+
+     /**
+      * @param array $data
+      * @return array
+      * This method is used to get parent's steps or inherit steps from parents
+      */
+
+      public function getParentSteps(Request $request)
+      {
+          $subjectId = $request->id;
+          $subjectType = $request->type;
+          $updatedSteps = [];
+          $filters = $request->all();
+  
+          try {
+          // first we get steps of child or self steps
+          $selfSteps = StudentDashboardJourneyStep::where('stepable_id', $subjectId)
+          ->where('type', $subjectType)
+          ->where('is_published', StudentDashboardJourneyStep::IS_PUBLISHED)
+          ->orderBy('sequence_id')
+          ->orderBy('id')
+          ->get();
+          
+              
+          
+          if($subjectType == StudentDashboardJourneyStep::TYPE_CATEGORY){
+              $parentSteps = $this->getAllCourseSteps($subjectId);
+          }else{
+              $parentSteps = StudentDashboardJourneyStep::where('type', $subjectType)
+              ->where('is_published', StudentDashboardJourneyStep::IS_PUBLISHED)
+              ->orderBy('sequence_id')
+              ->orderBy('id')
+              ->get();
+          }
+  
+          if($selfSteps->isEmpty())
+          { 
+              $parentSteps->each(function ($step) {
+                  $step->is_editable = 'No';
+              });
+                  $rootSteps = $parentSteps->where('parent_id', null);
+                  $formatedSteps = [];
+                  // Loop through root steps and format each
+                  foreach ($rootSteps as $rootStep) {
+                      $formatedSteps[] = $this->formatStep($rootStep, $parentSteps);
+                  }
+  
+                  $isDrafted = $this->isDraftedCheck($filters);
+                  $isDrafted = $isDrafted > 0 ? 'Yes' : 'No';
+  
+                  $data = [
+                      'type' => $this->stepType($filters['type']),
+                      'is_draft' => (int)$filters['is_draft'],
+                      'steps' => $formatedSteps,
+                      'isDraftData' => $isDrafted,
+                  ];
+  
+                  return apiResponse(
+                      $data,
+                      'Steps fetched successfully',
+                      200
+                  );
+  
+          }
+          
+          
+          if($parentSteps->isEmpty() && $selfSteps->isEmpty()){
+              $data = [];
+              return apiResponse($data, 'No steps found', 200);
+          }
+  
+          if($parentSteps->isEmpty()){
+              // Find the root steps (those with parent_id null)
+              $rootSteps = $selfSteps->where('parent_id', null);
+      
+              $formatedSteps = [];
+              // Loop through root steps and format each
+              foreach ($rootSteps as $rootStep) {
+                  $formatedSteps[] = $this->formatStep($rootStep, $selfSteps);
+              }
+              
+              $isDrafted = $this->isDraftedCheck($filters);
+              $isDrafted = $isDrafted > 0 ? 'Yes' : 'No';
+  
+              $data = [
+                  'type' => $this->stepType($filters['type']),
+                  'is_draft' => (int)$filters['is_draft'],
+                  'steps' => $formatedSteps,
+                  'isDraftData' => $isDrafted,
+              ];
+  
+              return apiResponse(
+                  $data,
+                  'Steps fetched successfully',
+                  200
+              );
+          }
+          
+          if($parentSteps->isNotEmpty() && $selfSteps->isNotEmpty()){
+              $parentSteps = $parentSteps->toArray();
+              $selfStepsArray = $selfSteps->toArray();
+              
+              foreach ($selfStepsArray as $index => $selfStep) {
+                if ($selfStep['reference_id'] !== null) {
+                    $parentStep = collect($parentSteps)->firstWhere('id', $selfStep['reference_id']);
+                    if ($parentStep) {
+                        // Update selfStep with parentStep values except id, parent_id, reference_id, created_at, updated_at
+                        foreach ($parentStep as $key => $value) {
+                            if (!in_array($key, ['id', 'parent_id', 'reference_id', 'created_at', 'updated_at'])) {
+                                $selfStepsArray[$index][$key] = $value;
+                            }
+                        }
+                        // Ensure is_editable remains 'No' for referenced steps
+                        $selfStepsArray[$index]['is_editable'] = 'No';
+                    }
+                } else {
+                    // If reference_id is null, set is_editable to 'Yes'
+                    $selfStepsArray[$index]['is_editable'] = 'Yes';
+                }
+            }
+            
+            
+              
+                  //get all the ids in parentSteps and check if any of these are not in selfSteps as reference id meanse there are new steps added in parent so we have to add those steps in updatedSteps and return 
+                  $parentStepIds = array_column($parentSteps, 'id');
+                  $selfStepReferenceIds = array_column($selfStepsArray, 'reference_id');
+                  
+                  // Add new parent steps to updated steps
+                  $newParentSteps = array_filter($parentSteps , function ($step) use ($selfStepReferenceIds) {
+                      return !in_array($step['id'], $selfStepReferenceIds);
+                  });
+  
+                  foreach ($newParentSteps as &$newParentStep) {
+                      $newParentStep['is_editable'] = 'No';
+                  }
+                  
+                  // return $newParentSteps;
+  
+                  // Add new parent steps to updated steps
+                  $updatedSteps = array_merge($newParentSteps, $selfStepsArray);
+                  
+                  // Sort steps by sequence_id and build hierarchy
+                  usort($updatedSteps, function ($a, $b) {
+                      return $a['sequence_id'] <=> $b['sequence_id'];
+                  });
+                  
+                      // Create a map of steps by ID for easy access
+                  $stepsById = [];
+                  foreach ($updatedSteps as $step) {
+                      $stepsById[$step['id']] = $step;
+                      $stepsById[$step['id']]['subSteps'] = [];
+                  }
+                  
+                  // Build the hierarchy
+                  $rootSteps = [];
+                  foreach ($stepsById as &$step) {
+                      if (!isset($step['parent_id']) || $step['parent_id'] === null) {
+                          $rootSteps[] = &$step;
+                      } else {
+                          if (isset($stepsById[$step['parent_id']])) {
+                              $stepsById[$step['parent_id']]['subSteps'][] = &$step;
+                          }
+                      }
+                  }
+                 
+                  // Format steps for response
+                  $formattedSteps = [];
+                  foreach ($rootSteps as $rootStep) {
+                      $formattedSteps[] = $this->formatStep((object)$rootStep, collect($updatedSteps));
+                  }
+                  
+                  $isDrafted = $this->isDraftedCheck($request->all());
+                  $isDrafted = $isDrafted > 0 ? 'Yes' : 'No';
+  
+                      $data = [
+                          'type' => $this->stepType($subjectType),
+                          'is_draft' => 0,  // Assuming there's no 'is_draft' filter in the new API
+                          'steps' => $formattedSteps,
+                          'isDraftData' => $isDrafted,
+                      ];
+  
+                      return apiResponse($data, 'Steps fetched successfully', 200);
+              }
+  
+          } catch (\Exception $e) {
+              \Log::info("message" . $e->getMessage());
+              return $e->getMessage();
+          }
+                  
+      }
+
+    public function getParentCategorySteps($courseId)
+    {
+        $categoryId = Course::find($courseId)->course_category_id;
+
+        $parentCategorySteps = StudentDashboardJourneyStep::where('stepable_id', $categoryId)
+            ->where('type', StudentDashboardJourneyStep::TYPE_CATEGORY)
+            ->where('is_published', StudentDashboardJourneyStep::IS_PUBLISHED)
+            ->get();
+        // if steps are in parent category then return parent category steps else return all couses steps
+        if(!empty($parentCategorySteps)){
+            return $parentCategorySteps;
+        }else{
+            return StudentDashboardJourneyStep::where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+            ->where('is_published', StudentDashboardJourneyStep::IS_PUBLISHED)
+            ->get();
+        }
+
+    }
+
+    public function getAllCourseSteps()
+    {
+        return StudentDashboardJourneyStep::where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+            ->where('is_published', StudentDashboardJourneyStep::IS_PUBLISHED)
+            ->get();
+    }
 }
