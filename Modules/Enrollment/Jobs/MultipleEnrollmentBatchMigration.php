@@ -52,12 +52,12 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
      */
     public function handle()
     {
-        
-        $this->request['created_by']=$this->request['added_by'];
-       $existingBatchCount = 0;
-       $batchCreated=false;
-       $remove=0;
-       $enrollmentCount=count($this->enrollmentIds);
+
+        $this->request['created_by'] = $this->request['added_by'];
+        $existingBatchCount = 0;
+        $batchCreated = false;
+        $remove = 0;
+        $enrollmentCount = count($this->enrollmentIds);
 
         foreach ($this->enrollmentIds as $enrollments) {
             $dbEnrollment = Enrollment::where('id', $enrollments)->first();
@@ -205,7 +205,7 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
 
                 //Deactivate the previous enrollment
                 $dbEnrollment->update(['status' => Enrollment::PENDING]);
-                \Log::info('update');
+                
                 /**
                  * Assignment Shifting Related
                  */
@@ -218,9 +218,9 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                     BatchsAssignmentsJob::dispatch($this->request, $newEnrollment->id, $userId, $studentEmail);
                 }
                 // \Log::info('course'.$this->request['course_id']);
-                \Log::info('assignments');
+                
                 // assign old assignments to new enrollment or assign new assignments
-                \Log::info($newEnrollment->id);
+                
                 $bootcampEnrollmentId = $newEnrollment->id;
                 if ($this->request['shift_assignment'] == 1) {
                     $updateData = ['enrollment_id' => $bootcampEnrollmentId];
@@ -235,7 +235,7 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                     //this function will add new entry in first assignment log if type is subjective
                     // $this->firstAssignmentLogForBatchMigration($enrollment->id, $bootcampEnrollmentId);
                 }
-                \Log::info('assignments2');
+               
                 // if batch is exist at edmingle then remove student from old batch
                 if ($dbEnrollment->edmingle_batch_id  && $dbEnrollment->student_id) {
                     $student = Student::find($dbEnrollment->student_id);
@@ -247,7 +247,7 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                         sleep(2);
                     }
                 }
-                \Log::info('ed');
+                
                 // if status == 1 then update enrollment edmingle batch id
                 if ($this->request['status'] == 1) {
                     $edmingleBatch_id =  EdmingleBatch::where('batch_id', $this->validated['batch_id'])
@@ -262,7 +262,7 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                     }
                 }
 
-                \Log::info('ed2');
+                
                 // call method to create batch at endmingle side
                 if ($this->request['status'] == 3 || $this->request['status'] == 2) {
                     $edmingleBatch_id =  EdmingleBatch::where('batch_id', $this->validated['batch_id'])
@@ -284,18 +284,13 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                     }
                 }
 
-                \Log::info('ed3');
+                
             }
         }
-        $user=$this->request['added_by'];
-                    \Log::info($user);
-                    $email=User::where('id',$user)->pluck('email');
-                    \Log::info($email);
-                    \Log::info($existingBatchCount);
-                \Log::info($remove);
-                \Log::info($batchCreated);
-            Mail::to($email)->queue(
-                new EmailsEdmingleBatch($existingBatchCount,$remove,$batchCreated,$enrollmentCount)
-            );
+        $user = $this->request['added_by'];
+        $email = User::where('id', $user)->pluck('email');
+         Mail::to($email)->queue(
+            new EmailsEdmingleBatch($existingBatchCount, $remove, $batchCreated, $enrollmentCount)
+        );
     }
 }
