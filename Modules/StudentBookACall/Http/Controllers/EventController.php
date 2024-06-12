@@ -31,7 +31,7 @@ class EventController extends Controller
      */
     public function index(Request $request, $userId)
     {
-        $rows = 5;
+        $rows = 15;
         if ($request->has('rows')) {
             $rows = (int) $request->input('rows');
         }

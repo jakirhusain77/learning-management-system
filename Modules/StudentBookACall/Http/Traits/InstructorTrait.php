@@ -48,8 +48,6 @@ trait InstructorTrait
         ];
     }
 
-
-
     public function export(): JsonResponse
     {
         $request = request();

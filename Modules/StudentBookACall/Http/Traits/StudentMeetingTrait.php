@@ -106,10 +106,6 @@ trait StudentMeetingTrait
      * @param $rows
      * @return array
      */
-    /**
-     * @param $rows
-     * @return array
-     */
     public function calculateRangeForCursor($rows): array
     {
         $totalRecordsCount = $this->studentMeetingRepository->allWithSearchWithOutPaginationCount();
