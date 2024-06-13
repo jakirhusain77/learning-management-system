@@ -48,7 +48,6 @@ private function searchQuery($relations)
 
         return $this->model
             ::query()
-            ->where("event_status", BookACallMeeting::ACTIVE_EVENT)
             ->where("instructor_id", $userId)
             ->when(
                 request('meeting_status') == "default",

@@ -4,8 +4,6 @@ namespace Modules\StudentBookACall\Transformers;
 
 use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Arr;
-use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 
 class InstructorResource extends JsonResource
@@ -30,9 +28,6 @@ class InstructorResource extends JsonResource
         $upcomingCalls = 0;
         $instructorTodayCount = 0;
         $passedCalls = 0; // Added for clarity
-
-        // Iterate over meetings once to calculate all the counts
-        // $activeMeetings = $this->meetings->where('event_status', BookACallMeeting::ACTIVE_EVENT);
 
         $activeMeetings = $this->meetings;
             foreach ($activeMeetings as $meeting) {

@@ -33,7 +33,7 @@ class PersonalMeetingResource extends JsonResource
             "instructor_feedback" => $this?->instructor_comment,
             "timezone" =>  $timezone,
             "student_response" => $this->getStudentresponse($request),
-            "instructor_feedback" => $this->instructor_comment,
+            "instructor_feedback" => $this?->instructor_comment,
             "feedback_status" => $this->instructor_comment ? "Yes" : "No",
             "isAbleToJoin" => $isAbleToJoin
         ];

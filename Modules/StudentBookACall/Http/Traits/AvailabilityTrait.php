@@ -21,7 +21,6 @@ trait AvailabilityTrait
         $query = BookACallUserAvailability::where('user_id', $userId)
             ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED);
 
-        // Apply search criteria
         if ($request->has('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
@@ -30,7 +29,6 @@ trait AvailabilityTrait
             });
         }
 
-        // Handle cursor for pagination
         if ($cursor) {
             $decodedCursor = json_decode(base64_decode($cursor));
             if ($direction === 'next') {
