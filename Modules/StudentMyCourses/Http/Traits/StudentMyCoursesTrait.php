@@ -14,6 +14,8 @@ use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsMapp
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormRepositoryInterface;
 use Modules\Course\Entities\Course;
+use Modules\Course\Entities\MockAnswer;
+use Modules\Course\Entities\MockQuestion;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
@@ -1529,5 +1531,27 @@ trait StudentMyCoursesTrait
         return today()
             ->addDays(7)
             ->format('Y-m-d 23:59:59');
+    }
+
+    public function get_question_related_to_enrollment($enrollment_id)
+    {
+        $answer = [];
+        $question = [];
+        $course = Enrollment::where('id', $enrollment_id)->pluck('course_id');
+        $course_id = $course[0];
+        $question = MockQuestion::where('course_id', $course_id)->pluck('question');
+        if ($question) {
+            foreach ($question as $key => $questions) {
+                $answer = MockAnswer::where('question', $questions)->pluck('answer');
+            }
+
+            if (!$answer) {
+                return null;
+            } else {
+                return $question;
+            }
+        } else {
+            return null;
+        }
     }
 }
