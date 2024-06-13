@@ -1200,8 +1200,6 @@ trait StudentDashboardManagementTrait
           ->get();
 
           
-              
-          
           if($subjectType == StudentDashboardJourneyStep::TYPE_COURSE){
               $parentSteps = $this->getParentCategorySteps($subjectId);
           } elseif($subjectType == StudentDashboardJourneyStep::TYPE_CATEGORY){
@@ -1321,15 +1319,15 @@ trait StudentDashboardManagementTrait
                     foreach ($selfStepsArray as $selfStep) {
                         if ($newParentStep['parent_id'] === $selfStep['reference_id']) {
                             $newParentStep['parent_id'] = $selfStep['id'];
+                            $newParentStep['is_editable'] = 'No';
                             break;  // Exit inner loop once a match is found
                         }
                     }
                    }
                     $newParentStep['is_editable'] = 'No';
                 }
-  
                   
-                  // return $newParentSteps;
+                //   return $newParentSteps;
   
                   // Add new parent steps to updated steps
                   $updatedSteps = array_merge($newParentSteps, $selfStepsArray);
