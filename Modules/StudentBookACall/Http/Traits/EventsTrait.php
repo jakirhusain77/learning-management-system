@@ -153,7 +153,7 @@ trait EventsTrait
     }
 
 
-   public function removeSpecificEvent($eventId)
+     public function removeSpecificEvent($eventId)
     {
         $teamEventId = Team::where('event_id', $eventId)->first();
         if ($teamEventId) {
@@ -195,6 +195,7 @@ trait EventsTrait
             ], 500);
         }
     }
+
 
     /**
      * @param $rows

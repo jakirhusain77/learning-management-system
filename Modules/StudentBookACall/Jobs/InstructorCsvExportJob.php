@@ -72,7 +72,7 @@ class InstructorCsvExportJob implements ShouldQueue
             fputcsv($handle, [
                 $instructor->full_name,
                 $instructor->email,
-                $instructor->phone ?? '', // Handle cases where phone number is null
+                $instructor->phone ?? '',
                 $instructor->events->count(),
             ]);
         });
