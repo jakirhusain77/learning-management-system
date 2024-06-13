@@ -143,6 +143,7 @@ trait StudentDashboardManagementTrait
         if ($step->parent_id === null) {
             $formattedStep['stepId'] = $step->sequence_id;
         }
+
         foreach ($steps as $subStep) {
             $subStep = (object)$subStep;
             if ($subStep->parent_id === $step->id) {
@@ -1208,10 +1209,12 @@ trait StudentDashboardManagementTrait
           } else{
               $parentSteps = StudentDashboardJourneyStep::where('type', $subjectType)
               ->where('is_published', StudentDashboardJourneyStep::IS_PUBLISHED)
+              ->where('stepable_id', null)
               ->orderBy('sequence_id')
               ->orderBy('id')
               ->get();
           }
+          
   
           if($selfSteps->isEmpty())
           { 
@@ -1378,6 +1381,7 @@ trait StudentDashboardManagementTrait
         }else{
             return StudentDashboardJourneyStep::where('type', StudentDashboardJourneyStep::TYPE_COURSE)
             ->where('is_published', StudentDashboardJourneyStep::IS_PUBLISHED)
+            ->where('stepable_id', null)
             ->get();
         }
 
@@ -1387,6 +1391,7 @@ trait StudentDashboardManagementTrait
     {
         return StudentDashboardJourneyStep::where('type', StudentDashboardJourneyStep::TYPE_COURSE)
             ->where('is_published', StudentDashboardJourneyStep::IS_PUBLISHED)
+            ->where('stepable_id', null)
             ->get();
     }
 }
