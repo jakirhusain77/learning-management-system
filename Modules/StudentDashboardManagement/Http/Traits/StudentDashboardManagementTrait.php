@@ -1151,31 +1151,29 @@ trait StudentDashboardManagementTrait
      * This method is used to delete the drafted steps
      */
 
-     public function deleteDraftedSteps(Request $request)
-     {
+    public function deleteDraftedSteps(Request $request)
+    {
         $data = $request->all();
-
-        if($data['id'] != null){
-            $step = StudentDashboardJourneyStep::where('id' ,$data['id'])->first();
-            if($step->is_published == StudentDashboardJourneyStep::NOT_PUBLISHED){
-            if($step->parent_id == null){
-                $childSteps = StudentDashboardJourneyStep::where('parent_id', $data['id'])->get();
-                foreach($childSteps as $childStep){
-                    $childStep->delete();
-                }
-            }
-            $step->delete();
-            return apiResponse(true, 'Drafted Steps deleted successfully', 200);
-        } else{
-            return apiResponse(false, 'Published Steps cannot be  deleted', 500);
-        }
-        }else{
+        // return $data['id'];
+        if(in_array(null, $data['id'])){
             return apiResponse(false, 'Drafted Steps not found', 404);
+        }else{
+            foreach($data['id'] as $id){
+                $step = StudentDashboardJourneyStep::where('id' ,$id)->first();
+                
+                if($step && $step->is_published == StudentDashboardJourneyStep::NOT_PUBLISHED){
+                if($step->parent_id == null){
+                    $childSteps = StudentDashboardJourneyStep::where('parent_id', $data['id'])->get();
+                    foreach($childSteps as $childStep){
+                        $childStep->delete();
+                    }
+                }
+                $step->delete();
+            }
+            }
+            return apiResponse(true, 'Drafted Steps deleted successfully', 200);
         }
-       
-
-
-     }
+    }
 
      /**
       * @param array $data
