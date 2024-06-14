@@ -1211,11 +1211,12 @@ trait StudentDashboardManagementTrait
               ->orderBy('id')
               ->get();
           }
+           
 
           if($subjectType == StudentDashboardJourneyStep::TYPE_COURSE){
               if(!empty($parentSteps)){
                   $parentSteps->each(function ($step) {
-                     if($step->reference_id == null){
+                     if($step->reference_id != null){
                          $reference_id = StudentDashboardJourneyStep::where('id', $step->reference_id)
                                      ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
                                      ->where('stepable_id', null)
