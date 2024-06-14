@@ -32,7 +32,6 @@ use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Request as FacadesRequest;
 use Illuminate\Support\Facades\Storage;
 use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\CourseCategory\Entities\CourseCategory;
@@ -1170,6 +1169,8 @@ trait StudentDashboardManagementTrait
         } else{
             return apiResponse(false, 'Published Steps cannot be  deleted', 500);
         }
+        }else{
+            return apiResponse(false, 'Drafted Steps not found', 404);
         }
        
 
