@@ -1365,13 +1365,13 @@ trait StudentTrait
             $student->id .
             Str::random(40) .
             Str::substr($student->full_name, 0, 2);
-
+            $userId=auth()->user()->id;
         $student->update([
             'tmp_verification_token' => $token,
             'tmp_verification_token_expire_at' => now()->addMinutes(5)
         ]);
 
-        return response()->json(['status' => 'success', 'token' => $token]);
+        return response()->json(['status' => 'success', 'token' => $token, 'admin_id' => $userId]);
     }
 
     /**
