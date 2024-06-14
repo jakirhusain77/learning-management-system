@@ -42,6 +42,8 @@ use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryI
 use Modules\Topic\Entities\StudentAssignmentVideoMapping;
 use Modules\Topic\Entities\TopicDocDetail;
 
+use function PHPUnit\Framework\isEmpty;
+
 trait StudentMyCoursesTrait
 {
     private EnrollmentRepositoryInterface $enrollmentRepo;
@@ -1533,25 +1535,36 @@ trait StudentMyCoursesTrait
             ->format('Y-m-d 23:59:59');
     }
 
-    public function get_question_related_to_enrollment($enrollment_id)
+    public function getQuestionRelatedToEnrollment($enrollment_id)
     {
         $answer = [];
-        $question = [];
-        $course = Enrollment::where('id', $enrollment_id)->pluck('course_id');
-        $course_id = $course[0];
-        $question = MockQuestion::where('course_id', $course_id)->pluck('question');
-        if ($question) {
-            foreach ($question as $key => $questions) {
-                $answer = MockAnswer::where('question', $questions)->pluck('answer');
+        $questions = [];
+        $enrollment = Enrollment::where('id', $enrollment_id)->first(['course_id','student_id']);
+        $questions = MockQuestion::where('course_id', $enrollment['course_id'])->pluck('question');
+        if ($questions) {
+            foreach ($questions as $question) {
+                $answer[] = MockAnswer::where('question', $question)
+                ->where('student_id',$enrollment['student_id'])
+                ->pluck('id');
             }
-
-            if (!$answer) {
-                return null;
+            if (isEmpty($answer[0])) {
+                $response = [
+                    'data' =>$questions,
+                    'message' => 'success'
+                           ];
+        
+                return response()->json($response, 200);
             } else {
-                return $question;
+                return apiResponse(
+                    [],
+                    'Question already answered',
+                );
             }
         } else {
-            return null;
+            return apiResponse(
+                [],
+                'Question is not there for this course',
+            );
         }
     }
 }

@@ -113,7 +113,7 @@ Route::middleware(['auth:student', 'json.response','last.login'])
         )->name('assignment.rate-note');
         Route::get('/enrollments/{enrollment}/get_question', [
             StudentMyCoursesController::class,
-            'get_question_related_to_enrollment'
+            'getQuestionRelatedToEnrollment'
         ])->name('enrollments.assignments.question');
 
     });
