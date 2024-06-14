@@ -21,7 +21,7 @@ class CourseResource extends JsonResource
      */
     public function toArray($request)
     {    
-         $questions=[];
+         
         
         return [
             $this->merge(
@@ -115,40 +115,15 @@ class CourseResource extends JsonResource
         
     }
 
-    public function getQuestion()
-    {
-
-        $query = MockQuestion::where('status', 1)
-            ->select('question');
-
-        // If a specific course ID is provided, add the filter
-        // if ($courseId) {
-        //     $query->where('course_id', $courseId);
-        // }
-
-        // Fetch and group questions by course_id
-        // $questions = $query->get()->groupBy('course_id');
-
-        // Prepare the response data
-        $response = [];
-        foreach ($query as $courseId => $courseQuestions) {
-            $response = $courseQuestions->pluck('question');
-        }
-         return $response;
-        // Return the JSON response
-        // return $this->apiResponse(
-        //     ['question' => $response],
-        //     'question fetched successfully',
-        //     statusCode: 201
-        // );
-    }
-
     public function mockQuestions()
     {   $que=[];
+        $questions=[];
         $questions=$this->mockQuestions;
         foreach($questions as $question)
         {
+            if($question->status==1){
             $que[]=$question->question;
+        }
         }
         return $que;
     }
