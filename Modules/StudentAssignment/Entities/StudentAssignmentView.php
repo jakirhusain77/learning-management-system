@@ -162,6 +162,7 @@ class StudentAssignmentView extends Model
         return $query
             ->join('students', 'student_assignments_view.student_id', '=', 'students.id')
             ->join('enrollments', 'student_assignments_view.enrollment_id', '=', 'enrollments.id')
+            ->where('student_assignments_view.deleted_at', '=', null)
             ->when(
                 !is_null(request('course_batch_id')),
                 fn (Builder $builder) => $builder->whereIn(
