@@ -2,6 +2,7 @@
 
 namespace Modules\StudentMyCourses\Http\Traits;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -39,6 +40,7 @@ use Modules\StudentMyCourses\Http\Resources\StudentResultPreviewResource;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
 use Modules\Topic\Entities\StudentAssignmentVideoMapping;
 use Modules\Topic\Entities\TopicDocDetail;
+use Spatie\Activitylog\Models\Activity;
 
 trait StudentMyCoursesTrait
 {
@@ -1429,6 +1431,20 @@ trait StudentMyCoursesTrait
 
                 return $res;
             });
+            if($request->has('adminId')){
+                $id=$request->adminId;
+                $user=User::where('id',$id)->select('full_name','email')->first();
+             Activity::create([
+            'log_name' => 'Student Assignment Submission',
+            'description' => $user->full_name.' has submitted student assignment successfully on behalf of student  for this enrollment with assignment id '. $studentAssignment->id,
+            'subject_type' => Enrollment::class,
+            'event' =>  'Assignment Submitted',
+            'subject_id' => $studentAssignment->enrollment->id,
+            'causer_type' => User::class,
+            'causer_id' =>  $id,
+            'properties' => null,
+                             ]);
+            }
             $response = $submit;
             if ($response['status'] == 1) {
                 return [

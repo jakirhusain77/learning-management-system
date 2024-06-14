@@ -2,6 +2,7 @@
 
 namespace Modules\StudentAssignment\Http\Traits;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -34,7 +35,8 @@ use Modules\StudentAssignment\Jobs\StudentAssignmentCsvImport;
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 use Throwable;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
-
+use Spatie\Activitylog\Contracts\Activity;
+use Spatie\Activitylog\Models\Activity as ModelsActivity;
 
 trait StudentAssignmentTrait
 {
@@ -564,10 +566,20 @@ trait StudentAssignmentTrait
                                 $studentAssignment->submit_counter - 1,
                                 'updated_at' => date('Y-m-d H:i:s')
                             ];
-                            $this->studentAssignmentRepo->update(
-                                $studentAssignment->id,
-                                $arrUpdateAssignment
-                            );
+                            $assignment = StudentAssignment::find($studentAssignment->id);
+                            if($assignment){
+                                // $submitAssignment = new StudentAssignment();
+                                $assignment->id=$studentAssignment->id;
+                                $assignment->status=StudentAssignment::STATUS_RESUBMITTED;
+                                $assignment->submit_counter=$studentAssignment->submit_counter - 1;
+                                $assignment->updated_at=date('Y-m-d H:i:s');
+                                $assignment->save();
+                            }
+                            // $this->update(
+                            //     $studentAssignment->id,
+                            //     $arrUpdateAssignment
+                            // );
+                        
                         } elseif (!is_null($pragPer) && $pragPer < 40) {
                             $postArr1['status'] = Result::ACTIVE;
 
@@ -578,10 +590,15 @@ trait StudentAssignmentTrait
                                 $studentAssignment->submit_counter - 1,
                                 'updated_at' => date('Y-m-d H:i:s')
                             ];
-                            $this->studentAssignmentRepo->update(
-                                $studentAssignment->id,
-                                $arrUpdateAssignment
-                            );
+                             $assignment = StudentAssignment::find($studentAssignment->id);
+                            if($assignment){
+                                // $submitAssignment = new StudentAssignment();
+                                $assignment->id=$studentAssignment->id;
+                                $assignment->status=StudentAssignment::STATUS_SUBMITTED;
+                                $assignment->submit_counter=$studentAssignment->submit_counter - 1;
+                                $assignment->updated_at=date('Y-m-d H:i:s');
+                                $assignment->save();
+                            }
                         } else {
                             $postArr1['status'] = Result::ACTIVE;
                         }
@@ -648,17 +665,33 @@ trait StudentAssignmentTrait
                         $studentAssignment->submit_counter - 1,
                         'updated_at' => date('Y-m-d H:i:s')
                     ];
-                    $this->studentAssignmentRepo->update(
-                        $studentAssignment->id,
-                        $arrUpdateAssignment
-                    );
+                    $assignment = StudentAssignment::find($studentAssignment->id);
+                    if($assignment){
+                        // $submitAssignment = new StudentAssignment();
+                        $assignment->id=$studentAssignment->id;
+                        $assignment->status=StudentAssignment::STATUS_SUBMITTED;
+                        $assignment->submit_counter=$studentAssignment->submit_counter - 1;
+                        $assignment->updated_at=date('Y-m-d H:i:s');
+                        $assignment->save();
+                    }
 
                     $res = [
                         'status' => 1,
                         'msg' => 'success'
                     ];
                 }
-
+                 $userId=auth()->user()->id;
+                 $user=User::where('id',$userId)->select('full_name','email')->first();
+                ModelsActivity::create([
+                    'log_name' => 'Student Assignment Submission',
+                    'description' => $user->full_name.' has submitted student assignment successfully on behalf of student  for this enrollment with assignment id '. $studentAssignment->id,
+                    'subject_type' => Enrollment::class,
+                    'event' =>  'Assignment Submitted',
+                    'subject_id' => $studentAssignment->enrollment->id,
+                    'causer_type' => User::class,
+                    'causer_id' =>  $userId,
+                    'properties' => null,
+                ]);
                 if (isset($result)) {
                     if ($passign_criteria) {
                         if (
@@ -727,7 +760,7 @@ trait StudentAssignmentTrait
                 return $res;
             });
             $response = $submit;
-
+            // \Log::info('response'.$response);
             if ($response['status'] == 1) {
                 return apiResponse(
                     [],
@@ -803,6 +836,18 @@ trait StudentAssignmentTrait
             Mail::to($studentAssignment->enrollment->student->email)->queue(
                 new AssignmentResubmit($assignmentCode)
             );
+            $userId=auth()->user()->id;
+            $user=User::where('id',$userId)->select('full_name','email')->first();
+           ModelsActivity::create([
+               'log_name' => 'Student Assignment Submission',
+               'description' => $user->full_name.' has submitted student assignment successfully on behalf of student  for this enrollment with assignment id '. $studentAssignment->id,
+               'subject_type' => Enrollment::class,
+               'event' =>  'Assignment Submitted',
+               'subject_id' => $studentAssignment->enrollment->id,
+               'causer_type' => User::class,
+               'causer_id' =>  $userId,
+               'properties' => null,
+           ]);
             return $resubmitData
                 ? apiResponse(
                     $resubmitData,
