@@ -754,7 +754,7 @@ trait StudentAssignmentTrait
                     }
                 }
 
-                $submit = $res;
+                return $res;
             });
             $response = $submit;
             // \Log::info('response'.$response);
