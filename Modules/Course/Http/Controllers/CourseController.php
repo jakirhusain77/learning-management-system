@@ -60,7 +60,8 @@ class CourseController extends Controller
                     'placement',
                     'studentWritingCoach',
                     'studentCoach',
-                    'criteria'
+                    'criteria',
+                    'mockQuestions'
                 ],
                 $rows
             )
@@ -103,6 +104,7 @@ class CourseController extends Controller
     {
         $this->updateCourse($request, $course);
         $this->addOrUpdateQuestions($request);
+        
         $actionBy = auth()->user();
         activity()
             ->on($course)

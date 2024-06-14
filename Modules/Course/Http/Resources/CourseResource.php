@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\Course\Entities\MockQuestion;
 use Modules\CourseCategory\Http\Resources\CourseCategoryResponse;
 use Modules\CourseCriteria\Http\Resources\CourseCriteriaResourse;
 
@@ -19,7 +20,9 @@ class CourseResource extends JsonResource
      * @return array|Arrayable|JsonSerializable
      */
     public function toArray($request)
-    {
+    {    
+         $questions=[];
+        
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
@@ -106,7 +109,47 @@ class CourseResource extends JsonResource
                 'first_name',
                 'last_name'
             ),
-            'criteria' => CourseCriteriaResourse::make($this->criteria)
+            'criteria' => CourseCriteriaResourse::make($this->criteria),
+             'question'=> $this->mockQuestions()
         ];
+        
+    }
+
+    public function getQuestion()
+    {
+
+        $query = MockQuestion::where('status', 1)
+            ->select('question');
+
+        // If a specific course ID is provided, add the filter
+        // if ($courseId) {
+        //     $query->where('course_id', $courseId);
+        // }
+
+        // Fetch and group questions by course_id
+        // $questions = $query->get()->groupBy('course_id');
+
+        // Prepare the response data
+        $response = [];
+        foreach ($query as $courseId => $courseQuestions) {
+            $response = $courseQuestions->pluck('question');
+        }
+         return $response;
+        // Return the JSON response
+        // return $this->apiResponse(
+        //     ['question' => $response],
+        //     'question fetched successfully',
+        //     statusCode: 201
+        // );
+    }
+
+    public function mockQuestions()
+    {   $que=[];
+        $questions=$this->mockQuestions;
+        foreach($questions as $question)
+        {
+            $que[]=$question->question;
+        }
+        return $que;
     }
 }

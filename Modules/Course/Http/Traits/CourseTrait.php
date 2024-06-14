@@ -864,31 +864,5 @@ trait CourseTrait
 
         return response()->json(['status' => 'success'], 200);
     }
-    public function getQuestion($courseId)
-    {
-
-        $query = MockQuestion::where('status', 1)
-            ->select('question', 'course_id');
-
-        // If a specific course ID is provided, add the filter
-        if ($courseId) {
-            $query->where('course_id', $courseId);
-        }
-
-        // Fetch and group questions by course_id
-        $questions = $query->get()->groupBy('course_id');
-
-        // Prepare the response data
-        $response = [];
-        foreach ($questions as $courseId => $courseQuestions) {
-            $response = $courseQuestions->pluck('question');
-        }
-
-        // Return the JSON response
-        return $this->apiResponse(
-            ['question' => $response],
-            'question fetched successfully',
-            statusCode: 201
-        );
-    }
+    
 }
