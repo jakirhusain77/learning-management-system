@@ -1542,13 +1542,13 @@ trait StudentMyCoursesTrait
         $questions = [];
         $enrollment = Enrollment::where('id', $enrollment_id)->first(['course_id','student_id']);
         $questions = MockQuestion::where('course_id', $enrollment['course_id'])->pluck('question');
-        if ($questions) {
+        if (count($questions)>0) {
             foreach ($questions as $question) {
                 $answer[] = MockAnswer::where('question', $question)
                 ->where('student_id',$enrollment['student_id'])
                 ->pluck('id');
             }
-            if (isEmpty($answer[0])) {
+            if (count($answer) == 0) {
                 $response = [
                     'data' =>$questions,
                     'message' => 'success'
