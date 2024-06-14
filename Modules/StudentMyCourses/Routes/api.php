@@ -116,4 +116,8 @@ Route::middleware(['auth:student', 'json.response','last.login'])
             'getQuestionRelatedToEnrollment'
         ])->name('enrollments.assignments.question');
 
+        Route::post('/students/question_answer', [
+            StudentMyCoursesController::class,
+            'storeQuestionAnswer'
+        ])->name('students.questionanswer');
     });
