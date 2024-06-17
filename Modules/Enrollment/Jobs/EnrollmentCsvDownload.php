@@ -85,7 +85,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                 
 
         $this->getEnrollments()->each(function ($enrollment) use ($handle) {
-            $questionAnswer=$enrollment->courseOptionalQuestionAnswers->pluck('question','answer');
+            $questionAnswer=$enrollment->courseOptionalQuestionAnswers->pluck('answer','question');
             
             fputcsv($handle, [
                 $enrollment->enrollment_code,
