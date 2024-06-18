@@ -664,6 +664,13 @@ trait NPSTrait
       */
     public function npsReports($value)
     {
+        if (request()?->has('nps')) {
+            $sort = request('nps');
+            $sortOrder = ($sort === 'asc') ? 'asc' : 'desc';
+        } else {
+            $sortOrder = 'desc';
+        }
+
         $query = NPSFormReasonMapingV2::selectRaw('reason_id, COUNT(reason_id) as count')
             ->groupBy('reason_id')
             ->with([
@@ -677,6 +684,7 @@ trait NPSTrait
         } else {
             $query->where('reason_parent_id', NPSFormReason::DisLikeQuestionId);
         }
+        $query->orderBy('count',$sortOrder);
 
         $npsReasons = $query->get();
 
