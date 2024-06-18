@@ -1615,7 +1615,7 @@ trait StudentMyCoursesTrait
         }
         return apiResponse(
             [],
-            'Answer stored successfully',
+            'Answer saved successfully',
             statusCode: 200
         );
     }
