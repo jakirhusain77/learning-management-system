@@ -765,7 +765,7 @@ trait CourseTrait
             'status' => 0,
             'updated_by' => auth()->id(),
         ]);
-
+        if($questions){
         foreach ($questions as $questionText) {
             $data = [
                 'course_id' => $courseId,
@@ -779,7 +779,10 @@ trait CourseTrait
             $newQuestion = MockQuestion::create($data);
             $savedQuestions[] = $newQuestion;
         }
-
+    }
+    else{
+        return null;
+    }
 
         return response()->json(['status' => 'success'], 200);
     }
