@@ -74,14 +74,19 @@ class EnrollmentCsvDownload implements ShouldQueue
             'Student Phone',
             'Course Name',
             'Batch',
+            'Question Answer',
             'Status',
             'Student’s availability for taking calls',
             'Bootcamp Name',
             'Is Batch Migrated'
         ]);
+                
 
+                
 
         $this->getEnrollments()->each(function ($enrollment) use ($handle) {
+            $questionAnswer=$enrollment->courseOptionalQuestionAnswers->pluck('answer','question');
+            
             fputcsv($handle, [
                 $enrollment->enrollment_code,
                 $enrollment->student->full_name,
@@ -90,6 +95,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                 $enrollment->student->phone,
                 $enrollment->course->course_name,
                 $enrollment->batch->batch_date ?? null,
+                $questionAnswer,
                 $enrollment->status === Enrollment::ACTIVE
                     ? 'ACTIVE'
                     : 'DEACTIVE',

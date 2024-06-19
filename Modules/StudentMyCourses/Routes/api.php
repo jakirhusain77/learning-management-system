@@ -111,4 +111,13 @@ Route::middleware(['auth:student', 'json.response','last.login'])
             'assignment/{student_assignment}/rate-note/{topicDocDetail}',
             [StudentMyCoursesController::class, 'rate_note']
         )->name('assignment.rate-note');
+        Route::get('/enrollments/{enrollment}/get_question', [
+            StudentMyCoursesController::class,
+            'getQuestionRelatedToEnrollment'
+        ])->name('enrollments.assignments.question');
+
+        Route::post('/students/question_answer', [
+            StudentMyCoursesController::class,
+            'storeQuestionAnswer'
+        ])->name('students.questionanswer');
     });

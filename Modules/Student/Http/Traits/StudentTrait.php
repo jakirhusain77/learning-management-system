@@ -48,6 +48,9 @@ use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
 use Illuminate\Database\QueryException;
+use Modules\Course\Entities\Course;
+use Modules\Course\Entities\MockAnswer;
+use Modules\Course\Entities\MockQuestion;
 use Modules\Student\Http\Resources\SearchCityResource;
 
 
@@ -1655,4 +1658,5 @@ trait StudentTrait
             'meta' => ['total' => $this->studentRepo->searchCitiesCount()]
         ]);
     }
+
 }

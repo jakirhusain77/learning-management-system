@@ -283,6 +283,15 @@ class Course extends Model
         return $this->morphMany('StudentDashboardJourneyStepsMapping::class', 'subject');
     }
 
+    /**
+     * @return HasMany
+     */
+    public function mockQuestions()
+    {
+        return $this->hasMany(MockQuestion::class);
+    }
+
+
     public function scopeWithSearchAndFilters(
         Builder $query,
         array $filters,

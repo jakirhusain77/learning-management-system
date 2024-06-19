@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\Course\Entities\MockQuestion;
 use Modules\CourseCategory\Http\Resources\CourseCategoryResponse;
 use Modules\CourseCriteria\Http\Resources\CourseCriteriaResourse;
 
@@ -19,7 +20,9 @@ class CourseResource extends JsonResource
      * @return array|Arrayable|JsonSerializable
      */
     public function toArray($request)
-    {
+    {    
+         
+        
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
@@ -106,7 +109,22 @@ class CourseResource extends JsonResource
                 'first_name',
                 'last_name'
             ),
-            'criteria' => CourseCriteriaResourse::make($this->criteria)
+            'criteria' => CourseCriteriaResourse::make($this->criteria),
+             'question'=> $this->mockQuestions()
         ];
+        
+    }
+
+    public function mockQuestions()
+    {   $que=[];
+        $questions=[];
+        $questions=$this->mockQuestions;
+        foreach($questions as $question)
+        {
+            if($question->status==1){
+            $que[]=$question->question;
+        }
+        }
+        return $que;
     }
 }

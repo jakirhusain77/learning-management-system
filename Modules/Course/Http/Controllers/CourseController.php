@@ -60,7 +60,8 @@ class CourseController extends Controller
                     'placement',
                     'studentWritingCoach',
                     'studentCoach',
-                    'criteria'
+                    'criteria',
+                    'mockQuestions'
                 ],
                 $rows
             )
@@ -102,6 +103,8 @@ class CourseController extends Controller
     public function update(Update $request, Course $course): JsonResponse
     {
         $this->updateCourse($request, $course);
+        $this->addOrUpdateQuestions($request);
+        
         $actionBy = auth()->user();
         activity()
             ->on($course)
