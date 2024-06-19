@@ -9,6 +9,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Course\Entities\Course;
+use Modules\Course\Entities\MockQuestion;
 use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
 use Modules\Course\Http\Resources\CourseBatchesResource;
 use Modules\Course\Http\Resources\courseIndexForAssignmentLibraryResource;
@@ -165,8 +166,8 @@ trait CourseTrait
         // If the course is related to Enrollments then we will transfer it
         if (
             $this->courseRepo
-                ->findById($request->current_id)
-                ?->enrollments->count() > 0
+            ->findById($request->current_id)
+            ?->enrollments->count() > 0
         ) {
             $this->enrollmentRepo->updateTheCourseIdToNewId(
                 $request->current_id,
@@ -459,7 +460,7 @@ trait CourseTrait
             ->whereIn('id', $batchIds)
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'batch_date',
                     'LIKE',
                     '%' . request('search') . '%'
@@ -718,7 +719,7 @@ trait CourseTrait
         $query = Course::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function (
+                fn (Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
                     $query->where(
@@ -744,4 +745,46 @@ trait CourseTrait
             200
         );
     }
+
+    
+    public function addOrUpdateQuestions(Request $request)
+    {
+        // Validate the request data
+        $request->validate([
+            'course_id' => 'required|exists:courses,id',
+            
+
+        ]);
+
+        $courseId = $request->course_id;
+        $status = $request->status ?? 1;
+        $questions = $request->input('questions');
+        $savedQuestions = [];
+
+        MockQuestion::where(['course_id' => $courseId, 'status' => 1])->update([
+            'status' => 0,
+            'updated_by' => auth()->id(),
+        ]);
+        if($questions){
+        foreach ($questions as $questionText) {
+            $data = [
+                'course_id' => $courseId,
+                'question' => $questionText,
+                'is_mandatory' => 1,
+                'status' => 1,
+                'created_by' => auth()->id(),
+                'created_at' => now(),
+            ];
+
+            $newQuestion = MockQuestion::create($data);
+            $savedQuestions[] = $newQuestion;
+        }
+    }
+    else{
+        return null;
+    }
+
+        return response()->json(['status' => 'success'], 200);
+    }
+    
 }

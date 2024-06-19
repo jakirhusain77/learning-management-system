@@ -25,7 +25,7 @@ class SubmitStudentNpsRequest extends FormRequest
     {
         return [
             'rating' => ['required', 'min:1', 'max:10', 'integer'],
-            'description' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:500'],
             'reasons' => ['nullable', 'array'],
             'reasons.*' => [
                 'required_with:reasons',

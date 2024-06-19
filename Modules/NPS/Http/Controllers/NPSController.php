@@ -25,8 +25,8 @@ class NPSController extends Controller
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
-        return NPSFormResource::collection(
-            $this->NPSFormRepository->allWithSearch(
+        
+            $data = $this->NPSFormRepository->allWithSearch(
                 ['*'],
                 [
                     'student' => function ($query) {
@@ -49,22 +49,28 @@ class NPSController extends Controller
                           ]);
                         }]);
                     },
-                    // 'enrollment',
-                    // 'course',
-                    // 'batch',
                     'NPSFormReasonsMappingV2'
                 ],
                 $rows
-            )
-        )->additional([
-            'meta' => [
-                'total' => $this->NPSFormRepository->allWithSearchTotal(),
-                'range' => $this->calculateRangeForCursor($rows)
-            ]
-        ]);
+            );
+            
+            $npsCountData = $this->npsData($data);
+            return NPSFormResource::collection($data)
+            ->additional([
+                'meta' => [
+                    'total' => $this->NPSFormRepository->allWithSearchTotal(),
+                    'range' => $this->calculateRangeForCursor($rows),
+                    'nps' => $npsCountData['nps'],
+                    'totalStudents' => $npsCountData['totalStudents'],
+                    'totalNpsSubmitted' => $npsCountData['totalNpsSubmitted'],
+                ]
+            ]);
     }
 
-
+    /**
+     * @return AnonymousResourceCollection  
+     * This mehtod is used to get NPS Old data
+     * */
     public function index1(): AnonymousResourceCollection
     {
         $rows = 15;

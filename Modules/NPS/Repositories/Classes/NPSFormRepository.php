@@ -364,7 +364,7 @@ class NPSFormRepository extends BaseRepository implements
                         fn(Builder $query) => $query->whereIn(
                             'course_id',
                             request('course_id')
-                        )
+                        )->where('type',Enrollment::NORMAL_ENROLLMENT)
                     )
                 )
             )
@@ -426,10 +426,10 @@ class NPSFormRepository extends BaseRepository implements
                                 ->whereIn('question', request('liked'))
                                 ->pluck('id');
                             $query->whereIn('reason_id', $likedIds);
-                        }                
+                        }
                     });
                 }
-            )  
+            )
             ->when(
                 !is_null(request('disliked')),
                 function (Builder $builder) {
@@ -439,7 +439,7 @@ class NPSFormRepository extends BaseRepository implements
                                 ->whereIn('question', request('disliked'))
                                 ->pluck('id');
                             $query->whereIn('reason_id', $dislikedIds);
-                        }                
+                        }
                     });
                 }
             )
