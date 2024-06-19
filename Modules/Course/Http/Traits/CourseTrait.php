@@ -752,8 +752,8 @@ trait CourseTrait
         // Validate the request data
         $request->validate([
             'course_id' => 'required|exists:courses,id',
-            'questions' => 'required|array',
-            'questions.*' => 'required|string',
+            'questions' => 'nullable|array',
+            'questions.*' => 'nullable|string',
 
         ]);
 
