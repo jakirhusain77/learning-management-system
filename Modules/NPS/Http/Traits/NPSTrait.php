@@ -18,8 +18,20 @@ use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Request;
 use Modules\NPS\Entities\NPSFormReasonMaping;
+use Modules\NPS\Entities\NPSFormReasonMapingV2;
 use Modules\NPS\Entities\NPSFormV2;
+use Modules\NPS\Http\Resources\BootcampNPSResource;
+use Modules\NPS\Http\Resources\LibraryNPSResource;
+use Modules\NPS\Http\Resources\NPSCourseResource;
+use Modules\NPS\Http\Resources\NpsOptionResource;
+use Modules\NPS\Jobs\InsertNPSReportData;
+use Modules\NPS\Repositories\Classes\NPSBootcampRepository;
+use Modules\NPS\Repositories\Interfaces\NPSBootcampRepositoryInterface;
+use Modules\NPS\Repositories\Interfaces\NPSCourseRepositoryInterface;
+use Modules\NPS\Repositories\Interfaces\NPSPackageRepositoryInterface;
 
 trait NPSTrait
 {
@@ -27,6 +39,9 @@ trait NPSTrait
     private NPSFormReasonRepositoryInterface $NPSFormReasonRepository;
     private NPSFormReasonMapinRepositoryInterface $NPSFormReasonMapinRepository;
     private EnrollmentRepositoryInterface $EnrollmentRepository;
+    private NPSBootcampRepositoryInterface $NPSBootcampRepository;
+    private NPSPackageRepositoryInterface $NPSPackageRepository;
+    private NPSCourseRepositoryInterface  $NPSCourseRepository;
     private Excel $excel;
 
     public function __construct(
@@ -34,6 +49,9 @@ trait NPSTrait
         NPSFormReasonRepositoryInterface $NPSFormReasonRepository,
         NPSFormReasonMapinRepositoryInterface $NPSFormReasonMapinRepository,
         EnrollmentRepositoryInterface $EnrollmentRepository,
+        NPSBootcampRepositoryInterface $NPSBootcampRepository,
+        NPSPackageRepositoryInterface $NPSPackageRepository,
+        NPSCourseRepositoryInterface $NPSCourseRepository,
         Excel $excel
     ) {
         $this->NPSFormReasonRepository = $NPSFormReasonRepository;
@@ -41,6 +59,9 @@ trait NPSTrait
         $this->NPSFormReasonMapinRepository = $NPSFormReasonMapinRepository;
         $this->NPSFormRepository = $NPSFormRepository;
         $this->excel = $excel;
+        $this->NPSBootcampRepository = $NPSBootcampRepository;
+        $this->NPSPackageRepository = $NPSPackageRepository;
+        $this->NPSCourseRepository = $NPSCourseRepository;
     }
 
     /**
@@ -49,6 +70,7 @@ trait NPSTrait
      */
     public function calculateRangeForCursor($rows): array
     {
+
         $totalRecordsCount = $this->NPSFormRepository->allWithSearchWithOutPaginationCount();
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
@@ -462,12 +484,14 @@ trait NPSTrait
 
         return $this->apiResponse([
             'allData' => $allData,
-            'countDetractor' =>
-                $detractor . '(' . number_format($detractorPer, 2) . '%)',
-            'countPassive' =>
-                $passive . '(' . number_format($passivePer, 2) . '%)',
-            'countPro' =>
-                $promoter . '(' . number_format($promoterPer, 2) . '%)',
+            'countDetractor' => $detractor,
+            'dectractorPercentage' => number_format($detractorPer, 2) . '%',
+               
+            'countPassive' => $passive,
+            'passivePercentage' => number_format($passivePer, 2) . '%',
+
+            'countPro' => $promoter,
+            'promoterPercentage' => number_format($promoterPer, 2) . '%',
             'nps' => floor($nps),
             'responseCode' => 1,
             // 'totalEligible' => $totalEligible ? $totalEligible : 0,
@@ -632,4 +656,252 @@ trait NPSTrait
             ->get()
             ->count();
     }
+
+    
+     /**
+      * @return JsonResponse
+      * This method will return Least and most liked reasons
+      */
+    public function npsReports($value)
+    {
+        if (request()?->has('nps')) {
+            $sort = request('nps');
+            $sortOrder = ($sort === 'asc') ? 'asc' : 'desc';
+        } else {
+            $sortOrder = 'desc';
+        }
+
+        $query = NPSFormReasonMapingV2::selectRaw('reason_id, COUNT(reason_id) as count')
+            ->groupBy('reason_id')
+            ->with([
+                'NPSFormReason' => function ($query) {
+                    $query->select('id', 'question');
+                }
+            ]);
+
+        if ($value == 0) {
+            $query->where('reason_parent_id', NPSFormReason::LikeQuestionId);
+        } else {
+            $query->where('reason_parent_id', NPSFormReason::DisLikeQuestionId);
+        }
+        $query->orderBy('count',$sortOrder);
+
+        $npsReasons = $query->get();
+
+        // Manually map the results to an array of arrays
+        $data = $npsReasons->map(function ($item) {
+            return [
+                // $item->reason_id,
+                $item->NPSFormReason->question,
+                $item->count,
+            ];
+        })->toArray();
+
+        // Return the response with additional metadata
+        return response()->json([
+            'data' => $data,
+            'message' => 'Success',
+            'status' => 'success',
+        ]);
+    }
+
+      
+
+    /**
+     * @return JsonResponse
+     * This method will return Bootcamps for which nps has been done with reports
+     */
+
+    public function npsBootcampData()
+    {
+        $rows = request('rows', 15);
+     
+        $bootcampsData =  $this->NPSBootcampRepository->allWithSearch(['*'], [], $rows);
+
+        $data = BootcampNPSResource::collection($bootcampsData);
+
+        $totStudents = 0;
+        $totNpsSubmission = 0;
+        $promoter = 0;
+        $detractor = 0;
+
+        $totals = $this->NPSBootcampRepository->calculateTotals();
+    
+        $totStudents = $totals['total_students'];
+        $totNpsSubmission = $totals['total_responses'];
+        $promoter = $totals['total_promoters'];
+        $detractor = $totals['total_detractors'];
+
+        $nps = $totNpsSubmission != 0 ? floor((($promoter-$detractor)/$totNpsSubmission)*100) : 0;
+
+        return $data->additional([
+            'meta' => [
+                'nps' => $nps,
+                'totalStudents' => $totStudents,
+                'totalNpsSubmitted' => $totNpsSubmission,
+                'range' =>rangeForPagination($bootcampsData),
+            ],
+        ]);
+    }
+
+    /**
+     * @return JsonResponse
+     * This method will return Packages for which nps has been done
+     */
+    public function npsPackageData()
+    {
+        $rows = request('rows') ?? 15;
+
+        $packagesData =  $this->NPSPackageRepository->allWithSearch(
+            ['*'],
+            [],
+            $rows,
+        );
+
+        $data = LibraryNPSResource::collection($packagesData);
+
+       
+        $totStudents = 0;
+        $totNpsSubmission = 0;
+        $promoter = 0;
+        $detractor = 0;
+
+        $totals = $this->NPSPackageRepository->calculateTotals();
+    
+        $totStudents = $totals['total_students'];
+        $totNpsSubmission = $totals['total_responses'];
+        $promoter = $totals['total_promoters'];
+        $detractor = $totals['total_detractors'];
+
+        $nps = $totNpsSubmission != 0 ? floor((($promoter-$detractor)/$totNpsSubmission)*100) : 0;
+        
+        return $data->additional([
+                'meta' => [
+                    'nps' => $nps,
+                    'totalStudents' => $totStudents,
+                    'totalNpsSubmitted' => $totNpsSubmission,
+                    'range' => rangeForPagination($packagesData)
+                ]
+            ]);
+    }
+
+
+    public function npsCoureseData()
+    {
+        $rows = request('rows') ?? 15;
+
+        $coursesQuery =  $this->NPSCourseRepository->allWithSearch(
+            ['*'],
+            [],
+            $rows, 
+        );
+
+        $data = NPSCourseResource::collection($coursesQuery);
+
+        $totStudents = 0;
+        $totNpsSubmission = 0;
+        $promoter = 0;
+        $detractor = 0;
+
+        $totals = $this->NPSCourseRepository->calculateTotals();
+    
+        $totStudents = $totals['total_students'];
+        $totNpsSubmission = $totals['total_responses'];
+        $promoter = $totals['total_promoters'];
+        $detractor = $totals['total_detractors'];
+
+        $nps = $totNpsSubmission != 0 ? floor((($promoter-$detractor)/$totNpsSubmission)*100) : 0;
+
+        
+        return $data->additional([
+                'meta' => [
+                    'nps' => $nps,
+                    'totalStudents' => $totStudents,
+                    'totalNpsSubmitted' => $totNpsSubmission,
+                    'range' => rangeForPagination($coursesQuery)
+                ]
+            ]);
+    }
+
+    public function calculateRangeForNpsReportsData($rows, $repo): array
+    {
+
+        $totalRecordsCount = $repo->allWithSearchWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $repo->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $repo->allWithSearchCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+    }
+
+
+    /**
+     * @param $data
+     * This method will return nps data for all nps 
+     */
+    public function npsData($data)
+    {
+        $totStudents = 0;
+        $totNpsSubmission = 0;
+        $promoter = 0;
+        $detractor = 0;
+
+        $no_of_response = count($data); // total no. of responses
+       
+        for($i = 0; $i < $no_of_response; $i++){
+
+            if ($data[$i]->rating < 7) {
+                $detractor += 1;
+            }
+            if ($data[$i]->rating > 8) {
+                $promoter += 1;
+            }
+        }
+
+        $promoterPer = $no_of_response
+        ? number_format(($promoter / $no_of_response) * 100, 2)
+        : 0; // promoter percentage
+        $detractorPer = $no_of_response
+        ? number_format(($detractor / $no_of_response) * 100, 2)
+        : 0; // detractor percentage
+
+        $nps = $promoterPer - $detractorPer; 
+
+        $totalStudents = $data->groupBy('student_id')->count();
+
+        return [
+            'nps' => $nps,
+            'totalStudents' => $totalStudents,
+            'totalNpsSubmitted' => $no_of_response
+        ];
+    }
+
+
 }

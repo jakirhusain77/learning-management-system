@@ -9,6 +9,7 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
 use Modules\NPS\Entities\NPSFormReason;
 use Modules\NPS\Entities\NPSFormV2;
+use Modules\NPS\Jobs\InsertNPSReportData;
 use Modules\NPS\Transformers\NPSFormReasonResource;
 use Modules\Student\Entities\Student;
 use Modules\StudentFrontendEnrollment\Http\Requests\SubmitStudentNpsRequest;
@@ -437,8 +438,13 @@ class NPSController extends Controller
                                 ]);
                             }
                         }
-                    }
+                     }
                 }
+
+                // Dispatch job to insert nps calculated data in nps reports table for courses, bootcamps, and pacakges
+                InsertNPSReportData::dispatch(auth('student')->user()->id, $nps);
+
+
                 return true;
             });
         } catch (\Exception $e) {
