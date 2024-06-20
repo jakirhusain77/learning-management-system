@@ -113,6 +113,7 @@ class InsertNPSReportData implements ShouldQueue
                 
                 $bootcampName = Bootcamp::whereId($bootcampId)->pluck('name');
                 
+                log::info($bootcampName);
                 if ($this->nps->rating > 8) {
                     $nps = 100;
                 } elseif($this->nps->rating < 7) {
@@ -121,15 +122,17 @@ class InsertNPSReportData implements ShouldQueue
                     $nps = 0;
                 }
                 
-                NPSBootcampData::create([
+                $newBootcamp = NPSBootcampData::create([
                     'bootcamp_id' => $bootcampId,
-                    'bootcamp_name' => $bootcampName,
+                    'bootcamp_name' => $bootcampName[0],
                     'promoters' => $this->nps->rating > 8 ? 1 : 0,
                     'detractors' => $this->nps->rating < 7 ? 1 : 0,
                     'total_responses' => 1,
                     'total_students' => 1,
                     'nps' => $nps
                 ]);
+
+                log::info($newBootcamp);
             }
         } catch (\Exception $e) {
             Log::info($e->getMessage());
