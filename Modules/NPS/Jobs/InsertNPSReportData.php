@@ -9,7 +9,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\NPS\Entities\NPSBootcampData;
 
 class InsertNPSReportData implements ShouldQueue
 {
@@ -107,6 +109,27 @@ class InsertNPSReportData implements ShouldQueue
                         'total_students' => $bootcamp->total_students,
                         'nps' => $nps,
                     ]);
+            } else{
+                
+                $bootcampName = Bootcamp::whereId($bootcampId)->pluck('name');
+                
+                if ($this->nps->rating > 8) {
+                    $nps = 100;
+                } elseif($this->nps->rating < 7) {
+                    $nps = -100;
+                }else{
+                    $nps = 0;
+                }
+                
+                NPSBootcampData::create([
+                    'bootcamp_id' => $bootcampId,
+                    'bootcamp_name' => $bootcampName,
+                    'promoters' => $this->nps->rating > 8 ? 1 : 0,
+                    'detractors' => $this->nps->rating < 7 ? 1 : 0,
+                    'total_responses' => 1,
+                    'total_students' => 1,
+                    'nps' => $nps
+                ]);
             }
         } catch (\Exception $e) {
             Log::info($e->getMessage());
