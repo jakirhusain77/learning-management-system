@@ -9,7 +9,14 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\Bootcamp\Entities\Bootcamp;
+use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\NPS\Entities\NPSBootcampData;
+use Modules\NPS\Entities\NPSCourseData;
+use Modules\NPS\Entities\NPSFormV2;
+use Modules\NPS\Entities\NPSPackageData;
+use Modules\Package\Entities\Package;
 
 class InsertNPSReportData implements ShouldQueue
 {
@@ -107,6 +114,64 @@ class InsertNPSReportData implements ShouldQueue
                         'total_students' => $bootcamp->total_students,
                         'nps' => $nps,
                     ]);
+            } else{
+                $promoter = 0;
+                $detractor = 0;
+                $totResp = 0;
+                $bootcampName = Bootcamp::where('id',$bootcampId)->pluck('name');
+                $npsForms = NPSFormV2::where('student_id',$this->studentId)->get();
+
+                if($npsForms){
+                    foreach($npsForms as $val){
+                        if($val['rating'] > 8){
+                            $promoter += 1;
+                        } elseif($val['rating'] < 7) {
+                            $detractor += 1;
+                        }
+                        $totResp += 1;
+                    }
+
+                    // Calculate promoter and detractor percentages
+                    $promoterPer =  $totResp
+                        ? number_format(($promoter /  $totResp) * 100, 2)
+                        : 0;
+                    $detractorPer =  $totResp
+                        ? number_format(($detractor /  $totResp) * 100, 2)
+                        : 0;
+
+                    $nps = $promoterPer - $detractorPer;
+
+                    NPSBootcampData::create([
+                        'bootcamp_id' => $bootcampId,
+                        'bootcamp_name' => $bootcampName[0],
+                        'promoters' => $promoter,
+                        'detractors' => $detractor,
+                        'total_responses' => $totResp,
+                        'total_students' => 1,
+                        'nps' => $nps
+                    ]);
+ 
+
+                } else {
+                    if($this->nps->rating > 8){
+                        $nps = 100;
+                    } elseif($this->nps->rating < 7) {
+                        $nps = -100;
+                    } else {
+                        $nps = 0;
+                    }
+
+                    NPSBootcampData::create([
+                        'bootcamp_id' => $bootcampId,
+                        'bootcamp_name' => $bootcampName[0],
+                        'promoters' => $this->nps->rating > 8 ? 1 : 0,
+                        'detractors' => $this->nps->rating < 7 ? 1 : 0,
+                        'total_responses' => 1,
+                        'total_students' => 1,
+                        'nps' => $nps
+                    ]);
+
+                }
             }
         } catch (\Exception $e) {
             Log::info($e->getMessage());
@@ -161,7 +226,64 @@ class InsertNPSReportData implements ShouldQueue
                         'total_students' => $package->total_students,
                         'nps' => $nps,
                     ]);
-            }
+                } else {
+                    $promoter = 0;
+                    $detractor = 0;
+                    $totResp = 0;
+                    $packageName = Package::where('id',$packageId)->pluck('name');
+                    $npsForms = NPSFormV2::where('student_id',$this->studentId)->get();
+    
+                    if($npsForms){
+                        foreach($npsForms as $val){
+                            if($val['rating'] > 8){
+                                $promoter += 1;
+                            } elseif($val['rating'] < 7) {
+                                $detractor += 1;
+                            }
+                            $totResp += 1;
+                        }
+    
+                        // Calculate promoter and detractor percentages
+                        $promoterPer =  $totResp
+                            ? number_format(($promoter /  $totResp) * 100, 2)
+                            : 0;
+                        $detractorPer =  $totResp
+                            ? number_format(($detractor /  $totResp) * 100, 2)
+                            : 0;
+    
+                        $nps = $promoterPer - $detractorPer;
+    
+                        NPSPackageData::create([
+                            'package_id' => $packageId,
+                            'package_name' => $packageName[0],
+                            'promoters' => $promoter,
+                            'detractors' => $detractor,
+                            'total_responses' => $totResp,
+                            'total_students' => 1,
+                            'nps' => $nps
+                        ]);
+    
+    
+                    } else {
+                        if($this->nps->rating > 8){
+                            $nps = 100;
+                        } elseif($this->nps->rating < 7) {
+                            $nps = -100;
+                        } else {
+                            $nps = 0;
+                        }
+    
+                        NPSPackageData::create([
+                            'package_id' => $packageId,
+                            'package_name' => $packageName[0],
+                            'promoters' => $this->nps->rating > 8 ? 1 : 0,
+                            'detractors' => $this->nps->rating < 7 ? 1 : 0,
+                            'total_responses' => 1,
+                            'total_students' => 1,
+                            'nps' => $nps
+                        ]);
+                    }
+                }
         } catch (\Exception $e) {
             Log::info($e->getMessage());
         }
@@ -216,7 +338,64 @@ class InsertNPSReportData implements ShouldQueue
                         'total_students' => $course->total_students,
                         'nps' => $nps,
                     ]);
-            }
+            } else {
+                    $promoter = 0;
+                    $detractor = 0;
+                    $totResp = 0;
+                    $courseName = Course::where('id',$courseId)->pluck('course_name');
+                    $npsForms = NPSFormV2::where('student_id',$this->studentId)->get();
+    
+                    if($npsForms){
+                        foreach($npsForms as $val){
+                            if($val['rating'] > 8){
+                                $promoter += 1;
+                            } elseif($val['rating'] < 7) {
+                                $detractor += 1;
+                            }
+                            $totResp += 1;
+                        }
+    
+                        // Calculate promoter and detractor percentages
+                        $promoterPer =  $totResp
+                            ? number_format(($promoter /  $totResp) * 100, 2)
+                            : 0;
+                        $detractorPer =  $totResp
+                            ? number_format(($detractor /  $totResp) * 100, 2)
+                            : 0;
+    
+                        $nps = $promoterPer - $detractorPer;
+    
+                        NPSCourseData::create([
+                            'course_id' => $courseId,
+                            'course_name' => $courseName[0],
+                            'promoters' => $promoter,
+                            'detractors' => $detractor,
+                            'total_responses' => $totResp,
+                            'total_students' => 1,
+                            'nps' => $nps
+                        ]);
+    
+    
+                    } else {
+                        if($this->nps->rating > 8){
+                            $nps = 100;
+                        } elseif($this->nps->rating < 7) {
+                            $nps = -100;
+                        } else {
+                            $nps = 0;
+                        }
+    
+                        NPSCourseData::create([
+                            'course_id' => $courseId,
+                            'course_name' => $courseName[0],
+                            'promoters' => $this->nps->rating > 8 ? 1 : 0,
+                            'detractors' => $this->nps->rating < 7 ? 1 : 0,
+                            'total_responses' => 1,
+                            'total_students' => 1,
+                            'nps' => $nps
+                        ]);
+                    }
+                }
         } catch (\Exception $e) {
             Log::info($e->getMessage());
         }
