@@ -51,6 +51,7 @@ use Illuminate\Database\QueryException;
 use Modules\Course\Entities\Course;
 use Modules\Course\Entities\MockAnswer;
 use Modules\Course\Entities\MockQuestion;
+use Modules\Student\Emails\UpdateRevenueError;
 use Modules\Student\Http\Resources\SearchCityResource;
 
 
@@ -1368,7 +1369,7 @@ trait StudentTrait
             $student->id .
             Str::random(40) .
             Str::substr($student->full_name, 0, 2);
-            $userId=auth()->user()->id;
+        $userId = auth()->user()->id;
         $student->update([
             'tmp_verification_token' => $token,
             'tmp_verification_token_expire_at' => now()->addMinutes(5)
@@ -1522,6 +1523,9 @@ trait StudentTrait
 
         // update student profile at lawsikho side
         $this->updateLawsikhoProfile($student, $validatedData);
+        // update student profile at revenue side
+
+        $this->updateRevenueProfile($student, $validatedData);
 
         // Student Record Update
         $student->update([
@@ -1530,6 +1534,7 @@ trait StudentTrait
             'phone' => $validatedData['phone'],
             'country_id' => $validatedData['country_id'],
         ]);
+
 
         // Return Resonse
         return apiResponse([], 'Student email updated successfully');
@@ -1659,4 +1664,56 @@ trait StudentTrait
         ]);
     }
 
+    public function updateRevenueProfile($student, $validatedData, $studentDashboard = null)
+    {
+
+        try {
+            $countryCode = Country::whereId($validatedData['country_id'])->value('phone_code');
+
+            $client = new Client();
+            if ($studentDashboard) {
+                $response = $client->request('POST', env('REVENUE_API_GATEWAY') . '/update-by-ap', [
+                    'headers' => [
+                        'Content-Type' => 'application/x-www-form-urlencoded',
+                    ],
+                    'form_params' => [
+                        "payee_email" => $student->email,
+                        "registered_user_email" => '',
+                        "registered_user_name" => $validatedData['name'],
+                        "registered_user_phone" => $validatedData['phone'],
+                        "registered_user_country_id" => $countryCode ? $countryCode : ''
+                    ],
+
+                ]);
+
+                $responseBody = $response->getBody()->getContents();
+            } else {
+                $response = $client->request('POST', env('REVENUE_API_GATEWAY') . '/update-by-ap', [
+                    'headers' => [
+                        'Content-Type' => 'application/x-www-form-urlencoded',
+                    ],
+                    'form_params' => [
+                        "payee_email" => $student->email,
+                        "registered_user_email" => $validatedData['email'],
+                        "registered_user_name" => $validatedData['full_name'],
+                        "registered_user_phone" => $validatedData['phone'],
+                        "registered_user_country_id" => $countryCode ? $countryCode : ''
+                    ],
+                ]);
+                $responseBody = $response->getBody()->getContents();
+            }
+        } catch (Exception $e) {
+            if (app()->bound('sentry')) {
+                app('sentry')->captureException($e);
+            }
+
+            Mail::to('techteam@lawsikho.in')->send(new UpdateRevenueError($student->email));
+            return apiResponse(
+                [],
+                'Please try after sometime. We are faceing problem to update in Revenue',
+                'error',
+                422
+            );
+        }
+    }
 }

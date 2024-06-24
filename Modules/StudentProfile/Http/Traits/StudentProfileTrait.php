@@ -607,6 +607,8 @@ trait StudentProfileTrait
         // update student profile at lawsikho side
         $this->updateLawsikhoProfile($student, $request, 1);
 
+        $this->updateRevenueProfile($student, $request, 1);
+
         // Student Record Update
         $student->update([
             'full_name' => $request->name,
