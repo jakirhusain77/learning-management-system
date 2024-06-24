@@ -144,17 +144,17 @@ class StudentDashboardManagementController extends Controller
     {
         $data = $this->getCategories();
         // Convert the collection to an array
-        $dataArray = $data->toArray();
+        // $dataArray = $data->toArray();
 
-        // Create a new category object
-        $newCategory = [
-            'id' => 100,
-            'category_name' => 'All Categories',
-        ];
+        // // Create a new category object
+        // $newCategory = [
+        //     'id' => 100,
+        //     'category_name' => 'All Categories',
+        // ];
 
-        // Add the new category object to the beginning of the array
-        array_unshift($dataArray, $newCategory);
-        return apiResponse($dataArray, 'success', 200);
+        // // Add the new category object to the beginning of the array
+        // array_unshift($dataArray, $newCategory);
+        return apiResponse($data, 'success', 200);
     }
 
     
