@@ -1023,6 +1023,14 @@ trait StudentDashboardTrait
     {
         try{
 
+            $isStepExist = $this->checkExistStep($stepId);
+            if($isStepExist == false){
+                return response()->json([
+                    'status' => 'success',
+                    'message' => '  Step not found.'
+                ], 404);
+            }
+
             $mappedStep = $this->updateStep($request, $stepId);
             $status = StudentDashboardJourneyStepsMapping::COMPLETED;
             // change status 
@@ -1052,6 +1060,13 @@ trait StudentDashboardTrait
     public function addUpdateFeedback(Request $request, $stepId)
     {
         try{
+            $isStepExist = $this->checkExistStep($stepId);
+            if($isStepExist == false){
+                return response()->json([
+                    'status' => 'success',
+                    'message' => '  Step not found.'
+                ], 404);
+            }
             $mappedStep = $this->updateStep($request, $stepId);
            
             if($request->has('id')){
@@ -1099,6 +1114,13 @@ trait StudentDashboardTrait
     public function addRating(Request $request, $stepId)
     {
         try{
+            $isStepExist = $this->checkExistStep($stepId);
+            if($isStepExist == false){
+                return response()->json([
+                    'status' => 'success',
+                    'message' => '  Step not found.'
+                ], 404);
+            }
             $mappedStep = $this->updateStep($request, $stepId);
 
             $mappedStep->update([
@@ -1129,6 +1151,14 @@ trait StudentDashboardTrait
     public function markUncompleted(Request $request, $stepId)
     {
         try{
+            $isStepExist = $this->checkExistStep($stepId);
+            if($isStepExist == false){
+                return response()->json([
+                    'status' => 'success',
+                    'message' => '  Step not found.'
+                ], 404);
+            }
+
             $mappedStep = $this->updateStep($request, $stepId);
 
             $mappedStep->update([
@@ -1188,6 +1218,15 @@ trait StudentDashboardTrait
     public function deleteFeedback(Request $request, $stepId)
     {
         try{
+
+            $isStepExist = $this->checkExistStep($stepId);
+            if($isStepExist == false){
+                return response()->json([
+                    'status' => 'success',
+                    'message' => '  Step not found.'
+                ], 404);
+            }
+
             $mappedStep = $this->updateStep($request, $stepId);
             if($request->has('id')){
                 $feedback = StudentDashboardJourneyComment::find($request->id);
@@ -1388,6 +1427,20 @@ trait StudentDashboardTrait
         $cfFilter = json_encode($cfFilter);
         return $cfFilter;
 
+    }
+
+    /**
+     * @param stepId
+     * return boolean
+     * this method is check weather step is exist or not in database
+     */
+    public function checkExistStep($stepId): bool
+    {
+        $step = StudentDashboardJourneyStep::where('id', $stepId)->first();
+        if(!$step){
+            return false;
+        }
+        return true;
     }
 
 
