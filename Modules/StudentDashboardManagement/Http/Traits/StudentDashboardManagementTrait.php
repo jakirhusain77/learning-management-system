@@ -233,6 +233,7 @@ trait StudentDashboardManagementTrait
                                 'reference_id' => $stepExist['reference_id'] ?? null,
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
+                                'is_parent_step' => $stepExist['is_parent_step'] ?? 0,
                             ]);
                             // $stepExist->update($step);
                             $stepExist->refresh();
@@ -256,6 +257,7 @@ trait StudentDashboardManagementTrait
                         'reference_id' => $step['id'] ?? null,
                         'created_by' => auth()->user()->id ?? 1,
                         'updated_by' => auth()->user()->id ?? 1,
+                        'is_parent_step' => 0,
                     ]);
                     }
                     foreach($step['subSteps'] as $substeps){
@@ -287,6 +289,7 @@ trait StudentDashboardManagementTrait
                                     'reference_id' => $substepExist['reference_id'] ?? null,
                                     'created_by' => auth()->user()->id ?? 1,
                                     'updated_by' => auth()->user()->id ?? 1,
+                                    'is_parent_step' => $substepExist['is_parent_step'] ?? 0,
                                 ]);
                                 // $substepExist->refresh();
                             }
@@ -304,6 +307,7 @@ trait StudentDashboardManagementTrait
                                 'reference_id' => $substeps['id'] ?? null,
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
+                                'is_parent_step' => 0,
                             ];
 
                                 if (isset($substeps['imageFile'])) {
@@ -391,6 +395,7 @@ trait StudentDashboardManagementTrait
                            'old_id' => isset($step['old_id']) ? $step['old_id'] : null,
                            'created_by' => auth()->user()->id ?? 1,
                            'updated_by' => auth()->user()->id ?? 1,
+                           'is_parent_step' => $stepExist->is_parent_step
                        ]);
                        // $stepExist->update($step);
                        $stepExist->refresh();
@@ -413,6 +418,7 @@ trait StudentDashboardManagementTrait
                    'old_id' => null,
                    'created_by' => auth()->user()->id ?? 1,
                    'updated_by' => auth()->user()->id ?? 1,
+                   'is_parent_step' => 0
                ]);
                }
                foreach($step['subSteps'] as $substeps){
@@ -478,6 +484,7 @@ trait StudentDashboardManagementTrait
                                'old_id' => isset($substeps['old_id']) ? $substeps['old_id'] : null,
                                'created_by' => auth()->user()->id ?? 1,
                                'updated_by' => auth()->user()->id ?? 1,
+                               'is_parent_step' => $substepExist->is_parent_step
                            ]);
                         //    if(isset($substeps['imageFile'])){
                         //        $file = $substeps['imageFile'];
@@ -514,6 +521,7 @@ trait StudentDashboardManagementTrait
                            'old_id' =>  null,
                            'created_by' => auth()->user()->id ?? 1,
                            'updated_by' => auth()->user()->id ?? 1,
+                           'is_parent_step' => 0
                        ];
 
                         //    if (isset($substeps['imageFile'])) {
