@@ -9,7 +9,7 @@ use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapp
 
 class StudentDashboardJourneyStep extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
 
     protected $fillable = [];
     protected $guarded = [];
