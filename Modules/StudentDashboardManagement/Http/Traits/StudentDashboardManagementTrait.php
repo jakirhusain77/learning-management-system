@@ -209,7 +209,8 @@ trait StudentDashboardManagementTrait
                 foreach ($data['steps'] as $step){
                     
                     if(isset($step['id']) && $step['id'] != '' && ($step['is_editable'] == "Yes" || $step['reference_id'] != "0")){
-                        if(isset($step['old_id']) && $step['old_id'] != ''){
+                        $stepDatass = StudentDashboardJourneyStep::find($step['id']);
+                        if(isset($step['old_id']) && $step['old_id'] != '' &&  $stepDatass['is_parent_step'] != 1){
                             $stepExist = StudentDashboardJourneyStep::find($step['old_id']); 
                             $draftStep = StudentDashboardJourneyStep::find($step['id']);
                             $draftStep->delete();    
@@ -232,6 +233,7 @@ trait StudentDashboardManagementTrait
                                 'reference_id' => $stepExist['reference_id'] ?? null,
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
+                                'is_parent_step' => $stepExist['is_parent_step'] ?? 0,
                             ]);
                             // $stepExist->update($step);
                             $stepExist->refresh();
@@ -255,12 +257,16 @@ trait StudentDashboardManagementTrait
                         'reference_id' => $step['id'] ?? null,
                         'created_by' => auth()->user()->id ?? 1,
                         'updated_by' => auth()->user()->id ?? 1,
+                        'is_parent_step' => 0,
                     ]);
                     }
                     foreach($step['subSteps'] as $substeps){
                         
                         if(isset($substeps['id']) && $substeps['id'] != '' && ($substeps['is_editable'] == "Yes" || $substeps['reference_id'] != "0")){
-                            if(isset($substeps['old_id']) && $substeps['old_id'] != ''){
+                            $subStepDatas = StudentDashboardJourneyStep::find($substeps['id']);
+
+
+                            if(isset($substeps['old_id']) && $substeps['old_id'] != '' && $subStepDatas['is_parent_step'] != 1){
                                 $substepExist = StudentDashboardJourneyStep::find($substeps['old_id']);
                                 $draftSubStep = StudentDashboardJourneyStep::find($substeps['id']);
                                 $draftSubStep->delete();
@@ -283,6 +289,7 @@ trait StudentDashboardManagementTrait
                                     'reference_id' => $substepExist['reference_id'] ?? null,
                                     'created_by' => auth()->user()->id ?? 1,
                                     'updated_by' => auth()->user()->id ?? 1,
+                                    'is_parent_step' => $substepExist['is_parent_step'] ?? 0,
                                 ]);
                                 // $substepExist->refresh();
                             }
@@ -300,6 +307,7 @@ trait StudentDashboardManagementTrait
                                 'reference_id' => $substeps['id'] ?? null,
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
+                                'is_parent_step' => 0,
                             ];
 
                                 if (isset($substeps['imageFile'])) {
@@ -353,6 +361,10 @@ trait StudentDashboardManagementTrait
                    $stepExist = StudentDashboardJourneyStep::find($step['id']);
                    if($stepExist){
                     if($stepExist->is_published == StudentDashboardJourneyStep::IS_PUBLISHED){
+                        $isParent = 0;
+                        if(isset($step['reference_id']) && $step['idDeletable'] == "No"){
+                            $isParent = 1;
+                        }
                         $parentStep = StudentDashboardJourneyStep::create([
                             'title' => $step['title'] ?? null,
                             'description' => $step['description'] ?? null,
@@ -367,6 +379,7 @@ trait StudentDashboardManagementTrait
                             'old_id' => $step['id'] ?? null,
                             'created_by' => auth()->user()->id ?? 1,
                             'updated_by' => auth()->user()->id ?? 1,
+                            'is_parent_step' => $isParent,
                         ]); 
                     }else{
                        $stepExist->update([
@@ -382,6 +395,7 @@ trait StudentDashboardManagementTrait
                            'old_id' => isset($step['old_id']) ? $step['old_id'] : null,
                            'created_by' => auth()->user()->id ?? 1,
                            'updated_by' => auth()->user()->id ?? 1,
+                           'is_parent_step' => $stepExist->is_parent_step
                        ]);
                        // $stepExist->update($step);
                        $stepExist->refresh();
@@ -404,6 +418,7 @@ trait StudentDashboardManagementTrait
                    'old_id' => null,
                    'created_by' => auth()->user()->id ?? 1,
                    'updated_by' => auth()->user()->id ?? 1,
+                   'is_parent_step' => 0
                ]);
                }
                foreach($step['subSteps'] as $substeps){
@@ -411,6 +426,10 @@ trait StudentDashboardManagementTrait
                        $substepExist = StudentDashboardJourneyStep::find($substeps['id']);
                        if($substepExist){
                         if($substepExist->is_published == StudentDashboardJourneyStep::IS_PUBLISHED){
+                            $isParent = 0;
+                            if(isset($substeps['reference_id']) && $substeps['idDeletable'] == "No"){
+                                $isParent = 1;
+                            }
                             $substepData = [
                                 'title' => $substeps['title'] ?? null,
                                 'status' => $substeps['isVisible'] ?? null,
@@ -424,6 +443,7 @@ trait StudentDashboardManagementTrait
                                 'old_id' =>  $substeps['id'] ?? null,
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
+                                'is_parent_step' => $isParent
                             ];
      
                                 // if (isset($substeps['imageFile'])) {
@@ -464,6 +484,7 @@ trait StudentDashboardManagementTrait
                                'old_id' => isset($substeps['old_id']) ? $substeps['old_id'] : null,
                                'created_by' => auth()->user()->id ?? 1,
                                'updated_by' => auth()->user()->id ?? 1,
+                               'is_parent_step' => $substepExist->is_parent_step
                            ]);
                         //    if(isset($substeps['imageFile'])){
                         //        $file = $substeps['imageFile'];
@@ -500,6 +521,7 @@ trait StudentDashboardManagementTrait
                            'old_id' =>  null,
                            'created_by' => auth()->user()->id ?? 1,
                            'updated_by' => auth()->user()->id ?? 1,
+                           'is_parent_step' => 0
                        ];
 
                         //    if (isset($substeps['imageFile'])) {
