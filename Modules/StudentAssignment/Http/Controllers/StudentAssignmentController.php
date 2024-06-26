@@ -63,7 +63,20 @@ class StudentAssignmentController extends Controller
         ) {
             return StudentAssignmentOldResource::collection(
                 $this->studentAssignmentRepo->allWithSearch(
-                    ['*'],
+                    [
+                    'id',
+                    'enrollment_id',
+                    'assignment_id',
+                    'submission_last_date',
+                    'submit_counter',
+                    'status',
+                    'number_of_exercises',
+                    'mandatory',
+                    'created_by',
+                    'updated_by',
+                    'created_at',
+                    'updated_at'
+                ],
                     [
                         'enrollment' => function ($query) {
                             $query
