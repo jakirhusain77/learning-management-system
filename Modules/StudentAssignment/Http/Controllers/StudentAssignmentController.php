@@ -54,7 +54,7 @@ class StudentAssignmentController extends Controller
     {
         $rows = 15;
 
-        // $total = $this->studentAssignmentRepo->allWithSearchTotalCount();
+        $total = $this->studentAssignmentRepo->allWithSearchTotalCount();
         $allParams = request()->all();
         if (
             (count($allParams) == 1 && array_key_exists('rows', $allParams)) ||
@@ -154,10 +154,10 @@ class StudentAssignmentController extends Controller
                 )
             )->additional([
                 'meta' => [
-                    // 'total' => $total,
-                    // 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
+                    'total' => $total,
+                    'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
                     // // 'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
-                    // 'created_assignment' => $total,
+                    'created_assignment' => $total,
                     // $this->studentAssignmentRepo->allWithSearchCreatedCount(),
                     'range' => $this->calculateRangeForCursor($rows)
                 ]
@@ -261,27 +261,15 @@ class StudentAssignmentController extends Controller
                 )
             )->additional([
                 'meta' => [
-                    // 'total' => $total,
-                    // 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
+                    'total' => $total,
+                    'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
                     // // 'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
-                    // 'created_assignment' => $total,
+                    'created_assignment' => $total,
                     // $this->studentAssignmentRepo->allWithSearchCreatedCount(),
                     'range' => $this->calculateRangeForCursor($rows)
                 ]
             ]);
         }
-    }
-
-
-    public function getMetaData() : JsonResponse
-    {
-        return apiResponse([
-            'data' => [
-                'total' => $total = $this->studentAssignmentRepo->allWithSearchTotalCount(),
-                'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
-            ],
-            
-        ]);
     }
 
     /**
