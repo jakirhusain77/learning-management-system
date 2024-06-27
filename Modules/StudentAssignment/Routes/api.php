@@ -1,5 +1,7 @@
 <?php
 
+
+use Illuminate\Support\Facades\Route;
 use Modules\StudentAssignment\Http\Controllers\StudentAssignmentController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
@@ -39,6 +41,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'student-assignments',
             'StudentAssignmentController'
         );
+
+        Route::get('/student-assignment/meta-data', [
+            StudentAssignmentController::class,
+            'getMetaData'   
+        ])->name('student-assignments.medatData');
+
         Route::get('/student-assignments/export/csv', [
             StudentAssignmentController::class,
             'export'
