@@ -15,18 +15,18 @@ use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositor
 class StudentAssignmentRepository extends BaseRepository implements
     StudentAssignmentRepositoryInterface
 {
-    private StudentAssignmentView $studentAssignmentView;
+    //private StudentAssignmentView $studentAssignmentView;
     /**
      * UserRepository constructor.
      *
      * @param StudentAssignment $model
      */
     public function __construct(
-        StudentAssignment $model,
-        StudentAssignmentView $studentAssignmentView
+        StudentAssignmentView $model,
+        //StudentAssignmentView $studentAssignmentView
     ) {
         parent::__construct($model);
-        $this->studentAssignmentView = $studentAssignmentView;
+        // $this->studentAssignmentView = $studentAssignmentView;
     }
 
 
@@ -54,9 +54,9 @@ class StudentAssignmentRepository extends BaseRepository implements
             (count($allParams) == 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
             || (count($allParams) === 0)
         ) {
-            return $this->model::query()->with($relations)->latest('id');
+            return StudentAssignment::query()->with($relations)->latest('id');
         } else {
-            return $this->studentAssignmentView
+            return $this->model
                 ::query()
                 ->searchAndFilters(request()->all())
                 ->with($relations)
@@ -75,7 +75,7 @@ class StudentAssignmentRepository extends BaseRepository implements
             (count($allParams) === 1 && array_key_exists('rows', $allParams)) ||
             (count($allParams) === 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
         ) {
-            $data =  $this->model::query()->selectRaw('count(id) as total')->first();
+            $data =  StudentAssignment::query()->selectRaw('count(id) as total')->first();
             return $data->total;
         } else {
             return $this->searchQuery($relations)->count();
@@ -187,7 +187,7 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function deleteMultipleWhereStatusIsNotSubmitted(array $ids): int
     {
-        return $this->model::query()
+        return StudentAssignment::query()
             ->where('status', '!=', StudentAssignment::STATUS_SUBMITTED)
             ->where('status', '!=', StudentAssignment::STATUS_EVALUATED)
             ->whereIn('id', $ids)
@@ -223,7 +223,7 @@ class StudentAssignmentRepository extends BaseRepository implements
             (count($allParams) === 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
             || (count($allParams) === 0)
         ) {
-            $data =  $this->model::query()
+            $data =  StudentAssignment::query()
                 ->whereIn('status', [
                     StudentAssignment::STATUS_SUBMITTED,
                     StudentAssignment::STATUS_EVALUATED,
