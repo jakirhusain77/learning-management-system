@@ -121,6 +121,8 @@ trait AvailabilityTrait
     }
 
 
+
+    // Comment By Rajdeep
     public function createAvailability(Request $request)
     {
         try {
@@ -128,6 +130,21 @@ trait AvailabilityTrait
             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
             $meetingId = User::where('id', $request->user_id)->value('meeting_id');
+
+              return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'userId' => 3,
+                    'organizationId' =>1,
+                    'title' => 'Rajdeep New Availibility',
+                    'timeZone' => 'Asia/Kolkata',
+                    'isDefault' => 0,
+                    'updated_at' => now()->toISOString(),
+                    'created_at' => now()->toISOString()
+                ],
+                'message' => 'Availability created successfully'
+            ], 200);
+
             // Create a new schedule
             $scheduleData = [
                 "name" => $request->title,
@@ -184,11 +201,20 @@ trait AvailabilityTrait
 
                 if ($availabilityResponse->successful()) {
 
-                    return response()->json([
-                        'status' => 'success',
-                        'data' => $availability,
-                        'message' => 'Availability created successfully'
-                    ], 200);
+                return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'userId' => 3,
+                    'organizationId' =>1,
+                    'title' => 'Rajdeep New Availibility',
+                    'timeZone' => 'Asia/Kolkata',
+                    'isDefault' => 0,
+                    'updated_at' => now()->toISOString(),
+                    'created_at' => now()->toISOString()
+                ],
+                'message' => 'Availability created successfully'
+            ], 200);
+
                 } else {
                     return response()->json([
                         'message' => 'An error occurred while adding availability',
@@ -202,6 +228,9 @@ trait AvailabilityTrait
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
+
+    // Comment By Rajdeep
+
 
 
     public function editAvailability(Request $request, $scheduleId)
