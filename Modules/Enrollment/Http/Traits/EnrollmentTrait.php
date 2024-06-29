@@ -55,6 +55,7 @@ use Illuminate\Database\QueryException;
 use Modules\Enrollment\Jobs\StudentAddJob;
 use Exception;
 use Modules\Assignment\Entities\Assignment;
+use Modules\Enrollment\Jobs\MultipleEnrollmentBatchMigration;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 
@@ -1459,7 +1460,7 @@ trait EnrollmentTrait
         $request->request->add([
             'created_by' => auth()->user()->id ?? 1
         ]);
-       
+
 
         // Getting all the course that are associated with the Package
 
@@ -2826,7 +2827,7 @@ trait EnrollmentTrait
             }
         }
     }
-    
+
     /**
      * @param Course $course
      * @return jsonResponse
@@ -2836,10 +2837,10 @@ trait EnrollmentTrait
     public function makeDashboardJourneySteps($request)
     {
         // return $request;
-        
+
         $type = '';
         $dashboardJourneyStep = null;
-        $categoryId = '';        
+        $categoryId = '';
         if (!is_null($request['bootcamp_id'])) {
             $dashboardJourneyStep = $this->getBootcampSteps($request['bootcamp_id']);
             // $type = 'bootcamp';
@@ -2864,29 +2865,29 @@ trait EnrollmentTrait
             ->where('is_published', 1)
             ->where('stepable_id', $courseId)
             ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
-             ->get();
-
-        if($dashboardJourneyStep->isEmpty()){
-            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-            ->where('is_published', 1)
-            ->where('type', StudentDashboardJourneyStep::TYPE_CATEGORY)
-            ->where('stepable_id', $course->course_category_id)
             ->get();
+
+        if ($dashboardJourneyStep->isEmpty()) {
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_CATEGORY)
+                ->where('stepable_id', $course->course_category_id)
+                ->get();
         }
 
-        if($dashboardJourneyStep->isEmpty()){
+        if ($dashboardJourneyStep->isEmpty()) {
             $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-            ->where('is_published', 1)
-            ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
-            ->whereNull('stepable_id')
-            ->get();
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+                ->whereNull('stepable_id')
+                ->get();
         }
 
-        if($dashboardJourneyStep->isEmpty()){
+        if ($dashboardJourneyStep->isEmpty()) {
             $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-            ->where('is_published', 1)
-            ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
-            ->get();
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
+                ->get();
         }
 
         // $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($courseId, $course) {
@@ -2913,12 +2914,12 @@ trait EnrollmentTrait
     {
         $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($bootcampId) {
             $query->where('status', StudentDashboardJourneyStep::ACTIVE)
-                   ->where('is_published', 1)
-                   ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
-                   ->where( function ($query) use ($bootcampId) {
-                       $query->where('stepable_id', $bootcampId)
-                             ->orWhereNull('stepable_id');
-                   });
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
+                ->where(function ($query) use ($bootcampId) {
+                    $query->where('stepable_id', $bootcampId)
+                        ->orWhereNull('stepable_id');
+                });
         })->get();
 
         if ($dashboardJourneyStep->isEmpty()) {
@@ -2935,12 +2936,12 @@ trait EnrollmentTrait
     {
         $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($packageId) {
             $query->where('status', StudentDashboardJourneyStep::ACTIVE)
-                   ->where('is_published', 1)
-                   ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
-                   ->where( function ($query) use ($packageId) {
-                       $query->where('stepable_id', $packageId)
-                             ->orWhereNull('stepable_id');
-                   });
+                ->where('is_published', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
+                ->where(function ($query) use ($packageId) {
+                    $query->where('stepable_id', $packageId)
+                        ->orWhereNull('stepable_id');
+                });
         })->get();
 
         if ($dashboardJourneyStep->isEmpty()) {
@@ -2951,9 +2952,48 @@ trait EnrollmentTrait
         }
 
         return $dashboardJourneyStep;
-
-
     }
-    
-    
+    public function multipleMigrateBatch(
+        Request $request
+    ): JsonResponse {
+
+        try {
+            $request->request->add(['added_by' => auth()->user()->id]);
+            if ($request['status'] == 3) {
+                $newBatch = CourseBatch::create([
+                    'batch_date' => $request['batch_title'],
+                    'status' => CourseBatch::STATUS_ACTIVE,
+                    'start_date' => $request['start_date'] ?? null,
+                    'date_of_compilation' => $request['date_of_compilation'] ?? null,
+                    'added_by' => $request['added_by']
+                ]);
+                $request->request->add(['batch_id' => $newBatch->id]);
+            } else {
+                $batchId = CourseBatch::where('batch_date', $request['batch_title'])->first();
+                $request->request->add(['batch_id' => $batchId->id]);
+            }
+
+            $enrollmentIds = $request->enrollment_ids;
+            $validated = $request->validate(['batch_id' => 'required|exists:course_batches,id|integer']);
+            // dd($enrollmentIds);
+            // $data=$request->all();
+            MultipleEnrollmentBatchMigration::dispatch(
+                $request->all(),
+                $enrollmentIds,
+                $this->enrollmentRepo,
+                $validated
+            );
+            DB::commit();
+
+            return apiResponse('', 'Batch migrated successfully');
+        } catch (QueryException $e) {
+            if ($e->errorInfo[1] === 1062) {
+                return $this->apiResponse(
+                    [],
+                    'Batch is already exist in Database',
+                    400
+                );
+            }
+        }
+    }
 }

@@ -132,4 +132,5 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('edmingle-tutors',[EnrollmentController::class, 'getTutors']);
         Route::get('compare-batch', [EnrollmentController::class, 'compareBatch']);
+        Route::post('multiple_migrate_batch', [EnrollmentController::class, 'multipleMigrateBatch']);
     });

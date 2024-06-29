@@ -9,6 +9,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Course\Entities\Course;
+use Modules\Course\Entities\MockQuestion;
 use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
 use Modules\Course\Http\Resources\CourseBatchesResource;
 use Modules\Course\Http\Resources\courseIndexForAssignmentLibraryResource;
@@ -774,4 +775,46 @@ trait CourseTrait
             200
         );
     }
+
+    
+    public function addOrUpdateQuestions(Request $request)
+    {
+        // Validate the request data
+        $request->validate([
+            'course_id' => 'required|exists:courses,id',
+            
+
+        ]);
+
+        $courseId = $request->course_id;
+        $status = $request->status ?? 1;
+        $questions = $request->input('questions');
+        $savedQuestions = [];
+
+        MockQuestion::where(['course_id' => $courseId, 'status' => 1])->update([
+            'status' => 0,
+            'updated_by' => auth()->id(),
+        ]);
+        if($questions){
+        foreach ($questions as $questionText) {
+            $data = [
+                'course_id' => $courseId,
+                'question' => $questionText,
+                'is_mandatory' => 1,
+                'status' => 1,
+                'created_by' => auth()->id(),
+                'created_at' => now(),
+            ];
+
+            $newQuestion = MockQuestion::create($data);
+            $savedQuestions[] = $newQuestion;
+        }
+    }
+    else{
+        return null;
+    }
+
+        return response()->json(['status' => 'success'], 200);
+    }
+    
 }

@@ -21,6 +21,7 @@ use Modules\BookMaster\Entities\Book;
 use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Bootcamp\Entities\BootcampBook;
 use Modules\Course\Entities\Course;
+use Modules\Course\Entities\MockAnswer;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Database\factories\EnrollmentFactory;
 use Modules\NPS\Entities\NPSForm;
@@ -126,6 +127,12 @@ class Enrollment extends Model
     {
         return $this->belongsTo(CourseBatch::class);
     }
+
+    public function courseOptionalQuestionAnswers()
+   {
+     return $this->hasMany(MockAnswer::class);
+   }
+
 
     /**
      * @return int

@@ -24,7 +24,11 @@ use Illuminate\Support\Facades\Validator;
 use Modules\Class\Entities\ClassParticipants;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\Country\Entities\Country;
+<<<<<<< HEAD
 use Modules\Course\Entities\Course;
+=======
+use Modules\Course\Entities\MockAnswer;
+>>>>>>> production
 use Modules\EmailTemplate\Entities\EmailTemplate;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
@@ -84,6 +88,7 @@ class Student extends Authenticatable
         );
     }
 
+<<<<<<< HEAD
 
     /**
      * @return HasMany
@@ -98,6 +103,14 @@ class Student extends Authenticatable
     {
         return $this->belongsToMany(Course::class, 'enrollments', 'student_id', 'course_id');
     }
+=======
+    public function courseOptionalQuestionAnswers()
+{
+    return $this->hasMany(MockAnswer::class);
+}
+
+
+>>>>>>> production
     public function scopeWithSearchAndFilters(
         Builder $query,
         array $filters,
