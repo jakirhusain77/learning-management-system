@@ -14,99 +14,34 @@ trait AvailabilityTrait
 {
     public function getUserAvailability(Request $request, $userId)
     {
-        $rows = $request->input('rows', 15);
-        $cursor = $request->input('cursor', null);
-        $direction = $request->input('direction', 'next');
+     try {
+            // Extract parameters from the request
+            $dateFrom = urlencode($request->query('dateFrom')); // URL encode dateFrom
+            $dateTo = urlencode($request->query('dateTo')); // URL encode dateTo
 
-        $query = BookACallUserAvailability::where('user_id', $userId)
-            ->where('schedule_deleted', BookACallUserAvailability::SCHEDULE_ACTIVATED);
+            // Get the base URL from .env file or configuration
+            $baseApiUrl = env('MEETING_API_BASE_URL');
 
-        if ($request->has('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('schedule_title', 'like', "%$search%")
-                ->orWhere('timezone', 'like', "%$search%");
-            });
-        }
+            // Build the full API endpoint URL with query parameters
+            $apiEndpoint = "{$baseApiUrl}availability/?userId={$userId}&dateFrom={$dateFrom}&dateTo={$dateTo}";
 
-        if ($cursor) {
-            $decodedCursor = json_decode(base64_decode($cursor));
-            if ($direction === 'next') {
-                $query->where('id', '<', $decodedCursor->id);
+            \Log::info("Requesting URL: " . $apiEndpoint);
+
+            // Send the GET request
+            $response = Http::get($apiEndpoint);
+
+            // Handle the response
+            if ($response->successful()) {
+                $responseData = $response->json();
+                return response()->json($responseData, 200);
             } else {
-                $query->where('id', '>', $decodedCursor->id);
+                \Log::error("Failed to fetch data: " . $response->body());
+                return response()->json(['message' => 'Failed to fetch data.'], $response->status());
             }
+        } catch (\Exception $e) {
+            \Log::error("Error fetching data: " . $e->getMessage());
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
-
-        // Fetch results
-        $availabilities = $query->latest('id')->limit($rows + 1)->get();
-
-        // Determine next and previous cursors
-        $hasMore = $availabilities->count() > $rows;
-        if ($hasMore) {
-            $availabilities->pop();
-        }
-
-        $nextCursor = null;
-        $prevCursor = null;
-        if ($availabilities->isNotEmpty()) {
-            $nextCursor = base64_encode(json_encode(['id' => $availabilities->last()->id]));
-            $prevCursor = base64_encode(json_encode(['id' => $availabilities->first()->id]));
-        }
-
-        // Format availabilities
-        $formattedAvailabilities = [];
-        foreach ($availabilities as $availability) {
-            $availabilitiesData = $availability->availabilities;
-            $scheduleId = $availability->schedule_id;
-
-            if (!isset($formattedAvailabilities[$scheduleId])) {
-                $formattedAvailabilities[$scheduleId] = [
-                    'id' => $availability->id,
-                    'meeting_id' => $availability->meeting_id,
-                    'schedule_id' => $availability->schedule_id,
-                    'title' => $availability->schedule_title,
-                    'timezone' => $availability->timezone,
-                    'user_id' => $availability->user_id,
-                    'workingDays' => [],
-                ];
-            }
-
-            $days = $availabilitiesData['days'];
-            foreach ($days as $day) {
-                $startTime = isset($availabilitiesData['startTime']) ? substr($availabilitiesData['startTime'], 11, 8) : null;
-                $endTime = isset($availabilitiesData['endTime']) ? substr($availabilitiesData['endTime'], 11, 8) : null;
-                $formattedAvailabilities[$scheduleId]['workingDays'][$day][] = [
-                    'startTime' => $startTime,
-                    'endTime' => $endTime,
-                ];
-            }
-        }
-
-        $result = array_values($formattedAvailabilities);
-
-        $currentUrl = request()->url();
-        $links = [
-            'first' => null,
-            'last' => null,
-            'next' => $hasMore ? $currentUrl . "?cursor=$nextCursor&rows=$rows&direction=next" : null,
-            'prev' => $cursor ? $currentUrl . "?cursor=$prevCursor&rows=$rows&direction=prev" : null,
-        ];
-
-        return response()->json([
-            'data' => $result,
-            'links' => $links,
-            'meta' => [
-                'range' => $this->calculateAvailabilityRangeForCursor($rows, $userId),
-                'pagination' => [
-                    'per_page' => $rows,
-                    'current_page' => $cursor ? ($direction === 'next' ? 'next' : 'prev') : 1,
-                    'last_page' => null,  // Cursor pagination doesn't have a clear concept of last page
-                    'from' => null,  // From and to are not straightforward in cursor pagination
-                    'to' => null,
-                ],
-            ],
-        ]);
     }
 
     public function calculateAvailabilityRangeForCursor($rows, $userId)
@@ -131,6 +66,20 @@ trait AvailabilityTrait
 
     //         $meetingId = User::where('id', $request->user_id)->value('meeting_id');
 
+//  return response()->json([
+//                 'status' => 'success',
+//                 'data' => [
+//                     'userId' => 3,
+//                     'organizationId' => 1,
+//                     'title' => 'Rajdeep New Availibility',
+//                     'timeZone' => 'Asia/Kolkata',
+//                     'isDefault' => 0,
+//                     'updated_at' => now()->toISOString(),
+//                     'created_at' => now()->toISOString()
+//                 ],
+//                 'message' => 'Availability created successfully'
+//             ], 200);
+
     //           return response()->json([
     //             'status' => 'success',
     //             'data' => [
@@ -144,6 +93,7 @@ trait AvailabilityTrait
     //             ],
     //             'message' => 'Availability created successfully'
     //         ], 200);
+
 
     //         // Create a new schedule
     //         $scheduleData = [
@@ -231,134 +181,172 @@ trait AvailabilityTrait
 
     // Comment By Rajdeep
 
-        public function createAvailability(Request $request)
-        {
-            try {
-                // Extract payload from request
-                $payload = $request->all();
-
-                // Get the base URL from .env file
-                $baseApiUrl = env('MEETING_API_BASE_URL');
-
-                // Append the endpoint to the base URL
-                $apiEndpoint = $baseApiUrl . 'availabilities';
-
-                // Debugging: Log the payload and endpoint
-                \Log::info('Sending payload:', $payload);
-                \Log::info('API Endpoint:', [$apiEndpoint]);
-
-                // Send the POST request
-        $response = Http::post($apiEndpoint, $payload);
-
-        // Log the status code
-        \Log::info('API Status Code:', [$response->status()]);
-
-        // \Log::info('API Response Body:', $response->json());
-
-
-        // Handle the response
-        if ($response->successful()) {
-            return response()->json(['message' => 'Availability created successfully!'], 200);
-        } else {
-            return response()->json(['message' => 'Failed to insert data.'], $response->status());
-        }
-            } catch (\Exception $e) {
-                // Debugging: Log the exception
-                \Log::error('Error:', [$e->getMessage()]);
-                return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
-            }
-        }
-
-
-
-
-
-    public function editAvailability(Request $request, $scheduleId)
+    public function createAvailability(Request $request)
     {
         try {
-            $apiKey = env('API_KEY');
-            $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+            // Extract payload from request
+            $payload = $request->all();
 
-            // Update the schedule details
-            $scheduleData = [
-                "name" => $request->title,
-                "timeZone" => $request->timezone,
-            ];
+            // Get the base URL from .env file
+            $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            $scheduleResponse = Http::patch($meetingApiBaseUrl . 'schedules/' . $scheduleId . '?apiKey=' . $apiKey, $scheduleData);
+            // Append the endpoint to the base URL
+            $apiEndpoint = $baseApiUrl . 'availabilities';
 
-            if (!$scheduleResponse->successful()) {
-                return response()->json(['message' => 'Failed to update schedule', 'status' => 400], 400);
-            }
+            // Debugging: Log the payload and endpoint
+            \Log::info('Sending payload:', $payload);
+            \Log::info('API Endpoint:', [$apiEndpoint]);
 
-            $scheduleDetails = $scheduleResponse->json()['schedule'];
-            $scheduleUserId = $scheduleDetails['userId'];
-            $scheduleTitle = $scheduleDetails['name'];
-            $scheduleTimeZone = $scheduleDetails['timeZone'];
+            // Send the POST request
+    $response = Http::post($apiEndpoint, $payload);
 
-            // Delete all existing availabilities for the schedule
-            $availabilityIds = BookACallUserAvailability::where('schedule_id', $scheduleId)->pluck('availability_id');
+    // Log the status code
+    \Log::info('API Status Code:', [$response->status()]);
 
-            $availabilityDatas = [];
-            foreach ($availabilityIds as $availabilityId) {
-                $removeAvailability = Http::delete($meetingApiBaseUrl . 'availabilities/' . $availabilityId . '?apiKey=' . $apiKey);
+    // \Log::info('API Response Body:', $response->json());
 
-                BookACallUserAvailability::where('schedule_id', $scheduleId)->update([
-                    'schedule_deleted' => "0"
-                ]);
-            }
 
-            foreach ($request->workingDays as $day) {
-                foreach ($day as $key => $timeData) {
-                    $currentDate = Carbon::now()->toDateString();
-                    foreach ($timeData['startTime'] as $index => $startTime) {
-                        $startTimeFormatted = Carbon::parse($startTime)->format('H:i');
-                        $endTimeFormatted = Carbon::parse($timeData['endTime'][$index])->format('H:i');
-
-                        $scheduleId = (int) $scheduleId;
-
-                        $availabilityData = [
-                            "scheduleId" => $scheduleId,
-                            'days' => [$key],
-                            'startTime' => $currentDate . 'T' . $startTimeFormatted . ':00.000Z',
-                            'endTime' => $currentDate . 'T' . $endTimeFormatted . ':00.000Z'
-                        ];
-
-                        $availabilityResponse = Http::post($meetingApiBaseUrl . 'availabilities/?apiKey=' . $apiKey, $availabilityData);
-
-                        if (!$availabilityResponse->successful()) {
-                            return response()->json(['message' => 'Failed to update availability', 'status' => 400], 400);
-                        }else {
-
-                            // Update existing availability
-                            $availabilities = BookACallUserAvailability::create([
-                                'schedule_id'=> $scheduleId,
-                                'user_id' => $request->user_id,
-                                'meeting_id' => $scheduleUserId,
-                                'availability_id' => $availabilityResponse->json()['availability']['id'],
-                                'schedule_title' => $scheduleTitle,
-                                'availabilities' => $availabilityResponse->json()['availability'], // Assuming availabilities is a JSON field
-                                'timezone' => $scheduleTimeZone,
-                            ]);
-
-                            $availabilityDatas[] = $availabilities;
-                        }
-                    }
-                }
-            }
-
-            return response()->json([
-                'status' => 'success',
-                'data' => $availabilityDatas,
-                'message' => 'Availability updated successfully'
-            ], 200);
-
+    // Handle the response
+    if ($response->successful()) {
+        return response()->json(['message' => 'Availability created successfully!'], 200);
+    } else {
+        return response()->json(['message' => 'Failed to insert data.'], $response->status());
+    }
         } catch (\Exception $e) {
-            // Handle any exceptions
-            Log::error('Exception occurred: ' . $e->getMessage());
-            return response()->json(['error' => 'Something went wrong'], 500);
+            // Debugging: Log the exception
+            \Log::error('Error:', [$e->getMessage()]);
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
     }
+
+
+    // public function editAvailability(Request $request, $scheduleId)
+    // {
+    //     try {
+    //         $apiKey = env('API_KEY');
+    //         $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+
+    //         // Update the schedule details
+    //         $scheduleData = [
+    //             "name" => $request->title,
+    //             "timeZone" => $request->timezone,
+    //         ];
+
+    //         $scheduleResponse = Http::patch($meetingApiBaseUrl . 'schedules/' . $scheduleId . '?apiKey=' . $apiKey, $scheduleData);
+
+    //         if (!$scheduleResponse->successful()) {
+    //             return response()->json(['message' => 'Failed to update schedule', 'status' => 400], 400);
+    //         }
+
+    //         $scheduleDetails = $scheduleResponse->json()['schedule'];
+    //         $scheduleUserId = $scheduleDetails['userId'];
+    //         $scheduleTitle = $scheduleDetails['name'];
+    //         $scheduleTimeZone = $scheduleDetails['timeZone'];
+
+    //         // Delete all existing availabilities for the schedule
+    //         $availabilityIds = BookACallUserAvailability::where('schedule_id', $scheduleId)->pluck('availability_id');
+
+    //         $availabilityDatas = [];
+    //         foreach ($availabilityIds as $availabilityId) {
+    //             $removeAvailability = Http::delete($meetingApiBaseUrl . 'availabilities/' . $availabilityId . '?apiKey=' . $apiKey);
+
+    //             BookACallUserAvailability::where('schedule_id', $scheduleId)->update([
+    //                 'schedule_deleted' => "0"
+    //             ]);
+    //         }
+
+    //         foreach ($request->workingDays as $day) {
+    //             foreach ($day as $key => $timeData) {
+    //                 $currentDate = Carbon::now()->toDateString();
+    //                 foreach ($timeData['startTime'] as $index => $startTime) {
+    //                     $startTimeFormatted = Carbon::parse($startTime)->format('H:i');
+    //                     $endTimeFormatted = Carbon::parse($timeData['endTime'][$index])->format('H:i');
+
+    //                     $scheduleId = (int) $scheduleId;
+
+    //                     $availabilityData = [
+    //                         "scheduleId" => $scheduleId,
+    //                         'days' => [$key],
+    //                         'startTime' => $currentDate . 'T' . $startTimeFormatted . ':00.000Z',
+    //                         'endTime' => $currentDate . 'T' . $endTimeFormatted . ':00.000Z'
+    //                     ];
+
+    //                     $availabilityResponse = Http::post($meetingApiBaseUrl . 'availabilities/?apiKey=' . $apiKey, $availabilityData);
+
+    //                     if (!$availabilityResponse->successful()) {
+    //                         return response()->json(['message' => 'Failed to update availability', 'status' => 400], 400);
+    //                     }else {
+
+    //                         // Update existing availability
+    //                         $availabilities = BookACallUserAvailability::create([
+    //                             'schedule_id'=> $scheduleId,
+    //                             'user_id' => $request->user_id,
+    //                             'meeting_id' => $scheduleUserId,
+    //                             'availability_id' => $availabilityResponse->json()['availability']['id'],
+    //                             'schedule_title' => $scheduleTitle,
+    //                             'availabilities' => $availabilityResponse->json()['availability'], // Assuming availabilities is a JSON field
+    //                             'timezone' => $scheduleTimeZone,
+    //                         ]);
+
+    //                         $availabilityDatas[] = $availabilities;
+    //                     }
+    //                 }
+    //             }
+    //         }
+
+    //         return response()->json([
+    //             'status' => 'success',
+    //             'data' => $availabilityDatas,
+    //             'message' => 'Availability updated successfully'
+    //         ], 200);
+
+    //     } catch (\Exception $e) {
+    //         // Handle any exceptions
+    //         Log::error('Exception occurred: ' . $e->getMessage());
+    //         return response()->json(['error' => 'Something went wrong'], 500);
+    //     }
+    // }
+
+    // public function editAvailability(Request $request, $scheduleId)
+    // {
+    // }
+
+     public function editAvailability(Request $request,$scheduleId)
+    {
+        try {
+            // Extract payload from request
+            $payload = $request->all();
+
+            // Get the base URL from .env file
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+
+            // Append the endpoint to the base URL for update
+            $apiEndpoint = $baseApiUrl . 'availabilities/'.$scheduleId;
+            \Log::info($apiEndpoint);
+
+            // Send the PUT request (assuming the endpoint supports PUT for updates)
+            $response = Http::put($apiEndpoint, $payload);
+            \Log::info($response);
+            // Handle the response
+            if ($response->successful()) {
+                $responseData = $response->json();
+
+                // Customize the success response format if needed
+                $formattedResponse = [
+                    'status' => 'success',
+                    'data' => $responseData, // Adjust as per the response structure from the API
+                    'message' => 'Availability updated successfully'
+                ];
+
+                return response()->json($formattedResponse, 200);
+            } else {
+                return response()->json(['message' => 'Failed to update data.'], 500);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+        }
+    }
+
    public function createDuplicateAvailability($scheduleId)
     {
          try {
@@ -455,46 +443,78 @@ trait AvailabilityTrait
      * @return void
      */
 
-  public function deleteAvailability($scheduleId)
+//   public function deleteAvailability($scheduleId)
+//     {
+//          try {
+//              $apiKey = env('API_KEY');
+//              $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+
+//              $isEventAvailable = BookACallUserEvent::where('schedule_id', $scheduleId)->where('event_status', BookACallUserEvent::ACTIVE_EVENT)->first();
+
+//              if($isEventAvailable){
+//                 return response()->json([
+//                     'message' => "To delete this availability, first change its associated event's availability.",
+//                     'status' => 404
+//                 ], 404);
+//              }else{
+//                 $removeSchedule = Http::delete($meetingApiBaseUrl . 'schedules/' . $scheduleId . '?apiKey=' . $apiKey);
+//              }
+
+//              if ($removeSchedule->successful()) {
+//                  $removeAvailability = BookACallUserAvailability::where('schedule_id', $scheduleId)
+//                      ->update(['schedule_deleted' => BookACallUserAvailability::SCHEDULE_DELETED]);
+
+//                  if ($removeAvailability) {
+//                      return response()->json([
+//                          'status' => 'success',
+//                          'data' => [],
+//                          'message' => 'Availability Deleted successfully'
+//                      ], 200);
+//                  } else {
+//                      return response()->json([
+//                          'message' => 'An error occurred while updating availability',
+//                          'status' => 404
+//                      ], 404);
+//                  }
+//              }
+//         } catch (\Exception $e) {
+//              // Handle any exceptions
+//              \Log::error('Exception occurred: ' . $e->getMessage());
+//              return response()->json(['error' => 'Something went wrong'], 500);
+//         }
+//     }
+
+
+    public function deleteAvailability($scheduleId)
     {
-         try {
-             $apiKey = env('API_KEY');
-             $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
 
-             $isEventAvailable = BookACallUserEvent::where('schedule_id', $scheduleId)->where('event_status', BookACallUserEvent::ACTIVE_EVENT)->first();
+        try {
+                // Get the base URL from .env file or configuration
+                $baseApiUrl = env('MEETING_API_BASE_URL');
+                    $baseApiUrl = env('MEETING_API_BASE_URL');
 
-             if($isEventAvailable){
-                return response()->json([
-                    'message' => "To delete this availability, first change its associated event's availability.",
-                    'status' => 404
-                ], 404);
-             }else{
-                $removeSchedule = Http::delete($meetingApiBaseUrl . 'schedules/' . $scheduleId . '?apiKey=' . $apiKey);
-             }
+                // Build the full API endpoint URL with query parameters\
 
-             if ($removeSchedule->successful()) {
-                 $removeAvailability = BookACallUserAvailability::where('schedule_id', $scheduleId)
-                     ->update(['schedule_deleted' => BookACallUserAvailability::SCHEDULE_DELETED]);
+                  $apiEndpoint = $baseApiUrl . 'availabilities/'.$scheduleId;
 
-                 if ($removeAvailability) {
-                     return response()->json([
-                         'status' => 'success',
-                         'data' => [],
-                         'message' => 'Availability Deleted successfully'
-                     ], 200);
-                 } else {
-                     return response()->json([
-                         'message' => 'An error occurred while updating availability',
-                         'status' => 404
-                     ], 404);
-                 }
-             }
-        } catch (\Exception $e) {
-             // Handle any exceptions
-             \Log::error('Exception occurred: ' . $e->getMessage());
-             return response()->json(['error' => 'Something went wrong'], 500);
-        }
+                \Log::info("Deleting URL: " . $apiEndpoint);
+
+                // Send the DELETE request
+                $response = Http::delete($apiEndpoint);
+
+                // Handle the response
+                if ($response->successful()) {
+                    return response()->json(['message' => 'Availability deleted successfully'], 200);
+                } else {
+                    \Log::error("Failed to delete data: " . $response->body());
+                    return response()->json(['message' => 'Failed to delete availability.'], $response->status());
+                }
+            } catch (\Exception $e) {
+                \Log::error("Error deleting availability: " . $e->getMessage());
+                return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+            }
     }
+
 
     public function availabilityOfUser(Request $request)
     {
