@@ -15,9 +15,11 @@ use Modules\StudentBookACall\Helpers\TimezoneHelper;
 class AddUserToMeetingsAPI implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
     protected $user;
     protected $apiUrl;
     protected $apiKey;
+
     /**
      * Create a new job instance.
      *
@@ -29,6 +31,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
         $this->apiUrl = env('MEETING_API_BASE_URL');
         $this->apiKey = env('API_KEY');
     }
+
     /**
      * Execute the job.
      *
@@ -39,6 +42,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
         $apiUrl = $this->apiUrl . 'users';
         $this->processUser($this->user, $apiUrl, $this->apiKey);
     }
+
     /**
      * Process a user.
      *
@@ -53,13 +57,17 @@ class AddUserToMeetingsAPI implements ShouldQueue
             'apiKey' => $apiKey,
             'email' => $user->email
         ]);
+
         if (isset($response['users'][0]['id'])) {
+
             $schedule_id = $this->getSchedule($response['users'][0]['id']);
+
             $this->updateUserMeetingId($user, $response->json(), $schedule_id);
         } else {
             $this->insertUser($user, $apiUrl, $apiKey);
         }
     }
+
     /**
      * Update user meeting ID.
      *
@@ -70,23 +78,25 @@ class AddUserToMeetingsAPI implements ShouldQueue
     private function updateUserMeetingId($user, $responseData, $schedule_id)
     {
         if (isset($responseData['users'][0]['id'])) {
-            if (isset($schedule_id)) {
-                $user->update([
-                    'meeting_id' => $responseData['users'][0]['id'],
-                    'meeting_schedule_id' => $schedule_id
+
+            if(isset($schedule_id)){
+                $user->update(['meeting_id' => $responseData['users'][0]['id'],
+                            // 'meeting_schedule_id' => $schedule_id
                 ]);
-            } else {
-                $schedule_id = $this->AddSchedule($responseData['users'][0]['id']);
-                $user->update([
-                    'meeting_id' => $responseData['users'][0]['id'],
-                    'meeting_schedule_id' => $schedule_id
+            }else{
+                // $schedule_id = $this->AddSchedule($responseData['users'][0]['id']);
+
+                $user->update(['meeting_id' => $responseData['users'][0]['id'],
+                            // 'meeting_schedule_id' => $schedule_id
                 ]);
             }
+
             Log::info("User already exists. Meeting ID updated for user {$user->id}");
         } else {
             Log::error("Failed to get user ID from the fetched data for user {$user->id}");
         }
     }
+
     /**
      * Insert a new user.
      *
@@ -98,8 +108,13 @@ class AddUserToMeetingsAPI implements ShouldQueue
     private function insertUser($user, $apiUrl, $apiKey)
     {
         $timezone = TimezoneHelper::getUserTimezone($user->id);
+        $token = Str::random(60);
+
         $response = Http::post($apiUrl . '?apiKey=' . $apiKey, [
             'email' => $user->email,
+            'name' => $user->full_name,
+            'email_token' => $token,
+            'email_token_expires_at' => Carbon::now()->addHours(8),
             'username' => $user->id . $user->first_name,
             'weekStart' => 'Monday',
             'brandColor' => '#555555',
@@ -109,12 +124,19 @@ class AddUserToMeetingsAPI implements ShouldQueue
             'timeFormat' => 12,
             'locale' => 'es'
         ]);
+
         if ($response->successful()) {
+
+            $url = 'https://scheduling-api-development.lawsikho.dev/api/show-registered?token=' . $token;
+
+            Mail::to($user->email)->send(new UserRegisteredInSchedulingApp($url));
+
             $this->updateInsertedUserMeetingId($user, $response->json());
         } else {
             Log::error("Failed to insert user data for user {$user->id}");
         }
     }
+
     /**
      * Update inserted user meeting ID.
      *
@@ -125,33 +147,41 @@ class AddUserToMeetingsAPI implements ShouldQueue
     private function updateInsertedUserMeetingId($user, $insertedUserData)
     {
         if (isset($insertedUserData['user']['id'])) {
-            $schedule_id = $this->AddSchedule($insertedUserData['user']['id']);
-            $user->update([
-                'meeting_id' => $insertedUserData['user']['id'],
-                'meeting_schedule_id' => $schedule_id
+
+            // $schedule_id = $this->AddSchedule($insertedUserData['user']['id']);
+
+            $user->update(['meeting_id' => $insertedUserData['user']['id'],
+                            // 'meeting_schedule_id' => $schedule_id
             ]);
+
             Log::info("User inserted successfully. Meeting ID updated for user {$user->id}");
         } else {
             Log::error("Failed to get user ID from the inserted data for user {$user->id}");
         }
     }
+
     public function getSchedule($meeting_id)
     {
         $apiUrl = $this->apiUrl . "schedules";
+
         $response = Http::get($apiUrl, [
             'apiKey' => $this->apiKey,
             'userId' => $meeting_id
         ]);
+
         return $response["schedules"][0]["id"];
     }
+
     public function AddSchedule($meeting_id)
     {
         $apiUrl = $this->apiUrl . "schedules";
+
         $response = Http::post($apiUrl . '?apiKey=' . $this->apiKey, [
             'name' => "User Timezone",
             'timeZone' => "Asia/Kolkata",
             "userId" => $meeting_id
         ]);
+
         return $response["schedule"]["id"];
     }
 }
