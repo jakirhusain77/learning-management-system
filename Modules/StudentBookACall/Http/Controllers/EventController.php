@@ -29,49 +29,86 @@ class EventController extends Controller
      * Display a listing of the resource
      * @return Renderable
      */
+    // public function index(Request $request, $userId)
+    // {
+    //     $rows = 15;
+    //     if ($request->has('rows')) {
+    //         $rows = (int) $request->input('rows');
+    //     }
+    //     $request->merge(['userId' => $userId]);
+    //     // Fetch events from the repository
+    //     $events = $this->eventRepository->allWithSearch(
+    //         ['*'],
+    //         ['meetings', 'availability' => fn ($query) => $query->select([
+    //                 'schedule_id',
+    //                 'schedule_title'
+    //             ]),
+    //             'meetings' => fn ($query) => $query
+    //                     ->with([
+    //                         'team' => fn ($query) => $query->select([
+    //                             'id',
+    //                             'title'
+    //                         ])
+    //                     ])
+    //         ],
+    //         $rows
+    //     );
+    //     $apiKey = env('API_KEY');
+    //     $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+    //     foreach ($events as $event) {
+    //         $response = Http::get($meetingApiBaseUrl . 'event-types/' . $event->event_id, [
+    //             'apiKey' => $apiKey
+    //         ]);
+    //         if ($response->successful()) {
+    //             $thirdPartyData = $response->json();
+    //             $event->thirdPartyData = $thirdPartyData;
+    //         }
+    //     }
+    //     return EventResource::collection($events)->additional([
+    //         'meta' => [
+    //             'totalEvents' => $this->eventRepository->totalEvents(),
+    //             'range' => $this->calculateRangeForCursor($rows)
+    //         ]
+    //     ]);
+    // }
+
     public function index(Request $request, $userId)
     {
-        $rows = 15;
-        if ($request->has('rows')) {
-            $rows = (int) $request->input('rows');
-        }
-        $request->merge(['userId' => $userId]);
-        // Fetch events from the repository
-        $events = $this->eventRepository->allWithSearch(
-            ['*'],
-            ['meetings', 'availability' => fn ($query) => $query->select([
-                    'schedule_id',
-                    'schedule_title'
-                ]),
-                'meetings' => fn ($query) => $query
-                        ->with([
-                            'team' => fn ($query) => $query->select([
-                                'id',
-                                'title'
-                            ])
-                        ])
-            ],
-            $rows
-        );
-        $apiKey = env('API_KEY');
-        $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-        foreach ($events as $event) {
-            $response = Http::get($meetingApiBaseUrl . 'event-types/' . $event->event_id, [
-                'apiKey' => $apiKey
-            ]);
-            if ($response->successful()) {
-                $thirdPartyData = $response->json();
-                $event->thirdPartyData = $thirdPartyData;
-            }
-        }
-        return EventResource::collection($events)->additional([
-            'meta' => [
-                'totalEvents' => $this->eventRepository->totalEvents(),
-                'range' => $this->calculateRangeForCursor($rows)
-            ]
-        ]);
-    }
+            try {
+            // Make a request to the third-party API
 
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+            $apiEndpoint = $baseApiUrl . 'event-types/'.$userId;
+
+            $response = Http::get($apiEndpoint);
+        if ($response->successful()) {
+                // Parse events from the API response
+                $events = $response->json()['data']; // Adjust based on API response structure
+                // Initialize pagination as an empty array initially
+                $pagination = [];
+
+                // Check if pagination data exists in the API response
+                if (isset($response->json()['pagination'])) {
+                    $pagination = $response->json()['pagination'];
+                }
+
+                // Return events and pagination details as JSON response
+                return response()->json([
+                    'status' => 'success',
+                    'data' => $events,
+                    'pagination' => $pagination,
+                    'message' => "Events fetched successfully"
+                ], 200);
+            } else {
+                // Handle API error response
+                return response()->json(['status' => 'error', 'message' => 'Failed to fetch events.', 'error' => $response->body()], $response->status());
+            }
+        } catch (\Exception $e) {
+            // Handle exceptions
+            \Log::error('Error occurred while fetching events', ['message' => $e->getMessage()]);
+            return response()->json(['status' => 'error', 'message' => 'Failed to fetch events.', 'error' => $e->getMessage()], 500);
+        }
+    }
 
     public function getEventUser(Request $request, $eventId)
     {
@@ -114,9 +151,9 @@ class EventController extends Controller
      * @return Renderable
      */
 
-    public function createEvent(Request $request, $userId)
+    public function createEvent(Request $request)
     {
-        return $this->createInstructorEvent($request, $userId);
+        return $this->createInstructorEvent($request);
     }
 
 
@@ -138,4 +175,45 @@ class EventController extends Controller
     {
         return  $this->removeSpecificEvent($eventId);
     }
+
+    public function getTimeZone()
+    {
+             try {
+            // Make a request to the third-party API
+
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+            $apiEndpoint = $baseApiUrl . 'time-zone';
+
+            $response = Http::get($apiEndpoint);
+        if ($response->successful()) {
+                // Parse events from the API response
+                $events = $response->json()['data']; // Adjust based on API response structure
+                // Initialize pagination as an empty array initially
+                $pagination = [];
+
+                // Check if pagination data exists in the API response
+                if (isset($response->json()['pagination'])) {
+                    $pagination = $response->json()['pagination'];
+                }
+
+                // Return events and pagination details as JSON response
+                return response()->json([
+                    'status' => 'success',
+                    'data' => $events,
+                    'pagination' => $pagination,
+                    'message' => "Events fetched successfully"
+                ], 200);
+            } else {
+                // Handle API error response
+                return response()->json(['status' => 'error', 'message' => 'Failed to fetch events.', 'error' => $response->body()], $response->status());
+            }
+        } catch (\Exception $e) {
+            // Handle exceptions
+            \Log::error('Error occurred while fetching events', ['message' => $e->getMessage()]);
+            return response()->json(['status' => 'error', 'message' => 'Failed to fetch events.', 'error' => $e->getMessage()], 500);
+        }
+
+    }
+
+
 }
