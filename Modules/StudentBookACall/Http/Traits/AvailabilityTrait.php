@@ -15,20 +15,20 @@ trait AvailabilityTrait
     public function getUserAvailability(Request $request, $userId)
     {
      try {
-            // Extract parameters from the request
-            $dateFrom = urlencode($request->query('dateFrom')); // URL encode dateFrom
-            $dateTo = urlencode($request->query('dateTo')); // URL encode dateTo
+            $meetingId = User::where('id',$userId)->value('meeting_id');
 
             // Get the base URL from .env file or configuration
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
             // Build the full API endpoint URL with query parameters
-            $apiEndpoint = "{$baseApiUrl}availability/?userId={$userId}&dateFrom={$dateFrom}&dateTo={$dateTo}";
+
+            $apiEndpoint = "{$baseApiUrl}availability/$meetingId";
 
             \Log::info("Requesting URL: " . $apiEndpoint);
 
             // Send the GET request
             $response = Http::get($apiEndpoint);
+
 
             // Handle the response
             if ($response->successful()) {
