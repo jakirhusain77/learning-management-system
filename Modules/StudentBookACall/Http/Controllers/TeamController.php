@@ -3,15 +3,21 @@
 namespace Modules\StudentBookACall\Http\Controllers;
 
 use Illuminate\Contracts\Support\Renderable;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Auth;
-use Modules\StudentBookACall\Entities\Team;
-use Modules\StudentBookACall\Http\Traits\TeamTrait;
-use Modules\StudentBookACall\Jobs\TeamCsvExportJob;
-use Modules\StudentBookACall\Repositories\Interfaces\TeamsRepositoryInterface;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\StudentBookACall\Transformers\TeamResource;
+use Modules\StudentBookACall\Http\Traits\TeamTrait;
+use Modules\StudentBookACall\Repositories\Interfaces\TeamsRepositoryInterface;
+use Modules\StudentBookACall\Entities\Team;
+use Illuminate\Support\Facades\Auth;
+use Modules\StudentBookACall\Jobs\TeamCsvExportJob;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
+use App\Models\User;
+use Modules\StudentBookACall\Emails\InviteTeamMember;
+use Illuminate\Support\Facades\Mail;
 
 class TeamController extends Controller
 {
@@ -20,41 +26,99 @@ class TeamController extends Controller
         protected TeamsRepositoryInterface $teamRepository,
     ) {
     }
+
     /**
      * Display a listing of the resource.
      * @return Renderable
      */
     public function index()
     {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
+        try {
+            // Get the base URL from .env file or configuration
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+
+            // Build the full API endpoint URL with query parameters
+            $apiEndpoint = "{$baseApiUrl}teams";
+
+            // Send the GET request
+            $response = Http::get($apiEndpoint);
+
+            // Handle the response
+            if ($response->successful()) {
+                $responseData = $response->json()['data']['data'];
+
+                $data = [
+                    "data" => $responseData,
+                    "pagination" => [
+                        "path" => $response->json()['data']['path'],
+                        "per_page" => $response->json()['data']['per_page'],
+                        "next_cursor" => $response->json()['data']['next_cursor'],
+                        "next_page_url" => $response->json()['data']['next_page_url'],
+                        "prev_cursor" => $response->json()['data']['prev_cursor'],
+                        "prev_page_url" => $response->json()['data']['prev_page_url']
+                    ]
+                ];
+                return response()->json([
+                    'status' => 'success',
+                    'data' => $data,
+                    'message' => 'Teams Fetched Successfully'
+                ], 200);
+            } else {
+                Log::error("Failed to fetch data: " . $response->body());
+                return response()->json(['message' => 'Failed to fetch data.'], $response->status());
+            }
+        } catch (\Exception $e) {
+            Log::error("Error fetching data: " . $e->getMessage());
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
-        return TeamResource::collection(
-            $this->teamRepository->allWithSearch(
-                ['*'],
-                [],
-                $rows
-            )
-        )->additional([
-            'meta' => [
-                'total' => $this->teamRepository->totalTeams(),
-                'range' => $this->calculateRangeForCursor($rows)
-            ]
-        ]);
     }
 
     public function update(Request $request, $id)
     {
         $team = Team::findOrFail($id);
 
-        $team->update(['title' => $request->title]);
+        $teamData = [
+            'name' => $request->title
+        ];
 
-        return response()->json([
-            'status' => 'success',
-            'team' => $team->fresh(),
-            'message' => 'Team updated successfully'
-        ], 200);
+        try {
+            // Get the base URL from .env file or configuration
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+
+            // Build the full API endpoint URL with query parameters
+            $apiEndpoint = "{$baseApiUrl}teams/$id";
+
+            // Send the GET request
+            $response = Http::put($apiEndpoint, $teamData);
+            return $response;
+            // Handle the response
+            if ($response->successful()) {
+                $responseData = $response->json()['data']['data'];
+
+                $data = [
+                    "data" => $responseData,
+                    "pagination" => [
+                        "path" => $response->json()['data']['path'],
+                        "per_page" => $response->json()['data']['per_page'],
+                        "next_cursor" => $response->json()['data']['next_cursor'],
+                        "next_page_url" => $response->json()['data']['next_page_url'],
+                        "prev_cursor" => $response->json()['data']['prev_cursor'],
+                        "prev_page_url" => $response->json()['data']['prev_page_url']
+                    ]
+                ];
+                return response()->json([
+                    'status' => 'success',
+                    'data' => $data,
+                    'message' => 'Teams Fetched Successfully'
+                ], 200);
+            } else {
+                Log::error("Failed to fetch data: " . $response->body());
+                return response()->json(['message' => 'Failed to fetch data.'], $response->status());
+            }
+        } catch (\Exception $e) {
+            Log::error("Error fetching data: " . $e->getMessage());
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+        }
     }
 
     public function export(Request $request): JsonResponse
@@ -71,5 +135,51 @@ class TeamController extends Controller
 
         // Return a response indicating that the export process has started
         return apiResponse('', 'Team CSV file exporting started');
+    }
+
+    public function AddTeamMember(Request $request)
+    {
+        $user = User::findOrFail($request->userId);
+
+        $data = [
+            'teamId' => $request->teamId,
+            'userId' => $user->meeting_id,
+            'teamRoleId' => $request->teamRoleId
+        ];
+
+        try {
+            // Get the base URL from .env file or configuration
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+
+            // Build the full API endpoint URL with query parameters
+            $apiEndpoint = "{$baseApiUrl}team-members";
+
+            // Send the GET request
+            $response = Http::post($apiEndpoint, $data);
+
+            // Handle the response
+            if ($response->successful()) {
+
+                $responseData = $response->json()['data'];
+
+                $acceptUrl = "https://scheduling-api-development.lawsikho.dev/api/public/v1/team-invitation/accept?userId=$user->meeting_id&teamId=$request->teamId";
+
+                // Send invitation email
+                Mail::to($user->email)->send(new InviteTeamMember($request->teamId, $acceptUrl));
+
+                return response()->json([
+                    'status' => 'success',
+                    'data' => $responseData,
+                    'message' => 'Team Member Created and Mail Sent Successfully'
+                ], 200);
+            } else {
+                Log::error("Failed to fetch data: " . $response->body());
+                $error = json_decode($response->body(), true);
+                return response()->json([$error], $response->status());
+            }
+        } catch (\Exception $e) {
+            Log::error("Error fetching data: " . $e->getMessage());
+            return response()->json(['message' => 'Error: ' . $e->getMessage()['message']], 500);
+        }
     }
 }

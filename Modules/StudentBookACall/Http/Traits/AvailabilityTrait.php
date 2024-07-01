@@ -12,7 +12,7 @@ use Modules\StudentBookACall\Entities\BookACallUserEvent;
 
 trait AvailabilityTrait
 {
-    public function getUserAvailability(Request $request, $userId)
+    public function getUserAvailability($userId)
     {
      try {
             $meetingId = User::where('id',$userId)->value('meeting_id');
@@ -327,32 +327,39 @@ trait AvailabilityTrait
     // {
     // }
 
-    public function editAvailability(Request $request,$scheduleId)
-    {
-        try {
-            // Extract payload from request
-            $payload = $request->all();
+   public function editAvailability(Request $request, $scheduleId)
+{
+    try {
+        // Extract payload from request
+        $payload = $request->all();
 
-            // Get the base URL from .env file
-            $baseApiUrl = env('MEETING_API_BASE_URL');
+        // Retrieve the meeting_id from your User table using the provided userId
+        $meetingId = User::where('id', $request->userId)->value('meeting_id');
 
-            // Append the endpoint to the base URL for update
-            $apiEndpoint = $baseApiUrl . 'availabilities/'.$scheduleId;
+        // Replace the userId in the payload with the retrieved meeting_id
+        $payload['userId'] = $meetingId;
 
-            // Send the PUT request (assuming the endpoint supports PUT for updates)
-            $response = Http::put($apiEndpoint, $payload);
-            // Handle the response
-            if ($response->successful()) {
-                $responseData = $response->json();
+        // Get the base URL from .env file
+        $baseApiUrl = env('MEETING_API_BASE_URL');
 
-                return  $responseData;
-            } else {
-                return response()->json(['message' => 'Failed to update data.'], 500);
-            }
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+        // Append the endpoint to the base URL for update
+        $apiEndpoint = $baseApiUrl . 'availabilities/' . $scheduleId;
+
+        // Send the PUT request (assuming the endpoint supports PUT for updates)
+        $response = Http::put($apiEndpoint, $payload);
+
+        // Handle the response
+        if ($response->successful()) {
+            $responseData = $response->json();
+            return $responseData;
+        } else {
+            return response()->json(['message' => 'Failed to update data.'], 500);
         }
+    } catch (\Exception $e) {
+        return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
     }
+}
+
 
 //    public function createDuplicateAvailability($scheduleId)
 //     {
