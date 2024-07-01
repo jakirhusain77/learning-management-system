@@ -183,56 +183,56 @@ trait AvailabilityTrait
     // Comment By Rajdeep
 
     public function createAvailability(Request $request)
-{
-    try {
-        // Extract payload from request
-        $payload = $request->all();
+    {
+        try {
+            // Extract payload from request
+            $payload = $request->all();
 
-        // Get the userId from the payload
-        $userId = $payload['userId'] ?? null;
-        if (!$userId) {
-            return response()->json(['message' => 'User ID is required in the payload.'], 400);
+            // Get the userId from the payload
+            $userId = $payload['userId'] ?? null;
+            if (!$userId) {
+                return response()->json(['message' => 'User ID is required in the payload.'], 400);
+            }
+
+            // Fetch the meeting_id from the database
+            $meetingId = User::where('id', $userId)->value('meeting_id');
+            if (!$meetingId) {
+                return response()->json(['message' => 'Meeting ID not found for the given user ID.'], 404);
+            }
+
+            // Replace userId in the payload with meeting_id
+            $payload['userId'] = $meetingId;
+
+            // Get the base URL from .env file
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+
+            // Append the endpoint to the base URL
+            $apiEndpoint = rtrim($baseApiUrl, '/') . '/availabilities';
+
+            // Log the payload for debugging
+            \Log::info('Transformed Payload:', $payload);
+
+            // Send the POST request
+            $response = Http::post($apiEndpoint, $payload);
+
+            // Log the status code
+            \Log::info('API Status Code:', [$response->status()]);
+
+            // Log the API response body for debugging
+            \Log::info('API Response Body:', [$response->json()]);
+
+            // Handle the response
+            if ($response->successful()) {
+                return response()->json(['message' => 'Availability created successfully!'], 200);
+            } else {
+                return response()->json(['message' => 'Failed to insert data.'], $response->status());
+            }
+        } catch (\Exception $e) {
+            // Log the exception for debugging
+            \Log::error('Error:', [$e->getMessage()]);
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
-
-        // Fetch the meeting_id from the database
-        $meetingId = User::where('id', $userId)->value('meeting_id');
-        if (!$meetingId) {
-            return response()->json(['message' => 'Meeting ID not found for the given user ID.'], 404);
-        }
-
-        // Replace userId in the payload with meeting_id
-        $payload['userId'] = $meetingId;
-
-        // Get the base URL from .env file
-        $baseApiUrl = env('MEETING_API_BASE_URL');
-
-        // Append the endpoint to the base URL
-        $apiEndpoint = rtrim($baseApiUrl, '/') . '/availabilities';
-
-        // Log the payload for debugging
-        \Log::info('Transformed Payload:', $payload);
-
-        // Send the POST request
-        $response = Http::post($apiEndpoint, $payload);
-
-        // Log the status code
-        \Log::info('API Status Code:', [$response->status()]);
-
-        // Log the API response body for debugging
-        \Log::info('API Response Body:', [$response->json()]);
-
-        // Handle the response
-        if ($response->successful()) {
-            return response()->json(['message' => 'Availability created successfully!'], 200);
-        } else {
-            return response()->json(['message' => 'Failed to insert data.'], $response->status());
-        }
-    } catch (\Exception $e) {
-        // Log the exception for debugging
-        \Log::error('Error:', [$e->getMessage()]);
-        return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
     }
-}
 
 
 
@@ -345,18 +345,7 @@ trait AvailabilityTrait
             if ($response->successful()) {
                 $responseData = $response->json();
 
-                // Customize the success response format if needed
-                $formattedResponse = [
-                    'status' => 'success',
-                    'data' => $responseData, // Adjust as per the response structure from the API
-                    'message' => 'Availability updated successfully'
-                ];
-
-                return response()->json([
-                'status' => 'success',
-                'data' => $formattedResponse,
-                'message' => 'Availability updated successfully'
-            ], 200);
+                return  $responseData;
             } else {
                 return response()->json(['message' => 'Failed to update data.'], 500);
             }
