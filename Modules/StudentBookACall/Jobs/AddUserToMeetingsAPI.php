@@ -9,7 +9,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Support\Facades\Http;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
+use Modules\StudentBookACall\Emails\UserRegisteredInSchedulingApp;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 
 class AddUserToMeetingsAPI implements ShouldQueue
@@ -105,7 +109,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
      * @param  string  $apiKey
      * @return void
      */
-    private function insertUser($user, $apiUrl, $apiKey)
+     private function insertUser($user, $apiUrl, $apiKey)
     {
         $timezone = TimezoneHelper::getUserTimezone($user->id);
         $token = Str::random(60);
@@ -129,7 +133,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
 
             $url = 'https://scheduling-api-development.lawsikho.dev/api/show-registered?token=' . $token;
 
-            Mail::to($user->email)->send(new UserRegisteredInSchedulingApp($url));
+            Mail::to($user->email)->send(new UserRegisteredInSchedulingApp($user, $url));
 
             $this->updateInsertedUserMeetingId($user, $response->json());
         } else {

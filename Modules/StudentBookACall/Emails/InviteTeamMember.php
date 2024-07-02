@@ -12,17 +12,19 @@ class InviteTeamMember extends Mailable
     use Queueable, SerializesModels;
 
     public $team;
-    public $acceptUrl;
+    public $name;
+    public $url;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($team, $acceptUrl)
+    public function __construct($team, $name, $url)
     {
         $this->team = $team;
-        $this->acceptUrl = $acceptUrl;
+        $this->name = $name;
+        $this->url = $url;
     }
 
     /**
@@ -35,7 +37,8 @@ class InviteTeamMember extends Mailable
         return $this->view('studentbookacall::emails.team-member-invitation')
                     ->with([
                         'team' => $this->team,
-                        'acceptUrl' => $this->acceptUrl,
+                        'name' => $this->name,
+                        'acceptUrl' => $this->url,
                     ]);
     }
 }

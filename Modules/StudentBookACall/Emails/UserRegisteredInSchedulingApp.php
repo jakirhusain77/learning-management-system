@@ -11,16 +11,21 @@ class UserRegisteredInSchedulingApp extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public $user;
     public $url;
 
-    public function __construct($url)
+    public function __construct($user, $url)
     {
+        $this->user = $user;
         $this->url = $url;
     }
 
     public function build()
     {
         return $this->view('studentbookacall::emails.user-registered')
-                    ->with(['url' => $this->url]);
+                    ->with([
+                        'name' => $this->user->first_name,
+                        'url' => $this->url
+                    ]);
     }
 }

@@ -162,10 +162,14 @@ class TeamController extends Controller
 
                 $responseData = $response->json()['data'];
 
-                $acceptUrl = "https://scheduling-api-development.lawsikho.dev/api/public/v1/team-invitation/accept?userId=$user->meeting_id&teamId=$request->teamId";
+                $teamResponse = Http::get($baseApiUrl . "teams/" . $request->teamId);
+
+                $teamResponseData = $teamResponse->json()['data'];
+
+                $acceptUrl = "{$baseApiUrl}team-invitation/accept?userId=$user->meeting_id&teamId=$request->teamId";
 
                 // Send invitation email
-                Mail::to($user->email)->send(new InviteTeamMember($request->teamId, $acceptUrl));
+                Mail::to($user->email)->send(new InviteTeamMember($teamResponseData['name'], $user->first_name, $acceptUrl));
 
                 return response()->json([
                     'status' => 'success',
@@ -182,4 +186,5 @@ class TeamController extends Controller
             return response()->json(['message' => 'Error: ' . $e->getMessage()['message']], 500);
         }
     }
+
 }
