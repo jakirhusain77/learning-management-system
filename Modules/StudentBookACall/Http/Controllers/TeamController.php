@@ -31,75 +31,61 @@ class TeamController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    public function index()
-    {
-        try {
-            // Get the base URL from .env file or configuration
-            $baseApiUrl = env('MEETING_API_BASE_URL');
+    public function index(Request $request)
+{
+    try {
+        // Get the base URL from .env file or configuration
+        $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            // Build the full API endpoint URL with query parameters
-            $apiEndpoint = "{$baseApiUrl}teams";
+        // Determine the number of rows to fetch (default to 10 if not specified)
+        $rows = $request->input('rows', 1); // Default to 10 records if 'rows' parameter is not provided or invalid
 
-            // Send the GET request
-            $response = Http::get($apiEndpoint);
+        // Build the full API endpoint URL with query parameters
+        $apiEndpoint = "{$baseApiUrl}teams?per_page={$rows}";
 
-            // Handle the response
-            if ($response->successful()) {
-                $responseData = $response->json()['data']['data'];
-                $paginationData = $response->json()['data'];
+        // Send the GET request
+        $response = Http::get($apiEndpoint);
 
-                // Calculate additional metadata
-                $activeRole = 0;
-                $deactiveRole = 0;
-                foreach ($responseData as $item) {
-                    if (isset($item['status']) && $item['status'] === 'active') {
-                        $activeRole++;
-                    } elseif (isset($item['status']) && $item['status'] === 'deactive') {
-                        $deactiveRole++;
-                    }
-                }
-                $total = count($responseData);
+        // Handle the response
+        if ($response->successful()) {
+            $responseData = $response->json()['data']['data'];
 
-                // Prepare pagination links
-                $links = [
-                    "first" => $paginationData['first_page_url'] ?? null,
-                    "last" => $paginationData['last_page_url'] ?? null,
-                    "prev" => $paginationData['prev_page_url'] ?? null,
-                    "next" => $paginationData['next_page_url'] ?? null
-                ];
+            // Extract pagination data if needed
+            $paginationData = $response->json()['data'];
 
-                // Prepare meta data
-                $meta = [
-                    "path" => $paginationData['path'] ?? null,
-                    "per_page" => $paginationData['per_page'] ?? null,
-                    "total" => $total,
-                    "range" => [
-                        'from' => 1,
-                        'to' => $total,
-                        'total' => $total
-                    ]
-                ];
+            // Prepare meta data
+            $meta = [
+                "path" => $paginationData['path'] ?? null,
+                "per_page" => $paginationData['per_page'] ?? null,
+                "total" => $paginationData['total'] ?? 0,
+                "range" => [
+                    'from' => 1,
+                    'to' => count($responseData),
+                    'total' => count($responseData)
+                ]
+            ];
 
-                $data = [
-                    "data" => $responseData,
-                    "links" => $links,
-                    "meta" => $meta
-                ];
+            $data = [
+                "data" => $responseData,
+                "meta" => $meta
+            ];
 
-                return response()->json([
-                    'status' => 'success',
-                    'data' => $data,
-                    'message' => 'Teams Fetched Successfully'
-                ], 200);
-            } else {
-                Log::error("Failed to fetch data: " . $response->body());
-                return response()->json(['message' => 'Failed to fetch data.'], $response->status());
-            }
-        } catch (\Exception $e) {
-            Log::error("Error fetching data: " . $e->getMessage());
-            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+            return response()->json([
+                'status' => 'success',
+                'data' => $data,
+                'message' => 'Teams Fetched Successfully'
+            ], 200);
+        } else {
+            Log::error("Failed to fetch data: " . $response->body());
+            return response()->json(['message' => 'Failed to fetch data.'], $response->status());
         }
+    } catch (\Exception $e) {
+        Log::error("Error fetching data: " . $e->getMessage());
+        return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
     }
+}
+
+
 
 
 
