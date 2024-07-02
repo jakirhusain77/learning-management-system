@@ -131,8 +131,6 @@ trait AvailabilityTrait
     }
 
 
-
-
     /**
      * function to edit Availability
      */

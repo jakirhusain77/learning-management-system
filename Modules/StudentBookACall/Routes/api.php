@@ -30,6 +30,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
          */
         Route::get('/events/{userId}', [EventController::class, 'index']);
         Route::post('event/create', [EventController::class, 'createEvent']);
+         Route::post('event/create/{userId}', [EventController::class, 'userEvent']);
         Route::put('event/edit/{eventId}', [EventController::class, 'editEvent']);
         Route::delete('event/delete/{eventId}', [EventController::class, 'deleteEvent']);
         Route::get('timeZone', [EventController::class, 'getTimeZone']);

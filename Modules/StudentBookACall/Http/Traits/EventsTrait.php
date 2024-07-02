@@ -70,6 +70,61 @@ trait EventsTrait
         }
     }
 
+
+    public function userEvent(Request $request,$userId)
+    {
+        try {
+            // Retrieve the meeting_id from the User model based on the provided id
+            $userId = User::where('id', $request->userId)->value('meeting_id');
+
+            // Check if meeting_id is retrieved correctly
+            if (!$userId) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'User meeting ID not found'
+                ], 404);
+            }
+
+            // Get the base URL from .env file
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+
+            // Append the endpoint to the base URL for event creation
+            $apiEndpoint = $baseApiUrl . 'event-types';
+
+            // Define the payload based on the request input and replace userId with meeting_id
+            $payload = $request->all();
+            $payload['userId'] = $userId;  // Ensure meeting_id is sent as userId
+
+            // Send the POST request to the third-party API
+            $response = Http::post($apiEndpoint, $payload);
+
+            if ($response->successful()) {
+                // Return success response
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Event created successfully',
+                    'data' => $response->json()
+                ], 200);
+            } else {
+                // Handle API error response
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Failed to create event',
+                    'error' => $response->body()
+                ], $response->status());
+            }
+        } catch (\Exception $e) {
+            // Handle exceptions
+            \Log::error('Error occurred while creating event', ['message' => $e->getMessage()]);
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to create event',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+
     public function editEventType(Request $request, $eventId)
     {
           try {
