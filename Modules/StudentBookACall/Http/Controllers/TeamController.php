@@ -46,18 +46,46 @@ class TeamController extends Controller
             // Handle the response
             if ($response->successful()) {
                 $responseData = $response->json()['data']['data'];
+                $paginationData = $response->json()['data'];
+
+                // Calculate additional metadata
+                $activeRole = 0;
+                $deactiveRole = 0;
+                foreach ($responseData as $item) {
+                    if (isset($item['status']) && $item['status'] === 'active') {
+                        $activeRole++;
+                    } elseif (isset($item['status']) && $item['status'] === 'deactive') {
+                        $deactiveRole++;
+                    }
+                }
+                $total = count($responseData);
+
+                // Prepare pagination links
+                $links = [
+                    "first" => $paginationData['first_page_url'] ?? null,
+                    "last" => $paginationData['last_page_url'] ?? null,
+                    "prev" => $paginationData['prev_page_url'] ?? null,
+                    "next" => $paginationData['next_page_url'] ?? null
+                ];
+
+                // Prepare meta data
+                $meta = [
+                    "path" => $paginationData['path'] ?? null,
+                    "per_page" => $paginationData['per_page'] ?? null,
+                    "total" => $total,
+                    "range" => [
+                        'from' => 1,
+                        'to' => $total,
+                        'total' => $total
+                    ]
+                ];
 
                 $data = [
                     "data" => $responseData,
-                    "pagination" => [
-                        "path" => $response->json()['data']['path'],
-                        "per_page" => $response->json()['data']['per_page'],
-                        "next_cursor" => $response->json()['data']['next_cursor'],
-                        "next_page_url" => $response->json()['data']['next_page_url'],
-                        "prev_cursor" => $response->json()['data']['prev_cursor'],
-                        "prev_page_url" => $response->json()['data']['prev_page_url']
-                    ]
+                    "links" => $links,
+                    "meta" => $meta
                 ];
+
                 return response()->json([
                     'status' => 'success',
                     'data' => $data,
@@ -72,6 +100,8 @@ class TeamController extends Controller
             return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
     }
+
+
 
     public function update(Request $request, $id)
     {
