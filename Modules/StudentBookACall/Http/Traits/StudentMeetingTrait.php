@@ -41,30 +41,13 @@ trait StudentMeetingTrait
 
   public function getSlots(Request $request)
     {
-        $apiKey = env('API_KEY');
         $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-
-        $currentDate = substr(Carbon::now(), 0, 10);
-
-
-        if(substr($request->startTime, 0, 10) == $currentDate){
-
-            // Create a Carbon instance in IST
-            $timeInIST = Carbon::createFromFormat('Y-m-d H:i:s', Carbon::now(), 'Asia/Kolkata');
-
-            // Convert the time to UTC
-            $startTime = $timeInIST->setTimezone('UTC');
-
-        }else{
-            $startTime = $request->startTime;
-        }
 
         $response = Http::get(
             $meetingApiBaseUrl .
-                'slots?apiKey=' . $apiKey .
-                '&eventTypeId=' . $request->eventTypeId .
-                '&startTime=' . $startTime .
-                '&endTime=' . $request->endTime
+                'slots?&eventId=' . $request->eventId .
+                '&startDate=' .  $request->startDate .
+                '&endDate=' . $request->endDate
         );
 
         if ($response->successful()) {
