@@ -38,7 +38,7 @@ class TeamController extends Controller
         $baseApiUrl = env('MEETING_API_BASE_URL');
 
         // Determine the number of rows to fetch (default to 10 if not specified)
-        $rows = $request->input('rows', 1); // Default to 10 records if 'rows' parameter is not provided or invalid
+        $rows = $request->input('rows', 10); // Default to 10 records if 'rows' parameter is not provided or invalid
 
         // Build the full API endpoint URL with query parameters
         $apiEndpoint = "{$baseApiUrl}teams?per_page={$rows}";
