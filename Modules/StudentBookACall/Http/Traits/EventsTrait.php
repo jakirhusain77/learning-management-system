@@ -71,55 +71,57 @@ trait EventsTrait
     }
 
 
-    public function userEvent(Request $request, $userId)
-    {
-        try {
-            // Retrieve the meeting_id from the User model based on the provided id
-            $meetingId = User::where('id', $userId)->value('meeting_id');
+public function userEvent(Request $request, $userId)
+{
+    try {
+        // Retrieve the meeting_id from the User model based on the provided id
+        $meetingId = User::where('id', $userId)->value('meeting_id');
 
-            // Check if meeting_id is retrieved correctly
-            if (!$meetingId) {
-                return response()->json([
-                    'message' => 'User meeting ID not found'
-                ], 404);
-            }
+        // Check if meeting_id is retrieved correctly
+        if (!$meetingId) {
+            return response()->json([
+                'message' => 'User meeting ID not found'
+            ], 404);
+        }
 
-            // Get the base URL from .env file
-            $baseApiUrl = env('MEETING_API_BASE_URL');
+        // Get the base URL from .env file
+        $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            // Append the endpoint to the base URL for event creation
-            $apiEndpoint = $baseApiUrl . 'event-types';
+        // Append the endpoint to the base URL for event creation
+        $apiEndpoint = $baseApiUrl . 'event-types';
 
-            // Define the payload based on the request input and replace userId with meeting_id
-            $payload = $request->all();
-            $payload['userId'] = $meetingId;  // Ensure meeting_id is sent as userId
+        // Define the payload based on the request input and replace userId with meeting_id
+        $payload = $request->all();
+        $payload['userId'] = $meetingId;  // Ensure meeting_id is sent as userId
 
-            // Send the POST request to the third-party API
-            $response = Http::post($apiEndpoint, $payload);
+        // Send the POST request to the third-party API
+        $response = Http::post($apiEndpoint, $payload);
 
-            if ($response->successful()) {
-                // Extract response data
-                $responseData = $response->json();
+        if ($response->successful()) {
+            // Extract response data
+            $responseData = $response->json();
 
-                // Return success response with the required format
-                return  $responseData;
-
-            } else {
-                // Handle API error response
-                return response()->json([
-                    'message' => 'Failed to create event',
-                    'error' => $response->body()
-                ], $response->status());
-            }
-        } catch (\Exception $e) {
-            // Handle exceptions
-            \Log::error('Error occurred while creating event', ['message' => $e->getMessage()]);
+            // Return success response with the required format
+            return response()->json([
+                'data' => $responseData,
+                'message' => 'Event created successfully'
+            ], 200);
+        } else {
+            // Handle API error response
             return response()->json([
                 'message' => 'Failed to create event',
-                'error' => $e->getMessage()
-            ], 500);
+                'error' => $response->body()
+            ], $response->status());
         }
+    } catch (\Exception $e) {
+        // Handle exceptions
+        \Log::error('Error occurred while creating event', ['message' => $e->getMessage()]);
+        return response()->json([
+            'message' => 'Failed to create event',
+            'error' => $e->getMessage()
+        ], 500);
     }
+}
 
 
 
