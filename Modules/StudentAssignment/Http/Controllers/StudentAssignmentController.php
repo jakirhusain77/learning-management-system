@@ -52,10 +52,7 @@ class StudentAssignmentController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-
+        $total = $this->studentAssignmentRepo->allWithSearchTotalCount();
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch(
                 ['*'],
@@ -70,22 +67,40 @@ class StudentAssignmentController extends Controller
                                 'enrollment_code',
                                 'type',
                                 'bootcamp_id',
-                                'bootcamp_name'
+                                'bootcamp_name',
+                                'edmingle_batch_id'
+                            ])
+                            ->with([
+                                'batch' => function ($query) {
+                                    $query->select(['id', 'batch_date']);
+                                },
+                                'student' => function ($query) {
+                                    $query->select(['id', 'full_name', 'email', 'phone', 'country_id']);
+                                },
+                                'course' => function ($query) {
+                                    $query->select(['id', 'course_name']);
+                                },
+                                'edmingleBatch' => function ($query) {
+                                    $query->select(['id','edmingle_batch_name']);
+                                }
                             ])
                             ->withSum(
                                 'studentAssignments as total_exercises',
                                 'number_of_exercises'
                             );
                     },
-                    'enrollment.batch' => function ($query) {
-                        $query->select(['id', 'batch_date']);
-                    },
-                    'enrollment.student' => function ($query) {
-                        $query->select(['id', 'full_name', 'email', 'phone', 'country_id']);
-                    },
-                    'enrollment.course' => function ($query) {
-                        $query->select(['id', 'course_name']);
-                    },
+                    // 'enrollment.batch' => function ($query) {
+                    //     $query->select(['id', 'batch_date']);
+                    // },
+                    // 'enrollment.student' => function ($query) {
+                    //     $query->select(['id', 'full_name', 'email', 'phone', 'country_id']);
+                    // },
+                    // 'enrollment.course' => function ($query) {
+                    //     $query->select(['id', 'course_name']);
+                    // },
+                    // 'enrollment.edmingleBatch' => function ($query) {
+                    //     $query->select(['id','edmingle_batch_name']);
+                    // },
                     'assignment' => function ($query) {
                         $query->select([
                             'id',
@@ -96,19 +111,34 @@ class StudentAssignmentController extends Controller
                             'plagiarism',
                             'assignment_type',
                             'number_of_exercises'
+                        ])
+                        ->with([
+                            'topic' => function ($query) {
+                                $query->select(['id', 'title']);
+                            },
+                            'tags' => function ($query) {
+                                $query->with(['creator', 'updater']);
+                            }
                         ]);
                     },
-                    'assignment.topic' => function ($query) {
-                        $query->select(['id', 'title']);
-                    },
-                    'assignment.tags' => function ($query) {
-                        $query->with(['creator', 'updater']);
-                    },
+                    // 'assignment.topic' => function ($query) {
+                    //     $query->select(['id', 'title']);
+                    // },
+                    // 'assignment.tags' => function ($query) {
+                    //     $query->with(['creator', 'updater']);
+                    // },
                     'results' => function ($query) {
-                        $query->with('student_assignment')->latest();
-                    },
-                    'results.evaluator' => function ($query) {
-                        $query->select('id', 'full_name', 'email', 'phone');
+                        $query->with([
+                            'student_assignment' => function ($subQuery) {
+                                $subQuery->latest();
+                            },
+                            'evaluator' => function ($query) {
+                                $query->select('id', 'full_name', 'email', 'phone');
+                            },
+                            'updater' => function ($query) {
+                                $query->select('id', 'full_name', 'email', 'phone');
+                            }
+                        ]);
                     },
                     'creator' => function ($query) {
                         $query->select(['id', 'first_name', 'last_name']);
@@ -121,10 +151,11 @@ class StudentAssignmentController extends Controller
             )
         )->additional([
             'meta' => [
-                'total' => $this->studentAssignmentRepo->allWithSearchTotalCount(),
+                'total' => $total,
                 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
-                'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
-                'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount(),
+                // 'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
+                'created_assignment' => $total,
+                // $this->studentAssignmentRepo->allWithSearchCreatedCount(),
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
@@ -145,10 +176,11 @@ class StudentAssignmentController extends Controller
                 $request['assignment_topic']
             )
         ) {
-            $studentAssignment = DB::transaction(function () use (
-                $topic,
-                $request
-            ) {
+            try {
+                $studentAssignment = DB::transaction(function () use (
+                    $topic,
+                    $request
+                ) {
                 foreach ($request['enrollment_ids'] as $id) {
                     $enrollment = Enrollment::query()
                         ->where(function ($query) use ($id) {
@@ -171,6 +203,7 @@ class StudentAssignmentController extends Controller
                         $assignmentLog->created_at = date('Y-m-d H:i:s');
                         $assignmentLog->save();
                         if ($checkEnrollmentTopic) {
+                            
                             $assignmentLogMapping = new AssignmentLogMapping();
                             $assignmentLogMapping->assignment_log_id =
                                 $assignmentLog->id;
@@ -187,16 +220,16 @@ class StudentAssignmentController extends Controller
                                 'Y-m-d H:i:s'
                             );
                             $assignmentLogMapping->save();
-
-                            continue;
+                              throw new \Exception('This Enrollment Already Has This Topic, Please try with another topic');
                         }
-
+                          
                         // create assignment
                         $assignment = $this->createAssignment(
                             $request,
                             $topic->id,
                             $enrollment
                         );
+                       
                         // Attach Tags to Assignment
                         $this->attachTags($request, $assignment);
 
@@ -206,7 +239,7 @@ class StudentAssignmentController extends Controller
                             $id,
                             $assignment->id
                         );
-
+                         
                         $assignmentLogMapping = new AssignmentLogMapping();
                         $assignmentLogMapping->assignment_log_id =
                             $assignmentLog->id;
@@ -263,12 +296,19 @@ class StudentAssignmentController extends Controller
                     }
                 }
             });
+                            
+
             return apiResponse(
                 [],
                 'Student Assignments created successfully',
                 statusCode: 201
             );
-        }
+        
+        } catch (\Exception $e) {
+        // Catch the exception and return the error response
+        return apiResponse([], $e->getMessage(), 'error', 422);
+    }
+}
 
         // If we didn't find a topic then
         $studentAssignment = DB::transaction(function () use ($request) {
@@ -459,6 +499,11 @@ class StudentAssignmentController extends Controller
                 404
             );
         }
+
+        // this function will delete or replace enrty in first assignment send log table for NPS
+        $this->deleteFirstAssignmentLog($studentAssignment);
+
+        // save activity log
         $user = auth()->user();
         activity()
             ->on($studentAssignment)
@@ -469,6 +514,7 @@ class StudentAssignmentController extends Controller
             ])
             ->event('Student Assignment Deleted')
             ->log('Student Assignment Deleted');
+
         $studentAssignment->delete();
         return apiResponse([], 'Student Assignment deleted successfully');
     }

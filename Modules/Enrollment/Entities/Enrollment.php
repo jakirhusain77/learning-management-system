@@ -21,6 +21,7 @@ use Modules\BookMaster\Entities\Book;
 use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Bootcamp\Entities\BootcampBook;
 use Modules\Course\Entities\Course;
+use Modules\Course\Entities\MockAnswer;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Database\factories\EnrollmentFactory;
 use Modules\NPS\Entities\NPSForm;
@@ -29,6 +30,8 @@ use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Spatie\Tags\HasTags;
+use Modules\CourseBatch\Entities\EdmingleBatch;
+
 
 class Enrollment extends Model
 {
@@ -124,6 +127,12 @@ class Enrollment extends Model
     {
         return $this->belongsTo(CourseBatch::class);
     }
+
+    public function courseOptionalQuestionAnswers()
+   {
+     return $this->hasMany(MockAnswer::class);
+   }
+
 
     /**
      * @return int
@@ -249,5 +258,13 @@ class Enrollment extends Model
             'bootcamp_id',
             'book_id'
         );
+    }
+
+     /**
+     * @return BelongsTo
+     */
+    public function edmingleBatch()
+    {
+        return $this->belongsTo(EdmingleBatch::class, 'edmingle_batch_id');
     }
 }

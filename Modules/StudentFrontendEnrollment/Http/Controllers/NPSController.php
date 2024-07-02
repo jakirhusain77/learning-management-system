@@ -8,6 +8,10 @@ use Illuminate\Support\Facades\DB;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
 use Modules\NPS\Entities\NPSFormReason;
+use Modules\NPS\Entities\NPSFormV2;
+use Modules\NPS\Jobs\InsertNPSReportData;
+use Modules\NPS\Transformers\NPSFormReasonResource;
+use Modules\Student\Entities\Student;
 use Modules\StudentFrontendEnrollment\Http\Requests\SubmitStudentNpsRequest;
 use Modules\StudentFrontendEnrollment\Http\Traits\NPSTrait;
 use Throwable;
@@ -49,7 +53,7 @@ class NPSController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' =>
-                    'Student has submitted both nps for this enrollment',
+                'Student has submitted both nps for this enrollment',
                 'data' => null
             ]);
         }
@@ -70,7 +74,7 @@ class NPSController extends Controller
                     'batchName' => $enrollment->batch->batch_date,
                     'reason' => [
                         'question' =>
-                            'We request you to select the reason where you had bad experience',
+                        'We request you to select the reason where you had bad experience',
                         'options' => NPSFormReason::all([
                             'id',
                             'question as name'
@@ -86,7 +90,7 @@ class NPSController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' =>
-                    'No assignment is assigned to this student against this Enrollment yet',
+                'No assignment is assigned to this student against this Enrollment yet',
                 'data' => null
             ]);
         }
@@ -100,7 +104,7 @@ class NPSController extends Controller
                     'batchName' => $enrollment->batch->batch_date,
                     'reason' => [
                         'question' =>
-                            'We request you to select the reason where you had bad experience',
+                        'We request you to select the reason where you had bad experience',
                         'options' => NPSFormReason::all([
                             'id',
                             'question as name'
@@ -152,7 +156,7 @@ class NPSController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' =>
-                    'Student has submitted both nps for this enrollment',
+                'Student has submitted both nps for this enrollment',
                 'data' => null
             ]);
         }
@@ -180,7 +184,7 @@ class NPSController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' =>
-                    'No assignment is assigned to this student against this Enrollment yet',
+                'No assignment is assigned to this student against this Enrollment yet',
                 'data' => null
             ]);
         }
@@ -266,5 +270,188 @@ class NPSController extends Controller
             }
             return $nps;
         });
+    }
+
+    /**
+     * @return mixed
+     * This method will check if NPS is due for student or not if it is due then sent nps type and question
+     */
+    public function checkNpsDue()
+    {
+        $staticDate = env('STATIC_ENROLLMENT_DATE' ?? '2023-01-01 00:00:00');
+
+        $oldestActiveEnrollmentCreatedAt = Student::where('id', auth('student')->user()->id)
+            ->where('created_at', '>', $staticDate)
+            ->pluck('created_at')
+            ->first();
+
+        if(!$oldestActiveEnrollmentCreatedAt){
+            return response()->json([
+                'status' => 'success',
+                'message' =>
+                'Student is enrolled in old date, Not eligible for NPS',
+                'data' => null
+            ]);
+        }
+
+        // get the days from now to oldest active enrollment
+        $days = now()->diffInDays($oldestActiveEnrollmentCreatedAt);
+
+        // if days is greater than 44 then check if nps is due or not
+        if ($days > env('NPS_DUE_DAYS')) {
+            $dueNps = $this->getDueNps($days);
+
+            if ($dueNps == 0) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' =>
+                    'No Nps is Pending for this student',
+                    'data' => null
+                ]);
+            } else {
+                $parentQuestionsWithSubQuestions = NPSFormReason::where('parent_id' , 0)
+                ->with('NPSFormSubQuestions')->get();
+                // dd($parentQuestionsWithSubQuestions);
+                $npsQuestion = [
+                    'type' => $dueNps,
+                ];
+                $i = 1;
+                foreach ($parentQuestionsWithSubQuestions as $question) {
+                    if ($i == 1) {
+                        $npsQuestion['reason'] = new NPSFormReasonResource($question);
+                    } else {
+                        $npsQuestion['reason' . $i] = new NPSFormReasonResource($question);
+                    }
+                    $i++;
+                }
+
+                return response()->json([
+                    'status' => 'success',
+                    'data' => $npsQuestion
+                ]);
+            }
+        } else {
+            return response()->json([
+                'status' => 'success',
+                'message' =>
+                'Not eligible to submit nps as not completed 44 days',
+                'data' => null
+            ]);
+        }
+    }
+
+    public function getDueNps($days)
+    {
+        // get how many nps should be submiited by this student
+        $submittedNpsCount = NPSFormV2::where('student_id', auth('student')->user()->id)
+            ->get()->count();
+
+        // get how many nps should be submiited from created at to now divided by 44
+        $npsCount = intval($days / env('NPS_DUE_DAYS'));
+        
+        $npsDuesDays = env('NPS_DUE_DAYS') + 1;
+
+        $dueNps = $npsCount * $npsDuesDays;
+        
+        $submitedNps = NPSFormV2::where('student_id', auth('student')->user()->id)
+                ->pluck('survey_type')
+                ->toArray();
+                // dd($submitedNps);
+        if(in_array($dueNps,$submitedNps)){
+            return 0;
+        }
+
+        // if no nps is submit then send 45 days nps id due
+        if ($submittedNpsCount < 1) {
+            return $npsCount * $npsDuesDays;
+        } else {
+            // if submittedNpsCount is equal to npsCount then No Nps is due
+            $dueNps = $submittedNpsCount == $npsCount ? 0 : $npsCount * $npsDuesDays;
+            return $dueNps;
+        }
+    }
+
+    /**
+     * @param Request $request
+     * This method will be used to save nps in nps_form_v2 table with reasons
+     */
+
+    public function submitNps(SubmitStudentNpsRequest $request)
+    {
+        // Check if NPS is already submitted
+        $isNPSalreadySubmitted = NPSFormV2::where([
+            'student_id' => auth('student')->user()->id,
+            'survey_type' => $request['type']
+        ])->exists();
+
+        if ($isNPSalreadySubmitted) {
+            return response()->json([
+                'status' => 'error',
+                'message' => "You have already responded"
+            ]);
+        } else {
+            // Create NPS
+            if ($this->createNewNps($request)) {
+                // Return Success Response
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Thank you for your responses.'
+                ]);
+            } else {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => "We are currently unable to save your responses. Please try again later."
+                ]);
+            }
+        }
+    }
+
+    /**
+     * @param Request $request
+     * This method will be used to save nps in nps_form_v2 table with reasons
+     */
+
+    private function createNewNps($request)
+    {
+        try {
+            return DB::transaction(static function () use ($request) {
+                // Create NPS Form
+                $nps = NPSFormV2::create([
+                    'student_id' => auth('student')->user()->id,
+                    'survey_type' => $request['type'],
+                    'rating' => $request['rating'],
+                    'reason' => $request['reason'] ? NPSFormV2::REASON_YES : NPSFormV2::REASON_NO,
+                    'experience' => $request['rating'] <= 8 ? $request['description'] : null,
+                    'suggestions' => $request['rating'] > 8 ? $request['description'] : null,
+                ]);
+
+                // Add reasons if provided
+
+                $reasonFields = ['reason', 'reason2'];
+                foreach ($reasonFields as $field) {
+                    if ($request->has($field)) {
+                        foreach ($request->input($field) as $reason) {
+                            if ($npsReason = NPSFormReason::find($reason)) {
+                                $nps->NPSFormReasonsMappingV2()->create([
+                                    'reason_id' => $npsReason->id,
+                                    'reason_parent_id' => $npsReason->parent_id,
+                                ]);
+                            }
+                        }
+                     }
+                }
+
+                // Dispatch job to insert nps calculated data in nps reports table for courses, bootcamps, and pacakges
+                InsertNPSReportData::dispatch(auth('student')->user()->id, $nps);
+
+
+                return true;
+            });
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ]);
+        }
     }
 }

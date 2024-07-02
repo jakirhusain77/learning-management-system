@@ -2,63 +2,122 @@
 
 namespace Modules\NPS\Http\Resources;
 
-use Illuminate\Contracts\Support\Arrayable;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Arr;
-use JsonSerializable;
-use Modules\Enrollment\Entities\Enrollment;
+use Modules\NPS\Entities\NPSFormReason;
 
 class NPSFormResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
      *
-     * @param Request $request
-     * @return array|Arrayable|JsonSerializable
+     * @param \Illuminate\Http\Request $request
+     * @return array
      */
     public function toArray($request)
     {
+        $reasonGroups = collect($this->NPSFormReasonsMappingV2)->groupBy('reason_parent_id');
 
+        
+    
+        $reasonData = [];
+        $i = 1;
+        foreach ($reasonGroups as $reasonGroup) {
+            $question = NPSFormReason::where('id', $reasonGroup->first()->reason_parent_id)->pluck('question')->first();
+    
+            $options = [];
+            foreach ($reasonGroup as $reason) {
+                $option = NPSFormReason::where('id', $reason->reason_id)->pluck('question')->first();
+
+                // $options[] = [
+                //     'id' => $reason->reason_id,
+                //     'name' => $option,
+                // ];
+
+                 $options[]  = $option;
+            }
+            
+            if($i == 1) {
+                $key = 'reason';
+            } else {
+                $key = 'reason' . $i;        
+            }
+            $reasonData[$key] = [
+                'question' => $question,
+                'options' => $options,
+            ];
+    
+            $i++;
+        }
+    
         return [
-            $this->merge(
-                Arr::only(parent::toArray($request), [
-                    'id',
-                    'suggestions',
-                    'experience',
-                    'rating',
-                    'created_at'
-                ])
-            ),
-            'survey_type'   => $this->survey_type == 'one_month' ? 'one month' : $this->survey_type,
-            // 'student'       => $this->student->only('id', 'full_name', 'email', 'phone'),
+            'id' => $this->id,
+            'rating' => $this->rating,
+            'experience' => $this->experience,
+            'suggestions' => $this->suggestions,
+            'created_at' => $this->created_at->toISOString(),
+            'survey_duration' => $this->survey_type . ' days',
             'student' => [
                 'id' => $this->student->id,
                 'full_name' => $this->student->full_name,
                 'email' => $this->student->email,
-                'country_code' => $this->student?->countryRelation?->phone_code,
+                'country_code' => optional($this->student->countryRelation)->phone_code,
                 'phone' => $this->student->phone,
             ],
-            'enrollment'    => $this->enrollment->only('id', 'enrollment_code'),
-            'course'        => $this->course->only('id', 'course_name'),
-            'batch'         => $this->batch->only('id', 'batch_date'),
-            'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonsMapping),
-            'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
-            'bootcamp'      => $this->getBootcamp($this->enrollment),
-            // 'submitted_date' => $this->getDate($this->enrollment)
-        ];
+            'submitted_date' => $this->created_at->format('Y-m-d H:i:s'),
+            'courses' => $this->courses($this->student?->enrollments),
+            'bootcamp' => $this->bootcamp($this->student?->enrollments),
+            'packages' => $this->getPackages($this->student?->enrollments),
+        ] + $reasonData;
     }
 
-    private function getDate($enrollment){
-        return $this->studentAssignments?->only('id');
-    }
+    public function courses($enrollments)
+    {
+        $courses = [];
 
-    private function getBootcamp($enrollment){
-        $data = Enrollment::where('id', $enrollment->id)->select(['bootcamp_id', 'bootcamp_name'])->first();
-        if($data->bootcamp_id != 0 || $data->bootcamp_id != null){
-            return $data;
-        } else{
-            return null;
+        foreach ($enrollments as $enrollment) {
+            if ($enrollment->bootcamp_name === null && $enrollment->package_id === null) {
+                $courses[] = $enrollment->course->course_name;
+            }
         }
+
+        $uniqueCourses = array_unique($courses);
+
+
+        return $uniqueCourses;
     }
+
+    public function bootcamp($enrollments)
+    {
+        $bootcamps = [];
+
+        foreach ($enrollments as $enrollment) {
+            if ($enrollment->bootcamp_id !== null && $enrollment->package_id === null) {
+                $bootcamps[] = $enrollment->bootcamp->name;
+            }
+        }
+        $uniquePackages = array_unique($bootcamps);
+
+
+        return $uniquePackages;
+    }
+
+    public function getPackages($enrollments)
+    {
+        $packages = [];
+
+        foreach ($enrollments as $enrollment) {
+            if ($enrollment->package_id !== null) {
+                $packages[] = $enrollment->package->name;
+            }
+        }
+
+        $uniquePackages = array_unique($packages);
+
+        return $uniquePackages;
+    }
+
+
+
+    
+
 }

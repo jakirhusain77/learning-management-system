@@ -65,23 +65,23 @@ class CourseCriteriaController extends Controller
     {
         $topicDocDetail = $this->courseCriteriaRepo->findById($id);
         $subject_id = $topicDocDetail->id;
-        
+
         if (!$this->courseCriteriaRepo->findById($id)) {
             return apiResponse([], 'Course Criteria Not Found', 'error', 404);
         }
         $this->courseCriteriaRepo->delete($id);
 
         // Create the activity log
-                Activity::create([
-                    'log_name' => 'Course Criteria deleted',
-                    'description' => 'Course Criteria deleted by ' . auth()->user()->first_name .' '.auth()->user()->last_name,
-                    'subject_type' => CourseCriteria::class,
-                    'event' => 'Course Criteria deleted successfully',
-                    'causer_type' => User::class,
-                    'subject_id' => $subject_id,
-                    'causer_id' => auth()->user()->id,
-                ]);
-        //end Add logs 
+        Activity::create([
+            'log_name' => 'Course Criteria deleted',
+            'description' => "Criteria deleted by " . auth()->user()->first_name . " " . auth()->user()->last_name,
+            'subject_type' => CourseCriteria::class,
+            'event' => 'Course Criteria deleted successfully',
+            'causer_type' => User::class,
+            'subject_id' => $subject_id,
+            'causer_id' => auth()->user()->id,
+        ]);
+        //end Add logs
         return apiResponse([], 'Course Criteria deleted successfully');
     }
 }

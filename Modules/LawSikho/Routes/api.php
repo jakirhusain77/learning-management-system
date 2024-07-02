@@ -155,4 +155,9 @@ Route::middleware(['json.response'])
             StudentController::class,
             'activeStudents'
         ])->name('students.Listing');
+        
+        Route::get('/lawsikho/student-details/{id}', [
+            LawsikhoController::class,
+            'studentDetails'
+        ])->name('student.Details');
     });

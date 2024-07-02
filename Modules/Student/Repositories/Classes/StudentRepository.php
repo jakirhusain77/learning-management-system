@@ -285,14 +285,14 @@ class StudentRepository extends BaseRepository implements
         array $relations = []
     ): mixed {
         $pendingStudent = $this->searchQuery($data, $relations)
-            ->where('status', Student::PENDING)
+            ->whereIn('status', [Student::PENDING, Student::DISABLED])
             ->count();
 
-        $disabledStudent = $this->searchQuery($data, $relations)
-            ->where('status', Student::DISABLED)
-            ->count();
+        // $disabledStudent = $this->searchQuery($data, $relations)
+        //     ->where('status', Student::DISABLED)
+        //     ->count();
 
-        return $pendingStudent + $disabledStudent;
+        return $pendingStudent;
     }
 
     /**
@@ -496,6 +496,34 @@ class StudentRepository extends BaseRepository implements
         }
     }
 
+   
+    public function searchCities(
+        array $columns = ['city']
+    ): Collection {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
+        return $this->model
+            ::query()
+            ->when(
+                request('search') && request('search') !== '',
+                function (Builder $builder) {
+                    $searchTerm = mb_strtoupper(request('search')); // Convert search term to uppercase
+                    $builder->where(function (Builder $query) use ($searchTerm) {
+                        $query
+                            ->where('id', 'LIKE', '%' . $searchTerm . '%')
+                            ->orWhereRaw('UPPER(city) LIKE ?', ['%' . $searchTerm . '%']); // Case-insensitive search for city
+                    });
+                }
+            )
+            ->select('city') // Select only the city column
+            ->distinct() // Ensure only distinct cities are returned
+            ->latest('id')
+            ->offset($offset)
+            ->limit($limit)
+            ->get($columns);
+    }
+
+  
     /**
      * @param array $columns
      * @return Collection
@@ -535,6 +563,25 @@ class StudentRepository extends BaseRepository implements
                 ->limit($limit)
                 ->get($columns);
     }
+        public function searchCitiesCount(array $columns = []): int
+        {
+            return $this->model
+                ::query()
+                ->when(
+                    request('search') && request('search') !== '',
+                    function (Builder $builder) {
+                        $searchTerm = mb_strtoupper(request('search')); // Convert search term to uppercase
+                        $builder->where(function (Builder $query) use ($searchTerm) {
+                            $query
+                                ->where('id', 'LIKE', '%' . $searchTerm . '%')
+                                ->orWhereRaw('UPPER(city) LIKE ?', ['%' . $searchTerm . '%']); // Case-insensitive search for city
+                        });
+                    }
+                )
+                ->distinct('city') // Ensure only distinct cities are counted
+                ->count('city'); // Count the distinct cities
+        }
+
 
 
 }

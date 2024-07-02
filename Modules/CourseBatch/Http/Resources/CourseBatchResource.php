@@ -26,6 +26,7 @@ class CourseBatchResource extends JsonResource
                 ])
             ),
             'total_enrollment' => $this->enrollments()?->count(),
+            'edminlge_batch_name' => $this->edminlgeBatch->first()?->edmingle_batch_name,
             // 'creator' => $this->creator->only('id', 'first_name', 'last_name'),
             // 'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];

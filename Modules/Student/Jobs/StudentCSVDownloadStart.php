@@ -75,6 +75,7 @@ class StudentCSVDownloadStart implements ShouldQueue
             'Date Of Birth',
             'Mobile',
             'Address',
+            'city',
             'Pin Code',
             'Status',
             'Courses',
@@ -82,6 +83,7 @@ class StudentCSVDownloadStart implements ShouldQueue
             'Bootcamp',
             'enrollment_form_filled',
             'Student’s availability for taking calls',
+            
         ]);
 
         $this->getStudents()->each(function ($student) use ($handle) {
@@ -140,6 +142,7 @@ class StudentCSVDownloadStart implements ShouldQueue
                 $student->date_of_birth ? Carbon::parse($student->date_of_birth)->format('d-m-Y') : null,
                 $student->phone,
                 $student->address,
+                $student->city,
                 $student->pin_code,
                 $student->status,
 

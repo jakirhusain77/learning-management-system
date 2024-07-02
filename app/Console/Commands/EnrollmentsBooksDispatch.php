@@ -60,7 +60,7 @@ class EnrollmentsBooksDispatch extends Command
 
         $this->updateTheBookDeliveryLogsWithStandAloneEnrollments();
         $this->updateTheBookDeliveryLogsWithBootcampEnrollments();
-        $this->updateTheBookDeliveryLogsWithBootcampAdditionalEnrollments();
+        // $this->updateTheBookDeliveryLogsWithBootcampAdditionalEnrollments();
 
         $logs = BookDeliveryLog::query()
             ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
@@ -127,13 +127,13 @@ class EnrollmentsBooksDispatch extends Command
 
         Mail::to([
             'dipanjan@lawsikho.in',
-            'umair@lawsikho.in',
             'sudeep@ipleaders.in',
             'mudit.tandon@omnivio.io',
             'amit.kumar@omnivio.io',
             'operations@omnivio.io',
             'bipul@lawsikho.in',
-            'lawsikho14@gmail.com'
+            'lawsikho14@gmail.com',
+            'nancy.mehta@omnivio.io'
         ])->send(
             new EnrollmentNationalBooksDispatchAtNightEmail(
                 $fileS3Path . '/' . $filename
@@ -153,7 +153,7 @@ class EnrollmentsBooksDispatch extends Command
                 'created_at'
             ])
             ->where(
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->where('created_at', '>', Carbon::make('2022-11-22'))
                     ->where('status', '=', Enrollment::ACTIVE)
                     ->where('type', '=', Enrollment::NORMAL_ENROLLMENT)
@@ -167,7 +167,7 @@ class EnrollmentsBooksDispatch extends Command
                     ->whereDoesntHave('bookDeliveryLog')
                     ->orWhereHas(
                         'bookDeliveryLog',
-                        fn(Builder $builder) => $builder
+                        fn (Builder $builder) => $builder
                             ->where('is_sent', '!=', BookDeliveryLog::SENT)
                             ->where(
                                 'is_additional',
@@ -213,11 +213,11 @@ class EnrollmentsBooksDispatch extends Command
             ])
             ->whereHas(
                 'course',
-                fn(Builder $builder) => $builder->whereHas(
+                fn (Builder $builder) => $builder->whereHas(
                     'courseBooksMapping',
-                    fn(Builder $builder) => $builder->whereHas(
+                    fn (Builder $builder) => $builder->whereHas(
                         'book',
-                        fn(Builder $builder) => $builder->where(
+                        fn (Builder $builder) => $builder->where(
                             'is_send_able',
                             '=',
                             Book::SEND_ABLE
@@ -231,7 +231,7 @@ class EnrollmentsBooksDispatch extends Command
         foreach ($enrollments as $enrollment) {
             $bookDeliveryCountCheck = BookDeliveryLog::query()
                 ->where(
-                    fn(Builder $builder) => $builder
+                    fn (Builder $builder) => $builder
                         ->where('student_id', '=', $enrollment->student_id)
                         ->where('course_id', '=', $enrollment->course_id)
                         ->where(
@@ -246,10 +246,8 @@ class EnrollmentsBooksDispatch extends Command
 
             if ($bookDeliveryCountCheck->count() === 0) {
                 if ($enrollment?->course?->courseBooksMapping) {
-                    foreach (
-                        $enrollment?->course?->courseBooksMapping
-                        as $mapping
-                    ) {
+                    foreach ($enrollment?->course?->courseBooksMapping
+                        as $mapping) {
                         $deliverAbleStatus = $this->getBookDeliverableStatus(
                             $enrollment,
                             $mapping?->book?->sku
@@ -265,7 +263,7 @@ class EnrollmentsBooksDispatch extends Command
                 if (
                     $enrollment?->course?->courseBooksMapping &&
                     $enrollment?->course?->courseBooksMapping->count() >
-                        $bookDeliveryCountCheck->count()
+                    $bookDeliveryCountCheck->count()
                 ) {
                     // get the book id which is not in the book delivery log from the $enrollment->bootcamp->booksMapping
                     $books = $enrollment?->course?->courseBooksMapping
@@ -407,7 +405,7 @@ class EnrollmentsBooksDispatch extends Command
                 'created_at'
             ])
             ->where(
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->where('created_at', '>', Carbon::make('2022-04-16'))
                     ->where('status', '=', Enrollment::ACTIVE)
                     ->whereNotNull('bootcamp_id')
@@ -474,7 +472,7 @@ class EnrollmentsBooksDispatch extends Command
                 if (
                     $enrollment?->bootcamp?->booksMapping &&
                     $enrollment->bootcamp->booksMapping->count() >
-                        $bookDeliveryCountCheck->count()
+                    $bookDeliveryCountCheck->count()
                 ) {
                     // get the book id which is not in the book delivery log from the $enrollment->bootcamp->booksMapping
                     $books = $enrollment->bootcamp->booksMapping
@@ -535,18 +533,15 @@ class EnrollmentsBooksDispatch extends Command
         $bookDeliveryLogs = BookDeliveryLog::query()
             ->where(function (Builder $query) {
                 $query
-                    ->where(
-                        'is_additional',
-                        '=',
-                        BookDeliveryLog::IS_ADDITIONAL
-                    )
+                    ->where('is_additional', '=', BookDeliveryLog::IS_ADDITIONAL)
                     ->where('is_sent', BookDeliveryLog::NOT_SENT)
-                    ->whereRelation(
-                        'enrollment',
-                        'status',
-                        '=',
-                        Enrollment::ACTIVE
-                    );
+                    ->whereRelation('enrollment', 'status', '=', Enrollment::ACTIVE)
+                    ->orWhere(function (Builder $subQuery) {
+                        $subQuery->whereHas('enrollment', function (Builder $query) {
+                            $query->where('status', '=', Enrollment::PENDING);
+                            $query->where('is_batch_migrated', '=', Enrollment::BATCH_MIGRATED);
+                        });
+                    });
             })
             ->with(['book', 'enrollment', 'enrollment.student'])
             ->lazy(300);

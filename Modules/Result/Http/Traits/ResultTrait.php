@@ -110,7 +110,7 @@ trait ResultTrait
             'Content-Type' => $fileMetaData['mimetype'],
 
             'Content-Disposition' =>
-                'attachment; filename="' .
+            'attachment; filename="' .
                 $result->student->full_name .
                 '_' .
                 $result->assignment_id .
@@ -175,14 +175,14 @@ trait ResultTrait
             ) {
                 $result->update([
                     'evaluator_id' =>
-                        $result->student_assignment->assignment->course
-                            ->default_evaluator_id
+                    $result->student_assignment->assignment->course
+                        ->default_evaluator_id
                 ]);
             } else {
                 $result->update([
                     'evaluator_id' =>
-                        $result->student_assignment->assignment->course
-                            ->default_written_evaluator_id
+                    $result->student_assignment->assignment->course
+                        ->default_written_evaluator_id
                 ]);
             }
             for (
@@ -195,9 +195,9 @@ trait ResultTrait
                     'obtain_marks' => null,
                     'serial_number' => $i + 1,
                     'full_marks' =>
-                        $request['total_marks'] > 0
-                            ? $request['total_marks']
-                            : 10
+                    $request['total_marks'] > 0
+                        ? $request['total_marks']
+                        : 10
                 ]);
             }
             if (
@@ -212,14 +212,14 @@ trait ResultTrait
             // add activity log for result add
             $userId = auth()->user()->id;
             $activity_changes = Activity::create([
-                'log_name'=> 'Result  creation',
+                'log_name' => 'Result  creation',
                 'description' => 'Result is created',
                 'subject_type' => Result::class,
-                'event' =>  'Result is created' ,
+                'event' =>  'Result is created',
                 'subject_id' => $result->id,
                 'causer_type' => null,
                 'causer_id' =>  $userId,
-                'properties' => null  ,
+                'properties' => null,
             ]);
 
             return $result;
@@ -322,16 +322,10 @@ trait ResultTrait
         $data['evaluator'] = EvaluatorDetailsResource::make(
             $this->userRepo->findById($evaluator_id)
         );
-        $data[
-            'pending_assignment'
-        ] = $this->resultRepo->getEvaluatorPendingAssignment($evaluator_id);
-        $data[
-            'backlog_assignment'
-        ] = $this->resultRepo->getEvaluatorBacklogAssignment($evaluator_id);
+        $data['pending_assignment'] = $this->resultRepo->getEvaluatorPendingAssignment($evaluator_id);
+        $data['backlog_assignment'] = $this->resultRepo->getEvaluatorBacklogAssignment($evaluator_id);
 
-        $data[
-            'total_assignment'
-        ] = $this->resultRepo->getEvaluatorTotalAssignment($evaluator_id);
+        $data['total_assignment'] = $this->resultRepo->getEvaluatorTotalAssignment($evaluator_id);
 
         return $data;
     }
@@ -470,9 +464,11 @@ trait ResultTrait
         // $getCount = $this->courseFeaturedAssignmentMappingRepo->checkFeatureAlreadyDone(
         //     $topic['id'],$course['id'], $batch['id']
         // );
-        
+
         $fetchFeaturedResult = $this->courseFeaturedAssignmentMappingRepo->getDuplicatFeatureResultId(
-            $topic['id'],$course['id'], $batch['id']
+            $topic['id'],
+            $course['id'],
+            $batch['id']
         );
         if ($fetchFeaturedResult != '[]') {
             $this->resultRepo->update($fetchFeaturedResult[0]->result_id, [
@@ -518,9 +514,13 @@ trait ResultTrait
     public function removeFromFeatureList(Result $result): mixed
     {
         $topic = $result->student_assignment->assignment->topic->only('id');
+        $course = $result->student_assignment->assignment->course->only('id');
+        $batch = $result->student_assignment->enrollment->batch->only('id');
 
         $fetchFeaturedResult = $this->courseFeaturedAssignmentMappingRepo->getDuplicatFeatureResultId(
-            $topic['id']
+            $topic,
+            $course,
+            $batch
         );
         if ($fetchFeaturedResult != '[]') {
             $this->resultRepo->update($result->id, [
@@ -556,9 +556,9 @@ trait ResultTrait
             'studentEmailID' => $result->student->email,
             'resultCode' => $result->assignment_id,
             'resultTopic' =>
-                $result->student_assignment->assignment->topic->title,
+            $result->student_assignment->assignment->topic->title,
             'enrollment_no' =>
-                $result->student_assignment->enrollment->enrollment_code,
+            $result->student_assignment->enrollment->enrollment_code,
             'submitteDate' => $result->submitted_date,
             'feedbackToStudent' => $result->feedback_to_student,
             'scores' => $scores

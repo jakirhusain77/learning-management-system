@@ -87,12 +87,18 @@ use Modules\LawSikho\Repositories\Interfaces\LawSikhoRepositoryInterface;
 use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface as LawSikhoStudentRepositoryInterface;
 use Modules\Notification\Repositories\Classes\NotificationRepository;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
+use Modules\NPS\Repositories\Classes\NPSBootcampRepository;
+use Modules\NPS\Repositories\Classes\NPSCourseRepository;
 use Modules\NPS\Repositories\Classes\NPSFormReasonMapinRepository;
 use Modules\NPS\Repositories\Classes\NPSFormReasonRepository;
 use Modules\NPS\Repositories\Classes\NPSFormRepository;
+use Modules\NPS\Repositories\Classes\NPSPackageRepository;
+use Modules\NPS\Repositories\Interfaces\NPSBootcampRepositoryInterface;
+use Modules\NPS\Repositories\Interfaces\NPSCourseRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormReasonMapinRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
+use Modules\NPS\Repositories\Interfaces\NPSPackageRepositoryInterface;
 use Modules\Package\Repositories\Classes\PackageCourseMappingRepository;
 use Modules\Package\Repositories\Classes\PackageRepository;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
@@ -119,6 +125,9 @@ use Modules\ProjectManagement\Repositories\Interfaces\ProjectCategoryRepositoryI
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectMentorRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectTaskStudentFilesRepositoryInterface;
+use Modules\ReferralSystem\Repositories\Classes\ReferralSystemInterface;
+use Modules\ReferralSystem\Repositories\Classes\ReferralSystemRepository;
+use Modules\ReferralSystem\Repositories\Interfaces\ReferralSystemInterfaceRepository;
 use Modules\Result\Repositories\Classes\CourseFeaturedAssignmentMappingRepository;
 use Modules\Result\Repositories\Classes\ResultExerciseScoreRepository;
 use Modules\Result\Repositories\Classes\ResultRepository;
@@ -164,6 +173,11 @@ use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserEmailRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
+use Modules\StudentDashboardManagement\Repositories\Classes\StudentDashboardManagementRepository;
+use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
+
+
+
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -512,6 +526,31 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             PerformanceCoachCallRepositoryInterface::class,
             PerformanceCoachCallRepository::class
+        );
+
+         $this->app->bind(
+            ReferralSystemInterfaceRepository::class,
+            ReferralSystemRepository::class
+        );
+        
+        $this->app->bind(
+            StudentDashboardManagementRepositoryInterface::class,
+            StudentDashboardManagementRepository::class
+        );
+
+        $this->app->bind(
+            NPSBootcampRepositoryInterface::class,
+            NPSBootcampRepository::class
+        );
+
+        $this->app->bind(
+            NPSPackageRepositoryInterface::class,
+            NPSPackageRepository::class
+        );
+
+        $this->app->bind(
+            NPSCourseRepositoryInterface::class,
+            NPSCourseRepository::class
         );
     }
 

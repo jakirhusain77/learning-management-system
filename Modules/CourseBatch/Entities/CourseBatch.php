@@ -18,6 +18,8 @@ use Modules\NPS\Entities\NPSForm;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
+use Modules\CourseBatch\Entities\EdmingleBatch;
+
 
 class CourseBatch extends Model
 {
@@ -110,6 +112,17 @@ class CourseBatch extends Model
     {
         return $this->hasMany(
             CourseFeaturedAssignmentMapping::class,
+            'batch_id'
+        );
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function edminlgeBatch(): HasMany
+    {
+        return $this->hasMany(
+            EdmingleBatch::class,
             'batch_id'
         );
     }

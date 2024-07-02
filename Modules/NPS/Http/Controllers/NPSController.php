@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Http\Requests\StoreNPSRequest;
 use Modules\NPS\Http\Resources\NPSFormResource;
+use Modules\NPS\Http\Resources\NPSFormResource1;
 use Modules\NPS\Http\Traits\NPSTrait;
 
 class NPSController extends Controller
@@ -23,8 +25,60 @@ class NPSController extends Controller
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
-        return NPSFormResource::collection(
-            $this->NPSFormRepository->allWithSearch(
+        
+            $data = $this->NPSFormRepository->allWithSearch(
+                ['*'],
+                [
+                    'student' => function ($query) {
+                        // Eager load the enrollments relationship with a condition
+                        $query->with(['enrollments' => function ($query) {
+                            $query->where('status', 1)
+                            // ->groupBy('package_id', 'bootcamp_id', 'course_id')
+                            ->with(['batch' => function ($query) {
+                                $query->select(['id', 'batch_date']);
+                            },
+                            'course' => function ($query) {
+                                $query->select(['id', 'course_name']);
+                            },
+                            'package' => function ($query) {
+                                $query->select(['id', 'name']);
+                            },
+                            'bootcamp' => function ($query) {
+                                $query->select(['id', 'name']);
+                            }
+                          ]);
+                        }]);
+                    },
+                    'NPSFormReasonsMappingV2'
+                ],
+                $rows
+            );
+            
+            $npsCountData = $this->npsData($data);
+            return NPSFormResource::collection($data)
+            ->additional([
+                'meta' => [
+                    'total' => $this->NPSFormRepository->allWithSearchTotal(),
+                    'range' => $this->calculateRangeForCursor($rows),
+                    'nps' => $npsCountData['nps'],
+                    'totalStudents' => $npsCountData['totalStudents'],
+                    'totalNpsSubmitted' => $npsCountData['totalNpsSubmitted'],
+                ]
+            ]);
+    }
+
+    /**
+     * @return AnonymousResourceCollection  
+     * This mehtod is used to get NPS Old data
+     * */
+    public function index1(): AnonymousResourceCollection
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        return NPSFormResource1::collection(
+            $this->NPSFormRepository->allWithSearch1(
                 ['*'],
                 [
                     'student',
@@ -37,8 +91,8 @@ class NPSController extends Controller
             )
         )->additional([
             'meta' => [
-                'total' => $this->NPSFormRepository->allWithSearchTotal(),
-                'range' => $this->calculateRangeForCursor($rows)
+                'total' => $this->NPSFormRepository->allWithSearchTotal1(),
+                'range' => $this->calculateRangeForCursor1($rows)
             ]
         ]);
     }

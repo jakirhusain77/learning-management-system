@@ -46,7 +46,7 @@ class CourseBatchController extends Controller
         return CourseBatchResource::collection(
             $this->courseBatchesRepo->allWithSearch(
                 columns: ['*'],
-                relations: ['enrollments'],
+                relations: ['enrollments','edminlgeBatch'],
                 count: $rows
             )
         )->additional([

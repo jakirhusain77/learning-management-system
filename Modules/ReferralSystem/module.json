@@ -1,0 +1,13 @@
+{
+    "name": "ReferralSystem",
+    "alias": "referralsystem",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\ReferralSystem\\Providers\\ReferralSystemServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

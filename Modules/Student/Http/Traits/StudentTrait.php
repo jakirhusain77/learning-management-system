@@ -39,6 +39,7 @@ use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Jobs\EnrollmentFormCSVDownload;
 use Modules\Student\Jobs\InternationalStudentsBookCsvJob;
 use Modules\Student\Jobs\StudentCSVDownloadStart;
+use Modules\Student\Jobs\DeactivateStudentEdmingleBatches;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
@@ -47,7 +48,12 @@ use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
 use Modules\Student\Http\Resources\ActiveStudentResourse;
-
+use Illuminate\Database\QueryException;
+use Modules\Course\Entities\Course;
+use Modules\Course\Entities\MockAnswer;
+use Modules\Course\Entities\MockQuestion;
+use Modules\Student\Emails\UpdateRevenueError;
+use Modules\Student\Http\Resources\SearchCityResource;
 
 
 trait StudentTrait
@@ -207,7 +213,7 @@ trait StudentTrait
             ]
         ];
         array_push($question_answer, $qstn);
-    /************************************************************************ */
+        /************************************************************************ */
 
 
         // check if logged in user has data
@@ -231,22 +237,6 @@ trait StudentTrait
             }
         }
         return apiResponse(['enrollment_form_data' => $question_answer]);
-
-        // $questions = $this->enrollmentQuestionRepo->allWithOutPagination();
-        // return apiResponse([
-        //     'enrollment_form_data' => $questions->map(function ($question) use (
-        //         $student
-        //     ) {
-        //         return [
-        //             'question' => $question->question,
-        //             'answer' => $this->enrollmentQuestionAnswerRepo->specificStudentWithSpecificQuestion(
-        //                 $student->id,
-        //                 $question->id,
-        //                 ['is_other', 'answer']
-        //             )
-        //         ];
-        //     })
-        // ]);
     }
 
     /**
@@ -289,12 +279,12 @@ trait StudentTrait
                 'package',
                 'referencePackage',
                 'creator',
-                'updater'
+                'updater',
+                'studentAssignments' => function ($query) {
+                    $query->selectRaw('enrollment_id, sum(number_of_exercises) as total_exercises')
+                        ->groupBy('enrollment_id');
+                }
             ])
-            ->withSum(
-                'studentAssignments as total_exercises',
-                'number_of_exercises'
-            )
             ->get();
     }
 
@@ -302,43 +292,41 @@ trait StudentTrait
      * @param Student $student
      * @return mixed
      */
-    protected function studentPackageEnrollmentPackageNames(
-        Student $student
-    ): mixed {
+    protected function studentPackageEnrollmentPackageNames(Student $student): mixed
+    {
         return $student
-            ->enrollments()
+            ->enrollments // Accessing the enrollments relationship directly
             ->whereNotNull('package_id')
             ->whereNull('bootcamp_id')
             ->whereNull('bootcamp_name')
             ->whereNull('batch_id')
-            ->get(['package_id', 'created_at'])
+            ->load('package:id,name,image_path') // Using load() to eager load package relationship
+            ->unique('package_id')
             ->map(function ($enrollment) {
                 return [
                     'package_name' => $enrollment->package->name,
-                    'package_id' => $enrollment->package->id,
-                    'package_img' => $enrollment->package->image_path
-                        ? $enrollment->package->image_path
-                        : 'https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?crop=entropy&cs=tinysrgb&fm=jpg&ixlib=rb-1.2.1&q=80&raw_url=true&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374',
+                    'package_id' => $enrollment->package_id,
+                    'package_img' => $enrollment->package->image_path ? $enrollment->package->image_path : 'https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?crop=entropy&cs=tinysrgb&fm=jpg&ixlib=rb-1.2.1&q=80&raw_url=true&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374',
                     'package_assign_date' => $enrollment->created_at
                 ];
             })
-            ->unique('package_name')
             ->values()
             ->all();
     }
+
+
 
     /**
      * @param Student $student
      * @return mixed
      */
-    protected function studentBootcampsEnrollmentBootcampNames(
-        Student $student
-    ): mixed {
+    protected function studentBootcampsEnrollmentBootcampNames(Student $student): mixed
+    {
         return $student
-            ->enrollments()
+            ->enrollments
             ->whereNotNull('bootcamp_id')
             ->whereNull('package_id')
-            ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
+            ->unique('bootcamp_id')
             ->map(function ($enrollment) {
                 return [
                     'bootcamp_id' => $enrollment->bootcamp_id,
@@ -346,7 +334,6 @@ trait StudentTrait
                     'bootcamp_assign_date' => $enrollment->created_at
                 ];
             })
-            ->unique('bootcamp_id')
             ->values()
             ->all();
     }
@@ -1152,6 +1139,10 @@ trait StudentTrait
 
         // Deactivate Enrollments of the student
         $data2 = $this->enrollmentRepo->deactivate($studentIds);
+
+        // remove students from edmingle side mapped with enrollement batches
+        DeactivateStudentEdmingleBatches::dispatch($request?->all())->onQueue('default_medium');
+
         $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
         foreach ($emails as $email) {
             Mail::to($email)->queue(
@@ -1244,9 +1235,6 @@ trait StudentTrait
                 401
             );
         }
-
-        // vanillaForumAuthentication($student, uniqid('oas', true));
-
         $addressRequired = (
             empty($student->country) ||
             empty($student->country_id) ||
@@ -1382,13 +1370,13 @@ trait StudentTrait
             $student->id .
             Str::random(40) .
             Str::substr($student->full_name, 0, 2);
-
+        $userId = auth()->user()->id;
         $student->update([
             'tmp_verification_token' => $token,
             'tmp_verification_token_expire_at' => now()->addMinutes(5)
         ]);
 
-        return response()->json(['status' => 'success', 'token' => $token]);
+        return response()->json(['status' => 'success', 'token' => $token, 'admin_id' => $userId]);
     }
 
     /**
@@ -1401,7 +1389,8 @@ trait StudentTrait
             return apiResponse([], 'Student Not Found', 'error', 404);
         }
         return $this->logOfStudent(
-            $id,['id', 'description', 'causer_id', 'event', 'created_at']
+            $id,
+            ['id', 'description', 'causer_id', 'event', 'created_at']
 
         );
     }
@@ -1431,55 +1420,6 @@ trait StudentTrait
                 ->all()
         );
     }
-
-    // public function loginAsStudent($student_id)
-    // {
-    //     $student = Student::query()
-    //         ->where('id', $student_id)
-    //         ->first();
-    //     // return $student;
-
-    //     if (!$student) {
-    //         $res = ['status' => 0, 'message' => 'Invalid Login Credentials'];
-    //     } else {
-    //         $user = auth()->user()->id; // for the causer_id
-
-    //         $forumAthenicate = vanilla_authenticate(
-    //             $student['email'],
-    //             uniqid(),
-    //             $student['full_name']
-    //         );
-
-    //         if ($forumAthenicate) {
-    //             $msg = 'Forum success login';
-    //         } else {
-    //             $msg = 'Forum noy success login';
-    //         }
-
-    //         // activity log
-    //         $std = new User();
-    //         $activity = activity()
-    //             ->causedBy($std)
-    //             ->performedOn($std)
-    //             ->tap(function (Activity $activity) use ($user) {
-    //                 $activity->causer_id = $user;
-    //             })
-    //             ->log("logged_in_as_$student->id");
-
-    //         $res = [
-    //             'message' => 'User logged in successful',
-    //             'status' => 1,
-    //             'token' => $student->createToken($student['full_name'])
-    //                 ->plainTextToken,
-    //             'userInfo' => [
-    //                 'email' => $student['email'],
-    //                 'name' => $student['full_name']
-    //             ]
-    //         ];
-    //     }
-
-    //     return $res;
-    // }
 
     /**
      * @param Request $request
@@ -1542,9 +1482,19 @@ trait StudentTrait
                             "contact_number_country_id" => $edmingleCountry->country_code_id
                         ]),
                     ],
+                    'verify' => false,
+                    'allow_redirects' => true
                 ]);
                 $responseBody = $response->getBody()->getContents();
                 \Log::info($responseBody);
+            } catch (QueryException $e) {
+                if ($e->getCode() === 1062) {
+                    // Handle unique constraint violation error
+                    return apiResponse([], 'This email is already taken.', 'error', 422);
+                } else {
+                    // Handle other database errors
+                    return apiResponse([], 'Database error occurred.', 'error', 500);
+                }
             } catch (Exception $e) {
                 if (app()->bound('sentry')) {
                     app('sentry')->captureException($e);
@@ -1572,8 +1522,11 @@ trait StudentTrait
             ->event('Student Record Upated!')
             ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
 
-         // update student profile at lawsikho side
-          $this->updateLawsikhoProfile($student, $validatedData);
+        // update student profile at lawsikho side
+        $this->updateLawsikhoProfile($student, $validatedData);
+        // update student profile at revenue side
+
+        $this->updateRevenueProfile($student, $validatedData);
 
         // Student Record Update
         $student->update([
@@ -1582,6 +1535,7 @@ trait StudentTrait
             'phone' => $validatedData['phone'],
             'country_id' => $validatedData['country_id'],
         ]);
+
 
         // Return Resonse
         return apiResponse([], 'Student email updated successfully');
@@ -1657,37 +1611,35 @@ trait StudentTrait
             $countryCode = Country::whereId($validatedData['country_id'])->value('phone_code');
 
             $client = new Client();
-            if($studentDashboard){
-                $response = $client->request('POST', env('MAIN_APP_URL').'/myprofile/update_user', [
+            if ($studentDashboard) {
+                $response = $client->request('POST', env('MAIN_APP_URL') . '/myprofile/update_user', [
                     'headers' => [
                         'Content-Type' => 'application/x-www-form-urlencoded',
                     ],
                     'form_params' => [
-                            "email" => $student->email,
-                            "new_email" => '',
-                            "name" => $validatedData['name'],
-                            "phone_number" => $validatedData['phone'],
-                            "country_code" => $countryCode ? $countryCode : ''
-                     ],
+                        "email" => $student->email,
+                        "new_email" => '',
+                        "name" => $validatedData['name'],
+                        "phone_number" => $validatedData['phone'],
+                        "country_code" => $countryCode ? $countryCode : ''
+                    ],
                 ]);
                 $responseBody = $response->getBody()->getContents();
-
-            }else{
-                $response = $client->request('POST', env('MAIN_APP_URL').'/myprofile/update_user', [
+            } else {
+                $response = $client->request('POST', env('MAIN_APP_URL') . '/myprofile/update_user', [
                     'headers' => [
                         'Content-Type' => 'application/x-www-form-urlencoded',
                     ],
                     'form_params' => [
-                            "email" => $student->email,
-                            "new_email" => $validatedData['email'],
-                            "name" => $validatedData['full_name'],
-                            "phone_number" => $validatedData['phone'],
-                            "country_code" => $countryCode ? $countryCode : ''
+                        "email" => $student->email,
+                        "new_email" => $validatedData['email'],
+                        "name" => $validatedData['full_name'],
+                        "phone_number" => $validatedData['phone'],
+                        "country_code" => $countryCode ? $countryCode : ''
                     ],
                 ]);
                 $responseBody = $response->getBody()->getContents();
             }
-
         } catch (Exception $e) {
             if (app()->bound('sentry')) {
                 app('sentry')->captureException($e);
@@ -1699,7 +1651,6 @@ trait StudentTrait
                 422
             );
         }
-
     }
 
     public function activeStudents()
@@ -1713,4 +1664,68 @@ trait StudentTrait
         ]);
     }
 
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function searchCity(): AnonymousResourceCollection
+    {
+        return SearchCityResource::collection(
+            $this->studentRepo->searchcities()
+        )->additional([
+            'meta' => ['total' => $this->studentRepo->searchCitiesCount()]
+        ]);
+    }
+
+    public function updateRevenueProfile($student, $validatedData, $studentDashboard = null)
+    {
+
+        try {
+            $countryCode = Country::whereId($validatedData['country_id'])->value('phone_code');
+
+            $client = new Client();
+            if ($studentDashboard) {
+                $response = $client->request('POST', env('REVENUE_API_GATEWAY') . '/update-by-ap', [
+                    'headers' => [
+                        'Content-Type' => 'application/x-www-form-urlencoded',
+                    ],
+                    'form_params' => [
+                        "payee_email" => $student->email,
+                        "registered_user_email" => '',
+                        "registered_user_name" => $validatedData['name'],
+                        "registered_user_phone" => $validatedData['phone'],
+                        "registered_user_country_id" => $countryCode ? $countryCode : ''
+                    ],
+
+                ]);
+
+                $responseBody = $response->getBody()->getContents();
+            } else {
+                $response = $client->request('POST', env('REVENUE_API_GATEWAY') . '/update-by-ap', [
+                    'headers' => [
+                        'Content-Type' => 'application/x-www-form-urlencoded',
+                    ],
+                    'form_params' => [
+                        "payee_email" => $student->email,
+                        "registered_user_email" => $validatedData['email'],
+                        "registered_user_name" => $validatedData['full_name'],
+                        "registered_user_phone" => $validatedData['phone'],
+                        "registered_user_country_id" => $countryCode ? $countryCode : ''
+                    ],
+                ]);
+                $responseBody = $response->getBody()->getContents();
+            }
+        } catch (Exception $e) {
+            if (app()->bound('sentry')) {
+                app('sentry')->captureException($e);
+            }
+
+            Mail::to('techteam@lawsikho.in')->send(new UpdateRevenueError($student->email));
+            return apiResponse(
+                [],
+                'Please try after sometime. We are faceing problem to update in Revenue',
+                'error',
+                422
+            );
+        }
+    }
 }

@@ -54,14 +54,15 @@ class StudentAssignmentResource extends JsonResource
             ),
             'plagreq' => $this->assignment->plagiarism ? 'Y' : 'N',
             'rating_id' => $this->getReason(
-                $this->id,
+                $this->results,
                 $this->enrollment->student_id
             ),
             'enrollment' => $this->getEnrollmentInfo($this->enrollment),
             'assignment' => $this->getAssignmentInfo($this->assignment),
             'enrollment_type' => $this->get_enrollment_type($this->enrollment),
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+            'updater' => $this->updater?->only('id', 'first_name', 'last_name'),
+            'edmingle_batch_name' => $this->enrollment?->edmingleBatch?->edmingle_batch_name
         ];
     }
 
@@ -76,16 +77,20 @@ class StudentAssignmentResource extends JsonResource
         $submitCounter,
         $submission_last_date
     ): string {
+        $currentDateTime = now();
+        $submissionLastDate = Carbon::make($submission_last_date);
+
         if (
             $submitCounter === 0 &&
-            now()->gt(Carbon::make($submission_last_date))
+            ($currentDateTime->gt($submissionLastDate) && !$currentDateTime->isSameDay($submissionLastDate))
         ) {
             return 'Expired';
         }
         if (
             $status !== StudentAssignment::STATUS_SUBMITTED &&
             $status !== StudentAssignment::STATUS_EVALUATED &&
-            now()->gt(Carbon::make($submission_last_date))
+            ($currentDateTime->gt($submissionLastDate) && !$currentDateTime->isSameDay($submissionLastDate))
+
         ) {
             return 'Expired';
         }
@@ -157,19 +162,15 @@ class StudentAssignmentResource extends JsonResource
         return null;
     }
 
-    private function getReason($student_assignment_id, $student_id)
+    private function getReason($results, $student_id)
     {
-        $data = Result::query()
-            ->where('assignment_id', $student_assignment_id)
-            ->where('student_id', $student_id)
-            ->where('status', Result::RESUBMIT)
-            ->latest()
-            ->first('reason');
-        if ($data != null) {
-            return $data['reason'];
+        foreach ($results as $result) {
+            if ($result->student_id == $student_id && $result->status == Result::RESUBMIT) {
+                return $result->reason;
+            }
         }
-
         return null;
+
     }
 
     private function getEnrollmentInfo($enrollment)

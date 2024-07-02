@@ -41,7 +41,7 @@ class EnrollmentCsvDownload implements ShouldQueue
      *
      * @return void
      */
-    public function handle(): void
+   public function handle(): void
     {
         $filename = 'enrollments-' . time() . $this->user->id . '.csv';
 
@@ -57,6 +57,7 @@ class EnrollmentCsvDownload implements ShouldQueue
 
         $storageInstance = Storage::disk('s3');
 
+        
         if (!File::exists(storage_path() . '/tmp')) {
             File::makeDirectory(storage_path() . '/tmp', force: true);
         }
@@ -73,13 +74,19 @@ class EnrollmentCsvDownload implements ShouldQueue
             'Student Phone',
             'Course Name',
             'Batch',
+            'Question Answer',
             'Status',
             'Student’s availability for taking calls',
-            'Bootcamp Name'
+            'Bootcamp Name',
+            'Is Batch Migrated'
         ]);
+                
 
+                
 
         $this->getEnrollments()->each(function ($enrollment) use ($handle) {
+            $questionAnswer=$enrollment->courseOptionalQuestionAnswers->pluck('answer','question');
+            
             fputcsv($handle, [
                 $enrollment->enrollment_code,
                 $enrollment->student->full_name,
@@ -88,19 +95,34 @@ class EnrollmentCsvDownload implements ShouldQueue
                 $enrollment->student->phone,
                 $enrollment->course->course_name,
                 $enrollment->batch->batch_date ?? null,
+                $questionAnswer,
                 $enrollment->status === Enrollment::ACTIVE
                     ? 'ACTIVE'
                     : 'DEACTIVE',
                 getStudentWeeklyAvailability($enrollment->student->weekdayAvailability),
-                $this->getBootcampName($enrollment)
+                $this->getBootcampName($enrollment),
+                $enrollment->is_batch_migrated == Enrollment::BATCH_MIGRATED ? 'Yes':'No',
             ]);
         });
 
-        $storageInstance->putFileAs(
-            $fileS3Path,
-            new \Illuminate\Http\File($localFileName),
-            $filename
-        );
+      
+
+        try {
+            // Ensure that the local file exists
+            if (!File::exists($localFileName)) {
+                throw new \Exception("File not found: {$localFileName}");
+            }
+
+            $storageInstance->putFileAs(
+                $fileS3Path,
+                new \Illuminate\Http\File($localFileName),
+                $filename
+            );
+
+        } catch (\Exception $e) {
+            \Log::error($e->getMessage());
+           
+        }
 
         $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
         $data['path'] = $s3FileUrl;
@@ -115,6 +137,8 @@ class EnrollmentCsvDownload implements ShouldQueue
             new EnrollmentCSVCompletedMail(data: $data)
         );
     }
+
+ 
 
     /**
      * @return LazyCollection
@@ -184,6 +208,13 @@ class EnrollmentCsvDownload implements ShouldQueue
                 fn (Builder $builder) => $builder->whereIn(
                     'bootcamp_id',
                     $this->request['bootcamp_name']
+                )
+            )
+              ->when(
+                Arr::has($this->request, 'batch_migrate'),
+                fn (Builder $builder) => $builder->where(
+                    'is_batch_migrated',
+                    $this->request['batch_migrate']
                 )
             )
             ->when(

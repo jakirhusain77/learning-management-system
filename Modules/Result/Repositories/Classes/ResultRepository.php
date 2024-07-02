@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Validation\Rule;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Result\Entities\Result;
@@ -230,14 +231,25 @@ class ResultRepository extends BaseRepository implements
      * @param array $relations
      * @return mixed
      */
-    public function allResultIds(
-        array $columns = ['id'],
-        array $relations = []
+     public function allResultIds(
+    array $columns = ['id'],
+    array $relations = []
     ): mixed {
-        return $this->searchQueryForRoundRobin()
-            ->with($relations)
-            ->latest()
-            ->get($columns);
+        $queryBuilder = $this->searchQueryForRoundRobin();
+
+        if ($queryBuilder === null) {
+            return collect(); 
+        }
+
+        if ($queryBuilder instanceof EloquentBuilder) {
+            if (!empty($relations)) {
+                $queryBuilder->with($relations);
+            }
+
+            return $queryBuilder->orderBy('id')->get($columns);
+        }
+
+        return collect(); 
     }
 
     protected function searchQueryForRoundRobin()

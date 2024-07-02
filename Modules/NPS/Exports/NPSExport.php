@@ -10,6 +10,8 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Modules\NPS\Entities\NPSForm;
+use Modules\NPS\Entities\NPSFormReason;
+use Modules\NPS\Entities\NPSFormV2;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 
 class NPSExport implements
@@ -31,7 +33,15 @@ class NPSExport implements
      */
     public function collection(): Collection
     {
-        return NPSForm::query()
+        return NPSFormV2::query()
+        ->with([
+            'student' => function ($query) {
+                $query->with(['enrollments' => function ($query) {
+                    $query->where('status', 1)
+                        ->with(['course:id,course_name', 'bootcamp:id,name', 'package:id,name']);
+                }]);
+            },
+            ])
             ->when(
                 !is_null(request('search')),
                 fn (Builder $builder) => $builder->where(function ($query) {
@@ -53,19 +63,19 @@ class NPSExport implements
                             'phone',
                             'LIKE',
                             '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'course',
-                            'course_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'batch',
-                            'batch_date',
-                            'LIKE',
-                            '%' . request('search') . '%'
                         );
+                        // ->orWhereRelation(
+                        //     'course',
+                        //     'course_name',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // )
+                        // ->orWhereRelation(
+                        //     'batch',
+                        //     'batch_date',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // );
                 })
             )
             ->when(
@@ -117,20 +127,20 @@ class NPSExport implements
                     date('Y-m-d') . " 23:59:59"
                 ])
             )
-            ->when(
-                !is_null(request('course_batch_id')),
-                fn (Builder $builder) => $builder->whereIn(
-                    'batch_id',
-                    request('course_batch_id')
-                )
-            )
-            ->when(
-                !is_null(request('course_id')),
-                fn (Builder $builder) => $builder->whereIn(
-                    'course_id',
-                    request('course_id')
-                )
-            )
+            // ->when(
+            //     !is_null(request('course_batch_id')),
+            //     fn (Builder $builder) => $builder->whereIn(
+            //         'batch_id',
+            //         request('course_batch_id')
+            //     )
+            // )
+            // ->when(
+            //     !is_null(request('course_id')),
+            //     fn (Builder $builder) => $builder->whereIn(
+            //         'course_id',
+            //         request('course_id')
+            //     )
+            // )
             ->when(
                 !is_null(request('reason_id')),
                 fn (Builder $builder) => $builder->whereRelation(
@@ -138,6 +148,42 @@ class NPSExport implements
                     fn (Builder $builder) => $builder->whereIn(
                         'reason_id',
                         request('reason_id')
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('liked')),
+                function (Builder $builder) {
+                    $builder->whereHas('NPSFormReasonsMappingV2', function ($query) {
+                        if (!is_null(request('liked'))) {
+                            $likedIds = NPSFormReason::where('parent_id', NPSFormReason::LikeQuestionId)
+                                ->whereIn('question', request('liked'))
+                                ->pluck('id');
+                            $query->whereIn('reason_id', $likedIds);
+                        }                
+                    });
+                }
+            )  
+            ->when(
+                !is_null(request('disliked')),
+                function (Builder $builder) {
+                    $builder->whereHas('NPSFormReasonsMappingV2', function ($query) {
+                        if (!is_null(request('disliked'))) {
+                            $dislikedIds = NPSFormReason::where('parent_id', NPSFormReason::DisLikeQuestionId)
+                                ->whereIn('question', request('disliked'))
+                                ->pluck('id');
+                            $query->whereIn('reason_id', $dislikedIds);
+                        }                
+                    });
+                }
+            )
+            ->when(
+                !is_null(request('nps_type_id')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'NPSFormReasonsMappingV2',
+                    fn(Builder $builder) => $builder->whereIn(
+                        'survey_type',
+                        request('nps_type_id')
                     )
                 )
             )
@@ -154,11 +200,13 @@ class NPSExport implements
             'Country Code',
             'Survey Type',
             'Rating',
-            'Course',
-            'Batch',
             'Experience',
             'Suggestion',
-            'Reasons',
+            'Courses',
+            'Bootcamps',
+            'Packages',
+            'What features do you value most in our products and service',
+            'What features do you value least in our products and service',
             'Created Date',
             'Student’s availability for taking calls'
         ];
@@ -166,13 +214,44 @@ class NPSExport implements
 
     public function map($nps): array
     {
-        $data = [];
-        $reasons = $nps->NPSFormReasonsMapping->map(fn ($NPSFormReasonsMapping) => $NPSFormReasonsMapping->NPSFormReason->question);
-        foreach ($reasons as $reason) {
-            $data[] = $reason;
-        }
-        $data1 = implode(',', $data);
+        $courses = [];
+        $bootcamps = [];
+        $packages = [];
 
+    foreach ($nps->student?->enrollments as $enrollment) {
+        if ($enrollment->bootcamp_name === null && $enrollment->package_id === null) {
+            $courses[] = $enrollment->course->course_name;
+        } elseif ($enrollment->bootcamp_id !== null && $enrollment->package_id === null) {
+            $bootcamps[] = $enrollment->bootcamp->name;
+        } elseif ($enrollment->package_id !== null) {
+            $packages[] = $enrollment->package->name;
+        }
+    }
+
+    $uniqueCourses = implode(',', array_unique($courses));
+    $uniqueBootcamps = implode(',', array_unique($bootcamps));
+    $uniquePackages = implode(',', array_unique($packages));
+
+        $data = [];
+        $reasons = $nps->NPSFormReasonsMappingV2
+        ->groupBy('reason_parent_id')
+        ->map(function ($groupedReasons) {
+            return $groupedReasons->map(function ($reason) {
+                return $reason->NPSFormReason->question;
+            });
+        });   
+        
+
+        $groupData = [
+            'like' => '',
+            'dislike' => '',
+        ];
+
+        foreach ($reasons as $parentReasonId => $groupedReasons) {
+            $groupData[$parentReasonId === NPSFormReason::LikeQuestionId 
+            ? 'like' : 'dislike'] = implode(',', $groupedReasons->toArray());
+        }
+        
         return [
             $nps->student->full_name,
             $nps->student->email,
@@ -180,11 +259,13 @@ class NPSExport implements
             $nps->student?->countryRelation?->phone_code,
             $nps->survey_type,
             $nps->rating,
-            $nps->course->course_name,
-            $nps->batch->batch_date,
             $nps->experience,
             $nps->suggestions,
-            $data1,
+            $uniqueCourses,
+            $uniqueBootcamps,
+            $uniquePackages,
+            $groupData['like'],
+            $groupData['dislike'],
             $nps->created_at,
             getStudentWeeklyAvailability($nps->student->weekdayAvailability)
         ];

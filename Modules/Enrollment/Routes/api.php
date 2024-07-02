@@ -129,4 +129,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
         ])
             ->name('enrollments.migrate-bootcamp')
             ->where('enrollment', '[0-9]+');
+
+        Route::get('edmingle-tutors',[EnrollmentController::class, 'getTutors']);
+        Route::get('compare-batch', [EnrollmentController::class, 'compareBatch']);
+        Route::post('multiple_migrate_batch', [EnrollmentController::class, 'multipleMigrateBatch']);
     });

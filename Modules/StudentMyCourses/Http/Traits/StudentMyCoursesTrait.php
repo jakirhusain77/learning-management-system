@@ -2,18 +2,22 @@
 
 namespace Modules\StudentMyCourses\Http\Traits;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasons;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsMappingRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormRepositoryInterface;
 use Modules\Course\Entities\Course;
+use Modules\Course\Entities\MockAnswer;
+use Modules\Course\Entities\MockQuestion;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
@@ -39,6 +43,9 @@ use Modules\StudentMyCourses\Http\Resources\StudentResultPreviewResource;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
 use Modules\Topic\Entities\StudentAssignmentVideoMapping;
 use Modules\Topic\Entities\TopicDocDetail;
+use Spatie\Activitylog\Models\Activity;
+
+use function PHPUnit\Framework\isEmpty;
 
 trait StudentMyCoursesTrait
 {
@@ -51,6 +58,7 @@ trait StudentMyCoursesTrait
     private AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo;
     private AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo;
     private AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo;
+
 
     public function __construct(
         ResultRepositoryInterface $resultRepo,
@@ -241,16 +249,12 @@ trait StudentMyCoursesTrait
 
     public function all_enrollments()
     {
-        // regular course
         $total_result_per_page = 20;
-        if (!is_null(request('page'))) {
-            $count =
-                request('page') * $total_result_per_page -
-                $total_result_per_page;
-            $offset = $count;
-        } else {
-            $offset = 0;
-        }
+
+        // Calculate pagination offset
+        $offset = request('page') ? ($total_result_per_page * (request('page') - 1)) : 0;
+
+        // Stand-alone course enrollments
         $data = StandAloneEnrollmentResource::collection(
             $this->studentMyCoursesRepo->getStandAloneEnrollments(
                 auth()->user()->id,
@@ -259,22 +263,15 @@ trait StudentMyCoursesTrait
             )
         );
 
-        // package
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-
-        $query = auth('student')
+        // Package enrollments
+        $packageQuery = auth('student')
             ->user()
             ?->enrollments()
             ->where('status', '=', Enrollment::ACTIVE)
             ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
             ->when(
                 !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function (
-                    Builder $query
-                ) {
+                fn (Builder $builder) => $builder->where(function (Builder $query) {
                     $query
                         ->orWhereRelation(
                             'package',
@@ -298,13 +295,8 @@ trait StudentMyCoursesTrait
             ])
             ->groupBy(['package_id']);
 
-        // bootcamp
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-
-        $queryy = auth('student')
+        // Bootcamp enrollments
+        $bootcampQuery = auth('student')
             ->user()
             ?->enrollments()
             ->where('status', '=', Enrollment::ACTIVE)
@@ -332,17 +324,15 @@ trait StudentMyCoursesTrait
             'status' => 'success',
             'course' => $data,
             'library' => EnrollmentPackagesResource::collection(
-                $query->paginate($rows)
-            )
-                ->response()
-                ->getData()->data,
+                $packageQuery->paginate(request('rows', 15))
+            )->response()->getData()->data,
             'bootcamp' => EnrollmentBootcampResource::collection(
-                $queryy->paginate($rows)
-            )
-                ->response()
-                ->getData()->data
+                $bootcampQuery->paginate(request('rows', 15))
+            )->response()->getData()->data
         ];
     }
+
+
 
     public function get_all_enrollments()
     {
@@ -1199,8 +1189,6 @@ trait StudentMyCoursesTrait
             $filePath = 'uploads/assignments/submitted';
             $type = $file->getClientMimeType();
             $size = $file->getSize();
-            // return $type;
-            // $file->storeAs('uploads', $fileName, 'public');
 
             $file->storeAs('uploads/assignments/submitted', $fileName, 's3');
 
@@ -1448,18 +1436,21 @@ trait StudentMyCoursesTrait
 
                 return $res;
             });
+            if($request->has('adminId')){
+                $id=$request->adminId;
+                $user=User::where('id',$id)->select('full_name','email')->first();
+             Activity::create([
+            'log_name' => 'Student Assignment Submission',
+            'description' => $user->full_name.' has submitted student assignment successfully on behalf of student  for this enrollment with assignment id '. $studentAssignment->id,
+            'subject_type' => Enrollment::class,
+            'event' =>  'Assignment Submitted',
+            'subject_id' => $studentAssignment->enrollment->id,
+            'causer_type' => User::class,
+            'causer_id' =>  $id,
+            'properties' => null,
+                             ]);
+            }
             $response = $submit;
-
-            // if ($response['status'] == 1) {
-            //     return [
-            //         "status" => 1,
-            //         "data" =>[
-            //             'fileData' => $data,
-            //             "plag" => $response
-            //         ]
-            //     ];
-            // }
-
             if ($response['status'] == 1) {
                 return [
                     'status' => 'success',
@@ -1493,13 +1484,6 @@ trait StudentMyCoursesTrait
             'data' => [$data]
         ];
 
-        // if (count($data) <= 0) {
-        //     $res = [
-        //         'status' => 1,
-        //         'data' => [],
-        //         'error' => 'Assignments not found'
-        //     ];
-        // }
         return $res;
     }
 
@@ -1567,4 +1551,89 @@ trait StudentMyCoursesTrait
             ->addDays(7)
             ->format('Y-m-d 23:59:59');
     }
+
+    public function getQuestionRelatedToEnrollment($enrollment_id)
+    {
+        $answer = [];
+        $questions = [];
+        $enrollment = Enrollment::where('id', $enrollment_id)->first(['course_id','student_id']);
+        $questions = MockQuestion::where('course_id', $enrollment['course_id'])
+        ->where('status',1)->pluck('question');
+        if (count($questions)>0) {
+            foreach ($questions as $question) {
+                $answer[] = MockAnswer::where('question', $question)
+                ->where('student_id',$enrollment['student_id'])
+                ->pluck('id');
+            }
+            if (count($answer[0]) == 0) {
+                $response = [
+                    'data' =>$questions,
+                    'message' => 'success'
+                           ];
+        
+                return response()->json($response, 200);
+            } else {
+                return apiResponse(
+                    [],
+                    'Question already answered',
+                );
+            }
+        } else {
+            return apiResponse(
+                [],
+                'Question is not there for this course',
+            );
+        }
+    }
+
+    public function storeQuestionAnswer(Request $request)
+    {
+        // Validate the request data
+        $validator = Validator::make($request->all(), [
+            'question' => 'required|array',
+            'question.*' => 'required|string',
+            'answer' => 'required|array',
+            'answer.*' => 'required|string',
+            'enrollment_id' => 'required|integer|exists:enrollments,id',
+        ]);
+    
+        if ($validator->fails()) {
+            return response()->json(['error' => $validator->errors()], 400);
+        }
+    
+        // Retrieve the validated data
+        $questions = $request->question;
+        $answerText = $request->answer;
+        $enrollment_id = $request->enrollment_id;
+        $enrollmentExists=MockAnswer::where('enrollment_id',$enrollment_id)->first();
+        if($enrollmentExists){
+            return 'Question answer already submitted for this enrollment';
+        }
+        else{
+        // Fetch the enrollment record once
+        $enrollment = Enrollment::findOrFail($enrollment_id);
+    
+        // Prepare the data for bulk insert
+        $data = [];
+        foreach ($questions as $key => $question) {
+            $data[] = [
+                'enrollment_id' => $enrollment_id,
+                'student_id' => $enrollment->student_id,
+                'question' => $question,
+                'answer' => $answerText[$key],
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+    
+        // Perform the bulk insert
+        MockAnswer::insert($data);
+        }
+        return apiResponse(
+            [],
+            'Answer saved successfully',
+            statusCode: 200
+        );
+    }
 }
+
