@@ -528,6 +528,41 @@ class StudentRepository extends BaseRepository implements
      * @param array $columns
      * @return Collection
      */
+    public function activeStudentsWithSearch(
+        array $columns = [
+            'id',
+            'full_name',
+            'reg_code',
+            'email',
+            'country_id',
+            'phone']
+    ): Collection {
+                $offset = request('offset') ?? 0;
+                $limit = request('limit') ?? 10;
+                return $this->model
+                    ::query()
+                    ->when(
+                        request('search') && request('search') !== '',
+                        fn (Builder $builder) => $builder->where(function (
+                            Builder $query
+                        ) {
+                            $query
+                                ->where('id', 'LIKE', '%' . request('search') . '%')
+                                ->orWhere(
+                                    'full_name',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhere('email', 'LIKE', '%' . request('search') . '%')
+                                ->orWhere('reg_code', 'LIKE', '%' . request('search') . '%');
+                        })
+                    )
+                ->where('status', Student::ACTIVE)
+                ->latest('id')
+                ->offset($offset)
+                ->limit($limit)
+                ->get($columns);
+    }
         public function searchCitiesCount(array $columns = []): int
         {
             return $this->model
