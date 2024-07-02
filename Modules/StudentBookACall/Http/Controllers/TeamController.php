@@ -38,7 +38,7 @@ class TeamController extends Controller
         $baseApiUrl = env('MEETING_API_BASE_URL');
 
         // Determine the number of rows to fetch (default to 10 if not specified)
-        $rows = $request->input('rows', 10); // Default to 10 records if 'rows' parameter is not provided or invalid
+        $rows = $request->query('rows', 10); // Default to 10 records if 'rows' parameter is not provided or invalid
 
         // Build the full API endpoint URL with query parameters
         $apiEndpoint = "{$baseApiUrl}teams?per_page={$rows}";
@@ -48,10 +48,18 @@ class TeamController extends Controller
 
         // Handle the response
         if ($response->successful()) {
-            $responseData = $response->json()['data']['data'];
+            $responseData = $response->json()['data']['data']; // Extract only the 'data' array from the API response
 
-            // Extract pagination data if needed
+            // Extract pagination and meta data from the API response
             $paginationData = $response->json()['data'];
+
+            // Prepare pagination links
+            $links = [
+                "first" => $paginationData['first_page_url'] ?? null,
+                "last" => $paginationData['last_page_url'] ?? null,
+                "prev" => $paginationData['prev_page_url'] ?? null,
+                "next" => $paginationData['next_page_url'] ?? null
+            ];
 
             // Prepare meta data
             $meta = [
@@ -61,18 +69,15 @@ class TeamController extends Controller
                 "range" => [
                     'from' => 1,
                     'to' => count($responseData),
-                    'total' => count($responseData)
+                    'total' => $paginationData['total'] ?? 0
                 ]
             ];
 
-            $data = [
-                "data" => $responseData,
-                "meta" => $meta
-            ];
-
+            // Return the structured JSON response
             return response()->json([
-                'status' => 'success',
-                'data' => $data,
+                'data' => $responseData,
+                'links' => $links,
+                'meta' => $meta,
                 'message' => 'Teams Fetched Successfully'
             ], 200);
         } else {
@@ -84,9 +89,6 @@ class TeamController extends Controller
         return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
     }
 }
-
-
-
 
 
     public function update(Request $request, $id)
