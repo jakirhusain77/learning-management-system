@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
@@ -22,9 +23,18 @@ trait MeetingBookingTrait
 
     public function createBooking(Request $request)
     {
-         try {
+        try {
+            // Get the meeting ID from the local database based on userId
+            $meetingId = User::where('id', $request->userId)->value('meeting_id');
+
+            // Get the logged-in student's ID
+            $studentId = Auth::id();
+
             // Extract payload from the request
             $payload = $request->all();
+
+            // Override userId with meetingId from local database
+            $payload['userId'] = $meetingId;
 
             // Get the base URL from .env file
             $baseApiUrl = env('MEETING_API_BASE_URL');
@@ -37,7 +47,35 @@ trait MeetingBookingTrait
 
             // Handle the response
             if ($response->successful()) {
-                return $response->json();
+                $responseData = $response->json();
+
+                // Insert the data into your local database
+                $booking = new BookACallMeeting();
+                $booking->userId = $meetingId; // Use meetingId from local database
+                $booking->organizationId = $request->organizationId ?? 1; // Default to 1 if not provided
+                $booking->eventId = $request->eventId;
+                $booking->scheduleId = $request->scheduleId;
+                $booking->uuid = (string) Str::uuid();
+                $booking->title = $request->title ?? 'Default Title'; // Use default if not provided
+                $booking->description = $request->description ?? 'Please remember to start the recording once the meeting begins';
+                $booking->startTime = $request->startTime;
+                $booking->endTime = $request->endTime;
+                $booking->location = 'Scheduling Id';
+                $booking->status = 'ACCEPTED';
+                $booking->meetingUrl = $responseData['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
+                $booking->metadata = json_encode($responseData['metadata'] ?? []); // Encode as JSON string
+                $booking->responses = json_encode($request->responses ?? []); // Encode as JSON string
+                $booking->isReschedule = 0;
+                $booking->isRecorded = 0;
+                $booking->studentId = $studentId; // Assign logged-in student's ID
+
+                $booking->save();
+
+                return response()->json([
+                    'status' => 'success',
+                    'data' => $booking,
+                    'message' => 'Booking created successfully'
+                ], 201);
             } else {
                 // Log the error response
                 Log::error('Failed to create booking: ' . $response->body());
@@ -49,6 +87,8 @@ trait MeetingBookingTrait
             return response()->json(['error' => 'Something went wrong', 'details' => $e->getMessage()], 500);
         }
     }
+
+
 
 
     public function editBooking(Request $request, $bookingId)

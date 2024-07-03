@@ -12,32 +12,73 @@ use Modules\StudentBookACall\Transformers\StudentMeetingResource;
 
 trait StudentMeetingTrait
 {
-   public function studentMeetings(Request $request)
-    {
-        $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
+//    public function studentMeetings(Request $request)
+//     {
+//         $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
 
-        $rows = $request->has('rows') ? (int) $request->rows : 15;
+//         $rows = $request->has('rows') ? (int) $request->rows : 15;
 
-        $studentId = Auth::user()->id;
+//         $studentId = Auth::user()->id;
 
-        $request->merge(['studentId' => $studentId]);
+//         $request->merge(['studentId' => $studentId]);
 
-        if(!$request->has('meeting_status')){
-            $request->merge(['meeting_status' => "default"]);
+//         if(!$request->has('meeting_status')){
+//             $request->merge(['meeting_status' => "default"]);
+//         }
+
+//         return StudentMeetingResource::collection(
+//             $this->studentMeetingRepository->allWithSearch(
+//                 ['*'],
+//                 ['instructor', 'event', 'team', 'course'],
+//                 $rows
+//             )
+//         )->additional([
+//             'meta' => [
+//                 'range' => $this->calculateRangeForCursor($rows)
+//             ],
+//         ]);
+//     }
+
+    public function studentMeetings()
+{
+    try {
+        // Retrieve the authenticated student's ID
+        $studentId = Auth::id();
+
+        // Fetch meetings for the authenticated student
+        $meetings = BookACallMeeting::where('studentId', $studentId)->get();
+
+        // Check if meetings were found
+        if ($meetings->isEmpty()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'No bookings found for the authenticated student',
+            ], 404);
         }
 
-        return StudentMeetingResource::collection(
-            $this->studentMeetingRepository->allWithSearch(
-                ['*'],
-                ['instructor', 'event', 'team', 'course'],
-                $rows
-            )
-        )->additional([
-            'meta' => [
-                'range' => $this->calculateRangeForCursor($rows)
-            ],
-        ]);
+        // Return JSON response with meetings data using StudentMeetingResource
+        $data = StudentMeetingResource::collection($meetings);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $data,
+            'message' => 'Bookings fetched successfully',
+        ], 200);
+
+    } catch (\Exception $e) {
+        // Log the exception
+        \Log::error('Exception occurred: ' . $e->getMessage());
+
+        // Return error response
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Failed to fetch bookings',
+            'details' => $e->getMessage(),
+        ], 500);
     }
+}
+
+
 
     public function getSlots(Request $request)
     {

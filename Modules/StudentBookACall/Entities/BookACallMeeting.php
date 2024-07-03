@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Course\Entities\Course;
 use Modules\Student\Entities\Student;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class BookACallMeeting extends Model
 {
-    use HasFactory;
+    use HasFactory,SoftDeletes;
     public const DELETED_EVENT = '0';
     public const ACTIVE_EVENT = '1';
 

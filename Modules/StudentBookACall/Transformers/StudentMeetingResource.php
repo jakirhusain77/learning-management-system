@@ -18,34 +18,32 @@ class StudentMeetingResource extends JsonResource
      */
     public function toArray($request)
     {
-        $meeting_duration = Carbon::parse($this->start_time)->diffInMinutes(Carbon::parse($this->end_time));
-        $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
-
         return [
-            "meeting_id" => $this->meeting_id,
-            "instructor_id" => $this->instructor->id,
-            "instructor_name" => $this->instructor->full_name,
-            "instructor_email" => $this->instructor->email,
-            "instructor_phone" => $this->instructor->phone,
-            "meeting_title" => $this->meeting_title,
-            "meeting_link" => $this?->meeting_link,
-            "meeting_start_time" => $this->start_time,
-            "meeting_end_time" => $this->end_time,
-            "meeting_duration" => $meeting_duration,
-            "meeting_status" => $this->meeting_status,
-            "time_zone" =>  $timezone,
-            "event_id" => $this->event_id,
-            "student_feedback" => $this->student_comment,
-            'feedback_status' => $this->student_comment ? "Yes" : "No",
-            "student_response" => $this->getStudentresponse($request),
-            "team_id" => $this->team?->id,
-            "team_title" => $this->team?->title,
-            "event_status" => $this->event_status,
-            "course_id" => $this->course?->id,
-            "course_name" => $this->course?->course_name,
-
-
-
+            'id' => $this->id,
+            'userId' => $this->userId,
+            'organizationId' => $this->organizationId,
+            'eventId' => $this->eventId,
+            'scheduleId' => $this->scheduleId,
+            'uuid' => $this->uuid,
+            'title' => $this->title,
+            'startTime' => $this->startTime,
+            'endTime' => $this->endTime,
+            'location' => $this->location,
+            'status' => $this->status,
+            'studentId' => $this->studentId,
+            'instructor_id' => $this->instructor_id,
+            'instructor_comment' => $this->instructor_comment,
+            'cancelationReason' => $this->cancelationReason,
+            'rejectionReason' => $this->rejectionReason,
+            'isReschedule' => $this->isReschedule,
+            'metadata' => $this->metadata,
+            'responses' => $this->responses,
+            'isRecorded' => $this->isRecorded,
+            'meetingUrl' => $this->meetingUrl,
+            'description' => $this->description,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'deleted_at' => $this->deleted_at,
         ];
     }
 
