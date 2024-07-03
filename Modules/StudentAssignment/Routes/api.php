@@ -1,6 +1,8 @@
 <?php
 
 use Modules\StudentAssignment\Http\Controllers\StudentAssignmentController;
+use Illuminate\Support\Facades\Route;
+
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
@@ -53,4 +55,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentAssignmentController::class,
             'bypass_large_csv_set'
         ])->name('bypass.large.csv.set');
+
+        Route::get('/student-assignment/meta-data', [
+            StudentAssignmentController::class,
+            'getMetaData'   
+        ])->name('student-assignments.medatData');
     });

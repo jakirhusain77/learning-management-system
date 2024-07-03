@@ -227,7 +227,6 @@ class StudentAssignmentRepository extends BaseRepository implements
                 ->whereIn('status', [
                     StudentAssignment::STATUS_SUBMITTED,
                     StudentAssignment::STATUS_EVALUATED,
-                    StudentAssignment::STATUS_RESUBMITTED
                 ])
                 ->selectRaw('count(*) as total')->first();
 
@@ -238,7 +237,6 @@ class StudentAssignmentRepository extends BaseRepository implements
                     fn ($builder) => $builder->whereIn('student_assignments_view.status', [
                         StudentAssignment::STATUS_SUBMITTED,
                         StudentAssignment::STATUS_EVALUATED,
-                        StudentAssignment::STATUS_RESUBMITTED
                     ])
                 )
                 ->count();
