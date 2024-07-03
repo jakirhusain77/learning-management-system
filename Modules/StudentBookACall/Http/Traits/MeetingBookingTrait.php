@@ -12,145 +12,76 @@ use Illuminate\Support\Facades\Http;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
+use Illuminate\Support\Facades\Log;
 use Modules\StudentBookACall\Transformers\MeetingResource;
 use Modules\StudentBookACall\Transformers\PersonalMeetingResource;
 
 trait MeetingBookingTrait
 {
-  public function createBooking(Request $request)
+
+
+    public function createBooking(Request $request)
     {
-        $studentId = Auth::user()->id;
-        try {
-            $apiKey = env('API_KEY');
-            $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-            $requestData = $request->all();
-            $requestData = array_merge($requestData, ['metadata' => (object) []]);
-            $requestData = array_merge($requestData, ['status' => "ACCEPTED"]);
+         try {
+            // Extract payload from the request
+            $payload = $request->all();
 
-            $location = [
-                "value"=> "integrations:google:meet",
-                "optionValue"=> "integrations:google:meet"
-            ];
-            $requestData['responses'] += ['location' => $location];
+            // Get the base URL from .env file
+            $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            $response = Http::withHeaders([])->post($meetingApiBaseUrl . 'bookings?apiKey=' . $apiKey, $requestData);
+            // Append the endpoint to the base URL for creating a booking
+            $apiEndpoint = $baseApiUrl . 'bookings';
 
+            // Send the POST request with headers
+            $response = Http::post($apiEndpoint, $payload);
+
+            // Handle the response
             if ($response->successful()) {
-                $responseData = $response->json();
-                $instructor_id = User::where('meeting_id', $responseData['userId'])->pluck('id')->first();
-                $meetingId = $responseData['id'];
-                $title = $responseData['title'];
-                $description = $responseData['description'];
-                $startTime = $responseData['startTime'];
-                $endTime = $responseData['endTime'];
-                $eventTypeId = $responseData['eventTypeId'];
-                $status = $responseData['status'];
-                $bookData = BookACallMeeting::create([
-                    'meeting_id' => $meetingId,
-                    'meeting_title' => $title,
-                    'event_id' => $eventTypeId,
-                    'meeting_date' => date('Y-m-d', strtotime($startTime)),
-                    'start_time' => $startTime,
-                    'end_time' => $endTime,
-                    'meeting_status' => $status,
-                    'meeting_link' => $responseData['references'][0]['meetingUrl'] ?? null,
-                    'meeting_description' => $description ?? null,
-                    'student_id' => $studentId,
-                    'student_option' => '',
-                    'instructor_id' => $instructor_id,
-                    'instructor_option' => '',
-                    'team_id' => $request->team_id,
-                    'course_id' => $request->course_id
-
-                ]);
-                return response()->json([
-                    'status' => 'success',
-                    'data' => $bookData,
-                    'message' => 'Booking has been created'
-                ], 200);
+                return $response->json();
             } else {
-                $errorCode = $response->status();
-                $errorBody = $response->json();
-
-                if (isset($errorBody['message'])) {
-                    $errorMessage = $errorBody['message'];
-
-                    switch ($errorMessage) {
-                        case 'no_available_users_found_error':
-                            return response()->json([
-                                'data' => [],
-                                'status' => 400,
-                                'message' => 'No available User Found in this time slot'
-                            ], 400);
-                        case "custom in 'responses': {phone}invalid_number":
-                            return response()->json([
-                                'data' => [],
-                                'status' => 400,
-                                'message' => 'Invalid phone number, please enter a valid phone number'
-                            ], 400);
-                        default:
-                            \Log::error('Error occurred while creating meeting. Response body: ' . json_encode($errorBody));
-                            return response()->json([
-                                'data' => [],
-                                'status' => $errorCode,
-                                'message' => 'Something went wrong. Try again later.'
-                            ], $errorCode);
-                    }
-                } else {
-                    \Log::error('Error occurred while creating meeting. Response body: ' . json_encode($errorBody));
-                    return response()->json(['error' => 'Something went wrong'], $errorCode);
-                }
+                // Log the error response
+                Log::error('Failed to create booking: ' . $response->body());
+                return response()->json(['error' => 'Failed to create booking', 'details' => $response->body()], $response->status());
             }
         } catch (\Exception $e) {
-            \Log::error('Exception occurred: ' . $e->getMessage());
-            return response()->json(['error' => 'Something went wrong'], 500);
+            // Log the exception
+            Log::error('Exception occurred: ' . $e->getMessage());
+            return response()->json(['error' => 'Something went wrong', 'details' => $e->getMessage()], 500);
         }
     }
-
 
 
     public function editBooking(Request $request, $bookingId)
     {
         try {
-            $apiKey = env('API_KEY');
-            $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-            $studentId = Auth::user()->id;
+            // Extract payload from request
+            $payload = $request->all();
 
-            $requestData = [
-                "startTime" => $request->startTime,
-                "endTime" => $request->endTime
-            ];
+            // Get the base URL from .env file
+            $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            $response = Http::patch("{$meetingApiBaseUrl}bookings/{$bookingId}?apiKey={$apiKey}", $requestData);
+            // Append the endpoint to the base URL for update
+            $apiEndpoint = $baseApiUrl . 'bookings/' . $bookingId;
 
+            // Send the PUT request with headers
+            $response = Http::put($apiEndpoint, $payload);
+
+            // Handle the response
             if ($response->successful()) {
-                $responseData = $response->json()['booking'];
+                $responseData = $response->json();
 
-                // Extract relevant data
-                $meetingId = $responseData['id'];
-                $startTime = $responseData['startTime'];
-                $endTime = $responseData['endTime'];
-                $status = $responseData['status'];
+                // Optionally, log the API response data
+                \Log::info('API response:', ['data' => $responseData]);
 
-                // Update database record
-                BookACallMeeting::where('meeting_id', $meetingId)
-                    ->where('student_id', $studentId)
-                    ->update([
-                        'meeting_date' => date('Y-m-d', strtotime($startTime)),
-                        'start_time' => $startTime,
-                        'end_time' => $endTime,
-                        'meeting_status' => $status,
-                    ]);
+                if (isset($responseData['booking'])) {
+                    $booking = $responseData['booking'];
 
-                // Return response
+                    // Log the updated booking details
+                    \Log::info('Updated booking:', ['booking' => $booking]);
+                }
+
                 return response()->json([
                     'status' => 'success',
-                    'data' => [
-                        'meeting_id' => $meetingId,
-                        'start_time' => $startTime,
-                        'end_time' => $endTime,
-                        'status' => $status,
-                    ],
                     'message' => 'Meeting has been updated'
                 ], 200);
             } else {
@@ -158,14 +89,22 @@ trait MeetingBookingTrait
                 $errorCode = $response->status();
                 $errorBody = $response->body();
                 \Log::error('Error occurred while updating meeting. Response body: ' . $errorBody);
-                return response()->json(['error' => 'Something went wrong'], $errorCode);
+
+                // Return error response with appropriate status code
+                return response()->json([
+                    'message' => 'Failed to update data.',
+                    'error' => $errorBody  // You can adjust this to provide more specific error details if needed
+                ], $errorCode);
             }
         } catch (\Exception $e) {
             // Handle exceptions
             \Log::error('Exception occurred: ' . $e->getMessage());
-            return response()->json(['error' => 'Something went wrong'], 500);
+            return response()->json([
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
         }
     }
+
 
     public function rescheduleShow($meetingId)
     {
@@ -372,77 +311,99 @@ trait MeetingBookingTrait
         }
     }
 
+
     public function editBookingInstructor(Request $request, $bookingId)
     {
         try {
-            $apiKey = env('API_KEY');
-            $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+            // Extract payload from request
+            $payload = $request->all();
 
-            // Log the incoming request data
-            \Log::info('Request data:', $request->all());
+            // Get the base URL from .env file
+            $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            $requestData = [
-                "startTime" => $request->startTime,
-                "endTime" => $request->endTime
-            ];
+            // Append the endpoint to the base URL for update
+            $apiEndpoint = $baseApiUrl . 'bookings/' . $bookingId;
 
-            $response = Http::patch("{$meetingApiBaseUrl}bookings/{$bookingId}?apiKey={$apiKey}", $requestData);
+            // Send the PUT request with headers
+            $response = Http::put($apiEndpoint, $payload);
 
+            // Handle the response
             if ($response->successful()) {
                 $responseData = $response->json();
+
                 if (isset($responseData['booking'])) {
                     $booking = $responseData['booking'];
-
-                    // Log the API response data
-                    \Log::info('API response data:', $booking);
-
-                    $meetingId = $booking['id'];
-                    $startTime = $booking['startTime'];
-                    $endTime = $booking['endTime'];
-                    $status = $booking['status'];
-
-                    // Update database record
-                    $updateResult = BookACallMeeting::where('meeting_id', $meetingId)
-                        ->update([
-                            'meeting_date' => date('Y-m-d', strtotime($startTime)),
-                            'start_time' => $startTime,
-                            'end_time' => $endTime,
-                            'meeting_status' => $status,
-                        ]);
-
-                    // Check if update was successful
-                    if ($updateResult) {
-                        return response()->json([
-                            'status' => 'success',
-                            'data' => [
-                                'meeting_id' => $meetingId,
-                                'start_time' => $startTime,
-                                'end_time' => $endTime,
-                                'status' => $status,
-                            ],
-                            'message' => 'Meeting has been updated'
-                        ], 200);
-                    } else {
-                        \Log::error('Database update failed for meeting ID: ' . $meetingId);
-                        return response()->json(['error' => 'Database update failed'], 500);
-                    }
-                } else {
-                    \Log::error('Invalid API response structure: ' . json_encode($responseData));
-                    return response()->json(['error' => 'Invalid API response structure'], 500);
                 }
+
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Meeting has been updated'
+                ], 200);
             } else {
                 // Handle unsuccessful response
-                $errorCode = $response->status();
-                $errorBody = $response->body();
-                \Log::error('Error occurred while updating meeting. Response body: ' . $errorBody);
-                return response()->json(['error' => 'Something went wrong'], $errorCode);
+                return response()->json(['message' => 'Failed to update data.'], $response->status());
             }
         } catch (\Exception $e) {
             // Handle exceptions
             \Log::error('Exception occurred: ' . $e->getMessage());
-            return response()->json(['error' => 'Something went wrong'], 500);
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
     }
+
+
+
+
+    // public function editBookingInstructor(Request $request, $bookingId)
+    // {
+    //     // Define the URL of the third-party API endpoint
+    //     $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
+    //     $url = "{$meetingApiBaseUrl}bookings/{$bookingId}";
+
+    //     // Prepare the payload you need to send
+    //     $payload = $request->all();
+
+    //     // Ensure that the payload contains all required fields
+    //     Log::info('Payload:', $payload);
+
+    //     try {
+    //         // Add the authorization token if required
+    //         $apiKey = env('API_KEY'); // Replace with the actual key or token if required
+
+    //         // Send the HTTP request to the third-party API with authentication
+    //         $response = Http::withHeaders([
+    //             'Authorization' => "Bearer {$apiKey}"
+    //         ])->put($url, $payload);
+
+    //         // Log the request and response for troubleshooting
+    //         Log::info('Request to third-party API', ['url' => $url, 'payload' => $payload]);
+    //         Log::info('Response from third-party API', ['response' => $response->json(), 'status' => $response->status()]);
+
+    //         // Handle the response
+    //         if ($response->successful()) {
+    //             // Return a success response
+    //             return response()->json([
+    //                 'success' => true,
+    //                 'message' => 'Record updated successfully.',
+    //                 'data' => $response->json(),
+    //             ]);
+    //         } else {
+    //             // Handle the error
+    //             return response()->json([
+    //                 'success' => false,
+    //                 'message' => 'Failed to update the record.',
+    //                 'error' => $response->json(),
+    //             ], $response->status());
+    //         }
+    //     } catch (\Exception $e) {
+    //         // Handle any exceptions
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => 'An error occurred while updating the record.',
+    //             'error' => $e->getMessage(),
+    //         ], 500);
+    //     }
+    // }
+
 
 
     public function personalMeetings(Request $request)
