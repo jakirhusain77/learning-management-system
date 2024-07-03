@@ -11,19 +11,25 @@ use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Validation\Rule;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Result\Entities\Result;
+use Modules\Result\Entities\ResultView;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 
 class ResultRepository extends BaseRepository implements
     ResultRepositoryInterface
 {
+    private  ResultView $resultView;
     /**
      * UserRepository constructor.
      *
      * @param Result $model
      */
-    public function __construct(Result $model)
+    public function __construct(
+        Result $model,
+        ResultView $resultView 
+        )
     {
         parent::__construct($model);
+        $this->resultView = $resultView;
     }
 
     /**
@@ -46,7 +52,13 @@ class ResultRepository extends BaseRepository implements
 
     protected function searchQuery($relations)
     {
-        return $this->model
+        $allParams = request()->all();
+        if (
+            (count($allParams) === 1 && array_key_exists('rows', $allParams)) ||
+            (count($allParams) === 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
+            || (count($allParams) === 0)
+        ) {
+            return $this->model
             ::query()
             ->selectRaw(
                 '*, if(`results`.`status` != 5 and `results`.`evaluation_date` is null and `results`.`evaluation_due_date` < curdate(),to_days(curdate()) - to_days(`results`.`evaluation_due_date`),0) AS `backlog_days`'
@@ -55,6 +67,18 @@ class ResultRepository extends BaseRepository implements
             ->with($relations)
             ->latest('backlog_days')
             ->orderBy('submitted_date');
+
+        }else{
+        return $this->resultView
+            ::query()
+            ->selectRaw(
+                '*, if(`results_view`.`status` != 5 and `results_view`.`evaluation_date` is null and `results_view`.`evaluation_due_date` < curdate(),to_days(curdate()) - to_days(`results_view`.`evaluation_due_date`),0) AS `backlog_days`'
+            )
+            ->searchAndFilter(auth()->user(), request()->all())
+            ->with($relations)
+            ->latest('backlog_days')
+            ->orderBy('submitted_date');
+        }
     }
 
     private function checkEvaluationStatus($data): bool

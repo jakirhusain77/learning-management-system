@@ -47,90 +47,182 @@ class ResultController extends Controller
     {
         
         $rows = request('rows', 15);
-        
-        $data = $this->resultRepo->allWithSearch(
-            ['*'],
-            [
-                'evaluator' => function ($query) {
-                    $query->withCount([
-                        'evaluator_results as pending_assignments' => function ($query) {
-                            $query->where(function ($query) {
-                                $query->whereIn('status', [Result::ACTIVE, Result::RESUBMIT])
-                                    ->where('evaluation_due_date', '>', now()->format('Y-m-d'));
-                            });
-                        },
-                        'evaluator_results as backlog_assignments' => function ($query) {
-                            $query->where(function ($query) {
-                                $query->whereIn('status', [Result::ACTIVE, Result::RESUBMIT])
-                                    ->whereDate('evaluation_due_date', '<', now()->format('Y-m-d'));
-                            });
-                        }
-                    ]);
-                },
+        $allParams = request()->all();
 
-                'resultExerciseScores',
-                'student',
-                'student_assignment' => function ($query) {
-                    $query->with(
-                    [
-                    'assignment.topic', 
-                    // 'enrollment.course.defaultEvaluator', 
-                    // 'enrollment.course.defaultWritingEvaluator', 
-                    'enrollment' => function ($query) {
-                        $query
-                            ->with(['batch',
-                            'course' => function($query) {
-                                $query
-                                ->with(
-                                    ['defaultEvaluator'
-                                    , 'defaultWritingEvaluator']
-                                );
+        if (
+            (count($allParams) === 1 && array_key_exists('rows', $allParams)) ||
+            (count($allParams) === 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
+            || (count($allParams) === 0)
+        ) {
+            $data = $this->resultRepo->allWithSearch(
+                ['*'],
+                [
+                    'evaluator' => function ($query) {
+                        $query->withCount([
+                            'evaluator_results as pending_assignments' => function ($query) {
+                                $query->where(function ($query) {
+                                    $query->whereIn('status', [Result::ACTIVE, Result::RESUBMIT])
+                                        ->where('evaluation_due_date', '>', now()->format('Y-m-d'));
+                                });
                             },
-                            'edmingleBatch' => function($query) {
-                                $query->select(['id', 'edmingle_batch_name']);
+                            'evaluator_results as backlog_assignments' => function ($query) {
+                                $query->where(function ($query) {
+                                    $query->whereIn('status', [Result::ACTIVE, Result::RESUBMIT])
+                                        ->whereDate('evaluation_due_date', '<', now()->format('Y-m-d'));
+                                });
                             }
-                        ])
-                            ->withSum(
-                                'studentAssignments as total_exercises',
-                                'number_of_exercises'
-                            );
+                        ]);
                     },
-                ]);
-                },
-                // 'student_assignment.assignment.topic',
-                // 'student_assignment.enrollment.course.defaultEvaluator',
-                // 'student_assignment.enrollment.course.defaultWritingEvaluator',
-                // 'student_assignment.enrollment' => function ($query) {
-                //     $query
-                //         ->with(['batch',
-                //         'edmingleBatch' => function($query) {
-                //             $query->select(['id', 'edmingle_batch_name']);
-                //         }
-                //         ])
-                //         ->withSum(
-                //             'studentAssignments as total_exercises',
-                //             'number_of_exercises'
-                //         );
-                // },
-            ],
-            $rows
-        );
-        return ResultResource::collection($data)->additional([
-            'meta' => [
-                //'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),
-                'submitted' => $this->resultRepo->allWithSearchSubmittedCount(),
-                'evaluated' => $this->resultRepo->allWithSearchEvaluatedCount(),
-                'backlog' => $this->resultRepo->allWithSearchBacklogCount(),
-                'next_page_url' => $data->nextPageUrl(),
-                'prev_page_url' => $data->previousPageUrl(),
-                'range' => [
-                    'from' => $data->firstItem(),
-                    'to' => $data->lastItem(),
-                    'total' => $data->total()
+
+                    'resultExerciseScores',
+                    'student',
+                    'student_assignment' => function ($query) {
+                        $query->with(
+                        [
+                        'assignment.topic', 
+                        // 'enrollment.course.defaultEvaluator', 
+                        // 'enrollment.course.defaultWritingEvaluator', 
+                        'enrollment' => function ($query) {
+                            $query
+                                ->with(['batch',
+                                'course' => function($query) {
+                                    $query
+                                    ->with(
+                                        ['defaultEvaluator'
+                                        , 'defaultWritingEvaluator']
+                                    );
+                                },
+                                'edmingleBatch' => function($query) {
+                                    $query->select(['id', 'edmingle_batch_name']);
+                                }
+                            ])
+                                ->withSum(
+                                    'studentAssignments as total_exercises',
+                                    'number_of_exercises'
+                                );
+                        },
+                    ]);
+                    },
+                    // 'student_assignment.assignment.topic',
+                    // 'student_assignment.enrollment.course.defaultEvaluator',
+                    // 'student_assignment.enrollment.course.defaultWritingEvaluator',
+                    // 'student_assignment.enrollment' => function ($query) {
+                    //     $query
+                    //         ->with(['batch',
+                    //         'edmingleBatch' => function($query) {
+                    //             $query->select(['id', 'edmingle_batch_name']);
+                    //         }
+                    //         ])
+                    //         ->withSum(
+                    //             'studentAssignments as total_exercises',
+                    //             'number_of_exercises'
+                    //         );
+                    // },
                 ],
-                'evaluator' => auth()->user()->getRoleNames()->first() == "Evaluator" ? true : false
-            ]
-        ]);
+                $rows
+            );
+            return ResultResource::collection($data)->additional([
+                'meta' => [
+                    //'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),
+                    'submitted' => $this->resultRepo->allWithSearchSubmittedCount(),
+                    'evaluated' => $this->resultRepo->allWithSearchEvaluatedCount(),
+                    'backlog' => $this->resultRepo->allWithSearchBacklogCount(),
+                    'next_page_url' => $data->nextPageUrl(),
+                    'prev_page_url' => $data->previousPageUrl(),
+                    'range' => [
+                        'from' => $data->firstItem(),
+                        'to' => $data->lastItem(),
+                        'total' => $data->total()
+                    ],
+                    'evaluator' => auth()->user()->getRoleNames()->first() == "Evaluator" ? true : false
+                ]
+            ]);
+        }else{
+            $data = $this->resultRepo->allWithSearch(
+                ['*'],
+                [
+                    'evaluator' => function ($query) {
+                        $query->withCount([
+                            'evaluator_results as pending_assignments' => function ($query) {
+                                $query->where(function ($query) {
+                                    $query->whereIn('status', [Result::ACTIVE, Result::RESUBMIT])
+                                        ->where('evaluation_due_date', '>', now()->format('Y-m-d'));
+                                });
+                            },
+                            'evaluator_results as backlog_assignments' => function ($query) {
+                                $query->where(function ($query) {
+                                    $query->whereIn('status', [Result::ACTIVE, Result::RESUBMIT])
+                                        ->whereDate('evaluation_due_date', '<', now()->format('Y-m-d'));
+                                });
+                            }
+                        ]);
+                    },
+
+                    'resultExerciseScores',
+                    'student',
+                    'student_assignment' => function ($query) {
+                        $query->with(
+                        [
+                        // 'assignment.topic', 
+                        // 'enrollment.course.defaultEvaluator', 
+                        // 'enrollment.course.defaultWritingEvaluator', 
+                        'enrollment' => function ($query) {
+                            $query
+                                ->with(['batch',
+                                'course' => function($query) {
+                                    $query
+                                    ->with(
+                                        ['defaultEvaluator'
+                                        , 'defaultWritingEvaluator']
+                                    );
+                                },
+                                'edmingleBatch' => function($query) {
+                                    $query->select(['id', 'edmingle_batch_name']);
+                                }
+                            ])
+                                ->withSum(
+                                    'studentAssignments as total_exercises',
+                                    'number_of_exercises'
+                                );
+                        },
+                    ]);
+                    },
+                    // 'student_assignment.assignment.topic',
+                    // 'student_assignment.enrollment.course.defaultEvaluator',
+                    // 'student_assignment.enrollment.course.defaultWritingEvaluator',
+                    // 'student_assignment.enrollment' => function ($query) {
+                    //     $query
+                    //         ->with(['batch',
+                    //         'edmingleBatch' => function($query) {
+                    //             $query->select(['id', 'edmingle_batch_name']);
+                    //         }
+                    //         ])
+                    //         ->withSum(
+                    //             'studentAssignments as total_exercises',
+                    //             'number_of_exercises'
+                    //         );
+                    // },
+                ],
+                $rows
+            );
+            return ResultResource::collection($data)->additional([
+                'meta' => [
+                    //'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),
+                    'submitted' => $this->resultRepo->allWithSearchSubmittedCount(),
+                    'evaluated' => $this->resultRepo->allWithSearchEvaluatedCount(),
+                    'backlog' => $this->resultRepo->allWithSearchBacklogCount(),
+                    'next_page_url' => $data->nextPageUrl(),
+                    'prev_page_url' => $data->previousPageUrl(),
+                    'range' => [
+                        'from' => $data->firstItem(),
+                        'to' => $data->lastItem(),
+                        'total' => $data->total()
+                    ],
+                    'evaluator' => auth()->user()->getRoleNames()->first() == "Evaluator" ? true : false
+                ]
+            ]);
+
+        }
     }
 
     /**
