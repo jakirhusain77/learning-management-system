@@ -45,10 +45,9 @@ class ResultController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
+        
+        $rows = request('rows', 15);
+        
         $data = $this->resultRepo->allWithSearch(
             ['*'],
             [
