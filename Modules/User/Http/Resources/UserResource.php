@@ -22,6 +22,7 @@ class UserResource extends JsonResource
     public function toArray($request)
     {
         $isAccepted = false;
+
         if($this->meeting_id != null){
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
@@ -33,7 +34,7 @@ class UserResource extends JsonResource
 
             $user = $response->json();
 
-            $isAccepted = (isset($user['user_profile'])) ? "yes" : "no";
+            $isAccepted = (isset($user['user_profile']['about'])) ? "yes" : "no";
         }
         return [
             $this->merge(
