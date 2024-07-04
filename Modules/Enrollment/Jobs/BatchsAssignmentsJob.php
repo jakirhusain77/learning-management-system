@@ -63,7 +63,8 @@ class BatchsAssignmentsJob implements ShouldQueue
 
 
                     $assignmentIds = StudentAssignment::whereIn('enrollment_id', $enrollmentIds)
-                         ->pluck('assignment_id');
+                                   ->whereNull('deleted_at')
+                                   ->pluck('assignment_id');
 
                     
 
