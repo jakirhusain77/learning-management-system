@@ -32,6 +32,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::post('resend/register/email/{userId}', [InstructorController::class, 'resendRegisterEmail']);
 
         Route::get('/events/{userId}', [EventController::class, 'index']);
+        Route::get('/my-events', [EventController::class, 'myEvents']);
+
         Route::post('event/create', [EventController::class, 'createEvent']);
          Route::post('event/create/{userId}', [EventController::class, 'userEvent']);
         Route::put('event/edit/{eventId}', [EventController::class, 'editEvent']);
@@ -81,6 +83,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
          */
 
         Route::get('availability/{userId}', [AvailabilityController::class, 'getUserAvailability']);
+
+        Route::get('my-availabilities', [AvailabilityController::class, 'myAvailability']);
+
 
         Route::post('availability/create', [AvailabilityController::class, 'createAvailability']);
 
