@@ -53,7 +53,8 @@ class UserResource extends JsonResource
             'country' => $this->country?->only('id', 'short', 'name', 'phone_code'),
             'is_instructor' => $this->meeting_id ? true : false,
             'alternativeEmail' => $this->emails?->pluck('email')->first(),
-            'isAccepted' => $isAccepted
+            'isAccepted' => $isAccepted,
+            'meeting_email' => $this->meeting_email
         ];
     }
 }

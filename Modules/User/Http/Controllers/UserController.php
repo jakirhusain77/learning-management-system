@@ -115,6 +115,7 @@ class UserController extends Controller
                     'forum_text',
                     'forum_token_time',
                     'status',
+                    'meeting_email',
                     'created_by'
                 ])
             );
@@ -200,6 +201,7 @@ class UserController extends Controller
                     'forum_text',
                     'forum_token_time',
                     'status',
+                    'meeting_email',
                     'updated_by'
                 ])
             );
