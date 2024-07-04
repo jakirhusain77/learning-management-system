@@ -8,6 +8,7 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Http;
 use JsonSerializable;
 
 class UserResource extends JsonResource
@@ -20,6 +21,20 @@ class UserResource extends JsonResource
      */
     public function toArray($request)
     {
+        $isAccepted = false;
+        if($this->meeting_id != null){
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+
+            // Build the full API endpoint URL with query parameters
+            $apiEndpoint = "{$baseApiUrl}users/$this->meeting_id";
+
+            // Send the GET request
+            $response = Http::get($apiEndpoint);
+
+            $user = $response->json();
+
+            $isAccepted = (isset($user['user_profile'])) ? "yes" : "no";
+        }
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
@@ -36,8 +51,9 @@ class UserResource extends JsonResource
             'role' => $this->getRoleNames()[0],
             'job_roles' => JobRoleMappingResource::collection($this->job_roles),
             'country' => $this->country?->only('id', 'short', 'name', 'phone_code'),
+            'is_instructor' => $this->meeting_id ? true : false,
             'alternativeEmail' => $this->emails?->pluck('email')->first(),
-            'is_instructor' => $this->meeting_id ? true : false
+            'isAccepted' => $isAccepted
         ];
     }
 }

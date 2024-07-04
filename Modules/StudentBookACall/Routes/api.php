@@ -106,6 +106,9 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::get('slots', [StudentMeetingController::class, 'getSlots']);
 
+            Route::get('team-slots', [StudentMeetingController::class, 'getTeamSlots']);
+
+
             Route::post('student/review', [StudentMeetingController::class, 'storeStudentReview']);
 
             Route::post('booking/{bookingId}/cancel', [MeetingBookingController::class, 'cancelBooking']);

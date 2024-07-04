@@ -34,8 +34,8 @@ class MeetingResource extends JsonResource
             "meeting_duration" => $meeting_duration,
             "meeting_status" => $this->meeting_status,
             "student_feedback" => $this->student_comment,
-            "team_id" => $this->team?->id,
-            "team_title" => $this->team?->title,
+            "team_id" => 1,
+            "team_title" => "Tech Team",
             "timezone" =>  $timezone,
             "student_response" => $this->getStudentresponse($request),
             "instructor_feedback" => $this->instructor_comment,
@@ -46,18 +46,17 @@ class MeetingResource extends JsonResource
 
     public function getStudentresponse($request)
     {
-        $apiKey = env('API_KEY');
         $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
         // Getting meeting_id directly from $this->meeting_id
         $meeting_id = $this->meeting_id;
         // Extract dateFrom and dateTo from the $request
         $dateFrom = $request->dateFrom;
         $dateTo = $request->dateTo;
-        $studentResponse = Http::get($meetingApiBaseUrl . 'bookings/' . $meeting_id . '?apiKey=' . $apiKey . "&userId=" . $meeting_id . "&dateFrom=" . $dateFrom . "&dateTo=" . $dateTo);
+        $studentResponse = Http::get($meetingApiBaseUrl . 'bookings/' . $meeting_id .  "&userId=" . $meeting_id . "&dateFrom=" . $dateFrom . "&dateTo=" . $dateTo);
         $studentResponse = $studentResponse->json();
         // Check if "responses" key exists in the returned JSON data
 
-        $bookingQuestions = Http::get($meetingApiBaseUrl . 'event-types/' . $this->event_id . '?apiKey=' . $apiKey);
+        $bookingQuestions = Http::get($meetingApiBaseUrl . 'event-types/' . $this->event_id );
         $bookingQuestions = $bookingQuestions->json();
 
         if (isset($studentResponse['booking']['responses']) && isset($bookingQuestions['event_type']['bookingFields'])) {
