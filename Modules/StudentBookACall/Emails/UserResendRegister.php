@@ -22,7 +22,7 @@ class UserResendRegister extends Mailable
 
     public function build()
     {
-        return $this->view('Studentbookacall::emails.user-registered')
+        return $this->view('studentbookacall::emails.user-registered')
                     ->with([
                         'name' => $this->user['name'],
                         'url' => $this->url

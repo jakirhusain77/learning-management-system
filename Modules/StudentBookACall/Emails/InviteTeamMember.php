@@ -34,7 +34,7 @@ class InviteTeamMember extends Mailable
      */
     public function build()
     {
-        return $this->view('Studentbookacall::emails.team-member-invitation')
+        return $this->view('studentbookacall::emails.team-member-invitation')
                     ->with([
                         'team' => $this->team,
                         'name' => $this->name,
