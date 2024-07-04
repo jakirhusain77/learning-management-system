@@ -21,80 +21,84 @@ use Modules\StudentBookACall\Transformers\PersonalMeetingResource;
 trait MeetingBookingTrait
 {
 
+    /**
+     * function to create booking api
+     */
 
-public function createBooking(Request $request)
-{
-    try {
-        // Get the logged-in student's ID
-        $studentId = Auth::id();
+    public function createBooking(Request $request)
+    {
+        try {
+            // Get the logged-in student's ID
+            $studentId = Auth::id();
 
-        // Extract payload from the request
-        $payload = $request->all();
+            // Extract payload from the request
+            $payload = $request->all();
 
-        // Get the base URL from .env file
-        $baseApiUrl = env('MEETING_API_BASE_URL');
+            // Get the base URL from .env file
+            $baseApiUrl = env('MEETING_API_BASE_URL');
 
-        // Append the endpoint to the base URL for creating a booking
-        $apiEndpoint = $baseApiUrl . 'bookings';
+            // Append the endpoint to the base URL for creating a booking
+            $apiEndpoint = $baseApiUrl . 'bookings';
 
-        // Send the POST request with headers
-        $response = Http::post($apiEndpoint, $payload);
+            // Send the POST request with headers
+            $response = Http::post($apiEndpoint, $payload);
 
-        // Handle the response
-        if ($response->successful()) {
-            $responseData = $response->json();
+            // Handle the response
+            if ($response->successful()) {
+                $responseData = $response->json();
 
-            // Check if the response contains the meeting ID in the data array
-            if (isset($responseData['data']['id'])) {
-                // Insert the data into your local database
-                $booking = new BookACallMeeting();
-                $booking->meeting_id = $responseData['data']['id']; // Assuming the ID from the third-party API response is in 'data' => 'id'
-                $booking->instructor_id = $request->userId; // Use userId from the request
-                $booking->event_id = $request->eventId;
-                $booking->meeting_title = $request->title ?? 'Default Title'; // Use default if not provided
-                $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
-                $booking->start_time = $request->startTime;
-                $booking->end_time = $request->endTime;
-                $booking->team_id = 1;
-                $booking->course_id = 1;
-                $booking->event_status = 1;
-                $booking->meeting_status = $request->status;
+                // Check if the response contains the meeting ID in the data array
+                if (isset($responseData['data']['id'])) {
+                    // Insert the data into your local database
+                    $booking = new BookACallMeeting();
+                    $booking->meeting_id = $responseData['data']['id']; // Assuming the ID from the third-party API response is in 'data' => 'id'
+                    $booking->instructor_id = $request->userId; // Use userId from the request
+                    $booking->event_id = $request->eventId;
+                    $booking->meeting_title = $request->title ?? 'Default Title'; // Use default if not provided
+                    $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
+                    $booking->start_time = $request->startTime;
+                    $booking->end_time = $request->endTime;
+                    $booking->team_id = 1;
+                    $booking->course_id = 1;
 
-                // Extract the date from start_time
-                $startDateTime = new DateTime($request->startTime);
-                $booking->meeting_date = $startDateTime->format('Y-m-d');
+                    // Explicitly set the event status
+                    $booking->event_status = 1; // Assuming $request->status contains the correct value
 
-                $booking->meeting_status = 'ACCEPTED';
-                $booking->meeting_link = $responseData['data']['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
-                $booking->metadata = json_encode($responseData['data']['metadata'] ?? []); // Encode as JSON string
-                $booking->student_id = $studentId; // Assign logged-in student's ID
+                    // Extract the date from start_time
+                    $startDateTime = new DateTime($request->startTime);
+                    $booking->meeting_date = $startDateTime->format('Y-m-d');
 
-                $booking->save();
+                    $booking->meeting_status = 'ACCEPTED';
+                    $booking->meeting_link = $responseData['data']['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
+                    $booking->metadata = json_encode($responseData['data']['metadata'] ?? []); // Encode as JSON string
+                    $booking->student_id = $studentId; // Assign logged-in student's ID
 
-                return response()->json([
-                    'status' => 'success',
-                    'data' => $booking,
-                    'message' => 'Booking created successfully'
-                ], 201);
+                    $booking->save();
+
+                    return response()->json([
+                        'status' => 'success',
+                        'data' => $booking,
+                        'message' => 'Booking created successfully'
+                    ], 201);
+                } else {
+                    return response()->json(['error' => 'Meeting ID not found in response'], 400);
+                }
             } else {
-                return response()->json(['error' => 'Meeting ID not found in response'], 400);
+                // Log the error response
+                Log::error('Failed to create booking: ' . $response->body());
+                return response()->json(['error' => 'Failed to create booking', 'details' => $response->body()], $response->status());
             }
-        } else {
-            // Log the error response
-            Log::error('Failed to create booking: ' . $response->body());
-            return response()->json(['error' => 'Failed to create booking', 'details' => $response->body()], $response->status());
+        } catch (\Exception $e) {
+            // Log the exception
+            Log::error('Exception occurred: ' . $e->getMessage());
+            return response()->json(['error' => 'Something went wrong', 'details' => $e->getMessage()], 500);
         }
-    } catch (\Exception $e) {
-        // Log the exception
-        Log::error('Exception occurred: ' . $e->getMessage());
-        return response()->json(['error' => 'Something went wrong', 'details' => $e->getMessage()], 500);
     }
-}
 
 
-
-
-
+    /**
+     * function to edit the booking
+     */
 
     public function editBooking(Request $request, $bookingId)
     {
@@ -150,7 +154,9 @@ public function createBooking(Request $request)
         }
     }
 
-
+    /**
+     * function to show Reschedule booking
+     */
     public function rescheduleShow($meetingId)
     {
         try {

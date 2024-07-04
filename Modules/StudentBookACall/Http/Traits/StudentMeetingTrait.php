@@ -39,45 +39,32 @@ trait StudentMeetingTrait
 //         ]);
 //     }
 
-    public function studentMeetings()
-{
-    try {
-        // Retrieve the authenticated student's ID
-        $studentId = Auth::id();
+   public function studentMeetings(Request $request)
+    {
+        $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
 
-        // Fetch meetings for the authenticated student
-        $meetings = BookACallMeeting::where('studentId', $studentId)->get();
+        $rows = $request->has('rows') ? (int) $request->rows : 15;
 
-        // Check if meetings were found
-        if ($meetings->isEmpty()) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'No bookings found for the authenticated student',
-            ], 404);
+        $studentId = Auth::user()->id;
+
+        $request->merge(['studentId' => $studentId]);
+
+        if(!$request->has('meeting_status')){
+            $request->merge(['meeting_status' => "default"]);
         }
 
-        // Return JSON response with meetings data using StudentMeetingResource
-        $data = StudentMeetingResource::collection($meetings);
-
-        return response()->json([
-            'status' => 'success',
-            'data' => $data,
-            'message' => 'Bookings fetched successfully',
-        ], 200);
-
-    } catch (\Exception $e) {
-        // Log the exception
-        \Log::error('Exception occurred: ' . $e->getMessage());
-
-        // Return error response
-        return response()->json([
-            'status' => 'error',
-            'message' => 'Failed to fetch bookings',
-            'details' => $e->getMessage(),
-        ], 500);
+        return StudentMeetingResource::collection(
+            $this->studentMeetingRepository->allWithSearch(
+                ['*'],
+                ['instructor', 'course'],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                'range' => $this->calculateRangeForCursor($rows)
+            ],
+        ]);
     }
-}
-
 
 
     public function getSlots(Request $request)
