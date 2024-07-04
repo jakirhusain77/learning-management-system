@@ -58,47 +58,49 @@ class ResultController extends Controller
                 ['*'],
                 [
                     'evaluator' => function ($query) {
-                        // $query->withCount([
-                        //     'evaluator_results as pending_assignments' => function ($query) {
-                        //         $query->where(function ($query) {
-                        //             $query->whereIn('status', [Result::ACTIVE, Result::RESUBMIT])
-                        //                 ->where('evaluation_due_date', '>', now()->format('Y-m-d'));
-                        //         });
-                        //     },
-                        //     'evaluator_results as backlog_assignments' => function ($query) {
-                        //         $query->where(function ($query) {
-                        //             $query->whereIn('status', [Result::ACTIVE, Result::RESUBMIT])
-                        //                 ->whereDate('evaluation_due_date', '<', now()->format('Y-m-d'));
-                        //         });
-                        //     }
-                        // ]);
+                        $query->withCount([
+                            'evaluator_results as pending_assignments' => function ($query) {
+                                $query->where(function ($query) {
+                                    $query->whereIn('status', [Result::ACTIVE, Result::RESUBMIT])
+                                        ->where('evaluation_due_date', '>', now()->format('Y-m-d'));
+                                });
+                            },
+                            'evaluator_results as backlog_assignments' => function ($query) {
+                                $query->where(function ($query) {
+                                    $query->whereIn('status', [Result::ACTIVE, Result::RESUBMIT])
+                                        ->whereDate('evaluation_due_date', '<', now()->format('Y-m-d'));
+                                });
+                            }
+                        ]);
                     },
 
                     'resultExerciseScores' => function ($query) {
-                        $query->select(['created_at', 'updated_at', 'result_id']);
+                        $query->select('created_at', 'updated_at', 'result_id');
                     },
+
                     'student' => function ($query) {
-                        $query->select(['id', 'full_name', 'email', 'phone']);
+                        $query->select(['id','full_name', 'email', 'phone']);
                     },
                     'student_assignment' => function ($query) {
-                         $query->select(['id', 'submission_last_date','assignment_id', 'enrollment_id']);
+                        $query->select(['id', 'submission_last_date']);
                         $query->with(
                         [
-                        'assignment.topic', 
+                        'assignment.topic' => function ($query) {
+                            $query->select(['id', 'title']);
+                        }, 
                         // 'enrollment.course.defaultEvaluator', 
                         // 'enrollment.course.defaultWritingEvaluator', 
                         'enrollment' => function ($query) {
-                            $query->select(['id', 'course_id', 'student_id', 'batch_id', 'type', 'edmingle_batch_id']);
                             $query
                                 ->with(['batch' => function($query) {
                                     $query->select(['id', 'batch_date']);
                                 },
                                 'course' => function($query) {
-                                    // $query
-                                    // ->with(
-                                    //     ['defaultEvaluator'
-                                    //     , 'defaultWritingEvaluator']
-                                    // );
+                                    $query
+                                    ->with(
+                                        ['defaultEvaluator'
+                                        , 'defaultWritingEvaluator']
+                                    );
                                 },
                                 'edmingleBatch' => function($query) {
                                     $query->select(['id', 'edmingle_batch_name']);
@@ -166,17 +168,27 @@ class ResultController extends Controller
                         ]);
                     },
 
-                    'resultExerciseScores',
-                    'student',
+                    'resultExerciseScores' => function ($query) {
+                        $query->select('created_at', 'updated_at', 'result_id');
+                    },
+
+                    'student' => function ($query) {
+                        $query->select(['id','full_name', 'email', 'phone']);
+                    },
                     'student_assignment' => function ($query) {
+                        $query->select(['id', 'submission_last_date']);
                         $query->with(
                         [
-                        // 'assignment.topic', 
+                        'assignment.topic' => function ($query) {
+                            $query->select(['id', 'title']);
+                        }, 
                         // 'enrollment.course.defaultEvaluator', 
                         // 'enrollment.course.defaultWritingEvaluator', 
                         'enrollment' => function ($query) {
                             $query
-                                ->with(['batch',
+                                ->with(['batch' => function($query) {
+                                    $query->select(['id', 'batch_date']);
+                                },
                                 'course' => function($query) {
                                     $query
                                     ->with(
