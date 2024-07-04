@@ -55,7 +55,34 @@ class ResultController extends Controller
             || (count($allParams) === 0)
         ) {
             $data = $this->resultRepo->allWithSearch(
-                ['*'],
+                [
+                    'id',
+                    'student_id',
+                    'assignment_id',
+                    'evaluator_id',
+                    'status',
+                    'plagiarism_result',
+                    'plagiarism_result_file',
+                    'submitted_date',
+                    'submitted_file',
+                    'feedback_file',
+                    'feedback_file_original_name',
+                    'feedback_link',
+                    'evaluation_date',
+                    'evaluation_due_date',
+                    'is_email_sent',
+                    'feedback_to_student',
+                    'is_review_done',
+                    'waive_marks',
+                    'feature_assignment',
+                    'reason',
+                    'resubmission_feedback',
+                    'bootcamp_id',
+                    'created_at',
+                    'updated_at',
+                    'latest',
+                    'updated_by'
+                ],
                 [
                     'evaluator' => function ($query) {
                         $query->withCount([
@@ -163,7 +190,7 @@ class ResultController extends Controller
                     'student_assignment' => function ($query) {
                         $query->with(
                         [
-                        // 'assignment.topic', 
+                        'assignment.topic', 
                         // 'enrollment.course.defaultEvaluator', 
                         // 'enrollment.course.defaultWritingEvaluator', 
                         'enrollment' => function ($query) {
