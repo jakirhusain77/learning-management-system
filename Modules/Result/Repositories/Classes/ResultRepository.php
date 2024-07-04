@@ -61,7 +61,7 @@ class ResultRepository extends BaseRepository implements
             return $this->resultView
             ::query()
             ->selectRaw(
-                '*, if(`results`.`status` != 5 and `results`.`evaluation_date` is null and `results`.`evaluation_due_date` < curdate(),to_days(curdate()) - to_days(`results`.`evaluation_due_date`),0) AS `backlog_days`'
+                '*, if(`results_view`.`status` != 5 and `results_view`.`evaluation_date` is null and `results_view`.`evaluation_due_date` < curdate(),to_days(curdate()) - to_days(`results_view`.`evaluation_due_date`),0) AS `backlog_days`'
             )
             ->searchAndFilter(auth()->user(), request()->all())
             ->with($relations)
