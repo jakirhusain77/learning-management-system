@@ -74,27 +74,17 @@ class ResultController extends Controller
                         ]);
                     },
 
-                    'resultExerciseScores' => function ($query) {
-                        $query->select('created_at', 'updated_at', 'result_id');
-                    },
-
-                    'student' => function ($query) {
-                        $query->select(['id','full_name', 'email', 'phone']);
-                    },
+                    'resultExerciseScores',
+                    'student',
                     'student_assignment' => function ($query) {
-                        $query->select(['id', 'submission_last_date']);
                         $query->with(
                         [
-                        'assignment.topic' => function ($query) {
-                            $query->select(['id', 'title']);
-                        }, 
+                        'assignment.topic', 
                         // 'enrollment.course.defaultEvaluator', 
                         // 'enrollment.course.defaultWritingEvaluator', 
                         'enrollment' => function ($query) {
                             $query
-                                ->with(['batch' => function($query) {
-                                    $query->select(['id', 'batch_date']);
-                                },
+                                ->with(['batch',
                                 'course' => function($query) {
                                     $query
                                     ->with(
@@ -168,27 +158,17 @@ class ResultController extends Controller
                         ]);
                     },
 
-                    'resultExerciseScores' => function ($query) {
-                        $query->select('created_at', 'updated_at', 'result_id');
-                    },
-
-                    'student' => function ($query) {
-                        $query->select(['id','full_name', 'email', 'phone']);
-                    },
+                    'resultExerciseScores',
+                    'student',
                     'student_assignment' => function ($query) {
-                        $query->select(['id', 'submission_last_date']);
                         $query->with(
                         [
-                        'assignment.topic' => function ($query) {
-                            $query->select(['id', 'title']);
-                        }, 
+                        // 'assignment.topic', 
                         // 'enrollment.course.defaultEvaluator', 
                         // 'enrollment.course.defaultWritingEvaluator', 
                         'enrollment' => function ($query) {
                             $query
-                                ->with(['batch' => function($query) {
-                                    $query->select(['id', 'batch_date']);
-                                },
+                                ->with(['batch',
                                 'course' => function($query) {
                                     $query
                                     ->with(
