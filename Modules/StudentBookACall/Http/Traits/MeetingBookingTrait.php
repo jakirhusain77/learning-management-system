@@ -4,6 +4,7 @@ namespace Modules\StudentBookACall\Http\Traits;
 
 use App\Models\User;
 use Carbon\Carbon;
+use DateTime;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -21,53 +22,52 @@ trait MeetingBookingTrait
 {
 
 
-    public function createBooking(Request $request)
-    {
-        try {
-            // Get the meeting ID from the local database based on userId
-            $meetingId = User::where('id', $request->userId)->value('meeting_id');
+public function createBooking(Request $request)
+{
+    try {
+        // Get the logged-in student's ID
+        $studentId = Auth::id();
 
-            // Get the logged-in student's ID
-            $studentId = Auth::id();
+        // Extract payload from the request
+        $payload = $request->all();
 
-            // Extract payload from the request
-            $payload = $request->all();
+        // Get the base URL from .env file
+        $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            // Override userId with meetingId from local database
-            $payload['userId'] = $meetingId;
+        // Append the endpoint to the base URL for creating a booking
+        $apiEndpoint = $baseApiUrl . 'bookings';
 
-            // Get the base URL from .env file
-            $baseApiUrl = env('MEETING_API_BASE_URL');
+        // Send the POST request with headers
+        $response = Http::post($apiEndpoint, $payload);
 
-            // Append the endpoint to the base URL for creating a booking
-            $apiEndpoint = $baseApiUrl . 'bookings';
+        // Handle the response
+        if ($response->successful()) {
+            $responseData = $response->json();
 
-            // Send the POST request with headers
-            $response = Http::post($apiEndpoint, $payload);
-
-            // Handle the response
-            if ($response->successful()) {
-                $responseData = $response->json();
-
+            // Check if the response contains the meeting ID in the data array
+            if (isset($responseData['data']['id'])) {
                 // Insert the data into your local database
                 $booking = new BookACallMeeting();
-                $booking->userId = $meetingId; // Use meetingId from local database
-                $booking->organizationId = $request->organizationId ?? 1; // Default to 1 if not provided
-                $booking->eventId = $request->eventId;
-                $booking->scheduleId = $request->scheduleId;
-                $booking->uuid = (string) Str::uuid();
-                $booking->title = $request->title ?? 'Default Title'; // Use default if not provided
-                $booking->description = $request->description ?? 'Please remember to start the recording once the meeting begins';
-                $booking->startTime = $request->startTime;
-                $booking->endTime = $request->endTime;
-                $booking->location = 'Scheduling Id';
-                $booking->status = 'ACCEPTED';
-                $booking->meetingUrl = $responseData['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
-                $booking->metadata = json_encode($responseData['metadata'] ?? []); // Encode as JSON string
-                $booking->responses = json_encode($request->responses ?? []); // Encode as JSON string
-                $booking->isReschedule = 0;
-                $booking->isRecorded = 0;
-                $booking->studentId = $studentId; // Assign logged-in student's ID
+                $booking->meeting_id = $responseData['data']['id']; // Assuming the ID from the third-party API response is in 'data' => 'id'
+                $booking->instructor_id = $request->userId; // Use userId from the request
+                $booking->event_id = $request->eventId;
+                $booking->meeting_title = $request->title ?? 'Default Title'; // Use default if not provided
+                $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
+                $booking->start_time = $request->startTime;
+                $booking->end_time = $request->endTime;
+                $booking->team_id = 1;
+                $booking->course_id = 1;
+                $booking->event_status = 1;
+                $booking->meeting_status = $request->status;
+
+                // Extract the date from start_time
+                $startDateTime = new DateTime($request->startTime);
+                $booking->meeting_date = $startDateTime->format('Y-m-d');
+
+                $booking->meeting_status = 'ACCEPTED';
+                $booking->meeting_link = $responseData['data']['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
+                $booking->metadata = json_encode($responseData['data']['metadata'] ?? []); // Encode as JSON string
+                $booking->student_id = $studentId; // Assign logged-in student's ID
 
                 $booking->save();
 
@@ -77,16 +77,21 @@ trait MeetingBookingTrait
                     'message' => 'Booking created successfully'
                 ], 201);
             } else {
-                // Log the error response
-                Log::error('Failed to create booking: ' . $response->body());
-                return response()->json(['error' => 'Failed to create booking', 'details' => $response->body()], $response->status());
+                return response()->json(['error' => 'Meeting ID not found in response'], 400);
             }
-        } catch (\Exception $e) {
-            // Log the exception
-            Log::error('Exception occurred: ' . $e->getMessage());
-            return response()->json(['error' => 'Something went wrong', 'details' => $e->getMessage()], 500);
+        } else {
+            // Log the error response
+            Log::error('Failed to create booking: ' . $response->body());
+            return response()->json(['error' => 'Failed to create booking', 'details' => $response->body()], $response->status());
         }
+    } catch (\Exception $e) {
+        // Log the exception
+        Log::error('Exception occurred: ' . $e->getMessage());
+        return response()->json(['error' => 'Something went wrong', 'details' => $e->getMessage()], 500);
     }
+}
+
+
 
 
 
