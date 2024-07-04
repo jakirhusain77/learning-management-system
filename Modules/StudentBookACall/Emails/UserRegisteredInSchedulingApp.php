@@ -22,7 +22,7 @@ class UserRegisteredInSchedulingApp extends Mailable
 
     public function build()
     {
-        return $this->view('studentbookacall::emails.user-registered')
+        return $this->view('Studentbookacall::emails.user-registered')
                     ->with([
                         'name' => $this->user->first_name,
                         'url' => $this->url
