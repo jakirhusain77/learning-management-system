@@ -21,7 +21,7 @@ class UserResource extends JsonResource
      */
     public function toArray($request)
     {
-        $isAccepted = false;
+        $isAccepted = null;
 
         if($this->meeting_id != null){
             $baseApiUrl = env('MEETING_API_BASE_URL');
