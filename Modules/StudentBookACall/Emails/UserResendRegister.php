@@ -1,0 +1,31 @@
+<?php
+
+namespace Modules\StudentBookACall\Emails;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Contracts\Queue\ShouldQueue;
+
+class UserResendRegister extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    public $user;
+    public $url;
+
+    public function __construct($user, $url)
+    {
+        $this->user = $user;
+        $this->url = $url;
+    }
+
+    public function build()
+    {
+        return $this->view('studentbookacall::emails.user-registered')
+                    ->with([
+                        'name' => $this->user['name'],
+                        'url' => $this->url
+                    ]);
+    }
+}

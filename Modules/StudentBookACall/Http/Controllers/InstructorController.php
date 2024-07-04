@@ -9,7 +9,10 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\StudentBookACall\Transformers\InstructorResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Excel;
+use Modules\StudentBookACall\Emails\UserResendRegister;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Http\Traits\InstructorTrait;
@@ -75,4 +78,58 @@ class InstructorController extends Controller
             return response()->json(['error' => $e->getMessage()], $e->getCode());
         }
     }
+
+    public function resendRegisterEmail($userId)
+    {
+        // Attempt to find the user by ID
+        $user = User::find($userId);
+
+        // Check if the user exists
+        if (!$user) {
+            return response()->json([
+                "status" => "Error",
+                "message" => "User not found."
+            ], 404);
+        }
+
+        $baseApiUrl = env('MEETING_API_BASE_URL');
+
+        // Build the full API endpoint URL with query parameters
+        $apiEndpoint = "{$baseApiUrl}users/{$user->meeting_id}";
+
+        try {
+            // Send the GET request to the external API
+            $response = Http::get($apiEndpoint);
+
+            // Check if the API response is successful
+            if ($response->failed()) {
+                return response()->json([
+                    "status" => "Error",
+                    "message" => "Failed to retrieve data from the external API."
+                ], $response->status());
+            }
+
+            // Decode the response data
+            $responseData = $response->json();
+
+            // Construct the URL with the email token
+            $url = 'https://scheduling-api-development.lawsikho.dev/api/show-registered?token=' . $responseData['email_token'];
+
+            // Attempt to send the email
+            Mail::to($user->email)->send(new UserResendRegister($responseData, $url));
+
+            return response()->json([
+                "status" => "Success",
+                "message" => "Email sent successfully to the user's email address."
+            ]);
+
+        } catch (\Exception $e) {
+            // Handle any exceptions that occur
+            return response()->json([
+                "status" => "Error",
+                "message" => "An error occurred: " . $e->getMessage()
+            ], 500);
+        }
+    }
+
 }

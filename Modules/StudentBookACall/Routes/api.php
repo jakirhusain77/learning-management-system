@@ -28,6 +28,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
         /**
          * Routes For Events
          */
+        Route::get('resend/register/email/{userId}', [InstructorController::class, 'resendRegisterEmail']);
+        Route::post('resend/register/email/{userId}', [InstructorController::class, 'resendRegisterEmail']);
+
         Route::get('/events/{userId}', [EventController::class, 'index']);
         Route::post('event/create', [EventController::class, 'createEvent']);
          Route::post('event/create/{userId}', [EventController::class, 'userEvent']);
@@ -71,6 +74,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('teams/export', [TeamController::class, 'export']);
 
         Route::post('team-members', [TeamController::class, 'AddTeamMember']);
+
 
         /**
          * Routes For Availability
