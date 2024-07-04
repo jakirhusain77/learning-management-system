@@ -62,7 +62,7 @@ trait MeetingBookingTrait
                     $booking->course_id = 1;
 
                     // Explicitly set the event status
-                    $booking->event_status = 1; // Assuming $request->status contains the correct value
+                    $booking->event_status = "1";
 
                     // Extract the date from start_time
                     $startDateTime = new DateTime($request->startTime);
