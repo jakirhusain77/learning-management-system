@@ -94,6 +94,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('my-availabilities', [AvailabilityController::class, 'myAvailability']);
 
+        Route::get('event-availabilities', [AvailabilityController::class, 'eventAvailability']);
+
+
+
+
 
         Route::post('availability/create', [AvailabilityController::class, 'createAvailability']);
 

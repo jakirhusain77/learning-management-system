@@ -276,6 +276,38 @@ trait AvailabilityTrait
         }
     }
 
+    public function eventAvailability()
+    {
+        try {
+            $userId = Auth::id();
+            $meetingId = User::where('id', $userId)->value('meeting_id');
+
+            // Get the base URL from .env file or configuration
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+
+            // Build the full API endpoint URL with query parameters
+            $apiEndpoint = "{$baseApiUrl}availability/{$meetingId}";
+
+            \Log::info("Requesting URL: " . $apiEndpoint);
+
+            // Send the GET request
+            $response = Http::get($apiEndpoint);
+
+            // Handle the response
+            if ($response->successful()) {
+                $responseData = $response->json();
+                return response()->json($responseData, 200);
+            } else {
+                \Log::error("Failed to fetch data. Status: " . $response->status() . " Body: " . $response->body());
+                return response()->json(['message' => 'Failed to fetch data.'], $response->status());
+            }
+        } catch (\Exception $e) {
+            \Log::error("Error fetching data: " . $e->getMessage());
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+        }
+    }
+
+
 
 
 }
