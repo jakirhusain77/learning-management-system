@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Modules\Course\Http\Controllers\CourseController;
 use Modules\Enrollment\Http\Controllers\EnrollmentController;
 use Modules\LawSikho\Http\Controllers\LawSikhoController;
+use Modules\Student\Http\Controllers\StudentController;
+
 
 Route::middleware(['json.response'])
     ->prefix('v1')
@@ -149,6 +151,11 @@ Route::middleware(['json.response'])
             'getAllEnrollmentNames'
         ])->name('lawsikho.all-enrollments');
 
+        Route::get('/lawsikho/students-listing', [
+            StudentController::class,
+            'activeStudents'
+        ])->name('students.Listing');
+        
         Route::get('/lawsikho/student-details/{id}', [
             LawsikhoController::class,
             'studentDetails'

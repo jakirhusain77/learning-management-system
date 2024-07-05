@@ -47,6 +47,7 @@ use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
+use Modules\Student\Http\Resources\ActiveStudentResourse;
 use Illuminate\Database\QueryException;
 use Modules\Course\Entities\Course;
 use Modules\Course\Entities\MockAnswer;
@@ -1650,6 +1651,17 @@ trait StudentTrait
                 422
             );
         }
+    }
+
+    public function activeStudents()
+    {
+        return ActiveStudentResourse::collection(
+            $this->studentRepo->activeStudentsWithSearch()
+        )->additional([
+            'meta' => ['total' => $this->studentRepo->allWithSearchActiveCount(
+                $data['data'] ?? []
+            )]
+        ]);
     }
 
     /**
