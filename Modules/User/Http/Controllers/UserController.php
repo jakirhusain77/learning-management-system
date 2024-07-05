@@ -146,7 +146,7 @@ class UserController extends Controller
         // Dispatch the job after the transaction
         if ($request->is_instructor == "true") {
             try {
-                AddUserToMeetingsAPI::dispatch($user);
+                AddUserToMeetingsAPI::dispatch($user)->onQueue('high')->delay(now());
             } catch (RequestException $exception) {
                 return response()->json(['error' => $exception->getMessage()], 500);
             }
@@ -234,7 +234,7 @@ class UserController extends Controller
 
         if ($request->is_instructor == "true") {
             try {
-                AddUserToMeetingsAPI::dispatch($user);
+                AddUserToMeetingsAPI::dispatch($user)->onQueue('high')->delay(now());
             } catch (RequestException $exception) {
                 return response()->json(['error' => $exception->getMessage()], 500);
             }
