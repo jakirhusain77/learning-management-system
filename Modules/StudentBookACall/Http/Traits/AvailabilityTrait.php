@@ -13,19 +13,17 @@ use Modules\StudentBookACall\Entities\BookACallUserEvent;
 
 trait AvailabilityTrait
 {
-    public function getUserAvailability($userId)
+    public function getUserAvailability(Request $request,$userId)
     {
      try {
             $meetingId = User::where('id',$userId)->value('meeting_id');
-
-            // Get the base URL from .env file or configuration
+              // Get the base URL from .env file or configuration
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
             // Build the full API endpoint URL with query parameters
+            $searchQuery = $request->query('search');
 
-            $apiEndpoint = "{$baseApiUrl}availability/$meetingId";
-
-            \Log::info("Requesting URL: " . $apiEndpoint);
+            $apiEndpoint = "{$baseApiUrl}availability/{$meetingId}?search=" . urlencode($searchQuery);
 
             // Send the GET request
             $response = Http::get($apiEndpoint);
@@ -245,7 +243,7 @@ trait AvailabilityTrait
      *
      * @return void
      */
-    public function myAvailability()
+    public function myAvailability(Request $request)
     {
         try {
             $userId = Auth::id();
@@ -255,7 +253,8 @@ trait AvailabilityTrait
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
             // Build the full API endpoint URL with query parameters
-            $apiEndpoint = "{$baseApiUrl}availability/{$meetingId}";
+            $searchQuery = $request->query('search');
+            $apiEndpoint = "{$baseApiUrl}availability/{$meetingId}?search=" . urlencode($searchQuery);
 
             \Log::info("Requesting URL: " . $apiEndpoint);
 
