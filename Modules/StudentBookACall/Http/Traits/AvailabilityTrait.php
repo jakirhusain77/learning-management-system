@@ -240,22 +240,12 @@ trait AvailabilityTrait
             }
     }
 
-
-    public function availabilityOfUser(Request $request)
-    {
-        $apiKey = env('API_KEY');
-        $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-        $meeting_id = User::where('id', $request->userId)->pluck('meeting_id')->first();
-        $availabilityResponse = Http::get($meetingApiBaseUrl . 'availability?apiKey=' . $apiKey . "&userId=" . $meeting_id . "&dateFrom=" . $request->dateFrom . "&dateTo=" . $request->dateTo);
-        $availability = $availabilityResponse->json();
-        return response()->json([
-            "status" => "Sucess",
-            "data" => $availability,
-            'message' => 'Availability fetched successfully'
-        ]);
-    }
-
-    public function myAvailability(Request $request)
+    /**
+     * Availabilities availability of specific User.
+     *
+     * @return void
+     */
+    public function myAvailability()
     {
         try {
             $userId = Auth::id();

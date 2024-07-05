@@ -205,6 +205,43 @@ class TeamController extends Controller
         }
     }
 
+    /**
+     * Function For My Team
+     */
+
+     public function myTeam()
+     {
+        try {
+            // Get the base URL from .env file or configuration
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+            $userId = Auth::id();
+
+            $meeting_id  = User::where('id',$userId)->value('meeting_id');
+
+            // Build the full API endpoint URL with query parameters
+            $apiEndpoint = "{$baseApiUrl}my-team/{$meeting_id}";
+
+            // Send the GET request
+            $response = Http::get($apiEndpoint);
+
+            // Handle the response
+            if ($response->successful()) {
+                $responseData = $response->json(); // Extract only the 'data' array from the API response
+
+                // Extract pagination and meta data from the API response
+                $paginationData = $response->json()['data'];
+
+
+                 return $responseData;
+            } else {
+                Log::error("Failed to fetch data: " . $response->body());
+                return response()->json(['message' => 'Failed to fetch data.'], $response->status());
+            }
+        } catch (\Exception $e) {
+            Log::error("Error fetching data: " . $e->getMessage());
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+        }
+     }
 
 
 }

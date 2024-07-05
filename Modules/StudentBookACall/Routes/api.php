@@ -77,6 +77,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::post('team-members', [TeamController::class, 'AddTeamMember']);
 
+        Route::get('my-team', [TeamController::class, 'myTeam']);
+
+
 
         /**
          * Routes For Availability
