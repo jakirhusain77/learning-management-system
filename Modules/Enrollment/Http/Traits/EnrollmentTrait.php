@@ -2302,6 +2302,7 @@ trait EnrollmentTrait
             if ($courseEdmingleId == NULL) {
                 return [
                     'status' => 'error',
+                    'code' => 404,
                     'message' => 'course is not exist at edmingle side'
 
                 ];
