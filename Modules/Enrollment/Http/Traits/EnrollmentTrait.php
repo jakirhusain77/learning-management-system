@@ -1060,7 +1060,7 @@ trait EnrollmentTrait
                     } else {
                         $response = $this->createEdmingleBatch($request?->all(), $dbEnrollment);
                     }
-                    if ($response && $response['code'] != 200) {
+                    if ($response && $response['code'] !== 200) {
                         DB::rollBack();
                         return apiResponse(
                             [],
@@ -2365,7 +2365,7 @@ trait EnrollmentTrait
                     ])
                     ->event('Batch is created at edmingle')
                     ->log($description);
-                return ['status' => 'success'];
+                return $response;
             } else {
                 // Handle API failure, log the error, and store information about the failure.
                 Log::error('API request failed: ' . json_encode($response));
@@ -2386,7 +2386,7 @@ trait EnrollmentTrait
                     ->event('Batch creation api failed')
                     ->log($description);
                 // Return a custom error response.
-                return ['status' => 'error'];
+                return $response;
             }
         } catch (\Exception $e) {
             log::error('An error occurred: ' . $e->getMessage());
