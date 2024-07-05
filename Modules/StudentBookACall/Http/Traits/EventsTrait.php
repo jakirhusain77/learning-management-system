@@ -81,8 +81,11 @@ trait EventsTrait
             // Get the base URL from .env file
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
+            $searchQuery = $request->query('search');
+
             // Append the endpoint to the base URL for event creation
-            $apiEndpoint = $baseApiUrl . 'event-types';
+            $apiEndpoint = "{$baseApiUrl}event-types/{$meetingId}?search=" . urlencode($searchQuery);
+
 
             // Define the payload based on the request input and replace userId with meeting_id
             $payload = $request->all();
@@ -117,25 +120,36 @@ trait EventsTrait
         }
     }
 
-    public function myEvents()
-    {
-
+        public function myEvents(Request $request)
+        {
         try {
             $userId = Auth::id();
             // Retrieve the meeting_id from the User model based on the provided id
             $meetingId = User::where('id', $userId)->value('meeting_id');
 
-            if(!$meetingId)
-            {
+            if (!$meetingId) {
                 return response()->json([
                     'message' => 'User meeting ID not found'
                 ], 404);
             }
 
-            // Make a request to the third-party API
+            // Get the base URL from .env file or configuration
             $baseApiUrl = env('MEETING_API_BASE_URL');
-            $apiEndpoint = $baseApiUrl . 'event-types/' . $meetingId;
 
+            // Extract search query from request
+            $searchQuery = $request->query('search');
+
+            // Append the endpoint to the base URL for event types
+            $apiEndpoint = "{$baseApiUrl}event-types/{$meetingId}";
+
+            // Add search query parameter if provided
+            if ($searchQuery) {
+                // URL encode the search query
+                $encodedQuery = urlencode($searchQuery);
+                $apiEndpoint .= "?search={$encodedQuery}";
+            }
+
+            // Make a request to the third-party API
             $response = Http::get($apiEndpoint);
 
             if ($response->successful()) {
@@ -184,7 +198,7 @@ trait EventsTrait
                 'error' => $e->getMessage()
             ], 500);
         }
-    }
+        }
 
 
     public function editEventType(Request $request, $eventId)

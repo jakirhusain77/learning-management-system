@@ -98,43 +98,6 @@ class EventController extends Controller
     }
 
 
-
-    public function getEventUser(Request $request, $eventId)
-    {
-        $apiKey = env('API_KEY');
-        $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-        $response = Http::get($meetingApiBaseUrl . 'event-types/' . $eventId, [
-            'apiKey' => $apiKey
-        ]);
-
-        // Check if the API call was successful
-        if ($response->successful()) {
-            $meeting_id = $response->json('event_type')['userId'];
-
-            $user = User::where('meeting_id', $meeting_id)->first();
-
-            if ($user) {
-                return response()->json([
-                    'status' => 'success',
-                    'data' => new GetEventUserResource($user)
-                ]);
-            } else {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'User not found'
-                ], 404);
-            }
-        } else {
-            // Handle API call failure
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Failed to retrieve third-party data',
-                'error' => $response->body()
-            ], $response->status());
-        }
-    }
-
-
     /**
      * Show the form for creating a new resource.
      * @return Renderable
