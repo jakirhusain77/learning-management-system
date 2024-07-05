@@ -228,10 +228,6 @@ class TeamController extends Controller
             if ($response->successful()) {
                 $responseData = $response->json(); // Extract only the 'data' array from the API response
 
-                // Extract pagination and meta data from the API response
-                $paginationData = $response->json()['data'];
-
-
                  return $responseData;
             } else {
                 Log::error("Failed to fetch data: " . $response->body());
