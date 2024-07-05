@@ -286,7 +286,7 @@ trait AvailabilityTrait
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
             // Build the full API endpoint URL with query parameters
-            $apiEndpoint = "{$baseApiUrl}availability/{$meetingId}";
+            $apiEndpoint = "{$baseApiUrl}event-availability/{$meetingId}";
 
             \Log::info("Requesting URL: " . $apiEndpoint);
 
