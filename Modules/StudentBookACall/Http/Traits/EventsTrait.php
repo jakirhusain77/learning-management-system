@@ -125,7 +125,6 @@ trait EventsTrait
             $userId = Auth::id();
             // Retrieve the meeting_id from the User model based on the provided id
             $meetingId = User::where('id', $userId)->value('meeting_id');
-
             if(!$meetingId)
             {
                 return response()->json([
