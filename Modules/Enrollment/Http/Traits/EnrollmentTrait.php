@@ -1060,12 +1060,11 @@ trait EnrollmentTrait
                     } else {
                         $response = $this->createEdmingleBatch($request?->all(), $dbEnrollment);
                     }
-                    if ($response && $response['status'] == 'error') {
+                    if ($response && $response['code'] != 200) {
                         DB::rollBack();
                         return apiResponse(
-                            '',
-                            $response['message'] ? $response['message'] : 'Batch is not added at edmingle, because course does not sync with Edmingle',
-                            'error',
+                            [],
+                            'Batch is not added at edmingle, because of some issue at edmingle side api',
                             409
                         );
                     }
@@ -1091,6 +1090,11 @@ trait EnrollmentTrait
                     'Batch is already exist',
                     400
                 );
+            }else {
+                return $this->apiResponse(
+                    ['error' => 'Database query error'],
+                    500
+                );
             }
         } catch (\Exception $e) {
             // Handle other exceptions
@@ -1098,6 +1102,7 @@ trait EnrollmentTrait
             log::info($e->getMessage());
             return $this->apiResponse(['error' => 'An error occurred. please connect with support team'], 500);
         }
+
     }
 
     /**
