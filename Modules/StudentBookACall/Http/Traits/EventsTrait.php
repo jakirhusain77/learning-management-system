@@ -65,7 +65,6 @@ trait EventsTrait
         }
     }
 
-
     public function userEvent(Request $request, $userId)
     {
         try {
