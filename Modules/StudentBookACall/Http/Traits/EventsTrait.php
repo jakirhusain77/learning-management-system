@@ -3,18 +3,12 @@
 namespace Modules\StudentBookACall\Http\Traits;
 
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
-use Modules\StudentBookACall\Entities\BookACallUserEvent;
-use Modules\StudentBookACall\Entities\BookACallMeeting;
-use Modules\StudentBookACall\Jobs\InsertBookACallUserEventJob;
-use Modules\StudentBookACall\Transformers\SpecificUserEventResource;
-use Illuminate\Support\Facades\Log;
+
 use App\Models\User;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Modules\StudentBookACall\Entities\Team;
-use Modules\StudentBookACall\Helpers\TimezoneHelper;
+
 
 trait EventsTrait
 {
@@ -124,7 +118,7 @@ trait EventsTrait
         }
     }
 
-    public function myEvents(Request $request)
+    public function myEvents()
     {
 
         try {
@@ -132,8 +126,8 @@ trait EventsTrait
             // Retrieve the meeting_id from the User model based on the provided id
             $meetingId = User::where('id', $userId)->value('meeting_id');
 
-            // Check if meeting_id is retrieved correctly
-            if (!$meetingId) {
+            if(!$meetingId)
+            {
                 return response()->json([
                     'message' => 'User meeting ID not found'
                 ], 404);

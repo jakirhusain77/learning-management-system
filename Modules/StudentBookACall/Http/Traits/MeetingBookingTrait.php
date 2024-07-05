@@ -123,8 +123,25 @@ trait MeetingBookingTrait
                 if (isset($responseData['booking'])) {
                     $booking = $responseData['booking'];
 
-                    // Log the updated booking details
-                    \Log::info('Updated booking:', ['booking' => $booking]);
+                    // Update the booking in your local database
+                    $bookingModel = BookACallMeeting::find($bookingId);
+                    if ($bookingModel) {
+                        $bookingModel->update([
+                            'title' => $booking['title'] ?? $bookingModel->title,
+                            'date' => $booking['date'] ?? $bookingModel->date,
+                            'time' => $booking['time'] ?? $bookingModel->time,
+                            // Add other fields that need to be updated
+                        ]);
+
+                        // Log the updated booking details
+                        \Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
+                    } else {
+                        // If the booking ID does not exist in your database
+                        \Log::warning('Booking not found in the database.', ['bookingId' => $bookingId]);
+                        return response()->json([
+                            'message' => 'Booking not found in the database.'
+                        ], 404);
+                    }
                 }
 
                 return response()->json([
@@ -151,6 +168,7 @@ trait MeetingBookingTrait
             ], 500);
         }
     }
+
 
     /**
      * function to show Reschedule booking
