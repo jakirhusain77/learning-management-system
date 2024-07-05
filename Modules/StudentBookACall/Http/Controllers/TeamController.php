@@ -91,44 +91,26 @@ class TeamController extends Controller
     }
 
 
-    public function update(Request $request, $id)
+    /**
+     * Function to Update Team
+     */
+    public function update(Request $request, $teamId)
     {
-        $team = Team::findOrFail($id);
-
-        $teamData = [
-            'name' => $request->title
-        ];
-
         try {
+            $payload = $request->all();
+
             // Get the base URL from .env file or configuration
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
             // Build the full API endpoint URL with query parameters
-            $apiEndpoint = "{$baseApiUrl}teams/$id";
+            $apiEndpoint = "{$baseApiUrl}teams/$teamId";
 
             // Send the GET request
-            $response = Http::put($apiEndpoint, $teamData);
-            return $response;
+            $response = Http::put($apiEndpoint, $payload);
+
             // Handle the response
             if ($response->successful()) {
-                $responseData = $response->json()['data']['data'];
-
-                $data = [
-                    "data" => $responseData,
-                    "pagination" => [
-                        "path" => $response->json()['data']['path'],
-                        "per_page" => $response->json()['data']['per_page'],
-                        "next_cursor" => $response->json()['data']['next_cursor'],
-                        "next_page_url" => $response->json()['data']['next_page_url'],
-                        "prev_cursor" => $response->json()['data']['prev_cursor'],
-                        "prev_page_url" => $response->json()['data']['prev_page_url']
-                    ]
-                ];
-                return response()->json([
-                    'status' => 'success',
-                    'data' => $data,
-                    'message' => 'Teams Fetched Successfully'
-                ], 200);
+                return $response;
             } else {
                 Log::error("Failed to fetch data: " . $response->body());
                 return response()->json(['message' => 'Failed to fetch data.'], $response->status());
@@ -239,5 +221,96 @@ class TeamController extends Controller
         }
      }
 
+     /**
+      * function to create Add Team Function
+      */
+   public function createTeam(Request $request)
+    {
+        try {
+            // Get the base URL from .env file or configuration
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+
+            // Extract the payload from the request
+            $payload = $request->all();
+
+            // Build the full API endpoint URL for creating a team
+            $apiEndpoint = "{$baseApiUrl}teams";
+
+            // Send the POST request with the payload
+            $response = Http::post($apiEndpoint, $payload);
+
+            // Handle the response
+            if ($response->successful()) {
+                $responseData = $response->json(); // Extract the response data from the API response
+
+                // Optionally, log the API response data
+                \Log::info('API response:', ['data' => $responseData]);
+
+                // Optionally, you can save the team data to your local database
+                // Team::create($responseData);
+
+                return $responseData;
+            } else {
+                // Handle unsuccessful response
+                $errorCode = $response->status();
+                $errorBody = $response->body();
+                \Log::error('Error occurred while creating team. Response body: ' . $errorBody);
+
+                // Return error response with appropriate status code
+                return response()->json([
+                    'message' => 'Failed to create team.',
+                    'error' => $errorBody  // You can adjust this to provide more specific error details if needed
+                ], $errorCode);
+            }
+        } catch (\Exception $e) {
+            // Handle exceptions
+            \Log::error('Exception occurred: ' . $e->getMessage());
+            return response()->json([
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+     public function deleteTeam(Request $request,$teamId)
+    {
+        try {
+            // Get the base URL from .env file or configuration
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+
+            // Build the full API endpoint URL for creating a team
+            $apiEndpoint = "{$baseApiUrl}teams/{$teamId}";
+
+            // Send the POST request with the payload
+            $response = Http::delete($apiEndpoint);
+
+            // Handle the response
+            if ($response->successful()) {
+
+                $responseData = $response->json();
+
+                // Optionally, you can save the team data to your local database
+                // Team::create($responseData);
+
+                return $responseData;
+            } else {
+                // Handle unsuccessful response
+                $errorCode = $response->status();
+                $errorBody = $response->body();
+                \Log::error('Error occurred while creating team. Response body: ' . $errorBody);
+
+                // Return error response with appropriate status code
+                return response()->json([
+                    'message' => 'Failed to create team.',
+                    'error' => $errorBody  // You can adjust this to provide more specific error details if needed
+                ], $errorCode);
+            }
+        } catch (\Exception $e) {
+            // Handle exceptions
+            \Log::error('Exception occurred: ' . $e->getMessage());
+            return response()->json([
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 
 }

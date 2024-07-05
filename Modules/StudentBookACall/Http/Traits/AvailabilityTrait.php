@@ -205,7 +205,7 @@ trait AvailabilityTrait
 
 
     /**
-     * delete availability of specific User.
+     * delete availability of specific User Availability.
      *
      * @return void
      */

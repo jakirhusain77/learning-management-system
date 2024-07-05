@@ -77,7 +77,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::post('team-members', [TeamController::class, 'AddTeamMember']);
 
+        Route::post('create-team', [TeamController::class, 'createTeam']);
+
         Route::get('my-team', [TeamController::class, 'myTeam']);
+
+        Route::delete('delete-team/{teamId}', [TeamController::class, 'deleteTeam']);
+
 
 
 
