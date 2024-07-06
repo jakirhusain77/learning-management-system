@@ -94,16 +94,30 @@ public function index(Request $request)
             ];
         });
 
-        // Return the JSON response
+        // Prepare pagination links and metadata
+        $links = [
+            'first' => null,
+            'last' => null,
+            'prev' => $teams['prev_page_url'] ?? null,
+            'next' => $teams['next_page_url'] ?? null,
+        ];
+
+        $meta = [
+            'path' => $teams['path'] ?? null,
+            'per_page' => $teams['per_page'] ?? $rows,
+            'range' => [
+                'from' => 1,  // Replace with actual data if needed
+                'to' => 1,  // Replace with actual data if needed
+                'total' => count($transformedTeams),
+            ],
+        ];
+
+        // Return the JSON response with links, metadata, and transformed teams data
         return response()->json([
             'status' => 'success',
             'data' => $transformedTeams->toArray(),
-            'path' => $teams['path'] ?? null,
-            'per_page' => $teams['per_page'] ?? $rows,
-            'next_cursor' => $teams['next_cursor'] ?? null,
-            'next_page_url' => $teams['next_page_url'] ?? null,
-            'prev_cursor' => $teams['prev_cursor'] ?? null,
-            'prev_page_url' => $teams['prev_page_url'] ?? null,
+            'links' => $links,
+            'meta' => $meta,
             'message' => 'Teams Fetched Successfully'
         ], 200);
 
