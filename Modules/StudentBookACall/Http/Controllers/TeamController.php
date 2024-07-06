@@ -52,83 +52,83 @@ class TeamController extends Controller
     // }
 
 
-public function index(Request $request)
-{
-    try {
-        // Determine the number of rows to fetch (default to 15 if not specified)
-        $rows = $request->query('rows', 15);
-        $baseApiUrl = env('MEETING_API_BASE_URL');
-        $apiEndpoint = "{$baseApiUrl}teams";
+    public function index(Request $request)
+    {
+        try {
+            // Determine the number of rows to fetch (default to 15 if not specified)
+            $rows = $request->query('rows', 15);
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+            $apiEndpoint = "{$baseApiUrl}teams";
 
-        // Fetch data from the third-party API
-        $response = Http::get($apiEndpoint, [
-            'rows' => $rows,
-        ]);
+            // Fetch data from the third-party API
+                $response = Http::get($apiEndpoint, [
+                    'rows' => $rows,
+                ]);
 
-        // Check if the request was successful
-        if ($response->failed()) {
-            throw new \Exception('Failed to fetch teams from third-party API');
-        }
+            // Check if the request was successful
+                if ($response->failed()) {
+                    throw new \Exception('Failed to fetch teams from third-party API');
+                }
 
-        // Decode the response JSON
-        $teams = $response->json();
+            // Decode the response JSON
+                $teams = $response->json();
 
-        // Check if 'data' key exists in the response
-        if (!isset($teams['data'])) {
-            throw new \Exception('Invalid response structure from third-party API');
-        }
+            // Check if 'data' key exists in the response
+                if (!isset($teams['data'])) {
+                    throw new \Exception('Invalid response structure from third-party API');
+                }
 
-        // Transform the teams data to include team members
-        $transformedTeams = collect($teams['data'])->map(function ($team) {
-            return [
-                'id' => $team['id'],
-                'organizationId' => $team['organizationId'],
-                'name' => $team['name'],
-                'slug' => $team['slug'],
-                'description' => $team['description'],
-                'created_at' => $team['created_at'],
-                'updated_at' => $team['updated_at'],
-                'deleted_at' => $team['deleted_at'],
-                'count' => $team['count'],
-                'teamMembers' => $team['teamMembers'],
-            ];
-        });
+            // Transform the teams data to include team members
+                $transformedTeams = collect($teams['data'])->map(function ($team) {
+                    return [
+                        'id' => $team['id'],
+                        'organizationId' => $team['organizationId'],
+                        'name' => $team['name'],
+                        'slug' => $team['slug'],
+                        'description' => $team['description'],
+                        'created_at' => $team['created_at'],
+                        'updated_at' => $team['updated_at'],
+                        'deleted_at' => $team['deleted_at'],
+                        'count' => $team['count'],
+                        'teamMembers' => $team['teamMembers'],
+                    ];
+                });
 
-        // Prepare pagination links and metadata
-        $links = [
-            'first' => null,
-            'last' => null,
-            'prev' => $teams['prev_page_url'] ?? null,
-            'next' => $teams['next_page_url'] ?? null,
-        ];
+            // Prepare pagination links and metadata
+                $links = [
+                    'first' => null,
+                    'last' => null,
+                    'prev' => $teams['prev_page_url'] ?? null,
+                    'next' => $teams['next_page_url'] ?? null,
+                ];
 
-        $meta = [
-            'path' => $teams['path'] ?? null,
-            'per_page' => $teams['per_page'] ?? $rows,
-            'range' => [
-                'from' => 1,  // Replace with actual data if needed
-                'to' => 1,  // Replace with actual data if needed
-                'total' => count($transformedTeams),
-            ],
-        ];
+                $meta = [
+                    'path' => $teams['path'] ?? null,
+                    'per_page' => $teams['per_page'] ?? $rows,
+                    'range' => [
+                        'from' => 1,  // Replace with actual data if needed
+                        'to' => 1,  // Replace with actual data if needed
+                        'total' => count($transformedTeams),
+                    ],
+                ];
 
-        // Return the JSON response with links, metadata, and transformed teams data
-        return response()->json([
-            'status' => 'success',
-            'data' => $transformedTeams->toArray(),
-            'links' => $links,
-            'meta' => $meta,
-            'message' => 'Teams Fetched Successfully'
-        ], 200);
+                    // Return the JSON response with links, metadata, and transformed teams data
+                    return response()->json([
+                        'status' => 'success',
+                        'data' => $transformedTeams->toArray(),
+                        'links' => $links,
+                        'meta' => $meta,
+                        'message' => 'Teams Fetched Successfully'
+                    ], 200);
 
-    } catch (\Exception $e) {
-        Log::error('Error fetching teams: ' . $e->getMessage());
-        return response()->json([
-            'status' => 'error',
-            'message' => 'Failed to fetch teams'
-        ], 500);
+                } catch (\Exception $e) {
+                    Log::error('Error fetching teams: ' . $e->getMessage());
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Failed to fetch teams'
+                    ], 500);
+                }
     }
-}
 
 
 
@@ -136,32 +136,42 @@ public function index(Request $request)
     /**
      * Function to Update Team
      */
+
     public function update(Request $request, $teamId)
     {
         try {
+            // Extract payload from the request
             $payload = $request->all();
 
             // Get the base URL from .env file or configuration
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            // Build the full API endpoint URL with query parameters
-            $apiEndpoint = "{$baseApiUrl}teams/$teamId";
+            // Build the full API endpoint URL with the team ID
+            $apiEndpoint = "{$baseApiUrl}teams/{$teamId}";
 
-            // Send the GET request
+            // Send the PUT request with the payload
             $response = Http::put($apiEndpoint, $payload);
 
-            // Handle the response
+            // Handle the response from the third-party API
             if ($response->successful()) {
-                return $response;
+                // Return the response from the third-party API
+                return $response->json(); // You can return the response directly if needed
             } else {
-                Log::error("Failed to fetch data: " . $response->body());
-                return response()->json(['message' => 'Failed to fetch data.'], $response->status());
+                // Log error if request was not successful
+                Log::error("Failed to update team data: " . $response->body());
+
+                // Return error response
+                return response()->json(['message' => 'Failed to update team data.'], $response->status());
             }
         } catch (\Exception $e) {
-            Log::error("Error fetching data: " . $e->getMessage());
+            // Log any exceptions that occur during the request
+            Log::error("Error updating team data: " . $e->getMessage());
+
+            // Return error response
             return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
     }
+
 
     public function export(Request $request): JsonResponse
     {
