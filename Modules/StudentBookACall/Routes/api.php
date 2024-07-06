@@ -35,6 +35,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/my-events', [EventController::class, 'myEvents']);
 
         Route::post('event/create', [EventController::class, 'createEvent']);
+        Route::post('team-event', [EventController::class, 'createTeamEvent']);
+
+
          Route::post('event/create/{userId}', [EventController::class, 'userEvent']);
         Route::put('event/edit/{eventId}', [EventController::class, 'editEvent']);
         Route::delete('event/delete/{eventId}', [EventController::class, 'deleteEvent']);
