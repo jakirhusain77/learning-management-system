@@ -321,7 +321,7 @@ trait EventsTrait
     /**
      * function to create Event List
      */
-    public function createTeamEvent(Request $request,$teamId)
+    public function createTeamEvent(Request $request)
     {
         try {
             // Get the base URL from .env file
