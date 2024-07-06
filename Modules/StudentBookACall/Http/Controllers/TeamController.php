@@ -31,25 +31,92 @@ class TeamController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    public function index()
-    {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-        return TeamResource::collection(
-            $this->teamRepository->allWithSearch(
-                ['*'],
-                [],
-                $rows
-            )
-        )->additional([
-            'meta' => [
-                'total' => $this->teamRepository->totalTeams(),
-                'range' => $this->calculateRangeForCursor($rows)
-            ]
+    // public function index()
+    // {
+    //     $rows = 15;
+    //     if (request()?->has('rows')) {
+    //         $rows = (int) request('rows');
+    //     }
+    //     return TeamResource::collection(
+    //         $this->teamRepository->allWithSearch(
+    //             ['*'],
+    //             [],
+    //             $rows
+    //         )
+    //     )->additional([
+    //         'meta' => [
+    //             'total' => $this->teamRepository->totalTeams(),
+    //             'range' => $this->calculateRangeForCursor($rows)
+    //         ]
+    //     ]);
+    // }
+
+
+public function index(Request $request)
+{
+    try {
+        // Determine the number of rows to fetch (default to 15 if not specified)
+        $rows = $request->query('rows', 15);
+        $baseApiUrl = env('MEETING_API_BASE_URL');
+        $apiEndpoint = "{$baseApiUrl}teams";
+
+        // Fetch data from the third-party API
+        $response = Http::get($apiEndpoint, [
+            'rows' => $rows,
         ]);
+
+        // Check if the request was successful
+        if ($response->failed()) {
+            throw new \Exception('Failed to fetch teams from third-party API');
+        }
+
+        // Decode the response JSON
+        $teams = $response->json();
+
+        // Check if 'data' key exists in the response
+        if (!isset($teams['data'])) {
+            throw new \Exception('Invalid response structure from third-party API');
+        }
+
+        // Transform the teams data to include team members
+        $transformedTeams = collect($teams['data'])->map(function ($team) {
+            return [
+                'id' => $team['id'],
+                'organizationId' => $team['organizationId'],
+                'name' => $team['name'],
+                'slug' => $team['slug'],
+                'description' => $team['description'],
+                'created_at' => $team['created_at'],
+                'updated_at' => $team['updated_at'],
+                'deleted_at' => $team['deleted_at'],
+                'count' => $team['count'],
+                'teamMembers' => $team['teamMembers'],
+            ];
+        });
+
+        // Return the JSON response
+        return response()->json([
+            'status' => 'success',
+            'data' => $transformedTeams->toArray(),
+            'path' => $teams['path'] ?? null,
+            'per_page' => $teams['per_page'] ?? $rows,
+            'next_cursor' => $teams['next_cursor'] ?? null,
+            'next_page_url' => $teams['next_page_url'] ?? null,
+            'prev_cursor' => $teams['prev_cursor'] ?? null,
+            'prev_page_url' => $teams['prev_page_url'] ?? null,
+            'message' => 'Teams Fetched Successfully'
+        ], 200);
+
+    } catch (\Exception $e) {
+        Log::error('Error fetching teams: ' . $e->getMessage());
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Failed to fetch teams'
+        ], 500);
     }
+}
+
+
 
 
     /**

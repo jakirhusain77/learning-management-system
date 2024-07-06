@@ -299,7 +299,7 @@
 
                                                                                     <!-- {comment}   -->
 
-                                                                                    You have been requested for sign in on the scheduling system
+                                                                                    You have been requested for sign up on the scheduling system
                                                                                 </td>
                                                                             </tr>
                                                                             <tr>
