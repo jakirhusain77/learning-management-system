@@ -46,6 +46,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
          */
 
         Route::get('instructors', [InstructorController::class, 'index']);
+        Route::get('member-list', [InstructorController::class, 'memberList']);
+
         Route::get('instructors/export', [InstructorController::class, 'export']);
         Route::post('instructor/review/{instructorId}', [InstructorController::class, 'storeInstructorReview']);
         Route::get('slots', [StudentMeetingController::class, 'getSlots']);

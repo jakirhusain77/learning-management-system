@@ -4,6 +4,7 @@ namespace Modules\StudentBookACall\Http\Controllers;
 
 use App\Models\User;
 use Carbon\Carbon;
+use GrahamCampbell\ResultType\Success;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -17,6 +18,7 @@ use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Http\Traits\InstructorTrait;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
+use Modules\StudentBookACall\Transformers\MemberListResource;
 
 class InstructorController extends Controller
 {
@@ -31,7 +33,7 @@ class InstructorController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-   public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
         $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
 
@@ -58,6 +60,24 @@ class InstructorController extends Controller
 
     }
 
+    public function memberList(Request $request)
+    {
+        $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
+
+        $instructors = $this->instructorRepository->allWithSearch(
+            ['*'],
+            ['meetings'],
+            $rows
+        );
+
+        $data = MemberListResource::collection($instructors);
+        return response()->json([
+            'status'=>'success',
+            'data'=>$data,
+            'memeber'=>"Member Fetched Successfully"
+        ],201);
+
+    }
 
     public function storeInstructorReview(Request $request, $instructorId)
     {
