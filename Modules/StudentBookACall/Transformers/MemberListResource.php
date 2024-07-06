@@ -16,6 +16,7 @@ class MemberListResource extends JsonResource
     {
         return [
             'id'=>$this->id,
+            'meeting_id'=>$this->meeting_id,
             'name'=>$this->full_name,
             'email'=>$this->email,
 
