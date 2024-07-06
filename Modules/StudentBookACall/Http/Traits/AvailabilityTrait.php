@@ -129,7 +129,6 @@ trait AvailabilityTrait
         }
     }
 
-
     /**
      * function to edit Availability
      */
@@ -199,8 +198,6 @@ trait AvailabilityTrait
             return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
     }
-
-
 
     /**
      * delete availability of specific User Availability.

@@ -324,6 +324,13 @@ trait EventsTrait
     public function createTeamEvent(Request $request)
     {
         try {
+                $meetingId = User::where('id', $request->userId)->value('meeting_id');
+                  // Check if meeting_id is retrieved correctly
+            if (!$meetingId) {
+                return response()->json([
+                    'message' => 'User meeting ID not found'
+                ], 404);
+            }
             // Get the base URL from .env file
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
@@ -332,6 +339,7 @@ trait EventsTrait
 
             // Define the payload based on the request input and replace userId with meeting_id
             $payload = $request->all();
+             $payload['userId'] = $meetingId;
 
             // Send the POST request to the third-party API
             $response = Http::post($apiEndpoint, $payload);
