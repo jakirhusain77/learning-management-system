@@ -18,63 +18,53 @@ class BookACallCourseController extends Controller
      * @return Renderable
      */
     public function getInstructorsOfCourse($courseId)
-    {
-        try {
-            // Get the base URL from .env file or configuration
-            $baseApiUrl = env('MEETING_API_BASE_URL');
+        {
 
-            // Find the course and its instructors
             $course = Course::findOrFail($courseId);
+
             $course_instructors = $course->instructors()->with('user')->get();
 
-            if ($course_instructors->isEmpty()) {
+            $instructors = collect();
+            if (!$course_instructors) {
                 return response()->json(['error' => 'Instructor not found'], 404);
+            }else {
+                $course_instructors->each(function ($instructor) use ($instructors) {
+                    $instructors->push($instructor->user);
+                });
             }
 
-            $instructors = collect();
-            $course_instructors->each(function ($instructor) use ($instructors) {
-                $instructors->push($instructor->user);
-            });
-
             $instructorList = [];
-
-            foreach ($instructors as $instructor) {
+            foreach($instructors as $instructor)
+            {
                 $user_id = $instructor->id;
 
-                // Build the full API endpoint URL for getting user events
-                $apiEndpoint = "{$baseApiUrl}user-events/{$user_id}";
+                $eventCount = BookACallUserEvent::where('user_id', $user_id)->count();
 
-                // Send the GET request to the third-party API to get user events
-                $response = Http::get($apiEndpoint);
-
-                // Handle the response
-                if ($response->successful()) {
-                    $eventCount = count($response->json());
-
-                    if ($eventCount > 0) {
-                        $instructorList[] = $instructor;
-                    }
-                } else {
-                    // Log error for unsuccessful response
-                    $errorCode = $response->status();
-                    $errorBody = $response->body();
-                    \Log::error("Error occurred while fetching events for user ID {$user_id}. Response body: " . $errorBody);
+                if($eventCount > 0){
+                    $instructorList[] = $instructor;
                 }
             }
 
             return response()->json([
                 'status' => 'success',
-                'instructors' => $instructorList,
+                'instrucors' => $instructorList,
                 'message' => 'Instructors fetched successfully'
             ], 200);
-        } catch (\Exception $e) {
-            // Handle exceptions
-            \Log::error('Exception occurred: ' . $e->getMessage());
-            return response()->json([
-                'message' => 'Error: ' . $e->getMessage()
-            ], 500);
-        }
     }
+
+in this code
+
+  foreach($instructors as $instructor)
+            {
+                $user_id = $instructor->id;
+
+                $eventCount = BookACallUserEvent::where('user_id', $user_id)->count();
+
+                if($eventCount > 0){
+                    $instructorList[] = $instructor;
+                }
+            }
+
 
 
     /**
