@@ -338,17 +338,26 @@ trait MeetingBookingTrait
     public function cancelBooking($bookingId)
     {
         try {
-            $url = env('MEETING_API_BASE_URL') . 'bookings/' . $bookingId . '?apiKey=' . env('API_KEY');
+            // Build the API URL
+        $url = env('MEETING_API_BASE_URL') . "bookings/{$bookingId}/cancel";
 
-            $response = Http::delete($url);
+            // Send the DELETE request to the third-party API
+            $response = Http::post($url);
+
+            // Log the response for debugging purposes
             \Log::info($response);
+
+            // Check if the response is successful
             if ($response->successful()) {
 
+                // Find the booking in your local database
                 $booking = BookACallMeeting::where('meeting_id', $bookingId)->first();
 
+                // If the booking is found, update its status to CANCELLED
                 if ($booking) {
                     $booking->update(['meeting_status' => 'CANCELLED']);
                 } else {
+                    // If the booking is not found in your local database, return an error response
                     return response()->json([
                         'data' => [],
                         'status' => 'error',
@@ -356,21 +365,23 @@ trait MeetingBookingTrait
                     ], 200);
                 }
 
+                // Return a success response
                 return response()->json([
                     'data' => [],
                     'status' => 'success',
                     'message' => 'Booking has been cancelled'
                 ], 200);
             } else {
+                // Handle unsuccessful responses
                 $statusCode = $response->status();
                 if ($statusCode === 404) {
                     return response()->json(['error' => 'Booking not found'], $statusCode);
                 } else {
                     return response()->json([
                         'data' => [],
-                        'status' => $statusCode,
+                        'status' => 'error',
                         'message' => 'Failed to cancel booking'
-                    ], 200);
+                    ], $statusCode);
                 }
             }
         } catch (\Exception $e) {
@@ -379,6 +390,7 @@ trait MeetingBookingTrait
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
+
 
 
     public function editBookingInstructor(Request $request, $bookingId)
