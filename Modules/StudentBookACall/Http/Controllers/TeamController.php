@@ -31,115 +31,115 @@ class TeamController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    // public function index()
-    // {
-    //     $rows = 15;
-    //     if (request()?->has('rows')) {
-    //         $rows = (int) request('rows');
-    //     }
-    //     return TeamResource::collection(
-    //         $this->teamRepository->allWithSearch(
-    //             ['*'],
-    //             [],
-    //             $rows
-    //         )
-    //     )->additional([
-    //         'meta' => [
-    //             'total' => $this->teamRepository->totalTeams(),
-    //             'range' => $this->calculateRangeForCursor($rows)
-    //         ]
-    //     ]);
-    // }
-
-
-    public function index(Request $request)
-{
-    try {
-        // Determine the number of rows to fetch (default to 15 if not specified)
-        $rows = $request->query('rows', 15);
-        $baseApiUrl = env('MEETING_API_BASE_URL');
-        $apiEndpoint = "{$baseApiUrl}teams";
-
-        // Fetch data from the third-party API
-        $response = Http::get($apiEndpoint, [
-            'rows' => $rows,
+    public function index()
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        return TeamResource::collection(
+            $this->teamRepository->allWithSearch(
+                ['*'],
+                [],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                'total' => $this->teamRepository->totalTeams(),
+                'range' => $this->calculateRangeForCursor($rows)
+            ]
         ]);
+    }
 
-        // Check if the request was successful
-        if ($response->failed()) {
-            throw new \Exception('Failed to fetch teams from third-party API');
-        }
 
-        // Decode the response JSON
-        $teams = $response->json();
+    public function newTeamindex(Request $request)
+    {
+        try {
+            // Determine the number of rows to fetch (default to 15 if not specified)
+            $rows = $request->query('rows', 15);
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+            $apiEndpoint = "{$baseApiUrl}teams";
 
-        // Check if 'data' key exists in the response
-        if (!isset($teams['data'])) {
-            throw new \Exception('Invalid response structure from third-party API');
-        }
+            // Fetch data from the third-party API
+            $response = Http::get($apiEndpoint, [
+                'rows' => $rows,
+            ]);
 
-        // Transform the teams data to include team members
-        $transformedTeams = collect($teams['data'])->map(function ($team) {
-            // Map the team members to include meeting_id and local database id
-            $teamMembers = collect($team['teamMembers'])->map(function ($member) {
-                $localUser = User::where('meeting_id', $member['id'])->first();
+            // Check if the request was successful
+            if ($response->failed()) {
+                throw new \Exception('Failed to fetch teams from third-party API');
+            }
+
+            // Decode the response JSON
+            $teams = $response->json();
+
+            // Check if 'data' key exists in the response
+            if (!isset($teams['data'])) {
+                throw new \Exception('Invalid response structure from third-party API');
+            }
+
+            // Transform the teams data to include team members
+            $transformedTeams = collect($teams['data'])->map(function ($team) {
+                // Map the team members to include meeting_id and local database id
+                $teamMembers = collect($team['teamMembers'])->map(function ($member) {
+                    $localUser = User::where('meeting_id', $member['id'])->first();
+                    return [
+                        'id' => $localUser ? $localUser->id : null,
+                        'meeting_id' => $member['id'],
+                        'name' => $member['name'],
+                        'email' => $member['email'],
+                    ];
+                });
+
                 return [
-                    'id' => $localUser ? $localUser->id : null,
-                    'meeting_id' => $member['id'],
-                    'name' => $member['name'],
-                    'email' => $member['email'],
+                    'id' => $team['id'],
+                    'organizationId' => $team['organizationId'],
+                    'name' => $team['name'],
+                    'slug' => $team['slug'],
+                    'description' => $team['description'],
+                    'created_at' => $team['created_at'],
+                    'updated_at' => $team['updated_at'],
+                    'deleted_at' => $team['deleted_at'],
+                    'count' => $team['count'],
+                    'teamMembers' => $teamMembers,
                 ];
             });
 
-            return [
-                'id' => $team['id'],
-                'organizationId' => $team['organizationId'],
-                'name' => $team['name'],
-                'slug' => $team['slug'],
-                'description' => $team['description'],
-                'created_at' => $team['created_at'],
-                'updated_at' => $team['updated_at'],
-                'deleted_at' => $team['deleted_at'],
-                'count' => $team['count'],
-                'teamMembers' => $teamMembers,
+            // Prepare pagination links and metadata
+            $links = [
+                'first' => null,
+                'last' => null,
+                'prev' => $teams['prev_page_url'] ?? null,
+                'next' => $teams['next_page_url'] ?? null,
             ];
-        });
 
-        // Prepare pagination links and metadata
-        $links = [
-            'first' => null,
-            'last' => null,
-            'prev' => $teams['prev_page_url'] ?? null,
-            'next' => $teams['next_page_url'] ?? null,
-        ];
+            $meta = [
+                'path' => $teams['path'] ?? null,
+                'per_page' => $teams['per_page'] ?? $rows,
+                'range' => [
+                    'from' => 1,  // Replace with actual data if needed
+                    'to' => 1,  // Replace with actual data if needed
+                    'total' => count($transformedTeams),
+                ],
+            ];
 
-        $meta = [
-            'path' => $teams['path'] ?? null,
-            'per_page' => $teams['per_page'] ?? $rows,
-            'range' => [
-                'from' => 1,  // Replace with actual data if needed
-                'to' => 1,  // Replace with actual data if needed
-                'total' => count($transformedTeams),
-            ],
-        ];
+            // Return the JSON response with links, metadata, and transformed teams data
+            return response()->json([
+                'status' => 'success',
+                'data' => $transformedTeams->toArray(),
+                'links' => $links,
+                'meta' => $meta,
+                'message' => 'Teams Fetched Successfully'
+            ], 200);
 
-        // Return the JSON response with links, metadata, and transformed teams data
-        return response()->json([
-            'status' => 'success',
-            'data' => $transformedTeams->toArray(),
-            'links' => $links,
-            'meta' => $meta,
-            'message' => 'Teams Fetched Successfully'
-        ], 200);
-
-    } catch (\Exception $e) {
-        Log::error('Error fetching teams: ' . $e->getMessage());
-        return response()->json([
-            'status' => 'error',
-            'message' => 'Failed to fetch teams'
-        ], 500);
+        } catch (\Exception $e) {
+            Log::error('Error fetching teams: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to fetch teams'
+            ], 500);
+        }
     }
-}
 
 
 
@@ -338,6 +338,10 @@ class TeamController extends Controller
      public function deleteTeam(Request $request,$teamId)
     {
         try {
+             $userId = Auth::id();
+
+             $meeting_id = User::where('id',$$userId)->value('$userId');
+
             // Get the base URL from .env file or configuration
             $baseApiUrl = env('MEETING_API_BASE_URL');
 

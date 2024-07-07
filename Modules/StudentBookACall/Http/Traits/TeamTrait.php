@@ -2,6 +2,9 @@
 
 namespace Modules\StudentBookACall\Http\Traits;
 
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 
 trait TeamTrait
@@ -116,5 +119,97 @@ trait TeamTrait
             // Return error response
             return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
+    }
+
+    public function storeDefaultTeam(Request $request)
+    {
+     try {
+        // Get the base URL from .env file or configuration
+        $baseApiUrl = env('MEETING_API_BASE_URL');
+
+        // Retrieve the authenticated user's ID
+        $userId = Auth::id();
+
+        // Retrieve the meeting_id corresponding to the authenticated user
+        $meeting_id = User::where('id', $userId)->value('meeting_id');
+        if (!$meeting_id) {
+            return response()->json([
+                'message' => 'Meeting ID not found for the user.'
+            ], 404);
+        }
+
+        // Get the team IDs from the request
+        $teamIds = $request->input('team_ids', []);
+
+        // Fetch existing default teams for the user from the third-party API
+        $apiGetEndpoint = "{$baseApiUrl}default-team?user_id={$meeting_id}";
+        $existingResponse = Http::get($apiGetEndpoint);
+
+        if ($existingResponse->successful()) {
+            $existingData = $existingResponse->json();
+            $existingTeamIds = collect($existingData)
+                ->pluck('subject_ids')
+                ->flatten()
+                ->map(function($item) {
+                    return (int) $item; // Convert to integer
+                })
+                ->toArray();
+        } else {
+            $existingTeamIds = [];
+        }
+
+        // Filter out the team IDs that already exist
+        $newTeamIds = array_diff($teamIds, $existingTeamIds);
+
+        if (empty($newTeamIds)) {
+            return response()->json([
+                'message' => 'No new teams to add.'
+            ], 200);
+        }
+
+        // Prepare payload with new team IDs to send to the third-party API
+        $payload = [
+            'userId' => $meeting_id,
+            'subject_type' => Team::class,
+            'team_ids' => $newTeamIds // Ensure the key matches the API expectation
+        ];
+
+        // Build the full API endpoint URL for creating a team
+        $apiPostEndpoint = "{$baseApiUrl}default-team";
+
+        // Send the POST request with the payload
+        $response = Http::post($apiPostEndpoint, $payload);
+
+        // Handle the response
+        if ($response->successful()) {
+            $responseData = $response->json(); // Extract the response data from the API response
+
+            // Optionally, log the API response data
+            \Log::info('API response:', ['data' => $responseData]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Default team created successfully.',
+                'data' => $responseData
+            ], 201);
+        } else {
+            // Handle unsuccessful response
+            $errorCode = $response->status();
+            $errorBody = $response->body();
+            \Log::error('Error occurred while creating team. Response body: ' . $errorBody);
+
+            // Return error response with appropriate status code
+            return response()->json([
+                'message' => 'Failed to create default team.',
+                'error' => $errorBody  // You can adjust this to provide more specific error details if needed
+            ], $errorCode);
+        }
+    } catch (\Exception $e) {
+        // Handle exceptions
+        \Log::error('Exception occurred: ' . $e->getMessage());
+        return response()->json([
+            'message' => 'Error: ' . $e->getMessage()
+        ], 500);
+    }
     }
 }

@@ -85,7 +85,16 @@ Route::middleware(['auth:sanctum', 'json.response'])
          */
         Route::get('teams', [TeamController::class, 'index']);
 
+        Route::get('new-teams', [TeamController::class, 'newTeamindex']);
+
+
+
         Route::get('team-filter', [TeamController::class, 'teamFilterList']);
+
+        Route::post('default-team', [TeamController::class, 'storeDefaultTeam']);
+
+
+
 
 
 
