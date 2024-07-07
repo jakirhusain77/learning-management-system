@@ -89,12 +89,14 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
 
 
+
         Route::get('team-filter', [TeamController::class, 'teamFilterList']);
 
         Route::post('default-team', [TeamController::class, 'storeDefaultTeam']);
 
+        Route::get('default-team', [TeamController::class, 'getDefaultTeam']);
 
-
+        Route::post('delete-default-team', [TeamController::class, 'deleteDefaultTeam']);
 
 
 
