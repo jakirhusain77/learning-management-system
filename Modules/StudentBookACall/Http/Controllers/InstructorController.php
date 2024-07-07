@@ -62,12 +62,10 @@ class InstructorController extends Controller
 
     public function memberList(Request $request)
     {
-        $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
 
         $instructors = $this->instructorRepository->allWithSearch(
             ['*'],
-            ['meetings'],
-            $rows
+            ['meetings']
         );
 
         $data = MemberListResource::collection($instructors);
@@ -78,6 +76,10 @@ class InstructorController extends Controller
         ],201);
 
     }
+
+
+
+
 
     public function storeInstructorReview(Request $request, $instructorId)
     {
