@@ -322,7 +322,7 @@
 
                                                                                     <a target="_blank"
                                                                                         style="color:#ffffff;text-decoration: none;background: #6250FC;box-shadow: 0px 1px 3px 0px #6158F733,0px 6px 6px 0px #6158F72B,0px 13px 8px 0px #6158F71A,0px 23px 9px 0px #6158F708,0px 36px 10px 0px #6158F700;border-radius: 10px;padding: 14px 18px 14px 18px;font-weight: 600;font-size: 16px;min-width: 120px;display: inline-block;text-align: center;"
-                                                                                        href="<?php echo $url;?>">Sign In
+                                                                                        href="<?php echo $url;?>">Sign Up
                                                                                     </a>
 
                                                                                 </td>
