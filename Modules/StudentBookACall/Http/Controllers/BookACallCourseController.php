@@ -52,18 +52,7 @@ class BookACallCourseController extends Controller
             ], 200);
     }
 
-in this code
 
-  foreach($instructors as $instructor)
-            {
-                $user_id = $instructor->id;
-
-                $eventCount = BookACallUserEvent::where('user_id', $user_id)->count();
-
-                if($eventCount > 0){
-                    $instructorList[] = $instructor;
-                }
-            }
 
 
 
