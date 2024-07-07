@@ -60,7 +60,7 @@ class StudentMeetingResource extends JsonResource
         $studentResponse = $studentResponse->json();
         // Check if "responses" key exists in the returned JSON data
 
-        $bookingQuestions = Http::get($meetingApiBaseUrl . 'event-types/' . $this->event_id . '?apiKey=' . $apiKey);
+        $bookingQuestions = Http::get($meetingApiBaseUrl . 'event-types/' . $this->event_id);
         $bookingQuestions = $bookingQuestions->json();
 
         if (isset($studentResponse['booking']['responses']) && isset($bookingQuestions['event_type']['bookingFields'])) {
