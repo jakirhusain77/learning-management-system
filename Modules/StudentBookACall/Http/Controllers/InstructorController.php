@@ -79,9 +79,9 @@ class InstructorController extends Controller
 
     }
 
-
-
-
+    /**
+     * function to store Instructor Review
+     */
 
     public function storeInstructorReview(Request $request, $instructorId)
     {

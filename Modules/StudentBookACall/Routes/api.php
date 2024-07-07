@@ -28,11 +28,15 @@ Route::middleware(['auth:sanctum', 'json.response'])
         /**
          * Routes For Events
          */
+
         Route::get('resend/register/email/{userId}', [InstructorController::class, 'resendRegisterEmail']);
         Route::post('resend/register/email/{userId}', [InstructorController::class, 'resendRegisterEmail']);
 
         Route::get('/events/{userId}', [EventController::class, 'index']);
+
+
         Route::get('/my-events', [EventController::class, 'myEvents']);
+
 
         Route::post('event/create', [EventController::class, 'createEvent']);
         Route::post('team-event', [EventController::class, 'createTeamEvent']);
@@ -80,6 +84,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
          * Routes For Team
          */
         Route::get('teams', [TeamController::class, 'index']);
+
+        Route::get('team-filter', [TeamController::class, 'teamFilterList']);
+
+
 
         Route::put('teams/{id}', [TeamController::class, 'update']);
 
