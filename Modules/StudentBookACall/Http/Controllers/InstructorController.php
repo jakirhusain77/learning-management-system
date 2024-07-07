@@ -62,10 +62,12 @@ class InstructorController extends Controller
 
     public function memberList(Request $request)
     {
+        $rows = $request->has('rows') ? (int) $request->input('rows') : 200;
 
         $instructors = $this->instructorRepository->allWithSearch(
             ['*'],
-            ['meetings']
+            ['meetings'],
+            $rows
         );
 
         $data = MemberListResource::collection($instructors);
