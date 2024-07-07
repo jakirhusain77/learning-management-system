@@ -176,6 +176,8 @@ class AddUserToMeetingsAPI implements ShouldQueue
         return $response["schedules"][0]["id"];
     }
 
+
+
     public function AddSchedule($meeting_id)
     {
         $apiUrl = $this->apiUrl . "schedules";
