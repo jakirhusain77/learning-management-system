@@ -2,6 +2,7 @@
 
 namespace Modules\StudentBookACall\Http\Traits;
 
+use App\Models\User;
 use Carbon\Carbon;
 use DateTime;
 use Illuminate\Http\JsonResponse;
@@ -28,6 +29,7 @@ trait MeetingBookingTrait
         try {
             // Get the logged-in student's ID
             $studentId = Auth::id();
+            $userId = User::where('meeting_id',$request->userId)->value('id');
 
             // Extract payload from the request
             $payload = $request->all();
@@ -50,7 +52,7 @@ trait MeetingBookingTrait
                     // Insert the data into your local database
                     $booking = new BookACallMeeting();
                     $booking->meeting_id = $responseData['data']['id']; // Assuming the ID from the third-party API response is in 'data' => 'id'
-                    $booking->instructor_id = $request->userId; // Use userId from the request
+                    $booking->instructor_id =  $userId; // Use userId from the request
                     $booking->event_id = $request->eventId;
                     $booking->meeting_title = $request->title ?? 'Default Title'; // Use default if not provided
                     $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
@@ -333,7 +335,7 @@ trait MeetingBookingTrait
         ];
     }
 
-  public function cancelBooking($bookingId)
+    public function cancelBooking($bookingId)
     {
         try {
             $url = env('MEETING_API_BASE_URL') . 'bookings/' . $bookingId . '?apiKey=' . env('API_KEY');
@@ -476,9 +478,9 @@ trait MeetingBookingTrait
     public function personalMeetings(Request $request)
     {
         $userId = Auth::user()->id;
-
         $timezone = TimezoneHelper::getUserTimezone($userId);
         $rows = $request->has('rows') ? (int) $request->rows : 15;
+
 
         $meetingStatus = $request->meeting_status;
         $meetingDate = null;
