@@ -70,6 +70,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('meetings/{userId}', [MeetingBookingController::class, 'myMeetings']);
 
+        Route::get('/get-token', [TeamController::class, 'getToken']);
+
         Route::get('export/meetings/{userId}', [MeetingBookingController::class, 'export']);
 
         Route::post('booking/{bookingId}/cancel', [MeetingBookingController::class, 'cancelBooking']);
@@ -158,6 +160,8 @@ Route::middleware(['auth:student', 'json.response'])
             Route::get('slots', [StudentMeetingController::class, 'getSlots']);
 
             Route::get('team-slots', [StudentMeetingController::class, 'getTeamSlots']);
+
+
 
 
             Route::post('student/review', [StudentMeetingController::class, 'storeStudentReview']);

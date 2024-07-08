@@ -280,61 +280,63 @@ trait TeamTrait
      * api for Delete Default Team
      */
 
-   public function deleteDefaultTeam()
-{
-    try {
-        // Get the base URL from .env file or configuration
-        $baseApiUrl = env('MEETING_API_BASE_URL');
+    public function deleteDefaultTeam()
+    {
+        try {
+            // Get the base URL from .env file or configuration
+            $baseApiUrl = env('MEETING_API_BASE_URL');
 
-        // Retrieve the authenticated user's ID
-        $userId = Auth::id() ?? 1;
+            // Retrieve the authenticated user's ID
+            $userId = Auth::id() ?? 1;
 
-        // Retrieve the meeting_id corresponding to the authenticated user
-        $meeting_id = User::where('id', $userId)->value('meeting_id');
-        if (!$meeting_id) {
+            // Retrieve the meeting_id corresponding to the authenticated user
+            $meeting_id = User::where('id', $userId)->value('meeting_id');
+            if (!$meeting_id) {
+                return response()->json([
+                    'message' => 'Meeting ID not found for the user.'
+                ], 404);
+            }
+
+            // Build the full API endpoint URL for deleting the default team
+            $apiEndpoint = "{$baseApiUrl}default-team";
+
+            // Send the DELETE request to the third-party API with the meeting_id as userId
+            $response = Http::delete($apiEndpoint, ['json' => ['userId' => $meeting_id]]);
+
+            // Handle the response
+            if ($response->successful()) {
+                $responseData = $response->json(); // Extract the response data from the API response
+
+                // Optionally, log the API response data
+                \Log::info('API response:', ['data' => $responseData]);
+
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Default team deleted successfully.',
+                    'data' => $responseData
+                ], 200);
+            } else {
+                // Handle unsuccessful response
+                $errorCode = $response->status();
+                $errorBody = $response->body();
+                \Log::error('Error occurred while deleting default team. Response body: ' . $errorBody);
+
+                // Return error response with appropriate status code
+                return response()->json([
+                    'message' => 'Failed to delete default team.',
+                    'error' => $errorBody  // You can adjust this to provide more specific error details if needed
+                ], $errorCode);
+            }
+        } catch (\Exception $e) {
+            // Handle exceptions
+            \Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json([
-                'message' => 'Meeting ID not found for the user.'
-            ], 404);
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
         }
-
-        // Build the full API endpoint URL for deleting the default team
-        $apiEndpoint = "{$baseApiUrl}default-team";
-
-        // Send the DELETE request to the third-party API with the meeting_id as userId
-        $response = Http::delete($apiEndpoint, ['json' => ['userId' => $meeting_id]]);
-
-        // Handle the response
-        if ($response->successful()) {
-            $responseData = $response->json(); // Extract the response data from the API response
-
-            // Optionally, log the API response data
-            \Log::info('API response:', ['data' => $responseData]);
-
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Default team deleted successfully.',
-                'data' => $responseData
-            ], 200);
-        } else {
-            // Handle unsuccessful response
-            $errorCode = $response->status();
-            $errorBody = $response->body();
-            \Log::error('Error occurred while deleting default team. Response body: ' . $errorBody);
-
-            // Return error response with appropriate status code
-            return response()->json([
-                'message' => 'Failed to delete default team.',
-                'error' => $errorBody  // You can adjust this to provide more specific error details if needed
-            ], $errorCode);
-        }
-    } catch (\Exception $e) {
-        // Handle exceptions
-        \Log::error('Exception occurred: ' . $e->getMessage());
-        return response()->json([
-            'message' => 'Error: ' . $e->getMessage()
-        ], 500);
     }
-}
 
+
+    
 
 }

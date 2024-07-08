@@ -63,16 +63,15 @@ class BookACallCourseController extends Controller
    public function getCoursesForStudent()
     {
         $studentId = Auth::user()->id;
-        $student = Student::with('courses')->find($studentId);
+        $student = Student::with('enrollments')->find($studentId);
 
         if (!$student) {
             return response()->json(['error' => 'Student not found'], 404);
         }
-
-        $uniqueCourses = $student->courses
-        ->map(function($course) {
-             return $course;
-        })
+        $uniqueCourses = $student->enrollments
+        ->map(function($enrollment) {
+             return $enrollment;
+        })->pluck('course_id')
         ->unique('course_id')
         ->values(); // reindex the collection
 
