@@ -427,6 +427,43 @@ class TeamController extends Controller
         }
     }
 
+    public function getDefaultTeamById(Request $request)
+    {
+        try {
+            // Retrieve team IDs from the query parameter 'search'
+            $teamIds = $request->query('search');
+
+
+
+            // Get the base URL from .env file
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+
+            // Call the third-party API
+            $response = Http::get($baseApiUrl . 'teamById', [
+                'search' => $teamIds
+            ]);
+
+            // Log the third-party API response
+            logger()->info('Third-party API response:', $response->json());
+
+            // Check if the third-party API call was successful
+            if ($response->successful()) {
+                return $response->json();
+            } elseif ($response->clientError()) {
+                return response()->json(['error' => 'Client error: ' . $response->body()], $response->status());
+            } elseif ($response->serverError()) {
+                return response()->json(['error' => 'Server error: ' . $response->body()], $response->status());
+            } else {
+                return response()->json(['error' => 'Unexpected error'], 500);
+            }
+        } catch (\Exception $e) {
+            // Log the exception message
+            logger()->error('Exception occurred:', ['message' => $e->getMessage()]);
+
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+        }
+    }
+
 
 
 }

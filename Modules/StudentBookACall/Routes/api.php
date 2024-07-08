@@ -72,6 +72,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('/get-token', [TeamController::class, 'getToken']);
 
+        Route::get('/defaultTeamById', [TeamController::class, 'getDefaultTeamById']);
+
+
         Route::get('export/meetings/{userId}', [MeetingBookingController::class, 'export']);
 
         Route::post('booking/{bookingId}/cancel', [MeetingBookingController::class, 'cancelBooking']);
