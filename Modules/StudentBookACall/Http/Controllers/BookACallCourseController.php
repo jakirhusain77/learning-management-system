@@ -17,8 +17,9 @@ class BookACallCourseController extends Controller
      * Display a listing of the courses for specific instructor.
      * @return Renderable
      */
-     public function getInstructorsOfCourse($courseId)
+    public function getInstructorsOfCourse($courseId)
     {
+
         $course = Course::findOrFail($courseId);
 
         $course_instructors = $course->instructors()->with('user')->get();
@@ -32,18 +33,20 @@ class BookACallCourseController extends Controller
             });
         }
 
-        // If we need to check the event count of instructor/influencer
         // $instructorList = [];
-        // foreach($instructors as $instructor)
-        // {
-        //     $user_id = $instructor->id;
+        foreach($instructors as $instructor)
+        {
+            $user_id = $instructor->id;
 
-        //     $eventCount = BookACallUserEvent::where('user_id', $user_id)->count();
+            $eventCount = BookACallUserEvent::where('user_id', $user_id)->count();
 
-        //     if($eventCount > 0){
-        //         $instructorList[] = $instructor;
-        //     }
-        // }
+            // If we need to check the event count of instructor/influencer
+            // if($eventCount > 0){
+            //     $instructorList[] = $instructor;
+            // }
+
+            $instructorList[] = $instructor;
+        }
 
         return response()->json([
             'status' => 'success',
@@ -51,9 +54,6 @@ class BookACallCourseController extends Controller
             'message' => 'Instructors fetched successfully'
         ], 200);
     }
-
-
-
 
 
     /**
