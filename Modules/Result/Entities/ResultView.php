@@ -94,7 +94,9 @@ class ResultView extends Model
                 !is_null($filters['evaluation_status'] ?? null) &&
                     self::checkEvaluationStatus($filters['evaluation_status']),
                 function (Builder $builder) use ($filters) {
-                    if ($filters['evaluation_status'] === 'Evaluation OverDue') {
+                    if (
+                        $filters['evaluation_status'] === 'Evaluation OverDue'
+                    ) {
                         $builder
                             ->where(function ($query) {
                                 $query
@@ -106,7 +108,9 @@ class ResultView extends Model
                                 '<',
                                 now()->format('Y-m-d')
                             );
-                    } elseif ($filters['evaluation_status'] === 'Evaluation Due') {
+                    } elseif (
+                        $filters['evaluation_status'] === 'Evaluation Due'
+                    ) {
                         $builder
                             ->where(function ($query) {
                                 $query
@@ -118,7 +122,9 @@ class ResultView extends Model
                                 '>',
                                 now()->format('Y-m-d')
                             );
-                    } elseif ($filters['evaluation_status'] === 'Evaluation Completed') {
+                    } elseif (
+                        $filters['evaluation_status'] === 'Evaluation Completed'
+                    ) {
                         $builder->where('status', '=', Result::EVALUATED);
                     }
                 }
@@ -143,9 +149,17 @@ class ResultView extends Model
                 !is_null($filters['assignment_type'] ?? null) &&
                     self::checkAssignmentType($filters['assignment_type']),
                 fn(Builder $builder) => $builder->where(
-                    'assignment_type',
-                    '=',
-                    $filters['assignment_type']
+                    fn(Builder $query) => $query->whereHas(
+                        'student_assignment',
+                        function (Builder $query) use ($filters) {
+                            $query->whereRelation(
+                                'assignment',
+                                'assignment_type',
+                                '=',
+                                $filters['assignment_type']
+                            );
+                        }
+                    )
                 )
             )
             ->when(
@@ -159,50 +173,73 @@ class ResultView extends Model
                         'submitted_date_from' => $filters['submitted_date_from']
                     ]),
                 function (Builder $builder) use ($filters) {
-                    $submittedDateFrom = Carbon::make($filters['submitted_date_from'])?->format('Y-m-d 00:00:01');
+                    $submittedDateFrom = Carbon::make(
+                        $filters['submitted_date_from']
+                    )?->format('Y-m-d 00:00:01');
                     if (!is_null($filters['submitted_date_to'] ?? null)) {
-                        $submittedDateTo = Carbon::make($filters['submitted_date_to'])?->format('Y-m-d 23:59:59');
+                        $submittedDateTo = Carbon::make(
+                            $filters['submitted_date_to']
+                        )?->format('Y-m-d 23:59:59');
                         return $builder->whereBetween('submitted_date', [
                             $submittedDateFrom,
                             $submittedDateTo
                         ]);
                     }
-    
-                    return $builder->where('submitted_date', '>=', $submittedDateFrom);
+
+                    return $builder->where(
+                        'submitted_date',
+                        '>=',
+                        $submittedDateFrom
+                    );
                 }
             )
             ->when(
-                !is_null($filters['submitted_date_to'] ?? null) && !$filters['submitted_date_from'],
+                !is_null($filters['submitted_date_to'] ?? null) &&
+                    !$filters['submitted_date_from'],
                 fn(Builder $builder) => $builder->where(
                     'submitted_date',
                     '<=',
-                    Carbon::make($filters['submitted_date_to'])?->format('Y-m-d 23:59:59')
+                    Carbon::make($filters['submitted_date_to'])?->format(
+                        'Y-m-d 23:59:59'
+                    )
                 )
             )
             ->when(
                 !is_null($filters['evaluation_date_from'] ?? null) &&
                     self::checkEvaluationDate([
-                        'evaluation_date_from' => $filters['evaluation_date_from']
+                        'evaluation_date_from' =>
+                            $filters['evaluation_date_from']
                     ]),
                 function (Builder $builder) use ($filters) {
-                    $EvaluationDateFrom = Carbon::make($filters['evaluation_date_from'])?->format('Y-m-d 00:00:01');
+                    $EvaluationDateFrom = Carbon::make(
+                        $filters['evaluation_date_from']
+                    )?->format('Y-m-d 00:00:01');
                     if (!is_null($filters['evaluation_date_to'] ?? null)) {
-                        $evaluationDateTo = Carbon::make($filters['evaluation_date_to'])?->format('Y-m-d 23:59:59');
+                        $evaluationDateTo = Carbon::make(
+                            $filters['evaluation_date_to']
+                        )?->format('Y-m-d 23:59:59');
                         return $builder->whereBetween('evaluation_date', [
                             $EvaluationDateFrom,
                             $evaluationDateTo
                         ]);
                     }
-    
-                    return $builder->where('evaluation_date', '>=', $EvaluationDateFrom);
+
+                    return $builder->where(
+                        'evaluation_date',
+                        '>=',
+                        $EvaluationDateFrom
+                    );
                 }
             )
             ->when(
-                !is_null($filters['evaluation_date_to'] ?? null) && !$filters['evaluation_date_from'],
+                !is_null($filters['evaluation_date_to'] ?? null) &&
+                    !$filters['evaluation_date_from'],
                 fn(Builder $builder) => $builder->where(
                     'evaluation_date',
                     '<=',
-                    Carbon::make($filters['evaluation_date_to'])?->format('Y-m-d 23:59:59')
+                    Carbon::make($filters['evaluation_date_to'])?->format(
+                        'Y-m-d 23:59:59'
+                    )
                 )
             )
             ->when(
