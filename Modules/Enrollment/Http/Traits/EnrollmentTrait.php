@@ -1060,12 +1060,11 @@ trait EnrollmentTrait
                     } else {
                         $response = $this->createEdmingleBatch($request?->all(), $dbEnrollment);
                     }
-                    if ($response && $response['status'] == 'error') {
+                    if ($response && $response['code'] !== 200) {
                         DB::rollBack();
                         return apiResponse(
-                            '',
-                            $response['message'] ? $response['message'] : 'Batch is not added at edmingle, because course does not sync with Edmingle',
-                            'error',
+                            [],
+                            'Batch is not added at edmingle, because of some issue at edmingle side api',
                             409
                         );
                     }
@@ -1091,6 +1090,11 @@ trait EnrollmentTrait
                     'Batch is already exist',
                     400
                 );
+            }else {
+                return $this->apiResponse(
+                    ['error' => 'Database query error'],
+                    500
+                );
             }
         } catch (\Exception $e) {
             // Handle other exceptions
@@ -1098,6 +1102,7 @@ trait EnrollmentTrait
             log::info($e->getMessage());
             return $this->apiResponse(['error' => 'An error occurred. please connect with support team'], 500);
         }
+
     }
 
     /**
@@ -2297,6 +2302,7 @@ trait EnrollmentTrait
             if ($courseEdmingleId == NULL) {
                 return [
                     'status' => 'error',
+                    'code' => 404,
                     'message' => 'course is not exist at edmingle side'
 
                 ];
@@ -2360,7 +2366,7 @@ trait EnrollmentTrait
                     ])
                     ->event('Batch is created at edmingle')
                     ->log($description);
-                return ['status' => 'success'];
+                return $response;
             } else {
                 // Handle API failure, log the error, and store information about the failure.
                 Log::error('API request failed: ' . json_encode($response));
@@ -2381,7 +2387,7 @@ trait EnrollmentTrait
                     ->event('Batch creation api failed')
                     ->log($description);
                 // Return a custom error response.
-                return ['status' => 'error'];
+                return $response;
             }
         } catch (\Exception $e) {
             log::error('An error occurred: ' . $e->getMessage());

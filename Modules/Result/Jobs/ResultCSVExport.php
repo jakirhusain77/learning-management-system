@@ -64,8 +64,13 @@ class ResultCSVExport implements ShouldQueue
 
         $localFileName = storage_path("tmp/{$filename}");
 
-        $handle = fopen($localFileName, 'w');
+        try {
+            $handle = fopen($localFileName, 'w');
+            if ($handle === false) {
+                throw new \Exception('Failed to open file for writing: ' . $localFileName);
+            }
 
+    
         // DYNAMIC HEADER
         $headers = [
             'Enrollment Code',
@@ -142,13 +147,19 @@ class ResultCSVExport implements ShouldQueue
 
             fputcsv($handle, $output);
         });
+        fclose($handle);
+        
+        // Check if file exists before uploading
+        if (!File::exists($localFileName)) {
+            throw new \Exception('The file ' . $localFileName . ' does not exist.');
+        }
 
         $storageInstance->putFileAs(
             $fileS3Path,
             new \Illuminate\Http\File($localFileName),
             $filename
         );
-
+        
         $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
         $data['path'] = $s3FileUrl;
 
@@ -161,6 +172,13 @@ class ResultCSVExport implements ShouldQueue
         Mail::to($this->user->email)->send(
             new EnrollmentCSVCompletedMail(data: $data)
         );
+
+        } catch (\Exception $e) {
+            if (app()->bound('sentry')) {
+                app('sentry')->captureException($e);
+            }
+            \Log::error('Error in CSV export job: ' . $e->getMessage());  
+        }
     }
 
     /**

@@ -120,14 +120,14 @@ class AuthController extends Controller
                     'JSONString' =>
                     '{ "username": "subhadeep@lawsikho.in", "password": "9804053550", "persistent_login": true }'
                 ]);
-                if ($loginLms['code'] == 200) {
-                    if (count($loginLms['user']) > 0) {
+                if (isset($loginLms['code']) && $loginLms['code'] == 200) {
+                    if (isset($loginLms['user']) && count($loginLms['user']) > 0) {
                         $getUser = $this->lmsCurl(
                             2,
                             ['apikey:' . $loginLms['user']['apikey'], 'ORGID: 792'],
                             $user->email
                         );
-                        if (count($getUser['tutors']) > 0) {
+                        if (isset($getUser['tutors']) && count($getUser['tutors']) > 0) {
                             $update = User::where('id', $user->id)->update([
                                 'edmingle_id' => $getUser['tutors'][0]['user_id']
                             ]);
