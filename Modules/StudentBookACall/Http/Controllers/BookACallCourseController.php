@@ -17,39 +17,39 @@ class BookACallCourseController extends Controller
      * Display a listing of the courses for specific instructor.
      * @return Renderable
      */
-    public function getInstructorsOfCourse($courseId)
-        {
+     public function getInstructorsOfCourse($courseId)
+    {
+        $course = Course::findOrFail($courseId);
 
-            $course = Course::findOrFail($courseId);
+        $course_instructors = $course->instructors()->with('user')->get();
 
-            $course_instructors = $course->instructors()->with('user')->get();
+        $instructors = collect();
+        if (!$course_instructors) {
+            return response()->json(['error' => 'Instructor not found'], 404);
+        }else {
+            $course_instructors->each(function ($instructor) use ($instructors) {
+                $instructors->push($instructor->user);
+            });
+        }
 
-            $instructors = collect();
-            if (!$course_instructors) {
-                return response()->json(['error' => 'Instructor not found'], 404);
-            }else {
-                $course_instructors->each(function ($instructor) use ($instructors) {
-                    $instructors->push($instructor->user);
-                });
-            }
+        // If we need to check the event count of instructor/influencer
+        // $instructorList = [];
+        // foreach($instructors as $instructor)
+        // {
+        //     $user_id = $instructor->id;
 
-            $instructorList = [];
-            foreach($instructors as $instructor)
-            {
-                $user_id = $instructor->id;
+        //     $eventCount = BookACallUserEvent::where('user_id', $user_id)->count();
 
-                $eventCount = BookACallUserEvent::where('user_id', $user_id)->count();
+        //     if($eventCount > 0){
+        //         $instructorList[] = $instructor;
+        //     }
+        // }
 
-                if($eventCount > 0){
-                    $instructorList[] = $instructor;
-                }
-            }
-
-            return response()->json([
-                'status' => 'success',
-                'instrucors' => $instructorList,
-                'message' => 'Instructors fetched successfully'
-            ], 200);
+        return response()->json([
+            'status' => 'success',
+            'instrucors' => $instructors,
+            'message' => 'Instructors fetched successfully'
+        ], 200);
     }
 
 
