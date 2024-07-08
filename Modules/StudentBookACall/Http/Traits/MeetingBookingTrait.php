@@ -14,6 +14,9 @@ use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Modules\StudentBookACall\Emails\CancelBookingEmail;
+use Modules\StudentBookACall\Emails\rescheduleBookingEmail;
 use Modules\StudentBookACall\Transformers\MeetingResource;
 use Modules\StudentBookACall\Transformers\PersonalMeetingResource;
 
@@ -134,6 +137,7 @@ trait MeetingBookingTrait
                             'time' => $booking['time'] ?? $bookingModel->time,
                             // Add other fields that need to be updated
                         ]);
+                           Mail::to($booking->user->email)->send(new rescheduleBookingEmail($booking));
 
                         // Log the updated booking details
                         \Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
@@ -355,6 +359,8 @@ trait MeetingBookingTrait
 
                 // If the booking is found, update its status to CANCELLED
                 if ($booking) {
+                       // Send cancellation email
+            Mail::to($booking->user->email)->send(new CancelBookingEmail($booking));
                     $booking->update(['meeting_status' => 'CANCELLED']);
                 } else {
                     // If the booking is not found in your local database, return an error response
