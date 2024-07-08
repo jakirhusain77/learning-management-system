@@ -41,9 +41,9 @@ class BookACallCourseController extends Controller
             $eventCount = BookACallUserEvent::where('user_id', $user_id)->count();
 
             // If we need to check the event count of instructor/influencer
-            // if($eventCount > 0){
-            //     $instructorList[] = $instructor;
-            // }
+            if($eventCount > 0){
+                $instructorList[] = $instructor;
+            }
 
             $instructorList[] = $instructor;
         }
