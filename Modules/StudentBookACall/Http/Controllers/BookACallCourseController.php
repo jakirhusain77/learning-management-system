@@ -9,6 +9,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Modules\Course\Entities\Course;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Entities\BookACallUserEvent;
 
@@ -34,41 +35,39 @@ class BookACallCourseController extends Controller
             });
         }
 
-        // $instructorList = [];
-        foreach($instructors as $instructor)
-        {
+      $instructorList = [];
+
+// Loop through each instructor
+        foreach ($instructors as $instructor) {
             $user_id = $instructor->id;
 
-            $userHasEvent = User::where('has_event', User::HAS_EVENT)->first();
+            // Check if the specific user has events
+            $userHasEvent = User::where('id', $user_id)->where('has_event', User::HAS_EVENT)->exists();
 
-            // Initialize the instructor list array
-            $instructorList = [];
-
-            // If a user with has_event exists, add the instructor to the list
+            // If the user has events, add the instructor to the list
             if ($userHasEvent) {
                 $instructorList[] = $instructor;
             }
-            $instructorList[] = $instructor;
         }
-
         return response()->json([
             'status' => 'success',
-            'instrucors' => $instructor,
+            'instrucors' => $instructorList,
             'message' => 'Instructors fetched successfully'
         ], 200);
     }
+
 
 
     /**
      * Display a listing of the courses for specific student.
      * @return Renderable
      */
-    public function getCoursesForStudent()
+      public function getCoursesForStudent()
     {
         $studentId = Auth::user()->id;
         $student = Student::with('enrollments')->find($studentId);
 
-        $enrollments = $student->enrollments->where('status', Course::STATUS_ACTIVE);
+        $enrollments = $student->enrollments->where('status', Enrollment::ACTIVE);
 
         $courses = [];
         foreach($enrollments as $enrollments){
