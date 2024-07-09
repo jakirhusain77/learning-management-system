@@ -33,7 +33,7 @@ class RescheduleBookingEmail extends Mailable
      *
      * @return $this
      */
-  public function build()
+    public function build()
     {
         // Assuming $this->booking['start_time'] and $this->booking['end_time'] are already in a format that Carbon can parse
         $startTimeFormatted = Carbon::parse($this->booking['start_time'])->format('F j, Y g:i A');
