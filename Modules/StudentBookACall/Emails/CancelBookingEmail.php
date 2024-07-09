@@ -41,8 +41,8 @@ class CancelBookingEmail extends Mailable
         return $this->view('studentbookacall::emails.cancel-booking')
             ->with([
                   'booking' => $this->booking,
-                'instructor_name' => $this->instructor->first_name,
-                'student_name' => $this->student->first_name,
+                'instructor_name' => $this->instructor->full_name,
+                'student_name' => $this->student->full_name,
                 'start_time' => $this->startTime,
                 'end_time' => $this->endTime,
             ]);

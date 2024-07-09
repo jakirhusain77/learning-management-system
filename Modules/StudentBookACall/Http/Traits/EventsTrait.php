@@ -17,7 +17,6 @@ trait EventsTrait
         try {
             // Retrieve the meeting_id from the User model based on the provided id
             $userId = User::where('id', $request->userId)->value('meeting_id');
-
             // Check if meeting_id is retrieved correctly
             if (!$userId) {
                 return response()->json([
@@ -34,18 +33,19 @@ trait EventsTrait
 
             // Define the payload based on the request input and replace userId with meeting_id
             $payload = $request->all();
+
             $payload['userId'] = $userId;  // Ensure meeting_id is sent as userId
 
             // Send the POST request to the third-party API
             $response = Http::post($apiEndpoint, $payload);
-
+       ;
             if ($response->successful()) {
-                // Return success response
-                return response()->json([
-                    'status' => 'success',
-                    'message' => 'Event created successfully',
-                    'data' => $response->json()
-                ], 200);
+
+                 User::where('meeting_id',$request->userId)->update([
+                        'has_event' => User::HAS_EVENT
+                ]);
+
+                return  $response->json();
             } else {
                 // Handle API error response
                 return response()->json([
@@ -68,42 +68,45 @@ trait EventsTrait
     public function userEvent(Request $request, $userId)
     {
         try {
-            // Retrieve the meeting_id from the User model based on the provided id
-            $meetingId = User::where('id', $userId)->value('meeting_id');
+                // Retrieve the meeting_id from the User model based on the provided id
+                $meetingId = User::where('id', $userId)->value('meeting_id');
 
-            // Check if meeting_id is retrieved correctly
-            if (!$meetingId) {
-                return response()->json([
-                    'message' => 'User meeting ID not found'
-                ], 404);
-            }
+                // Check if meeting_id is retrieved correctly
+                if (!$meetingId) {
+                    return response()->json([
+                        'message' => 'User meeting ID not found'
+                    ], 404);
+                }
 
-            // Get the base URL from .env file
-            $baseApiUrl = env('MEETING_API_BASE_URL');
+                // Get the base URL from .env file
+                $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            // Append the endpoint to the base URL for event creation
-            $apiEndpoint = $baseApiUrl . 'event-types';
+                // Append the endpoint to the base URL for event creation
+                $apiEndpoint = $baseApiUrl . 'event-types';
 
-            // Define the payload based on the request input and replace userId with meeting_id
-            $payload = $request->all();
-            $payload['userId'] = $meetingId;  // Ensure meeting_id is sent as userId
+                // Define the payload based on the request input and replace userId with meeting_id
+                $payload = $request->all();
+                $payload['userId'] = $meetingId;  // Ensure meeting_id is sent as userId
 
-            // Send the POST request to the third-party API
-            $response = Http::post($apiEndpoint, $payload);
+                // Send the POST request to the third-party API
+                $response = Http::post($apiEndpoint, $payload);
 
-            if ($response->successful()) {
-                // Extract response data
-                $responseData = $response->json();
+                if ($response->successful()) {
+                    User::where('meeting_id',$request->userId)->update([
+                        'has_event' => User::HAS_EVENT
+                    ]);
+                    // Extract response data
+                    $responseData = $response->json();
 
-                // Return success response with the required format
-                return $responseData;
-            } else {
-                // Handle API error response
-                return response()->json([
-                    'message' => 'Failed to create event',
-                    'error' => $response->body()
-                ], $response->status());
-            }
+                    // Return success response with the required format
+                    return $responseData;
+                } else {
+                    // Handle API error response
+                    return response()->json([
+                        'message' => 'Failed to create event',
+                        'error' => $response->body()
+                    ], $response->status());
+                }
         } catch (\Exception $e) {
             // Handle exceptions
             \Log::error('Error occurred while creating event', ['message' => $e->getMessage()]);
@@ -237,46 +240,65 @@ trait EventsTrait
      * function to remove Specifice Event
      */
 
-    public function removeSpecificEvent($eventId)
-    {
-        try {
-                // Get the base URL from .env file or configuration
-                $baseApiUrl = env('MEETING_API_BASE_URL');
-                    $baseApiUrl = env('MEETING_API_BASE_URL');
+public function removeSpecificEvent($eventId)
+{
+    try {
+        $baseApiUrl = env('MEETING_API_BASE_URL');
+        $deleteApiEndpoint = $baseApiUrl . 'event-types/' . $eventId;
 
-                // Build the full API endpoint URL with query parameters\
+        // Send the DELETE request
+        $eventCountApiEndpoint = $baseApiUrl . 'event-count/' . $eventId;
+        $countResponse = Http::get($eventCountApiEndpoint);
 
-                  $apiEndpoint = $baseApiUrl . 'event-types/'.$eventId;
+        $deleteResponse = Http::delete($deleteApiEndpoint);
 
-                \Log::info("Deleting URL: " . $apiEndpoint);
+        if ($deleteResponse->successful()) {
 
-                // Send the DELETE request
-                $response = Http::delete($apiEndpoint);
+            \Log::info("Event {$eventId} deleted successfully.");
 
-                // Handle the response
-                if ($response->successful()) {
-                     return response()->json([
-                    'data' => [],
+            // Call the API to get the event count for the user
+
+
+            if ($countResponse->successful()) {
+                $eventCountData = $countResponse->json()['data'];
+                $eventCount = $eventCountData['count'];
+                $userId = $eventCountData['userId'];
+
+                // Update the has_event column based on event count
+
+                  // Update the has_event column based on event count
+                User::where('meeting_id', $userId)->update(['has_event' => $eventCount == 1 ? 0 : 1]);
+
+                return response()->json([
                     'status' => 'success',
                     'message' => 'Event deleted successfully.'
                 ], 200);
-                } else {
-                    \Log::error("Failed to delete data: " . $response->body());
-                     return response()->json([
-                    'data' => [],
-                    'status' => 'error',
-                    'message' => 'Failed to remove the event.'
-                ], 500);
-                }
-            } catch (\Exception $e) {
-                \Log::error("Error deleting Event: " . $e->getMessage());
+            } else {
+                \Log::error("Failed to get event count: " . $countResponse->body());
                 return response()->json([
-                'data' => [],
-                'status' => 'error',
-                'message' => 'An error occurred while processing the request.'
-            ], 500);
+                    'status' => 'error',
+                    'message' => 'Event deleted successfully, but failed to retrieve event count.'
+                ], 200); // Adjust status code if necessary
             }
+        } else {
+            \Log::error("Failed to delete event: " . $deleteResponse->body());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to remove the event.'
+            ], 500);
+        }
+    } catch (\Exception $e) {
+        \Log::error("Error deleting event: " . $e->getMessage());
+        return response()->json([
+            'status' => 'error',
+            'message' => 'An error occurred while processing the request.'
+        ], 500);
     }
+}
+
+
+
+
 
     /**
      * @param $rows

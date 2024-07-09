@@ -63,6 +63,12 @@ class User extends Authenticatable
     public const USER_PERFORMANCE_COACH_NOT_CHECKED = 'NA';
     public const USER_CSV_EXPORT_NOTIFICATION = 1;
     protected static $logName = 'user';
+
+    public const HAS_EVENT = 1;
+
+    public const NO_EVENT = 0;
+
+
     protected string $guard_name = 'sanctum';
     /**
      * The attributes that should be hidden for serialization.
