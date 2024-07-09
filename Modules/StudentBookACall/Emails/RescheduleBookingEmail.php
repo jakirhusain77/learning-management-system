@@ -2,6 +2,7 @@
 
 namespace Modules\StudentBookACall\Emails;
 
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -32,14 +33,18 @@ class RescheduleBookingEmail extends Mailable
      *
      * @return $this
      */
-    public function build()
+  public function build()
     {
+        // Assuming $this->booking['start_time'] and $this->booking['end_time'] are already in a format that Carbon can parse
+        $startTimeFormatted = Carbon::parse($this->booking['start_time'])->format('F j, Y g:i A');
+        $endTimeFormatted = Carbon::parse($this->booking['end_time'])->format('F j, Y g:i A');
+
         return $this->view('studentbookacall::emails.reschedule-booking')
             ->with([
                 'instructor_name' => $this->instructor->full_name,
                 'student_name' => $this->student->full_name,
-                'start_time' => $this->booking['start_time'],
-                'end_time' => $this->booking['end_time'],
+                'start_time' => $startTimeFormatted,
+                'end_time' => $endTimeFormatted,
             ]);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Modules\StudentBookACall\Emails;
 
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -37,15 +38,18 @@ class CancelBookingEmail extends Mailable
      * @return $this
      */
     public function build()
-    {
-        return $this->view('studentbookacall::emails.cancel-booking')
-            ->with([
-                  'booking' => $this->booking,
-                'instructor_name' => $this->instructor->full_name,
-                'student_name' => $this->student->full_name,
-                'start_time' => $this->startTime,
-                'end_time' => $this->endTime,
-            ]);
+    {// Assuming $this->startTime and $this->endTime are Carbon instances or can be parsed into Carbon instances
+        $startTimeFormatted = Carbon::parse($this->startTime)->format('F j, Y g:i A');
+        $endTimeFormatted = Carbon::parse($this->endTime)->format('F j, Y g:i A');
+
+    return $this->view('studentbookacall::emails.cancel-booking')
+        ->with([
+            'booking' => $this->booking,
+            'instructor_name' => $this->instructor->full_name,
+            'student_name' => $this->student->full_name,
+            'start_time' => $startTimeFormatted,
+            'end_time' => $endTimeFormatted,
+        ]);
     }
 }
 
