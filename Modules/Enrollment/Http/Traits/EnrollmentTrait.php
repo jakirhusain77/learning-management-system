@@ -212,9 +212,9 @@ trait EnrollmentTrait
             // call method to create batch at endmingle side
             if ($request['batch_status'] == 3 || $request['batch_status'] == 2) {
                 $response = $this->createEdmingleBatch($request?->all(), $enrollment, newEnrollment: 1);
-
+               
                 // Check if the response is an error and return it as the main API response.
-                if ($response && $response['status'] == 'error') {
+                if ($response && $response['code'] !== 200) {
                     return $enrollment;
                 }
             }
@@ -1849,7 +1849,7 @@ trait EnrollmentTrait
                     $response = $this->createEdmingleBatch($request?->all(), $newEnrollment, null, migrate: 1,);
 
                     // Check if the response is an error and return it as the main API response.
-                    if ($response && $response['status'] == 'error') {
+                    if ($response && $response['code'] !== 200) {
                         return apiResponse(
                             '',
                             'Batch is not added at edmingle, Please try again',
