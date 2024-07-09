@@ -15,8 +15,9 @@ use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Emails\CancelBookingEmail;
-use Modules\StudentBookACall\Emails\rescheduleBookingEmail;
+use Modules\StudentBookACall\Emails\RescheduleBookingEmail;
 use Modules\StudentBookACall\Transformers\MeetingResource;
 use Modules\StudentBookACall\Transformers\PersonalMeetingResource;
 
@@ -105,6 +106,7 @@ trait MeetingBookingTrait
 
     public function editBooking(Request $request, $bookingId)
     {
+
         try {
             // Extract payload from request
             $payload = $request->all();
@@ -120,35 +122,49 @@ trait MeetingBookingTrait
 
             // Handle the response
             if ($response->successful()) {
+
                 $responseData = $response->json();
 
-                // Optionally, log the API response data
                 \Log::info('API response:', ['data' => $responseData]);
 
-                if (isset($responseData['booking'])) {
-                    $booking = $responseData['booking'];
+                    $booking = $responseData['data'];
 
                     // Update the booking in your local database
-                    $bookingModel = BookACallMeeting::find($bookingId);
+                    $bookingModel = BookACallMeeting::where('meeting_id',$booking['id'])->first();
                     if ($bookingModel) {
-                        $bookingModel->update([
-                            'title' => $booking['title'] ?? $bookingModel->title,
-                            'date' => $booking['date'] ?? $bookingModel->date,
-                            'time' => $booking['time'] ?? $bookingModel->time,
-                            // Add other fields that need to be updated
-                        ]);
-                           Mail::to($booking->user->email)->send(new rescheduleBookingEmail($booking));
+                        // Fetch instructor_id and student_id
+                        $instructor = User::find($bookingModel->instructor_id);
+                        $student = Student::find($bookingModel->student_id);
 
-                        // Log the updated booking details
-                        \Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
+                        if ($instructor && $student) {
+
+                            // Update booking details
+                            $bookingModel->update([
+                                'start_time' => $request->startTime ?? $bookingModel->start_time,
+                                'end_time' => $request->endTime  ?? $bookingModel->end_time,
+                                 'meeting_date' => Carbon::parse( $request->startTime)->toDateString()
+                                // Add other fields that need to be updated
+                            ]);
+
+                            $bookingDetails = [
+                                    'start_time' =>  $request->startTime,
+                                    'end_time' =>$request->endTime,
+                                    // Add other booking details if needed
+                                ];
+
+                            // Send email to instructor and student
+                            Mail::to($instructor->email)->send(new RescheduleBookingEmail($bookingDetails, $instructor, $student));
+                            Mail::to($student->email)->send(new RescheduleBookingEmail($bookingDetails, $instructor, $student));
+
+                            // Log the updated booking details
+                            \Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
+                        } else {
+                            \Log::warning('Instructor or Student not found for booking ID: ' . $bookingId);
+                        }
                     } else {
-                        // If the booking ID does not exist in your database
-                        \Log::warning('Booking not found in the database.', ['bookingId' => $bookingId]);
-                        return response()->json([
-                            'message' => 'Booking not found in the database.'
-                        ], 404);
+                        \Log::warning('Booking not found in local database for booking ID: ' . $bookingId);
                     }
-                }
+
 
                 return response()->json([
                     'status' => 'success',
@@ -174,7 +190,6 @@ trait MeetingBookingTrait
             ], 500);
         }
     }
-
 
     /**
      * function to show Reschedule booking
@@ -343,13 +358,10 @@ trait MeetingBookingTrait
     {
         try {
             // Build the API URL
-        $url = env('MEETING_API_BASE_URL') . "bookings/{$bookingId}/cancel";
+            $url = env('MEETING_API_BASE_URL') . "bookings/{$bookingId}/cancel";
 
             // Send the DELETE request to the third-party API
             $response = Http::post($url);
-
-            // Log the response for debugging purposes
-            \Log::info($response);
 
             // Check if the response is successful
             if ($response->successful()) {
@@ -357,12 +369,17 @@ trait MeetingBookingTrait
                 // Find the booking in your local database
                 $booking = BookACallMeeting::where('meeting_id', $bookingId)->first();
 
-                // If the booking is found, update its status to CANCELLED
                 if ($booking) {
-                       // Send cancellation email
-            Mail::to($booking->user->email)->send(new CancelBookingEmail($booking));
+                    // Fetch instructor and student details
+                    $instructor = User::find($booking->instructor_id);
+                    $student = Student::find($booking->student_id);
+
+                    // Send cancellation email
+                    Mail::to($instructor->email)->send(new CancelBookingEmail($booking, $instructor, $student));
+                    Mail::to($student->email)->send(new CancelBookingEmail($booking, $instructor, $student));
+
                     $booking->update(['meeting_status' => 'CANCELLED']);
-                } else {
+                }else {
                     // If the booking is not found in your local database, return an error response
                     return response()->json([
                         'data' => [],
@@ -396,6 +413,7 @@ trait MeetingBookingTrait
             return response()->json(['error' => 'Something went wrong'], 500);
         }
     }
+
 
 
 

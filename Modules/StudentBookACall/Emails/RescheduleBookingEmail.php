@@ -7,19 +7,24 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
-class rescheduleBookingEmail extends Mailable
+class RescheduleBookingEmail extends Mailable
 {
     use Queueable, SerializesModels;
-       public $booking;
+
+    public $booking;
+    public $instructor;
+    public $student;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($booking)
+    public function __construct($booking, $instructor, $student)
     {
-         $this->booking = $booking;
+        $this->booking = $booking;
+        $this->instructor = $instructor;
+        $this->student = $student;
     }
 
     /**
@@ -29,8 +34,13 @@ class rescheduleBookingEmail extends Mailable
      */
     public function build()
     {
-        return $this->view('emails.reschedule-booking')
-                    ->subject('Booking Rescheduled')
-                    ->with('booking', $this->booking);
+        return $this->view('studentbookacall::emails.reschedule-booking')
+            ->with([
+                'instructor_name' => $this->instructor->full_name,
+                'student_name' => $this->student->full_name,
+                'start_time' => $this->booking['start_time'],
+                'end_time' => $this->booking['end_time'],
+            ]);
     }
 }
+
