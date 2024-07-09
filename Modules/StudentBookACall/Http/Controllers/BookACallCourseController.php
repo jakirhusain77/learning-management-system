@@ -37,7 +37,7 @@ class BookACallCourseController extends Controller
 
       $instructorList = [];
 
-// Loop through each instructor
+    // Loop through each instructor
         foreach ($instructors as $instructor) {
             $user_id = $instructor->id;
 
