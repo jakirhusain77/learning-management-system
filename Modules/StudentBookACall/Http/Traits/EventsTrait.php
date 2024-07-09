@@ -41,7 +41,7 @@ trait EventsTrait
        ;
             if ($response->successful()) {
 
-                 User::where('meeting_id',$request->userId)->update([
+                 User::where('id',$request->userId)->update([
                         'has_event' => User::HAS_EVENT
                 ]);
 
@@ -92,7 +92,7 @@ trait EventsTrait
                 $response = Http::post($apiEndpoint, $payload);
 
                 if ($response->successful()) {
-                    User::where('meeting_id',$request->userId)->update([
+                    User::where('id',$request->userId)->update([
                         'has_event' => User::HAS_EVENT
                     ]);
                     // Extract response data
@@ -267,7 +267,7 @@ public function removeSpecificEvent($eventId)
                 // Update the has_event column based on event count
 
                   // Update the has_event column based on event count
-                User::where('meeting_id', $userId)->update(['has_event' => $eventCount == 1 ? 0 : 1]);
+                User::where('id', $userId)->update(['has_event' => $eventCount == 1 ? 0 : 1]);
 
                 return response()->json([
                     'status' => 'success',

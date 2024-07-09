@@ -2,6 +2,7 @@
 
 namespace Modules\StudentBookACall\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -38,13 +39,15 @@ class BookACallCourseController extends Controller
         {
             $user_id = $instructor->id;
 
-            $eventCount = BookACallUserEvent::where('user_id', $user_id)->count();
+            $userHasEvent = User::where('has_event', User::HAS_EVENT)->first();
 
-            // If we need to check the event count of instructor/influencer
-            if($eventCount > 0){
+            // Initialize the instructor list array
+            $instructorList = [];
+
+            // If a user with has_event exists, add the instructor to the list
+            if ($userHasEvent) {
                 $instructorList[] = $instructor;
             }
-
             $instructorList[] = $instructor;
         }
 
@@ -65,8 +68,10 @@ class BookACallCourseController extends Controller
         $studentId = Auth::user()->id;
         $student = Student::with('enrollments')->find($studentId);
 
+        $enrollments = $student->enrollments->where('status', Course::STATUS_ACTIVE);
+
         $courses = [];
-        foreach($student->enrollments as $enrollments){
+        foreach($enrollments as $enrollments){
             $courses[] = $enrollments->course_id;
         }
 
