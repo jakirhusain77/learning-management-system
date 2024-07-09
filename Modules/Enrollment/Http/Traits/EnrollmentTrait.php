@@ -958,7 +958,9 @@ trait EnrollmentTrait
             
                 // Assign all the assignment of this batch to this student
                 if ($request->shift_batch == 'true') {
-                    $this->oldBatchAssignemnts($dbEnrollment, $request?->all(), $newEnrollment->id);   
+                    $dbEnrollment->package_id ? 
+                    $this->oldBatchAssignemnts($dbEnrollment, $request, $newEnrollment->id)
+                    : $this->oldBatchAssignemnts($dbEnrollment, $request);  
                 } else{
                     $this->addActivityLog($dbEnrollment);
                 }
@@ -1704,7 +1706,7 @@ trait EnrollmentTrait
 
                 // dispatch job for late batch assignments
                 if ($request->shift_batch == 1) {
-                    $this->oldBatchAssignemnts($enrollment,$request?->all(), $newEnrollment->id);   
+                    $this->oldBatchAssignemnts($enrollment,$request, $newEnrollment->id);   
                 }
 
                 // assign old assignments to new enrollment or assign new assignments
@@ -2919,7 +2921,7 @@ trait EnrollmentTrait
     }
 
     
-    public function oldBatchAssignemnts($dbEnrollment, $request, $newEnrollmentId)
+    public function oldBatchAssignemnts($dbEnrollment, $request, $newEnrollmentId = null)
     {
 
         try{
