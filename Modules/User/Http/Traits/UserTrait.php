@@ -201,6 +201,7 @@ trait UserTrait
             'schedule_id' => ['nullable'],
             'schedule_status' => ['nullable']
         ])->validate();
+        
 
         $getUser = User::query()
                     ->where('email',$request->user_email)

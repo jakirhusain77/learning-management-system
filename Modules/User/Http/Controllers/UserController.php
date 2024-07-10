@@ -219,6 +219,8 @@ class UserController extends Controller
                     'email' => $request->alternativeEmail,
                     'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
+
+                UpdateUserInOtherApp::dispatch($request->email,$request->alternativeEmail);
             }
 
             if (!is_null($request['job_roles'])) {
