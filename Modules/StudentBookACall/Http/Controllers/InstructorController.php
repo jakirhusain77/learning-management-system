@@ -18,6 +18,7 @@ use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Http\Traits\InstructorTrait;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\TeamInstructorRepositoryInterface;
 use Modules\StudentBookACall\Transformers\MemberListResource;
 
 class InstructorController extends Controller
@@ -26,6 +27,8 @@ class InstructorController extends Controller
 
     public function __construct(
         protected InstructorRepositoryInterface $instructorRepository,
+        protected TeamInstructorRepositoryInterface $teamInstructorRepository,
+
         protected Excel $excel
     ) {
     }
@@ -54,6 +57,39 @@ class InstructorController extends Controller
                 'total_instructor' => $this->instructorRepository->totalInstructors(),
                 'total_active_instructor' => $this->instructorRepository->totalActiveInstructors(),
                 'total_deactive_instructor' => $this->instructorRepository->totalDeactiveInstructors(),
+                'range' => $this->calculateRangeForCursor($rows)
+            ]
+        ]);
+
+    }
+
+
+      /**
+     * Display a listing of the team members according to the team.
+     * @return Renderable
+     */
+    public function TeamIndex(Request $request): AnonymousResourceCollection
+    {
+        $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
+
+        // Eager load instructors with their relationships
+        $instructors = $this->teamInstructorRepository->allWithSearch(
+            ['*'],
+            ['meetings'],
+            $rows
+        );
+
+        return InstructorResource::collection($instructors)->additional([
+            'meta' => [
+                'todaysCalls' => $this->teamInstructorRepository->todayCalls(),
+                'upcomingCalls' => $this->teamInstructorRepository->upcomingMeetingsCallsCount(),
+                'passedCalls' => $this->teamInstructorRepository->passedCallsCount(),
+                'totalCalls' => $this->teamInstructorRepository->totalCallsCount(),
+                'missedCalls' => $this->teamInstructorRepository->missedCallsCount(),
+                'cancelledCalls' =>  $this->teamInstructorRepository->cancelledCallsCount(),
+                'total_instructor' => $this->teamInstructorRepository->totalInstructors(),
+                'total_active_instructor' => $this->teamInstructorRepository->totalActiveInstructors(),
+                'total_deactive_instructor' => $this->teamInstructorRepository->totalDeactiveInstructors(),
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);

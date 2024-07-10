@@ -178,12 +178,14 @@ use Modules\StudentBookACall\Repositories\Classes\InstructorRepository;
 use Modules\StudentBookACall\Repositories\Classes\MeetingRepository;
 use Modules\StudentBookACall\Repositories\Classes\PersonalMeetingRepository;
 use Modules\StudentBookACall\Repositories\Classes\StudentMeetingRepository;
+use Modules\StudentBookACall\Repositories\Classes\TeamInstructorRepository;
 use Modules\StudentBookACall\Repositories\Classes\TeamsRepository;
 use Modules\StudentBookACall\Repositories\Interfaces\EventRepositoryInterface;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
 use Modules\StudentBookACall\Repositories\Interfaces\MeetingRepositoryInterface;
 use Modules\StudentBookACall\Repositories\Interfaces\PersonalMeetingRepositoryInterface;
 use Modules\StudentBookACall\Repositories\Interfaces\StudentMeetingRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\TeamInstructorRepositoryInterface;
 use Modules\StudentBookACall\Repositories\Interfaces\TeamsRepositoryInterface;
 use Modules\StudentDashboardManagement\Repositories\Classes\StudentDashboardManagementRepository;
 use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
@@ -598,6 +600,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             NPSCourseRepositoryInterface::class,
             NPSCourseRepository::class
+        );
+
+        $this->app->bind(
+            TeamInstructorRepositoryInterface::class,
+            TeamInstructorRepository::class
         );
     }
 
