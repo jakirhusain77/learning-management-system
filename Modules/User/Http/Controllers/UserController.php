@@ -17,6 +17,7 @@ use Modules\User\Http\Requests\Update;
 use Modules\User\Http\Resources\UserResource;
 use Modules\User\Http\Traits\UserNotificationsTrait;
 use Modules\User\Http\Traits\UserTrait;
+use Modules\User\Jobs\UpdateUserInOtherApp;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserEmailRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
@@ -136,6 +137,8 @@ class UserController extends Controller
                     'email' => $request->alternativeEmail,
                     'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
+
+                UpdateUserInOtherApp::dispatch($request->email,$request->alternativeEmail);
             }
             // Assigning the request role to user
             $user->assignRole($request->only('role'));

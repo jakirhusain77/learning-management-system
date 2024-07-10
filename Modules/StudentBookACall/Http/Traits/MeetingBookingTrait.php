@@ -62,6 +62,7 @@ trait MeetingBookingTrait
                     $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
                     $booking->start_time = $request->startTime;
                     $booking->end_time = $request->endTime;
+                    $booking->timeZone = $request->timeZone;
                     $booking->team_id = 1;
                     $booking->course_id = 1;
 
@@ -142,7 +143,8 @@ trait MeetingBookingTrait
                             $bookingModel->update([
                                 'start_time' => $request->startTime ?? $bookingModel->start_time,
                                 'end_time' => $request->endTime  ?? $bookingModel->end_time,
-                                 'meeting_date' => Carbon::parse( $request->startTime)->toDateString()
+                                'timeZone' => $request->timeZone ?? $bookingModel->timeZone,
+                                'meeting_date' => Carbon::parse( $request->startTime)->toDateString()
                                 // Add other fields that need to be updated
                             ]);
 

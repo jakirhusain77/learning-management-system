@@ -58,3 +58,13 @@ Route::middleware(['auth:sanctum', 'json.response'])
         ])->name('users.export');
         Route::apiResource('users', 'UserController');
     });
+    
+    Route::middleware(['json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        Route::post('/users/update/alternate-email', [
+            UserController::class,
+            'updateWithAlternateEmail'
+        ])->name('user.update.alternate-email');
+
+    });

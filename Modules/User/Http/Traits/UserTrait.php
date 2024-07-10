@@ -3,6 +3,7 @@
 namespace Modules\User\Http\Traits;
 
 use App\Models\User;
+use App\Models\UserEmail;
 use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -187,6 +188,46 @@ trait UserTrait
         )->onQueue('default_medium');
 
         return apiResponse('', 'Users Csv file exporting started');
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function updateWithAlternateEmail(Request $request): JsonResponse
+    {
+        Validator::make($request->all(), [
+            'user_email' => ['required','email'],
+            'secondary_email' => ['required','email'],
+            'schedule_id' => ['nullable'],
+            'schedule_status' => ['nullable']
+        ])->validate();
+
+        $getUser = User::query()
+                    ->where('email',$request->user_email)
+                    ->pluck('id');
+
+        if(count($getUser) > 0){
+            $getUserEmails = UserEmail::query()
+                                ->where('user_id',$getUser[0])
+                                ->pluck('id');
+            if(count($getUserEmails) > 0){
+                $updateUserEmails = UserEmail::find($getUserEmails[0]);
+                $updateUserEmails->email = $request->secondary_email;
+                $updateUserEmails->save();
+            } else {
+                $userEmails = new UserEmail;
+                $userEmails->user_id = $getUser[0];
+                $userEmails->email = $request->secondary_email;
+                $userEmails->domain = env('OTHER_APP_DOMAIN_NAME');
+                $userEmails->save();
+            }
+        } else {
+            return apiResponse([], 'User not found','error', statusCode: 422);
+        }
+        
+        return apiResponse([], 'User\'s Alternative Email updated successfully', statusCode: 200);
+
+        
     }
 
 }
