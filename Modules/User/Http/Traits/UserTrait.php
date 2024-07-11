@@ -197,7 +197,7 @@ trait UserTrait
     {
         Validator::make($request->all(), [
             'user_email' => ['required','email'],
-            'secondary_email' => ['required','email'],
+            'secondary_email' => ['nullable','email'],
             'schedule_id' => ['nullable'],
             'schedule_status' => ['nullable']
         ])->validate();
@@ -228,6 +228,32 @@ trait UserTrait
         
         return apiResponse([], 'User\'s Alternative Email updated successfully', statusCode: 200);
 
+        
+    }
+
+    public function meetingStatusUpdate(Request $request) : JsonResponse {
+
+        Validator::make($request->all(), [
+            'user_email' => ['required','email'],
+            'meeting_id' => ['required','integer'],
+            'meeting_status' => ['required']
+        ])->validate();
+        
+        $getUser = User::query()
+            ->where('email',$request->user_email)
+            ->where('meeting_id',$request->meeting_id)
+            ->pluck('id');
+
+        if(count($getUser) > 0){
+            $updateUser = User::find($getUser[0]);
+            $updateUser->meeting_status = $request->meeting_status;
+            $updateUser->save();
+        } else {
+            return apiResponse([], 'User not found','error', statusCode: 422);
+        }
+
+
+        return apiResponse([], 'User\'s Meeting Status Updated Successfully', statusCode: 200);
         
     }
 

@@ -131,14 +131,14 @@ class UserController extends Controller
                 }
             }
 
-            if (!is_null($request['alternativeEmail'])) {
-                $insertEmail = $this->userEmailRepository->create([
+            if (!is_null($request['meeting_email'])) {
+                $this->userEmailRepository->create([
                     'user_id' => $user->id,
-                    'email' => $request->alternativeEmail,
+                    'email' => $request->meeting_email,
                     'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
 
-                UpdateUserInOtherApp::dispatch($request->email,$request->alternativeEmail);
+                UpdateUserInOtherApp::dispatch($request->email,$request->meeting_email);
             }
             // Assigning the request role to user
             $user->assignRole($request->only('role'));
@@ -210,17 +210,17 @@ class UserController extends Controller
                 ])
             );
 
-            if (!is_null($request['alternativeEmail'])) {
-                $del = $this->userEmailRepository->deleteUserEmailMapping(
+            if (!is_null($request['meeting_email'])) {
+                $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id
                 );
-                $updateEmail = $this->userEmailRepository->create([
+               $this->userEmailRepository->create([
                     'user_id' => $user->id,
-                    'email' => $request->alternativeEmail,
+                    'email' => $request->meeting_email,
                     'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
 
-                UpdateUserInOtherApp::dispatch($request->email,$request->alternativeEmail);
+                UpdateUserInOtherApp::dispatch($request->email,$request->meeting_email);
             }
 
             if (!is_null($request['job_roles'])) {
