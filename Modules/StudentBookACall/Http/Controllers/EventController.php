@@ -64,7 +64,7 @@ class EventController extends Controller
                     'meta' => [
                         'path' => url()->current(),
                         'per_page' => 15,
-                        'total events' => count($events),
+                        'total_events' => count($events),
                         'range' => [
                             'from' => 1,
                             'to' => count($events),
