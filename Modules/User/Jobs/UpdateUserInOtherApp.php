@@ -30,7 +30,7 @@ class UpdateUserInOtherApp implements ShouldQueue
      */
     public function handle()
     {
-        $httpUrl = env('OTHER_APP_URL','https://skillarbitrage-portal-api-ebs-development.lawsikho.in').'/api/v1/users/update/alternate-email';
+        $httpUrl = env('OTHER_APP_URL','https://skillarbitra-portal-api-development.lawsikho.dev').'/api/v1/users/update/alternate-email';
         $dataForPush = [
             'user_email' => $this->secondary_email,
             'secondary_email' => $this->email
