@@ -97,6 +97,73 @@ class EventController extends Controller
         }
     }
 
+    public function adminIndex(Request $request, $userId)
+    {
+        try {
+            // Retrieve the meeting_id from the User model based on the provided id
+            $meetingId = User::where('id', $userId)->value('meeting_id');
+
+            // Check if meeting_id is retrieved correctly
+            if (!$meetingId) {
+                return response()->json([
+                    'message' => 'User meeting ID not found'
+                ], 404);
+            }
+
+            // Make a request to the third-party API
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+            $apiEndpoint = $baseApiUrl . 'event-types/' . $meetingId;
+
+            $response = Http::get($apiEndpoint);
+
+            if ($response->successful()) {
+                // Parse events from the API response
+                $events = $response->json()['data']; // Adjust based on API response structure
+
+                // Initialize pagination details
+                $pagination = [
+                    'links' => [
+                        'first' => null,
+                        'last' => null,
+                        'prev' => null,
+                        'next' => null
+                    ],
+                    'meta' => [
+                        'path' => url()->current(),
+                        'per_page' => 15,
+                        'total_events' => count($events),
+                        'range' => [
+                            'from' => 1,
+                            'to' => count($events),
+                            'total' => count($events)
+                        ]
+                    ]
+                ];
+
+                // Return events and pagination details as JSON response
+                return response()->json([
+                    'data' => $events,
+                    'links' => $pagination['links'],
+                    'meta' => $pagination['meta'],
+                    'message' => "Events Fetched Successfully"
+                ], 200);
+            } else {
+                // Handle API error response
+                return response()->json([
+                    'message' => 'Failed to fetch events.',
+                    'error' => $response->body()
+                ], $response->status());
+            }
+        } catch (\Exception $e) {
+            // Handle exceptions
+            \Log::error('Error occurred while fetching events', ['message' => $e->getMessage()]);
+            return response()->json([
+                'message' => 'Failed to fetch events.',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
 
     /**
      * Show the form for creating a new resource.

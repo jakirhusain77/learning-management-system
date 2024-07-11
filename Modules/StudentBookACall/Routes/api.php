@@ -34,6 +34,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('/events/{userId}', [EventController::class, 'index']);
 
+        Route::get('admin/events/{userId}', [EventController::class, 'adminIndex']);
+
+
 
         Route::get('/my-events', [EventController::class, 'myEvents']);
 
@@ -50,6 +53,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::put('update-event/{eventId}', [EventController::class, 'editTeamEvent']);
 
         Route::delete('event/delete/{eventId}', [EventController::class, 'deleteEvent']);
+
         Route::get('timeZone', [EventController::class, 'getTimeZone']);
 
 
@@ -61,8 +65,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('member-list', [InstructorController::class, 'memberList']);
 
         Route::get('instructors/export', [InstructorController::class, 'export']);
+
         Route::get('team/instructors', [InstructorController::class, 'TeamIndex']);
+
         Route::post('instructor/review/{instructorId}', [InstructorController::class, 'storeInstructorReview']);
+
         Route::get('slots', [StudentMeetingController::class, 'getSlots']);
 
         /**
