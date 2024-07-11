@@ -17,6 +17,7 @@ use Modules\User\Http\Requests\Update;
 use Modules\User\Http\Resources\UserResource;
 use Modules\User\Http\Traits\UserNotificationsTrait;
 use Modules\User\Http\Traits\UserTrait;
+use Modules\User\Jobs\UnlinkUserConnection;
 use Modules\User\Jobs\UpdateUserInOtherApp;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserEmailRepositoryInterface;
@@ -221,6 +222,12 @@ class UserController extends Controller
                 ]);
 
                 UpdateUserInOtherApp::dispatch($request->email,$request->meeting_email);
+            } else {
+                $this->userEmailRepository->deleteUserEmailMapping(
+                    $user->id
+                );
+
+                UnlinkUserConnection::dispatch($request->email);
             }
 
             if (!is_null($request['job_roles'])) {

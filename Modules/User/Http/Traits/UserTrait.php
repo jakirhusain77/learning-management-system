@@ -231,6 +231,32 @@ trait UserTrait
         
     }
 
+    /**
+     * @return JsonResponse
+     */
+    public function removeLinkWithAlternateEmail(Request $request): JsonResponse
+    {
+        Validator::make($request->all(), [
+            'email' => ['required','email']
+        ])->validate();
+        
+
+        $getUserEmails = UserEmail::query()
+                            ->where('email',$request->email)
+                            ->pluck('user_id');
+        if(count($getUserEmails) > 0){
+            $this->userEmailRepository->deleteUserEmailMapping(
+                $getUserEmails[0]
+            );
+        } else {
+            return apiResponse([], 'No Data Found to Unlink', statusCode: 422);
+        }
+       
+        return apiResponse([], 'User\'s Alternative Email Link Removed successfully', statusCode: 200);
+
+        
+    }
+
     public function meetingStatusUpdate(Request $request) : JsonResponse {
 
         Validator::make($request->all(), [
