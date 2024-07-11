@@ -75,6 +75,7 @@ trait StudentMeetingTrait
             $response = Http::get(
                 $meetingApiBaseUrl .
                     'slots?&eventId=' . $request->eventId .
+                    '&timeZone=' .  $request->timeZone .
                     '&startDate=' .  $request->startDate .
                     '&endDate=' . $request->endDate
             );
