@@ -26,9 +26,10 @@ class TeamInstructorRepository extends BaseRepository implements
         $this->model = $model;
 
         $baseApiUrl = env('MEETING_API_BASE_URL');
-        $teamIds = request('teamIds', []);
+        $teamIds = $request->query('teamIds', []);
 
-        if (!empty($teamIds)) {
+        if (!empty($teamIds) && is_array($teamIds)) {
+            // Build the query string from the teamIds array
             $queryString = http_build_query(['teamIds' => $teamIds]);
 
             // Build the full API endpoint URL with query parameters
@@ -42,11 +43,16 @@ class TeamInstructorRepository extends BaseRepository implements
                 throw new \Exception('Failed to retrieve data from the external API.');
             }
 
-            $responseData = $response->json()['data'];
+            $responseData = $response->json();
+
+            // Check if 'data' key exists in the response
+            if (!isset($responseData['data'])) {
+                throw new \Exception('Invalid response structure from the external API.');
+            }
 
             // Extract team member IDs from the response data
             $memberOfTeam = [];
-            foreach ($responseData as $team) {
+            foreach ($responseData['data'] as $team) {
                 foreach ($team['teamMembers'] as $member) {
                     if (isset($member['id'])) {
                         $memberOfTeam[] = $member['id'];
@@ -58,7 +64,8 @@ class TeamInstructorRepository extends BaseRepository implements
             if (!empty($memberOfTeam)) {
                 $members = User::whereIn('meeting_id', $memberOfTeam)->pluck('id');
 
-                $request->merge(['memberOfTeam' => $members]);
+                // Merge the memberOfTeam IDs into the request
+                $request->merge(['memberOfTeam' => $members->toArray()]);
             }
         }
     }
