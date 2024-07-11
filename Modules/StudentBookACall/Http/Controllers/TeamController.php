@@ -51,7 +51,6 @@ class TeamController extends Controller
         ]);
     }
 
-
    public function newTeamindex(Request $request)
 {
     try {
@@ -113,43 +112,23 @@ class TeamController extends Controller
             ];
         });
 
-        // Prepare pagination links and metadata
-        $links = [
-            'first' => null,
-            'last' => null,
-            'prev' => $teams['prev_page_url'] ?? null,
-            'next' => $teams['next_page_url'] ?? null,
-        ];
-
-        $meta = [
-            'path' => $teams['path'] ?? null,
-            'per_page' => $teams['per_page'] ?? $rows,
-            'range' => [
-                'from' => 1,  // Replace with actual data if needed
-                'to' => 1,  // Replace with actual data if needed
-                'total' => count($transformedTeams),
-            ],
-        ];
-
-        // Return the JSON response with links, metadata, and transformed teams data
+        // Return JSON response with transformed teams data
         return response()->json([
             'status' => 'success',
-            'data' => $transformedTeams->toArray(),
-            'links' => $links,
-            'meta' => $meta,
-            'message' => 'Teams Fetched Successfully'
+            'data' => $transformedTeams,
         ], 200);
 
     } catch (\Exception $e) {
+        // Log the error
         Log::error('Error fetching teams: ' . $e->getMessage());
+
+        // Return error response
         return response()->json([
             'status' => 'error',
-            'message' => 'Failed to fetch teams'
+            'message' => 'Failed to fetch teams',
         ], 500);
     }
 }
-
-
 
 
 
