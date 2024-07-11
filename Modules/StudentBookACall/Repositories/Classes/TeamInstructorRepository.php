@@ -22,53 +22,63 @@ class TeamInstructorRepository extends BaseRepository implements
      * @param User $model
      */
     public function __construct(User $model, Request $request)
-    {
-        $this->model = $model;
+{
+    $this->model = $model;
 
-        $baseApiUrl = env('MEETING_API_BASE_URL');
-        $teamIds = $request->query('teamIds', []);
+    $baseApiUrl = env('MEETING_API_BASE_URL');
+    $teamIds = $request->query('teamIds', []);
 
-        if (!empty($teamIds) && is_array($teamIds)) {
-            // Build the query string from the teamIds array
-            $queryString = http_build_query(['teamIds' => $teamIds]);
+    if (!empty($teamIds) && is_array($teamIds)) {
+        // Build the query string from the teamIds array
+        $queryString = http_build_query(['teamIds' => $teamIds]);
 
-            // Build the full API endpoint URL with query parameters
-            $apiEndpoint = "{$baseApiUrl}teams?{$queryString}";
+        // Build the full API endpoint URL with query parameters
+        $apiEndpoint = "{$baseApiUrl}teams?{$queryString}";
 
-            // Send the GET request to the external API
-            $response = Http::get($apiEndpoint);
+        // Send the GET request to the external API
+        $response = Http::get($apiEndpoint);
 
-            // Check if the API response is successful
-            if ($response->failed()) {
-                throw new \Exception('Failed to retrieve data from the external API.');
-            }
+        // Check if the API response is successful
+        if ($response->failed()) {
+            throw new \Exception('Failed to retrieve data from the external API.');
+        }
 
-            $responseData = $response->json();
+        $responseData = $response->json();
 
-            // Check if 'data' key exists in the response
-            if (!isset($responseData['data'])) {
-                throw new \Exception('Invalid response structure from the external API.');
-            }
+        // Check if 'data' key exists in the response
+        if (!isset($responseData['data'])) {
+            throw new \Exception('Invalid response structure from the external API.');
+        }
 
-            // Extract team member IDs from the response data
-            $memberOfTeam = [];
-            foreach ($responseData['data'] as $team) {
+        // Extract team member IDs from the response data
+        $memberOfTeam = [];
+        foreach ($responseData['data'] as $team) {
+            if (isset($team['teamMembers']) && is_array($team['teamMembers'])) {
                 foreach ($team['teamMembers'] as $member) {
                     if (isset($member['id'])) {
                         $memberOfTeam[] = $member['id'];
                     }
                 }
             }
-
-            // Check if there are any members in the team
-            if (!empty($memberOfTeam)) {
-                $members = User::whereIn('meeting_id', $memberOfTeam)->pluck('id');
-
-                // Merge the memberOfTeam IDs into the request
-                $request->merge(['memberOfTeam' => $members->toArray()]);
-            }
         }
+
+        // Check if there are any members in the team
+        if (!empty($memberOfTeam)) {
+            $members = User::whereIn('meeting_id', $memberOfTeam)->pluck('id');
+
+            // Merge the memberOfTeam IDs into the request
+            if ($members->isNotEmpty()) {
+                $request->merge(['memberOfTeam' => $members->toArray()]);
+            } else {
+                $request->merge(['memberOfTeam' => []]);
+            }
+        } else {
+            $request->merge(['memberOfTeam' => []]);
+        }
+    } else {
+        $request->merge(['memberOfTeam' => []]);
     }
+}
 
     /**
      * @param array|string[] $columns
