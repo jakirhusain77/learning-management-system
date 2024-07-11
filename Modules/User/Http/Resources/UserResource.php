@@ -55,7 +55,7 @@ class UserResource extends JsonResource
             'is_instructor' => $this->meeting_id ? true : false,
             'alternativeEmail' => $this->emails?->pluck('email')->first(),
             'isAccepted' => $isAccepted,
-            'meeting_email' => $this->meeting_email
+            'meeting_email' => $this->emails?->pluck('email')->first()
         ];
     }
 }
