@@ -566,4 +566,29 @@ trait MeetingBookingTrait
         ]);
     }
 
+
+        /*
+     Get timezones
+    */
+    public function timezones(Request $request)
+    {
+        $baseApiUrl = env('MEETING_API_BASE_URL');
+
+        $timezone = $request->query('first', 'Asia/Kolkata');
+
+        // Build the full API endpoint URL with query parameters
+        $apiEndpoint = "{$baseApiUrl}timezones?first=" . $timezone;
+
+        $response = Http::get($apiEndpoint);
+
+        if($response->successful()){
+            return $response->json();
+        }else {
+            return response()->json([
+                'status' => 'error',
+                'timezones' => [],
+                'message' => 'No timezone found.'
+            ]);
+        }
+    }
 }

@@ -97,6 +97,7 @@ class EventController extends Controller
         }
     }
 
+
     public function adminIndex(Request $request, $userId)
     {
         try {
@@ -112,7 +113,7 @@ class EventController extends Controller
 
             // Make a request to the third-party API
             $baseApiUrl = env('MEETING_API_BASE_URL');
-            $apiEndpoint = $baseApiUrl . 'event-types/' . $meetingId;
+            $apiEndpoint = $baseApiUrl . 'admin-event-view/' . $meetingId;
 
             $response = Http::get($apiEndpoint);
 
