@@ -53,6 +53,7 @@ class Update extends FormRequest
             ],
 
             'meeting_email' => [
+                'nullable',
                 'email',
                 Rule::unique('user_emails', 'email')->ignore($this->input('user_id'),'user_id')
             ],

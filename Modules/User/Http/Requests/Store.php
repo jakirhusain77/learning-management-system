@@ -52,6 +52,7 @@ class Store extends FormRequest
             ],
 
             'meeting_email' => [
+                'nullable',
                 'email',
                 'unique:user_emails,email',
             ],
