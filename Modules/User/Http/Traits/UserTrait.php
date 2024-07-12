@@ -199,8 +199,7 @@ trait UserTrait
         Validator::make($request->all(), [
             'user_email' => ['required','email'],
             'secondary_email' => ['nullable','email'],
-            'schedule_id' => ['nullable'],
-            'schedule_status' => ['nullable']
+            'meeting_id' => ['nullable']
         ])->validate();
         
 
@@ -268,15 +267,15 @@ trait UserTrait
         
         $getUser = User::query()
             ->where('email',$request->user_email)
-            ->where('meeting_id',$request->meeting_id)
             ->pluck('id');
 
         if(count($getUser) > 0){
             $updateUser = User::find($getUser[0]);
             $updateUser->meeting_status = $request->meeting_status;
+            $updateUser->meeting_id = $request->meeting_id;
             $updateUser->save();
 
-            OtherAppMeetingStatusUpdate::dispatch($request->user_email,$request->meeting_status);
+            OtherAppMeetingStatusUpdate::dispatch($request->user_email,$request->meeting_status,$request->meeting_id);
 
         } else {
             return apiResponse([], 'User not found','error', statusCode: 422);
@@ -290,8 +289,7 @@ trait UserTrait
     public function meetingStatusUpdateFromOtherApp(Request $request) : JsonResponse {
 
         Validator::make($request->all(), [
-            'user_email' => ['required','email'],
-            'meeting_status' => ['required']
+            'user_email' => ['required','email']
         ])->validate();
         
         $getUser = UserEmail::query()
@@ -301,11 +299,36 @@ trait UserTrait
         if(count($getUser) > 0){
             $updateUser = User::find($getUser[0]);
             $updateUser->meeting_status = $request->meeting_status;
+            $updateUser->meeting_id = $request->meeting_id;
             $updateUser->save();
         } else {
             return apiResponse([], 'User not found','error', statusCode: 422);
         }
         return apiResponse([], 'User\'s Meeting Status Updated Successfully', statusCode: 200);
+    }
+
+    public function meetingIdUpdateFromOtherApp(Request $request) {
+        
+        Validator::make($request->all(), [
+            'user_email' => ['required','email'],
+            'meeting_id' => ['required']
+        ])->validate();
+        
+        $getUser = UserEmail::query()
+            ->where('email',$request->user_email)
+            ->pluck('user_id');
+
+
+        if(count($getUser) > 0){
+            $updateUser = User::find($getUser[0]);
+            $updateUser->meeting_id = $request->meeting_id;
+            $updateUser->save();
+        } else {
+            return apiResponse([], 'User not found','error', statusCode: 422);
+        }
+
+        return apiResponse([], 'User\'s Meeting Id Updated Successfully', statusCode: 200);
+    
     }
 
 }

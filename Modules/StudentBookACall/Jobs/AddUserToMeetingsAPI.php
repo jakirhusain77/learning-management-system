@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use Modules\StudentBookACall\Emails\UserRegisteredInSchedulingApp;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
+use Modules\User\Jobs\OtherAppMeetingIdUpdate;
 
 class AddUserToMeetingsAPI implements ShouldQueue
 {
@@ -95,6 +96,8 @@ class AddUserToMeetingsAPI implements ShouldQueue
                 ]);
             }
 
+            OtherAppMeetingIdUpdate::dispatch($user->email,$responseData['users'][0]['id']);
+
             Log::info("User already exists. Meeting ID updated for user {$user->id}");
         } else {
             Log::error("Failed to get user ID from the fetched data for user {$user->id}");
@@ -157,6 +160,8 @@ class AddUserToMeetingsAPI implements ShouldQueue
             $user->update(['meeting_id' => $insertedUserData['user']['id'],
                             // 'meeting_schedule_id' => $schedule_id
             ]);
+
+            OtherAppMeetingIdUpdate::dispatch($user->email,$insertedUserData['user']['id']);
 
             Log::info("User inserted successfully. Meeting ID updated for user {$user->id}");
         } else {

@@ -84,4 +84,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'meetingStatusUpdateFromOtherApp'
         ])->name('user.meeting-status-update-from-other-app');
 
+        Route::post('/users/meeting-id-update-from-other-app', [
+            UserController::class,
+            'meetingIdUpdateFromOtherApp'
+        ])->name('user.meeting-id-update-from-other-app');
+
     });

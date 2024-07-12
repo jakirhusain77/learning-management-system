@@ -18,7 +18,7 @@ class OtherAppMeetingStatusUpdate implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(protected $userEmail, protected $meetingStatus)
+    public function __construct(protected $userEmail, protected $meetingStatus, protected $meetingId)
     {
         //
     }
@@ -44,7 +44,8 @@ class OtherAppMeetingStatusUpdate implements ShouldQueue
             CURLOPT_CUSTOMREQUEST => 'POST',
             CURLOPT_POSTFIELDS => [
                 'user_email' => $this->userEmail,
-                'meeting_status' => $this->meetingStatus
+                'meeting_status' => $this->meetingStatus,
+                'meeting_id' => $this->meetingId
             ],
         ));
 
