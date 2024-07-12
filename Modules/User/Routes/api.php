@@ -79,4 +79,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'removeLinkWithAlternateEmail'
         ])->name('user.remove-link');
 
+        Route::post('/users/meeting-status-update-from-other-app', [
+            UserController::class,
+            'meetingStatusUpdateFromOtherApp'
+        ])->name('user.meeting-status-update-from-other-app');
+
     });

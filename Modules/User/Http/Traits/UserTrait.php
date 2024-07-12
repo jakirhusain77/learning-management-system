@@ -11,6 +11,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\User\Http\Resources\UserSearchResource;
+use Modules\User\Jobs\OtherAppMeetingStatusUpdate;
 use Modules\User\Jobs\UserCSVDownloadStart;
 
 trait UserTrait
@@ -274,6 +275,9 @@ trait UserTrait
             $updateUser = User::find($getUser[0]);
             $updateUser->meeting_status = $request->meeting_status;
             $updateUser->save();
+
+            OtherAppMeetingStatusUpdate::dispatch($request->user_email,$request->meeting_status);
+
         } else {
             return apiResponse([], 'User not found','error', statusCode: 422);
         }
@@ -281,6 +285,27 @@ trait UserTrait
 
         return apiResponse([], 'User\'s Meeting Status Updated Successfully', statusCode: 200);
         
+    }
+
+    public function meetingStatusUpdateFromOtherApp(Request $request) : JsonResponse {
+
+        Validator::make($request->all(), [
+            'user_email' => ['required','email'],
+            'meeting_status' => ['required']
+        ])->validate();
+        
+        $getUser = UserEmail::query()
+            ->where('email',$request->user_email)
+            ->pluck('user_id');
+
+        if(count($getUser) > 0){
+            $updateUser = User::find($getUser[0]);
+            $updateUser->meeting_status = $request->meeting_status;
+            $updateUser->save();
+        } else {
+            return apiResponse([], 'User not found','error', statusCode: 422);
+        }
+        return apiResponse([], 'User\'s Meeting Status Updated Successfully', statusCode: 200);
     }
 
 }
