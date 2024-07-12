@@ -1,6 +1,7 @@
 <?php
 
 namespace Modules\StudentBookACall\Transformers;
+
 use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Http;
@@ -20,7 +21,7 @@ class MeetingResource extends JsonResource
         $timezone = TimezoneHelper::getUserTimezone($request->userId);
         $isAbleToJoin = Carbon::parse($this->start_time)->isPast() ? "No" : "Yes";
         return [
-            "event_id"=>$this->event_id,
+            "event_id" => $this->event_id,
             'instructor_name' => $this->instructor->full_name,
             "meeting_id" => $this->meeting_id,
             "student_name" => $this->student->full_name,
@@ -40,7 +41,9 @@ class MeetingResource extends JsonResource
             "student_response" => $this->getStudentresponse($request),
             "instructor_feedback" => $this->instructor_comment,
             "feedback_status" => $this->instructor_comment ? "Yes" : "No",
-            "isAbleToJoin" => $isAbleToJoin
+            "isAbleToJoin" => $isAbleToJoin,
+            "attendeeTimeZone" => $this->attendeeTimeZone,
+            "adminTimeZone" => $this->adminTimeZone
         ];
     }
 
@@ -56,7 +59,7 @@ class MeetingResource extends JsonResource
         $studentResponse = $studentResponse->json();
         // Check if "responses" key exists in the returned JSON data
 
-        $bookingQuestions = Http::get($meetingApiBaseUrl . 'event-types/' . $this->event_id );
+        $bookingQuestions = Http::get($meetingApiBaseUrl . 'event-types/' . $this->event_id);
         $bookingQuestions = $bookingQuestions->json();
 
         if (isset($studentResponse['booking']['responses']) && isset($bookingQuestions['event_type']['bookingFields'])) {

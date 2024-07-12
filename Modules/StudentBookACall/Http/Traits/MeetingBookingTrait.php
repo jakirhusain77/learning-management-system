@@ -33,7 +33,7 @@ trait MeetingBookingTrait
         try {
             // Get the logged-in student's ID
             $studentId = Auth::id();
-            $userId = User::where('meeting_id',$request->userId)->value('id');
+            $userId = User::where('meeting_id', $request->userId)->value('id');
 
             // Extract payload from the request
             $payload = $request->all();
@@ -76,9 +76,10 @@ trait MeetingBookingTrait
                     $booking->meeting_link = $responseData['data']['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
                     $booking->metadata = json_encode($responseData['data']['metadata'] ?? []); // Encode as JSON string
                     $booking->student_id = $studentId; // Assign logged-in student's ID
+                    $booking->attendeeTimeZone = $responseData['data']['attendeeTimeZone'];
+                    $booking->adminTimeZone = $responseData['data']['adminTimeZone'] ?? "Asia/Kolkata";
 
                     $booking->save();
-
                     return response()->json([
                         'status' => 'success',
                         'data' => $booking,
@@ -127,43 +128,43 @@ trait MeetingBookingTrait
 
                 \Log::info('API response:', ['data' => $responseData]);
 
-                    $booking = $responseData['data'];
+                $booking = $responseData['data'];
 
-                    // Update the booking in your local database
-                    $bookingModel = BookACallMeeting::where('meeting_id',$booking['id'])->first();
-                    if ($bookingModel) {
-                        // Fetch instructor_id and student_id
-                        $instructor = User::find($bookingModel->instructor_id);
-                        $student = Student::find($bookingModel->student_id);
+                // Update the booking in your local database
+                $bookingModel = BookACallMeeting::where('meeting_id', $booking['id'])->first();
+                if ($bookingModel) {
+                    // Fetch instructor_id and student_id
+                    $instructor = User::find($bookingModel->instructor_id);
+                    $student = Student::find($bookingModel->student_id);
 
-                        if ($instructor && $student) {
+                    if ($instructor && $student) {
 
-                            // Update booking details
-                            $bookingModel->update([
-                                'start_time' => $request->startTime ?? $bookingModel->start_time,
-                                'end_time' => $request->endTime  ?? $bookingModel->end_time,
-                                 'meeting_date' => Carbon::parse( $request->startTime)->toDateString()
-                                // Add other fields that need to be updated
-                            ]);
+                        // Update booking details
+                        $bookingModel->update([
+                            'start_time' => $request->startTime ?? $bookingModel->start_time,
+                            'end_time' => $request->endTime  ?? $bookingModel->end_time,
+                            'meeting_date' => Carbon::parse($request->startTime)->toDateString()
+                            // Add other fields that need to be updated
+                        ]);
 
-                            $bookingDetails = [
-                                    'start_time' =>  $request->startTime,
-                                    'end_time' =>$request->endTime,
-                                    // Add other booking details if needed
-                                ];
+                        $bookingDetails = [
+                            'start_time' =>  $request->startTime,
+                            'end_time' => $request->endTime,
+                            // Add other booking details if needed
+                        ];
 
-                            // Send email to instructor and student
-                            Mail::to($instructor->email)->send(new RescheduleBookingEmail($bookingDetails, $instructor, $student));
-                            Mail::to($student->email)->send(new RescheduleBookingEmail($bookingDetails, $instructor, $student));
+                        // Send email to instructor and student
+                        Mail::to($instructor->email)->send(new RescheduleBookingEmail($bookingDetails, $instructor, $student));
+                        Mail::to($student->email)->send(new RescheduleBookingEmail($bookingDetails, $instructor, $student));
 
-                            // Log the updated booking details
-                            \Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
-                        } else {
-                            \Log::warning('Instructor or Student not found for booking ID: ' . $bookingId);
-                        }
+                        // Log the updated booking details
+                        \Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
                     } else {
-                        \Log::warning('Booking not found in local database for booking ID: ' . $bookingId);
+                        \Log::warning('Instructor or Student not found for booking ID: ' . $bookingId);
                     }
+                } else {
+                    \Log::warning('Booking not found in local database for booking ID: ' . $bookingId);
+                }
 
 
                 return response()->json([
@@ -379,7 +380,7 @@ trait MeetingBookingTrait
                     Mail::to($student->email)->send(new CancelBookingEmail($booking, $instructor, $student));
 
                     $booking->update(['meeting_status' => 'CANCELLED']);
-                }else {
+                } else {
                     // If the booking is not found in your local database, return an error response
                     return response()->json([
                         'data' => [],
@@ -554,7 +555,7 @@ trait MeetingBookingTrait
 
         return PersonalMeetingResource::collection($meetings)->additional([
 
-             'meta' => [
+            'meta' => [
                 $this->calculateRangeForCursor($rows),
                 'range' => $this->calculateRangeForCursor($rows),
                 'today_calls' => $this->personalRepository->todayCalls(),
@@ -567,7 +568,7 @@ trait MeetingBookingTrait
     }
 
 
-        /*
+    /*
      Get timezones
     */
     public function timezones(Request $request)
@@ -581,9 +582,9 @@ trait MeetingBookingTrait
 
         $response = Http::get($apiEndpoint);
 
-        if($response->successful()){
+        if ($response->successful()) {
             return $response->json();
-        }else {
+        } else {
             return response()->json([
                 'status' => 'error',
                 'timezones' => [],
