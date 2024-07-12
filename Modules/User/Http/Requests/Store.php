@@ -50,6 +50,11 @@ class Store extends FormRequest
                 'email',
                 'unique:user_emails,email',
             ],
+
+            'meeting_email' => [
+                'email',
+                'unique:user_emails,email',
+            ],
             
            'calendly_link' => [
                 'nullable',
