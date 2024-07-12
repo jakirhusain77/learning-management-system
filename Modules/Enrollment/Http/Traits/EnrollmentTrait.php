@@ -823,13 +823,7 @@ trait EnrollmentTrait
 
             $request->request->add(['added_by' => auth()->user()->id]);
             if ($request['status'] == 3) {
-                $newBatch = CourseBatch::create([
-                    'batch_date' => $request['batch_title'],
-                    'status' => CourseBatch::STATUS_ACTIVE,
-                    'start_date' => $request['start_date'] ?? null,
-                    'date_of_compilation' => $request['date_of_compilation'] ?? null,
-                    'added_by' => $request['added_by']
-                ]);
+                $newBatch = $this->createNewBatch($request);
                 $request->request->add(['batch_id' => $newBatch->id]);
             } else {
                 $batchId = CourseBatch::where('batch_date', $request['batch_title'])->first();
@@ -957,53 +951,20 @@ trait EnrollmentTrait
                     }
                 }
 
+                // update data in revenue api for batch assign proces
                 $batchDate = CourseBatch::where('id', $request->batch_id)->first();
-                $apiUrl = config('app.REVENUE_API_GATEWAY') . '/student/batch/assign';
-                $params = [
-                    'order_id' => $dbEnrollment->ls_order_id,
-                    'batch_id' =>  (int)$request->batch_id,
-                    'batch_name' => $batchDate->batch_date,
-                    'student_email' => $dbEnrollment->student->email,
-                    'brand_id' => 1,
-                ];
+                $this->updateDateForRevenue($dbEnrollment, $batchDate->batch_date, $request->batch_id);
 
-                Http::post($apiUrl, $params);
-
-                // dispatch job for late batch assignments
+            
+                // Assign all the assignment of this batch to this student
                 if ($request->shift_batch == 'true') {
-                    $userId = auth()->user()->id ?? 1;
-                    $request->request->add(['course_id' => $dbEnrollment->course_id]);
-                    $student = Student::find($dbEnrollment->student_id);
-                    $studentEmail = $student ? $student->email : null;
-                    if ($dbEnrollment->package_id) {
-                        BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollment->id, $userId, $studentEmail)->onQueue('default_medium');
-                    } else {
-                        BatchsAssignmentsJob::dispatch($request?->all(), $dbEnrollment->id, $userId, $studentEmail)->onQueue('default_medium');
-                    }
+                    $dbEnrollment->package_id ? 
+                    $this->oldBatchAssignemnts($dbEnrollment, $request, $newEnrollment->id)
+                    : $this->oldBatchAssignemnts($dbEnrollment, $request);  
+                } else{
+                    $this->addActivityLog($dbEnrollment);
                 }
-                if ($request->shift_batch == 'true') {
-                    Activity::create([
-                        'log_name' => 'Batch Added',
-                        'description' => 'Batch Added Successfully with all assignments in this batch added to this student',
-                        'subject_type' => Enrollment::class,
-                        'event' =>  'Batch is added ',
-                        'subject_id' => $dbEnrollment->id,
-                        'causer_type' => null,
-                        'causer_id' =>  auth()->user()->id,
-                        'properties' => null,
-                    ]);
-                } else {
-                    Activity::create([
-                        'log_name' => 'Batch Added',
-                        'description' => 'Batch Added Successfully',
-                        'subject_type' => Enrollment::class,
-                        'event' =>  'Batch is added',
-                        'subject_id' => $dbEnrollment->id,
-                        'causer_type' => null,
-                        'causer_id' =>  auth()->user()->id,
-                        'properties' => null,
-                    ]);
-                }
+                
                 // if status == 1 then update enrollment edmingle batch id
                 if ($request['status'] == 1) {
                     if ($count_enrollment > 1) {
@@ -1064,7 +1025,7 @@ trait EnrollmentTrait
                         DB::rollBack();
                         return apiResponse(
                             [],
-                            'Batch is not added at edmingle, because of some issue at edmingle side api',
+-                            'Batch is not added at edmingle, because of some issue at edmingle side api',
                             409
                         );
                     }
@@ -1102,7 +1063,6 @@ trait EnrollmentTrait
             log::info($e->getMessage());
             return $this->apiResponse(['error' => 'An error occurred. please connect with support team'], 500);
         }
-
     }
 
     /**
@@ -1614,13 +1574,7 @@ trait EnrollmentTrait
         try {
             $request->request->add(['added_by' => auth()->user()->id]);
             if ($request['status'] == 3) {
-                $newBatch = CourseBatch::create([
-                    'batch_date' => $request['batch_title'],
-                    'status' => CourseBatch::STATUS_ACTIVE,
-                    'start_date' => $request['start_date'] ?? null,
-                    'date_of_compilation' => $request['date_of_compilation'] ?? null,
-                    'added_by' => $request['added_by']
-                ]);
+                $newBatch = $this->createNewBatch($request);
                 $request->request->add(['batch_id' => $newBatch->id]);
             } else {
                 $batchId = CourseBatch::where('batch_date', $request['batch_title'])->first();
@@ -1693,16 +1647,10 @@ trait EnrollmentTrait
 
                 $apiData = Enrollment::where('batch_id', $validated['batch_id'])
                     ->with(['student', 'batch'])->first();
-
-                $apiUrl = config('app.REVENUE_API_GATEWAY') . '/student/batch/assign';
-                $params = [
-                    'order_id' => $enrollment->ls_order_id,
-                    'batch_id' =>  $apiData->batch_id,
-                    'batch_name' => $apiData->batch->batch_date,
-                    'student_email' => $enrollment->student->email,
-                    'brand_id' => 1,
-                ];
-                Http::post($apiUrl, $params);
+                
+                // update student data in revenue project
+                $this->updateDateForRevenue($enrollment, $apiData->batch->batch_date, $validated['batch_id']);
+                
                 $enrollmentCode = $this->generateEnrollmentCodeForCourse(
                     $newEnrollment->id,
                     $enrollment->course_id,
@@ -1726,51 +1674,11 @@ trait EnrollmentTrait
                     ->first();
 
                 if ($secondLatestEnrollment) {
-                    // Retrieve the batch date
-                    $old_batch_date = CourseBatch::where('id', $secondLatestEnrollment->batch_id)->value('batch_date');
-
-                    $new_batch_date = CourseBatch::where('id', $newEnrollment->batch_id)->value('batch_date');
-
-
-                    // Create the activity log
-                    // Common activity creation for batch migration
-                    Activity::create([
-                        'log_name' => 'Batch Migrated to ' . $new_batch_date,
-                        'description' => 'The batch migration to the ' . $new_batch_date . ' batch',
-                        'subject_type' => Enrollment::class,
-                        'event' => 'Batch is migrated to other Batch',
-                        'subject_id' => $secondLatestEnrollment->id,
-                        'causer_id' => auth()->user()->id,
-                    ]);
-
-                    // Determine the description based on conditions
-                    if ($request->shift_batch == 1 && $request->shift_assignment == 0) {
-                        $description = 'Batch migration successfull from the ' . $old_batch_date . ' batch, with all assignments in this batch assigned to this student';
-                    } elseif ($request->shift_batch == 0 && $request->shift_assignment == 1) {
-                        $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully, All assignments from previous batches have been assigned to this student';
-                    } else {
-                        $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully';
-                    }
-
-                    // Create activity for batch migration with dynamic description
-                    Activity::create([
-                        'log_name' => 'Batch Migration',
-                        'description' => $description,
-                        'subject_type' => Enrollment::class,
-                        'event' => 'Batch is migrated',
-                        'subject_id' => $newEnrollment->id,
-                        'causer_type' => null,
-                        'causer_id' =>  auth()->user()->id,
-                        'properties' => null, // You can modify this if needed
-                    ]);
+                    $this->batchMigrationLog($secondLatestEnrollment, $newEnrollment, $request);
                 }
-
                 /**
                  * End of the Activity Log code
                  */
-
-
-
                 // Attach the batch migrated tag
                 $tag = Tag::query()->firstOrCreate([
                     'name' => 'Batch Migrated',
@@ -1798,27 +1706,13 @@ trait EnrollmentTrait
 
                 // dispatch job for late batch assignments
                 if ($request->shift_batch == 1) {
-                    $userId = auth()->user()->id ?? 1;
-                    $request->request->add(['course_id' => $newEnrollment->course_id]);
-                    $student = Student::find($newEnrollment->student_id);
-                    $studentEmail = $student ? $student->email : null;
-                    BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollment->id, $userId, $studentEmail);
+                    $this->oldBatchAssignemnts($enrollment,$request, $newEnrollment->id);   
                 }
 
                 // assign old assignments to new enrollment or assign new assignments
                 $bootcampEnrollmentId = $newEnrollment->id;
                 if ($request->shift_assignment == 1) {
-                    $updateData = ['enrollment_id' => $bootcampEnrollmentId];
-
-                    if ($request->has('submission_last_date')) {
-                        $updateData['submission_last_date'] = $request->submission_last_date;
-                    }
-
-                    StudentAssignment::where('enrollment_id', $enrollment->id)
-                        ->update($updateData);
-
-                    //this function will add new entry in first assignment log if type is subjective
-                    $this->firstAssignmentLogForBatchMigration($enrollment->id, $bootcampEnrollmentId);
+                    $this->fetchNewBatchAssignemnts($enrollment, $bootcampEnrollmentId, $request);
                 }
 
                 // if batch is exist at edmingle then remove student from old batch
@@ -2302,7 +2196,7 @@ trait EnrollmentTrait
             if ($courseEdmingleId == NULL) {
                 return [
                     'status' => 'error',
-                    'code' => 404,
+                    'code' => '404',
                     'message' => 'course is not exist at edmingle side'
 
                 ];
@@ -2366,7 +2260,7 @@ trait EnrollmentTrait
                     ])
                     ->event('Batch is created at edmingle')
                     ->log($description);
-                return $response;
+                    return $response;
             } else {
                 // Handle API failure, log the error, and store information about the failure.
                 Log::error('API request failed: ' . json_encode($response));
@@ -3000,6 +2894,163 @@ trait EnrollmentTrait
                     400
                 );
             }
+        }
+    }
+
+    /**
+     * @param $dbEnrollment
+     * This method is used to update student data in revenue project
+     */
+    public function updateDateForRevenue($dbEnrollment, $batchDate, $batchId)
+    {
+        try{
+            $apiUrl = config('app.REVENUE_API_GATEWAY') . '/student/batch/assign';
+                $params = [
+                    'order_id' => $dbEnrollment->ls_order_id,
+                    'batch_id' =>  $batchId,
+                    'batch_name' => $batchDate,
+                    'student_email' => $dbEnrollment->student->email,
+                    'brand_id' => 1,
+                ];
+
+                Http::post($apiUrl, $params);
+        } catch (\Exception $e) {
+
+            Log::error($e->getMessage());
+        }
+    }
+
+    
+    public function oldBatchAssignemnts($dbEnrollment, $request, $newEnrollmentId = null)
+    {
+
+        try{
+            $userId = auth()->user()->id ?? 1;
+            $request->request->add(['course_id' => $dbEnrollment->course_id]);
+            $student = Student::find($dbEnrollment->student_id);
+            $studentEmail = $student ? $student->email : null;
+            if ($dbEnrollment->package_id) {
+                BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollmentId, $userId, $studentEmail)->onQueue('default_medium');
+            } else {
+                BatchsAssignmentsJob::dispatch($request?->all(), $dbEnrollment->id, $userId, $studentEmail)->onQueue('default_medium');
+            }
+
+            // add activity log
+            $this->addActivityLog($dbEnrollment, true);
+
+        } catch (\Exception $e) {
+            Log::error($e->getMessage());
+        }
+
+    }
+
+    public function addActivityLog($dbEnrollment, $siftBatch = null)
+    {
+        try{
+            
+            if($siftBatch) {
+                $description = 'Batch Added Successfully with all assignments in this batch added to this student';
+            } else {
+                $description = 'Batch Added Successfully';
+            }
+            
+            Activity::create([
+                'log_name' => 'Batch Added',
+                'description' => $description,
+                'subject_type' => Enrollment::class,
+                'event' =>  'Batch is added ',
+                'subject_id' => $dbEnrollment->id,
+                'causer_type' => null,
+                'causer_id' =>  auth()->user()->id,
+                'properties' => null,
+            ]);
+
+        } catch(\Exception $e) {
+            Log::error($e->getMessage());
+        }
+    }
+
+    public function createNewBatch($request)
+    {
+        try{
+            $newBatch = CourseBatch::create([
+                'batch_date' => $request['batch_title'],
+                'status' => CourseBatch::STATUS_ACTIVE,
+                'start_date' => $request['start_date'] ?? null,
+                'date_of_compilation' => $request['date_of_compilation'] ?? null,
+                'added_by' => $request['added_by']
+            ]);
+
+            return $newBatch;
+
+        }catch(\Exception $e) {
+            Log::error($e->getMessage());
+        }
+    }
+
+    public function batchMigrationLog($secondLatestEnrollment, $newEnrollment, $request)
+    {
+        try{
+            // Retrieve the batch date
+            $old_batch_date = CourseBatch::where('id', $secondLatestEnrollment->batch_id)->value('batch_date');
+
+            $new_batch_date = CourseBatch::where('id', $newEnrollment->batch_id)->value('batch_date');
+
+
+            // Create the activity log
+            // Common activity creation for batch migration
+            Activity::create([
+                'log_name' => 'Batch Migrated to ' . $new_batch_date,
+                'description' => 'The batch migration to the ' . $new_batch_date . ' batch',
+                'subject_type' => Enrollment::class,
+                'event' => 'Batch is migrated to other Batch',
+                'subject_id' => $secondLatestEnrollment->id,
+                'causer_id' => auth()->user()->id,
+            ]);
+
+            // Determine the description based on conditions
+            if ($request->shift_batch == 1 && $request->shift_assignment == 0) {
+                $description = 'Batch migration successfull from the ' . $old_batch_date . ' batch, with all assignments in this batch assigned to this student';
+            } elseif ($request->shift_batch == 0 && $request->shift_assignment == 1) {
+                $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully, All assignments from previous batches have been assigned to this student';
+            } else {
+                $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully';
+            }
+
+            // Create activity for batch migration with dynamic description
+            Activity::create([
+                'log_name' => 'Batch Migration',
+                'description' => $description,
+                'subject_type' => Enrollment::class,
+                'event' => 'Batch is migrated',
+                'subject_id' => $newEnrollment->id,
+                'causer_type' => null,
+                'causer_id' =>  auth()->user()->id,
+                'properties' => null, // You can modify this if needed
+            ]);
+
+        } catch(\Exception $e){
+
+            Log::error($e->getMessage());
+        }
+
+    }
+
+
+    public function fetchNewBatchAssignemnts($enrollment, $bootcampEnrollmentId, $request)
+    {   
+        $updateData = [];
+        try{
+            $updateData = ['enrollment_id' => $bootcampEnrollmentId];
+            
+                    if ($request->has('submission_last_date')) {
+                        $updateData['submission_last_date'] = $request->submission_last_date;
+                    }
+                    StudentAssignment::where('enrollment_id', $enrollment->id)
+                        ->update($updateData);
+        } catch(\Exception $e) {
+
+            Log::error($e->getMessage());
         }
     }
 }
