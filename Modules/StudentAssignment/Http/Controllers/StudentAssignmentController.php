@@ -15,6 +15,7 @@ use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Result\Entities\Result;
 use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Emails\BypassLargeData;
@@ -642,6 +643,8 @@ class StudentAssignmentController extends Controller
             ->log('Student Assignment Deleted');
 
         $studentAssignment->delete();
+
+        $this->deleteCorespondingResults($studentAssignment->id);
         return apiResponse([], 'Student Assignment deleted successfully');
     }
 
@@ -666,4 +669,5 @@ class StudentAssignmentController extends Controller
             'status' => 'success'
         ];
     }
+
 }

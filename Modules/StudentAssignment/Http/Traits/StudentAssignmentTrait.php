@@ -250,7 +250,8 @@ trait StudentAssignmentTrait
             ])
             ->event('Multiple Student Assignments Are Deleted')
             ->log('Multiple Student Assignments Are Deleted');
-
+        
+        $this->deleteCorespondingResults($request->ids);
         $this->multipleDeleteFirstAssignmentLog($studentAssignmetDetails);
 
         return apiResponse([], 'Student Assignments deleted successfully');
@@ -1076,4 +1077,22 @@ trait StudentAssignmentTrait
             }
         }
     }
+
+
+    /**
+     * @param studentAssignemntIds
+     * @return void
+     * this function will delete all the coresponding results of the student assignments
+     */
+     public function deleteCorespondingResults($studentAssignmentIds)
+     {
+        $studentAssignmentIds = (array) $studentAssignmentIds;
+
+         $results = Result::whereIn('assignment_id', $studentAssignmentIds)->get();
+ 
+         foreach ($results as $result) {
+             $result->delete();
+         }
+ 
+     }
 }
