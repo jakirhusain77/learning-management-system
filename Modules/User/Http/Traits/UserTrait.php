@@ -249,10 +249,15 @@ trait UserTrait
             $this->userEmailRepository->deleteUserEmailMapping(
                 $getUserEmails[0]
             );
-
+            
             $user = User::find($getUserEmails[0]);
-            $user->meeting_id = null;
-            $user->save();
+
+            if($user->meeting_link_status != 'primary'){
+                $user->meeting_id = null;
+                $user->meeting_status = null;
+                $user->meeting_link_status = null;
+                $user->save();
+            }
             
         } else {
             return apiResponse([], 'No Data Found to Unlink', statusCode: 422);

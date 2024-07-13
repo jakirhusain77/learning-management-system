@@ -1,0 +1,56 @@
+<?php
+
+namespace Modules\User\Rules;
+
+use Illuminate\Contracts\Validation\Rule;
+use Illuminate\Support\Facades\Http;
+
+class PrimaryEmailCheck implements Rule
+{
+
+    protected $apiUrl;
+    protected $apiKey;
+    /**
+     * Create a new rule instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        $this->apiUrl = env('MEETING_API_BASE_URL');
+        $this->apiKey = env('API_KEY');
+    }
+
+    /**
+     * Determine if the validation rule passes.
+     *
+     * @param  string  $attribute
+     * @param  mixed  $value
+     * @return bool
+     */
+    public function passes($attribute, $value)
+    {
+        $apiUrl = $this->apiUrl . 'users';
+
+        $response = Http::get($apiUrl, [
+            'apiKey' => $this->apiKey,
+            'email' => $value
+        ]);
+
+        if (isset($response['users'][0]['id'])) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Get the validation error message.
+     *
+     * @return string
+     */
+    public function message()
+    {
+        return 'The given Connect Email is a Primary Account, please use different one.';
+    }
+}
