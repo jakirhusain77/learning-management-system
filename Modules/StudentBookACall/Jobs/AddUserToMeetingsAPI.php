@@ -85,18 +85,18 @@ class AddUserToMeetingsAPI implements ShouldQueue
         if (isset($responseData['users'][0]['id'])) {
 
             if(isset($schedule_id)){
-                $user->update(['meeting_id' => $responseData['users'][0]['id'],
+                $user->update(['meeting_id' => $responseData['users'][0]['id']
                             // 'meeting_schedule_id' => $schedule_id
                 ]);
             }else{
                 // $schedule_id = $this->AddSchedule($responseData['users'][0]['id']);
 
-                $user->update(['meeting_id' => $responseData['users'][0]['id'],
+                $user->update(['meeting_id' => $responseData['users'][0]['id']
                             // 'meeting_schedule_id' => $schedule_id
                 ]);
             }
 
-            OtherAppMeetingIdUpdate::dispatch($user->email,$responseData['users'][0]['id']);
+            OtherAppMeetingIdUpdate::dispatch($user->email,$responseData['users'][0]['id'],$user->meeting_status);
 
             Log::info("User already exists. Meeting ID updated for user {$user->id}");
         } else {
@@ -158,6 +158,8 @@ class AddUserToMeetingsAPI implements ShouldQueue
             // $schedule_id = $this->AddSchedule($insertedUserData['user']['id']);
 
             $user->update(['meeting_id' => $insertedUserData['user']['id'],
+                            'meeting_status' => 'pending',
+                            'meeting_link_status' => 'primary'
                             // 'meeting_schedule_id' => $schedule_id
             ]);
 

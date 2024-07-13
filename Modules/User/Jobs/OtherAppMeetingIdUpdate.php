@@ -18,7 +18,7 @@ class OtherAppMeetingIdUpdate implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(protected $email, protected $meetingId)
+    public function __construct(protected $email, protected $meetingId, protected $meetingStatus = null)
     {
         //
     }
@@ -30,7 +30,20 @@ class OtherAppMeetingIdUpdate implements ShouldQueue
      */
     public function handle()
     {
-        $httpUrl = env('OTHER_APP_URL', 'https://skillarbitrage-portal-api-development.lawsikho.in');
+        $httpUrl = env('OTHER_APP_URL', 'https://skillarbitra-portal-api-development.lawsikho.dev');
+
+        if($this->meetingStatus !== null){
+            $dataForPush = [
+                'user_email' => $this->email,
+                'meeting_id' => $this->meetingId,
+                'meeting_status' => $this->meetingStatus
+            ];
+        } else {
+            $dataForPush =[
+                'user_email' => $this->email,
+                'meeting_id' => $this->meetingId
+            ];
+        }
 
         $curl = curl_init();
         curl_setopt_array($curl, array(
@@ -42,10 +55,7 @@ class OtherAppMeetingIdUpdate implements ShouldQueue
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => [
-                'user_email' => $this->email,
-                'meeting_id' => $this->meetingId
-            ],
+            CURLOPT_POSTFIELDS => $dataForPush,
         ));
 
         $response = curl_exec($curl);

@@ -30,7 +30,7 @@ class OtherAppMeetingStatusUpdate implements ShouldQueue
      */
     public function handle()
     {
-        $httpUrl = env('OTHER_APP_URL', 'https://skillarbitrage-portal-api-development.lawsikho.in');
+        $httpUrl = env('OTHER_APP_URL', 'https://skillarbitra-portal-api-development.lawsikho.dev');
 
         $curl = curl_init();
         curl_setopt_array($curl, array(

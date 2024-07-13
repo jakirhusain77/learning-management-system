@@ -199,7 +199,8 @@ trait UserTrait
         Validator::make($request->all(), [
             'user_email' => ['required','email'],
             'secondary_email' => ['nullable','email'],
-            'meeting_id' => ['nullable']
+            'meeting_id' => ['nullable'],
+            'meeting_status' => ['nullable']
         ])->validate();
         
 
@@ -316,7 +317,8 @@ trait UserTrait
         
         Validator::make($request->all(), [
             'user_email' => ['required','email'],
-            'meeting_id' => ['required']
+            'meeting_id' => ['required'],
+            'meeting_status' => ['nullable']
         ])->validate();
         
         $getUser = UserEmail::query()
@@ -327,6 +329,8 @@ trait UserTrait
         if(count($getUser) > 0){
             $updateUser = User::find($getUser[0]);
             $updateUser->meeting_id = $request->meeting_id;
+            $updateUser->meeting_status = $request->meeting_status ? $request->meeting_status : 'pending';
+            $updateUser->meeting_link_status = 'secondary';
             $updateUser->save();
         } else {
             return apiResponse([], 'User not found','error', statusCode: 422);
