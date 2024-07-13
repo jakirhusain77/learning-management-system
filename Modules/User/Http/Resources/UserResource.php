@@ -49,7 +49,10 @@ class UserResource extends JsonResource
                     'email',
                     'phone',
                     'status',
-                    'calendly_link'
+                    'calendly_link',
+                    'meeting_id',
+                    'meeting_status',
+                    'meeting_link_status'
                 ])
             ),
             'role' => $this->getRoleNames()[0],
