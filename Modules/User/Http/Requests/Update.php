@@ -86,6 +86,7 @@ class Update extends FormRequest
     {
         return [
             'alternativeEmail.unique' => 'The Alternative Email is already in use with another Account use different one.',
+            'meeting_email.unique' => 'The Connect Email is already mapped with another Account, use different one.'
         ];
     }
 }
