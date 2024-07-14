@@ -229,6 +229,17 @@ class UserController extends Controller
                     $user->id
                 );
 
+                if($user->meeting_link_status != 'primary'){
+
+                    $userMeetingUpdate = User::find($user->id);
+                    $userMeetingUpdate->meeting_id = null;
+                    $userMeetingUpdate->meeting_status = null;
+                    $userMeetingUpdate->meeting_link_status = null;
+
+                    $userMeetingUpdate->save();
+                       
+                }
+
                 UnlinkUserConnection::dispatch($request->email);
             }
 
