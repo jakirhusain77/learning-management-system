@@ -42,8 +42,9 @@ class StudentMeetingResource extends JsonResource
             "team_title" => "Tech Team",
             "course_id" => $this->course?->id,
             "course_name" => $this->course?->course_name,
-            "event_status" => $this->event_status
-
+            "event_status" => $this->event_status,
+            "attendeeTimeZone" => $this->attendeeTimeZone,
+            "adminTimeZone" => $this->adminTimeZone
         ];
     }
 
@@ -103,6 +104,4 @@ class StudentMeetingResource extends JsonResource
 
         return $combinedData;
     }
-
-
 }
