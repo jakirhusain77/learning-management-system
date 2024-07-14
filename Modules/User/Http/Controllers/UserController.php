@@ -213,7 +213,7 @@ class UserController extends Controller
                 ])
             );
 
-            if ($request->is_instructor == "true" && $user->meeting_link_status != 'secondary') {
+            if ($request->is_instructor == "true" && $user->meeting_id == null) {
                 try {
                     AddUserToMeetingsAPI::dispatchSync($user);
                 } catch (RequestException $exception) {
