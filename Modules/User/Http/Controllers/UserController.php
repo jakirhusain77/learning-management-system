@@ -213,6 +213,14 @@ class UserController extends Controller
                 ])
             );
 
+            if ($request->is_instructor == "true" && $user->meeting_link_status != 'secondary') {
+                try {
+                    AddUserToMeetingsAPI::dispatchSync($user);
+                } catch (RequestException $exception) {
+                    return response()->json(['error' => $exception->getMessage()], 500);
+                }
+            }
+
             if (!is_null($request['meeting_email'])) {
                 $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id
@@ -257,13 +265,13 @@ class UserController extends Controller
             $user->fresh()?->syncRoles([$request->only('role')]);
         });
 
-        if ($request->is_instructor == "true") {
-            try {
-                AddUserToMeetingsAPI::dispatchSync($user);
-            } catch (RequestException $exception) {
-                return response()->json(['error' => $exception->getMessage()], 500);
-            }
-        }
+        // if ($request->is_instructor == "true") {
+        //     try {
+        //         AddUserToMeetingsAPI::dispatchSync($user);
+        //     } catch (RequestException $exception) {
+        //         return response()->json(['error' => $exception->getMessage()], 500);
+        //     }
+        // }
         return $this->apiResponse(
             ['user' => UserResource::make($user->fresh())],
             'User updated successfully'
