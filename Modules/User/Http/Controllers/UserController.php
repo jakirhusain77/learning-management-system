@@ -230,8 +230,11 @@ class UserController extends Controller
                     'email' => $request->meeting_email,
                     'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
-
-                UpdateUserInOtherApp::dispatch($request->email,$request->meeting_email);
+                if($user->meeting_id != null){
+                    UpdateUserInOtherApp::dispatch($request->email,$request->meeting_email,$user->meeting_id,$user->meeting_status);
+                } else {
+                    UpdateUserInOtherApp::dispatch($request->email,$request->meeting_email);
+                }
             } else {
                 $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id

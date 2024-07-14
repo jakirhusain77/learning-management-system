@@ -223,6 +223,14 @@ trait UserTrait
                 $userEmails->domain = env('OTHER_APP_DOMAIN_NAME');
                 $userEmails->save();
             }
+            if(isset($request->meeting_id) && $request->meeting_id != null){
+                $userUpdate = User::find($getUser[0]);
+                $userUpdate->meeting_id = $request->meeting_id;
+                $userUpdate->meeting_status = $request->meeting_status;
+                $userUpdate->meeting_link_status = 'secondary';
+
+                $userUpdate->save();
+            }
         } else {
             return apiResponse([], 'User not found','error', statusCode: 422);
         }
