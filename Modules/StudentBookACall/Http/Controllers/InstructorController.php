@@ -70,6 +70,7 @@ class InstructorController extends Controller
      */
     public function TeamIndex(Request $request): AnonymousResourceCollection
     {
+
         $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
 
         // Eager load instructors with their relationships

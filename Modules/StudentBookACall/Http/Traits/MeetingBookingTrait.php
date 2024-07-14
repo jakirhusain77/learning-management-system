@@ -415,8 +415,6 @@ trait MeetingBookingTrait
     }
 
 
-
-
     public function editBookingInstructor(Request $request, $bookingId)
     {
         try {
@@ -434,17 +432,55 @@ trait MeetingBookingTrait
 
             // Handle the response
             if ($response->successful()) {
+
                 $responseData = $response->json();
 
-                if (isset($responseData['booking'])) {
-                    $booking = $responseData['booking'];
-                }
+                if (isset($responseData['data'])) {
+                    $booking = $responseData['data'];
+
+
+                  // Update the booking in your local database
+                    $bookingModel = BookACallMeeting::where('meeting_id',$booking['id'])->first();
+                    if ($bookingModel) {
+                        // Fetch instructor_id and student_id
+                        $instructor = User::find($bookingModel->instructor_id);
+                        $student = Student::find($bookingModel->student_id);
+
+                        if ($instructor && $student) {
+
+                            // Update booking details
+                            $bookingModel->update([
+                                'start_time' => $request->startTime ?? $bookingModel->start_time,
+                                'end_time' => $request->endTime  ?? $bookingModel->end_time,
+                                 'meeting_date' => Carbon::parse( $request->startTime)->toDateString()
+                                // Add other fields that need to be updated
+                            ]);
+
+                            $bookingDetails = [
+                                    'start_time' =>  $request->startTime,
+                                    'end_time' =>$request->endTime,
+                                    // Add other booking details if needed
+                                ];
+
+                            // Send email to instructor and student
+                            Mail::to($instructor->email)->send(new RescheduleBookingEmail($bookingDetails, $instructor, $student));
+                            Mail::to($student->email)->send(new RescheduleBookingEmail($bookingDetails, $instructor, $student));
+
+                            // Log the updated booking details
+                            \Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
+                        } else {
+                            \Log::warning('Instructor or Student not found for booking ID: ' . $bookingId);
+                        }
+                    } else {
+                        \Log::warning('Booking not found in local database for booking ID: ' . $bookingId);
+                    }
 
                 return response()->json([
                     'status' => 'success',
                     'message' => 'Meeting has been updated'
                 ], 200);
-            } else {
+            }
+        }else {
                 // Handle unsuccessful response
                 return response()->json(['message' => 'Failed to update data.'], $response->status());
             }

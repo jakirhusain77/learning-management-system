@@ -240,63 +240,61 @@ trait EventsTrait
      * function to remove Specifice Event
      */
 
-public function removeSpecificEvent($eventId)
-{
-    try {
-        $baseApiUrl = env('MEETING_API_BASE_URL');
-        $deleteApiEndpoint = $baseApiUrl . 'event-types/' . $eventId;
+    public function removeSpecificEvent($eventId)
+    {
+        try {
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+            $deleteApiEndpoint = $baseApiUrl . 'event-types/' . $eventId;
 
-        // Send the DELETE request
-        $eventCountApiEndpoint = $baseApiUrl . 'event-count/' . $eventId;
-        $countResponse = Http::get($eventCountApiEndpoint);
+            // Send the DELETE request
+            $eventCountApiEndpoint = $baseApiUrl . 'event-count/' . $eventId;
+            $countResponse = Http::get($eventCountApiEndpoint);
 
-        $deleteResponse = Http::delete($deleteApiEndpoint);
+            $deleteResponse = Http::delete($deleteApiEndpoint);
 
-        if ($deleteResponse->successful()) {
+            if ($deleteResponse->successful()) {
 
-            \Log::info("Event {$eventId} deleted successfully.");
+                \Log::info("Event {$eventId} deleted successfully.");
 
-            // Call the API to get the event count for the user
+                // Call the API to get the event count for the user
 
 
-            if ($countResponse->successful()) {
-                $eventCountData = $countResponse->json()['data'];
-                $eventCount = $eventCountData['count'];
-                $userId = $eventCountData['userId'];
+                if ($countResponse->successful()) {
+                    $eventCountData = $countResponse->json()['data'];
+                    $eventCount = $eventCountData['count'];
+                    $userId = $eventCountData['userId'];
 
-                // Update the has_event column based on event count
+                    // Update the has_event column based on event count
 
-                  // Update the has_event column based on event count
-                User::where('id', $userId)->update(['has_event' => $eventCount == 1 ? 0 : 1]);
+                    // Update the has_event column based on event count
+                    User::where('id', $userId)->update(['has_event' => $eventCount == 1 ? 0 : 1]);
 
-                return response()->json([
-                    'status' => 'success',
-                    'message' => 'Event deleted successfully.'
-                ], 200);
+                    return response()->json([
+                        'status' => 'success',
+                        'message' => 'Event deleted successfully.'
+                    ], 200);
+                } else {
+                    \Log::error("Failed to get event count: " . $countResponse->body());
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Event deleted successfully, but failed to retrieve event count.'
+                    ], 200); // Adjust status code if necessary
+                }
             } else {
-                \Log::error("Failed to get event count: " . $countResponse->body());
+                \Log::error("Failed to delete event: " . $deleteResponse->body());
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Event deleted successfully, but failed to retrieve event count.'
-                ], 200); // Adjust status code if necessary
+                    'message' => 'Failed to remove the event.'
+                ], 500);
             }
-        } else {
-            \Log::error("Failed to delete event: " . $deleteResponse->body());
+        } catch (\Exception $e) {
+            \Log::error("Error deleting event: " . $e->getMessage());
             return response()->json([
                 'status' => 'error',
-                'message' => 'Failed to remove the event.'
+                'message' => 'An error occurred while processing the request.'
             ], 500);
         }
-    } catch (\Exception $e) {
-        \Log::error("Error deleting event: " . $e->getMessage());
-        return response()->json([
-            'status' => 'error',
-            'message' => 'An error occurred while processing the request.'
-        ], 500);
     }
-}
-
-
 
 
 
