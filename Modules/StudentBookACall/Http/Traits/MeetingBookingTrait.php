@@ -478,6 +478,11 @@ trait MeetingBookingTrait
 
                 return response()->json([
                     'status' => 'success',
+                     'data' => [
+                        'start_time' => $bookingModel->start_time,
+                        'end_time' => $bookingModel->end_time,
+                        'meeting_id' => $bookingModel->meeting_id,
+                     ],
                     'message' => 'Meeting has been updated'
                 ], 200);
             }
