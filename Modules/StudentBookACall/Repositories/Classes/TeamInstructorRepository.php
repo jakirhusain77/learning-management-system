@@ -21,36 +21,32 @@ class TeamInstructorRepository extends BaseRepository implements
      *
      * @param User $model
      */
-    public function __construct(User $model, Request $request)
+        public function __construct(User $model, Request $request)
 {
     $this->model = $model;
 
     $baseApiUrl = env('MEETING_API_BASE_URL');
     $teamIds = $request->query('teamIds', []);
+    $teamsAll = $request->query('teams', '');
 
-    if (!empty($teamIds) && is_array($teamIds)) {
-        // Build the query string from the teamIds array
-        $queryString = http_build_query(['teamIds' => $teamIds]);
+    if ($teamsAll === 'all' || (!empty($teamIds) && is_array($teamIds))) {
+        $queryString = $teamsAll === 'all' ? '' : http_build_query(['teamIds' => $teamIds]);
+        $apiEndpoint = "{$baseApiUrl}teams" . ($queryString ? "?{$queryString}" : '');
 
-        // Build the full API endpoint URL with query parameters
-        $apiEndpoint = "{$baseApiUrl}teams?{$queryString}";
+        \Log::info('Calling third-party API', ['url' => $apiEndpoint]);
 
-        // Send the GET request to the external API
         $response = Http::get($apiEndpoint);
 
-        // Check if the API response is successful
         if ($response->failed()) {
             throw new \Exception('Failed to retrieve data from the external API.');
         }
 
         $responseData = $response->json();
 
-        // Check if 'data' key exists in the response
         if (!isset($responseData['data'])) {
             throw new \Exception('Invalid response structure from the external API.');
         }
 
-        // Extract team member IDs from the response data
         $memberOfTeam = [];
         foreach ($responseData['data'] as $team) {
             if (isset($team['teamMembers']) && is_array($team['teamMembers'])) {
@@ -62,11 +58,9 @@ class TeamInstructorRepository extends BaseRepository implements
             }
         }
 
-        // Check if there are any members in the team
         if (!empty($memberOfTeam)) {
             $members = User::whereIn('meeting_id', $memberOfTeam)->pluck('id');
 
-            // Merge the memberOfTeam IDs into the request
             if ($members->isNotEmpty()) {
                 $request->merge(['memberOfTeam' => $members->toArray()]);
             } else {
