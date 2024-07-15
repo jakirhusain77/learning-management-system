@@ -32,13 +32,16 @@ class PrimaryEmailCheck implements Rule
     {
         $apiUrl = $this->apiUrl . 'users';
 
-        $response = Http::get($apiUrl, [
-            'apiKey' => $this->apiKey,
+        $response = Http::post($apiUrl, [
             'email' => $value
         ]);
+        if ($response->successful()) {
 
-        if (isset($response['users'][0]['id'])) {
-            return false;
+            $data = $response->json();
+
+            if (isset($data['data']) && $data['data'] > 0) {
+                return false;
+            }
         }
 
         return true;
