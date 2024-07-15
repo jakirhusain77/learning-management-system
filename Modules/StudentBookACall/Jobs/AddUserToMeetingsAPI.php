@@ -43,7 +43,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
      */
     public function handle()
     {
-        $apiUrl = $this->apiUrl . 'get-user/';
+        $apiUrl = $this->apiUrl . 'users';
         $this->processUser($this->user, $apiUrl, $this->apiKey);
     }
 
@@ -57,8 +57,24 @@ class AddUserToMeetingsAPI implements ShouldQueue
      */
     private function processUser(User $user, $apiUrl, $apiKey)
     {
+        $response = Http::get($apiUrl, [
+            'email' => $user->email
+        ]);
 
-        $response = Http::get("{$apiUrl}{$user->email}", [
+         Log::info('Response data from API', ['response' => $response->body()]);
+
+        if (isset($response['users'][0]['id'])) {
+            $schedule_id = $this->getSchedule($response['users'][0]['id']);
+            $this->updateUserMeetingId($user, $response->json(), $schedule_id);
+        } else {
+            $this->insertUser($user, $apiUrl, $apiKey);
+        }
+    }
+
+     private function getUserByEamil(User $user, $apiUrl, $apiKey)
+    {
+        $response = Http::get($apiUrl, [
+            'apiKey' => $apiKey,
             'email' => $user->email
         ]);
 
