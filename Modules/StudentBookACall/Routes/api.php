@@ -106,7 +106,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::post('default-team', [TeamController::class, 'storeDefaultTeam']);
 
-        Route::get('default-team', [TeamController::class, 'getDefaultTeam']);
+        Route::get('booking-calls/default-team', [TeamController::class, 'getDefaultTeam']);
 
         Route::post('delete-default-team', [TeamController::class, 'deleteDefaultTeam']);
 
