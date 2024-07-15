@@ -352,6 +352,7 @@ trait CourseTrait
                 }
             }
             if ($request->has('remove_evaluators')) {
+
                 $this->courseEvaluatorMappingRepo->deleteAllRecordsWithSpecificCourseID(
                     $course->id
                 );
@@ -372,6 +373,7 @@ trait CourseTrait
                 }
             }
             if ($request->has('remove_instructors')) {
+
                 $this->courseInstructorMappingRepo->deleteAllRecordsWithSpecificCourseID(
                     $course->id
                 );
@@ -776,13 +778,13 @@ trait CourseTrait
         );
     }
 
-    
+
     public function addOrUpdateQuestions(Request $request)
     {
         // Validate the request data
         $request->validate([
             'course_id' => 'required|exists:courses,id',
-            
+
 
         ]);
 
@@ -816,5 +818,5 @@ trait CourseTrait
 
         return response()->json(['status' => 'success'], 200);
     }
-    
+
 }
