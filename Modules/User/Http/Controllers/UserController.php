@@ -214,13 +214,13 @@ class UserController extends Controller
                 ])
             );
 
-            if ($request->is_instructor == "true" && $user->meeting_id == null) {
-                try {
-                    AddUserToMeetingsAPI::dispatchSync($user);
-                } catch (RequestException $exception) {
-                    return response()->json(['error' => $exception->getMessage()], 500);
-                }
-            }
+            // if ($request->is_instructor == "true" && $user->meeting_id == null) {
+            //     try {
+            //         AddUserToMeetingsAPI::dispatchSync($user);
+            //     } catch (RequestException $exception) {
+            //         return response()->json(['error' => $exception->getMessage()], 500);
+            //     }
+            // }
 
             if (!is_null($request['meeting_email'])) {
                 $this->userEmailRepository->deleteUserEmailMapping(
@@ -236,7 +236,17 @@ class UserController extends Controller
                 } else {
                     UpdateUserInOtherApp::dispatch($request->email,$request->meeting_email);
                 }
-            } else {
+            }
+
+            if ($request->is_instructor == "true" && $user->meeting_id == null) {
+                try {
+                    AddUserToMeetingsAPI::dispatchSync($user);
+                } catch (RequestException $exception) {
+                    return response()->json(['error' => $exception->getMessage()], 500);
+                }
+            }
+
+            if(!is_null($request['meeting_email'])) {
                 $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id
                 );
