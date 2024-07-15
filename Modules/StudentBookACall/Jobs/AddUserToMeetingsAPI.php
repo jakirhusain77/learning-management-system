@@ -153,6 +153,11 @@ class AddUserToMeetingsAPI implements ShouldQueue
      */
     private function updateInsertedUserMeetingId($user, $insertedUserData)
     {
+        Log::info([
+            'response' => $insertedUserData,
+            '__file__' => __FILE__,
+            '__line__' => __LINE__,
+        ]);
         if (isset($insertedUserData['user']['id'])) {
 
             // $schedule_id = $this->AddSchedule($insertedUserData['user']['id']);
@@ -162,6 +167,11 @@ class AddUserToMeetingsAPI implements ShouldQueue
                             'meeting_link_status' => 'primary'
                             // 'meeting_schedule_id' => $schedule_id
             ]);
+        Log::info([
+            'response' => $user,
+            '__file__' => __FILE__,
+            '__line__' => __LINE__,
+        ]);
 
             OtherAppMeetingIdUpdate::dispatch($user->email,$insertedUserData['user']['id']);
 
