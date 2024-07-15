@@ -142,7 +142,7 @@ trait EventsTrait
         $searchQuery = $request->query('search');
 
         // Append the endpoint to the base URL for event types
-        $apiEndpoint = "{$baseApiUrl}event-types/{$meetingId}";
+        $apiEndpoint = $baseApiUrl . 'admin-event-view/' . $meetingId;
 
         // Add search query parameter if provided
         if ($searchQuery) {
