@@ -373,7 +373,7 @@ class TeamController extends Controller
         try {
             // Get the authenticated user's ID
             $userId = Auth::id();
-
+            $meeting_id = User::where('id',$userId)->value('meeting_id');
             if (!$userId) {
                 return response()->json(['message' => 'User not authenticated.'], 401);
             }
@@ -383,7 +383,7 @@ class TeamController extends Controller
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
             // Append the endpoint to the base URL for update
-            $apiEndpoint = $baseApiUrl . 'get-token';
+            $apiEndpoint = "{$baseApiUrl}get-token/{$meeting_id}";
 
             // Send the GET request with query parameters
             $response = Http::get($apiEndpoint);
@@ -396,7 +396,7 @@ class TeamController extends Controller
             // Handle the response
             if ($response->successful()) {
                 // Check for required fields in the response
-                if (!isset($responseData['id']) || !isset($responseData['email_token'])) {
+                if (!isset($meeting_id) || !isset($responseData['email_token'])) {
                     return response()->json(['message' => 'Incomplete response data.'], 500);
                 }
 
