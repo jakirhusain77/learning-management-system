@@ -247,7 +247,7 @@ class UserController extends Controller
                     '__line__' => __LINE__,
                 ]);
 
-                if($user->meeting_link_status != 'primary'){
+                if($user->meeting_link_status == 'secondary'){
 
                     $userMeetingUpdate = User::find($user->id);
                     $userMeetingUpdate->meeting_id = null;
