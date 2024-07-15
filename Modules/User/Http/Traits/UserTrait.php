@@ -260,7 +260,7 @@ trait UserTrait
             
             $user = User::find($getUserEmails[0]);
 
-            if($user->meeting_link_status != 'primary'){
+            if($user->meeting_link_status == 'secondary'){
                 $user->meeting_id = null;
                 $user->meeting_status = null;
                 $user->meeting_link_status = null;
