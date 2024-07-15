@@ -7,14 +7,9 @@ use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\StudentBookACall\Http\Traits\EventsTrait;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Http;
 use Modules\StudentBookACall\Repositories\Classes\EventRepository;
-use Modules\StudentBookACall\Repositories\Classes\GetUserRepository;
-use Modules\StudentBookACall\Transformers\EventResource;
-use Modules\StudentBookACall\Repositories\Interfaces\EventRepositoryInterface;
-use Modules\StudentBookACall\Repositories\Interfaces\GetUserRepositoryInterface;
-use Modules\StudentBookACall\Transformers\GetEventUserResource;
+
 
 class EventController extends Controller
 {

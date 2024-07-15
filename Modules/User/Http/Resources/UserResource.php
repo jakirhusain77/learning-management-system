@@ -24,17 +24,8 @@ class UserResource extends JsonResource
         $isAccepted = null;
 
         if($this->meeting_id != null){
-            $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            // Build the full API endpoint URL with query parameters
-            $apiEndpoint = "{$baseApiUrl}users/$this->meeting_id";
-
-            // Send the GET request
-            $response = Http::get($apiEndpoint);
-
-            $user = $response->json();
-
-            $isAccepted = (isset($user['user_profile']['about'])) ? "yes" : "no";
+            $isAccepted = $this->meeting_status == 'pending' ? "no" : "yes";
         }
         return [
             $this->merge(
