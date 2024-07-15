@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Modules\StudentBookACall\Jobs\AddUserToMeetingsAPI;
 use Modules\User\Http\Requests\Store;
 use Modules\User\Http\Requests\Update;
@@ -239,6 +240,12 @@ class UserController extends Controller
                 $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id
                 );
+
+                Log::info([
+                    'response' => $user,
+                    '__file__' => __FILE__,
+                    '__line__' => __LINE__,
+                ]);
 
                 if($user->meeting_link_status != 'primary'){
 
