@@ -58,19 +58,33 @@ class AddUserToMeetingsAPI implements ShouldQueue
      */
     private function processUser(User $user, $apiUrl, $apiKey)
     {
-        $response = Http::get($apiUrl, [
-            'apiKey' => $apiKey,
+        // $response = Http::get($apiUrl, [
+        //     'apiKey' => $apiKey,
+        //     'email' => $user->email
+        // ]);
+
+        // if (isset($response['users'][0]['id'])) {
+
+        //     $schedule_id = $this->getSchedule($response['users'][0]['id']);
+
+        //     $this->updateUserMeetingId($user, $response->json(), $schedule_id);
+        // } else {
+        //     $this->insertUser($user, $apiUrl, $apiKey);
+        // }
+
+        $response = Http::post($apiUrl, [
             'email' => $user->email
         ]);
+        $data = $response->json();
 
-        if (isset($response['users'][0]['id'])) {
+        if (isset($data['data']) && $data['data'] > 0) {
 
-            $schedule_id = $this->getSchedule($response['users'][0]['id']);
-
-            $this->updateUserMeetingId($user, $response->json(), $schedule_id);
-        } else {
-            $this->insertUser($user, $apiUrl, $apiKey);
-        }
+                $schedule_id = $this->getSchedule($data['data']);
+    
+                $this->updateUserMeetingId($user, $response->json(), $schedule_id);
+            } else {
+                $this->insertUser($user, $apiUrl, $apiKey);
+            }
     }
 
     /**
@@ -82,21 +96,21 @@ class AddUserToMeetingsAPI implements ShouldQueue
      */
     private function updateUserMeetingId($user, $responseData, $schedule_id)
     {
-        if (isset($responseData['users'][0]['id'])) {
+        if (isset($responseData['data'])) {
 
             if(isset($schedule_id)){
-                $user->update(['meeting_id' => $responseData['users'][0]['id']
+                $user->update(['meeting_id' => $responseData['data']
                             // 'meeting_schedule_id' => $schedule_id
                 ]);
             }else{
-                // $schedule_id = $this->AddSchedule($responseData['users'][0]['id']);
+                // $schedule_id = $this->AddSchedule($responseData['data']);
 
-                $user->update(['meeting_id' => $responseData['users'][0]['id']
+                $user->update(['meeting_id' => $responseData['data']
                             // 'meeting_schedule_id' => $schedule_id
                 ]);
             }
 
-            OtherAppMeetingIdUpdate::dispatch($user->email,$responseData['users'][0]['id'],$user->meeting_status);
+            OtherAppMeetingIdUpdate::dispatch($user->email,$responseData['data'],$user->meeting_status);
 
             Log::info("User already exists. Meeting ID updated for user {$user->id}");
         } else {
