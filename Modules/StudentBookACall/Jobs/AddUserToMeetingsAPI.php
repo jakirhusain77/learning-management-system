@@ -72,7 +72,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
         //     $this->insertUser($user, $apiUrl, $apiKey);
         // }
 
-        $response = Http::post($apiUrl, [
+        $response = Http::post(env('MEETING_API_BASE_URL').'email-users', [
             'email' => $user->email
         ]);
         $data = $response->json();

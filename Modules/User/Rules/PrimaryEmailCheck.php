@@ -30,7 +30,7 @@ class PrimaryEmailCheck implements Rule
      */
     public function passes($attribute, $value)
     {
-        $apiUrl = $this->apiUrl . 'users';
+        $apiUrl = $this->apiUrl . 'email-users';
 
         $response = Http::post($apiUrl, [
             'email' => $value
