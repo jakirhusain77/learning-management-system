@@ -63,11 +63,9 @@ class AddUserToMeetingsAPI implements ShouldQueue
         ]);
 
         if (isset($response['users'][0]['id'])) {
-            dd("Yes");
             $schedule_id = $this->getSchedule($response['users'][0]['id']);
             $this->updateUserMeetingId($user, $response->json(), $schedule_id);
         } else {
-            dd("No");
             $this->insertUser($user, $apiUrl, $apiKey);
         }
     }
