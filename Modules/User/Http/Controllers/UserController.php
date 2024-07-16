@@ -310,6 +310,12 @@ class UserController extends Controller
 
             $user->refresh();
 
+            Log::info([
+                'response' => $user,
+                '__file__' => __FILE__,
+                '__line__' => __LINE__,
+            ]);
+
             if (
                 $request->is_instructor == "true" &&
                 $user->meeting_id == null
