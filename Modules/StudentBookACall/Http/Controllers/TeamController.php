@@ -368,51 +368,56 @@ class TeamController extends Controller
         }
     }
 
-     public function getToken()
-    {
-        try {
-            // Get the authenticated user's ID
-            $userId = Auth::id();
-            $meeting_id = User::where('id',$userId)->value('meeting_id');
-            if (!$userId) {
-                return response()->json(['message' => 'User not authenticated.'], 401);
-            }
-
-
-            // Get the base URL from .env file
-            $baseApiUrl = env('MEETING_API_BASE_URL');
-
-            // Append the endpoint to the base URL for update
-            $apiEndpoint = "{$baseApiUrl}get-token/{$meeting_id}";
-
-            // Send the GET request with query parameters
-            $response = Http::get($apiEndpoint);
-
-            // Print the full response for debugging
-            $responseData = $response->json();
-
-            logger()->info('Third-party API response:', $responseData);
-
-            // Handle the response
-            if ($response->successful()) {
-                // Check for required fields in the response
-                if (!isset($meeting_id) || !isset($responseData['email_token'])) {
-                    return response()->json(['message' => 'Incomplete response data.'], 500);
-                }
-
-                // Construct the URL with the desired query parameters
-                $redirectUrl = 'https://scheduling-app-development.lawsikho.dev/manage-calendar?userId=' . $responseData['id'] . '&token=' . $responseData['email_token'];
-
-                return response()->json([
-                    'redirectUrl' => $redirectUrl
-                ]);
-            } else {
-                return response()->json(['message' => 'Failed to retrieve data from the API.'], 500);
-            }
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+    public function getToken()
+{
+    try {
+        // Get the authenticated user's ID
+        $userId = Auth::id();
+        if (!$userId) {
+            return response()->json(['message' => 'User not authenticated.'], 401);
         }
+
+        // Get the meeting_id based on the authenticated user's ID
+        $meetingId = User::where('id', $userId)->value('meeting_id');
+        if (!$meetingId) {
+            return response()->json(['message' => 'Meeting ID not found for the user.'], 404);
+        }
+
+        // Get the base URL from .env file
+        $baseApiUrl = env('MEETING_API_BASE_URL');
+
+        // Append the endpoint to the base URL for update
+        $apiEndpoint = "{$baseApiUrl}get-token/{$meetingId}";
+
+        // Send the GET request with query parameters
+        $response = Http::get($apiEndpoint);
+
+        // Print the full response for debugging
+        $responseData = $response->json();
+
+        // Log the third-party API response
+        logger()->info('Third-party API response:', ['response' => $responseData]);
+
+        // Handle the response
+        if ($response->successful()) {
+            // Check for required fields in the response
+            if (!isset($responseData['id']) || !isset($responseData['email_token'])) {
+                return response()->json(['message' => 'Incomplete response data.'], 500);
+            }
+
+            // Construct the URL with the desired query parameters
+            $redirectUrl = 'https://scheduling-app-development.lawsikho.dev/manage-calendar?userId=' . $responseData['id'] . '&token=' . $responseData['email_token'];
+
+            return response()->json([
+                'redirectUrl' => $redirectUrl
+            ]);
+        } else {
+            return response()->json(['message' => 'Failed to retrieve data from the API.'], 500);
+        }
+    } catch (\Exception $e) {
+        return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
     }
+}
 
     public function getDefaultTeamById(Request $request)
     {
