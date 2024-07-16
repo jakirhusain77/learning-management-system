@@ -1706,7 +1706,7 @@ trait EnrollmentTrait
 
                 // dispatch job for late batch assignments
                 if ($request->shift_batch == 1) {
-                    $this->oldBatchAssignemnts($enrollment,$request, $newEnrollment->id);   
+                    $this->oldBatchAssignemnts($enrollment,$request, $newEnrollment->id, 1);   
                 }
 
                 // assign old assignments to new enrollment or assign new assignments
@@ -2921,7 +2921,7 @@ trait EnrollmentTrait
     }
 
     
-    public function oldBatchAssignemnts($dbEnrollment, $request, $newEnrollmentId = null)
+    public function oldBatchAssignemnts($dbEnrollment, $request, $newEnrollmentId = null, $batchMigrate = null)
     {
 
         try{
@@ -2929,7 +2929,10 @@ trait EnrollmentTrait
             $request->request->add(['course_id' => $dbEnrollment->course_id]);
             $student = Student::find($dbEnrollment->student_id);
             $studentEmail = $student ? $student->email : null;
-            if ($dbEnrollment->package_id) {
+            if($batchMigrate == 1) {
+                BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollmentId, $userId, $studentEmail)->onQueue('default_medium');
+            }
+            elseif($dbEnrollment->package_id) {
                 BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollmentId, $userId, $studentEmail)->onQueue('default_medium');
             } else {
                 BatchsAssignmentsJob::dispatch($request?->all(), $dbEnrollment->id, $userId, $studentEmail)->onQueue('default_medium');
