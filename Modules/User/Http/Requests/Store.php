@@ -3,6 +3,7 @@
 namespace Modules\User\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Request;
 use Illuminate\Validation\Rule;
 use Modules\User\Rules\PrimaryEmailCheck;
 
@@ -56,7 +57,7 @@ class Store extends FormRequest
                 'nullable',
                 'email',
                 'unique:user_emails,email',
-                new PrimaryEmailCheck
+                new PrimaryEmailCheck(Request::input('email'))
             ],
             
            'calendly_link' => [

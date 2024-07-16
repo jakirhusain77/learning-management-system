@@ -3,6 +3,7 @@
 namespace Modules\User\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Request;
 use Illuminate\Validation\Rule;
 use Modules\User\Rules\PrimaryEmailCheck;
 
@@ -57,7 +58,8 @@ class Update extends FormRequest
                 'nullable',
                 'email',
                 Rule::unique('user_emails', 'email')->ignore($this->input('user_id'),'user_id'),
-                new PrimaryEmailCheck
+                new PrimaryEmailCheck(Request::input('email'))
+
             ],
 
             'calendly_link' => [
