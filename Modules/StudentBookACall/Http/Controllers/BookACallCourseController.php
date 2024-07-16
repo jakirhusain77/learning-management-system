@@ -62,12 +62,16 @@ class BookACallCourseController extends Controller
      * Display a listing of the courses for specific student.
      * @return Renderable
      */
-      public function getCoursesForStudent()
+    public function getCoursesForStudent()
     {
         $studentId = Auth::user()->id;
         $student = Student::with('enrollments')->find($studentId);
 
-        $enrollments = $student->enrollments->where('status', Enrollment::ACTIVE);
+        $enrollments = $student->enrollments()
+        ->where('status', Enrollment::ACTIVE)
+        ->whereNotNull('batch_id')
+        ->get();
+
 
         $courses = [];
         foreach($enrollments as $enrollments){
