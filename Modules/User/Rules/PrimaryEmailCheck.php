@@ -54,6 +54,6 @@ class PrimaryEmailCheck implements Rule
      */
     public function message()
     {
-        return 'The given Connect Email is a Primary Account, please use different one.';
+        return 'The given Connect Email is already registered in Scheduling App, please use different one.';
     }
 }

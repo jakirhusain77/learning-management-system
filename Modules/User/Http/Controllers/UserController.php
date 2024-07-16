@@ -255,8 +255,7 @@ class UserController extends Controller
 
             if (
                 $request->is_instructor == "true" &&
-                $user->meeting_id == null &&
-                !is_null($request['meeting_email'])
+                $user->meeting_id == null
             ) {
                 try {
                     AddUserToMeetingsAPI::dispatchSync($user);
