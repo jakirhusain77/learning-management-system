@@ -21,7 +21,7 @@ class TeamInstructorRepository extends BaseRepository implements
      *
      * @param User $model
      */
-        public function __construct(User $model, Request $request)
+public function __construct(User $model, Request $request)
 {
     $this->model = $model;
 
@@ -29,9 +29,19 @@ class TeamInstructorRepository extends BaseRepository implements
     $teamIds = $request->query('teamIds', []);
     $teamsAll = $request->query('teams', '');
 
-    if ($teamsAll === 'all' || (!empty($teamIds) && is_array($teamIds))) {
-        $queryString = $teamsAll === 'all' ? '' : http_build_query(['teamIds' => $teamIds]);
-        $apiEndpoint = "{$baseApiUrl}teams" . ($queryString ? "?{$queryString}" : '');
+    if ($teamsAll === 'all') {
+        // Retrieve all instructors who have a meeting_id
+        $allInstructors = User::whereNotNull('meeting_id')
+            ->pluck('id');
+
+        if ($allInstructors->isNotEmpty()) {
+            $request->merge(['memberOfTeam' => $allInstructors->toArray()]);
+        } else {
+            $request->merge(['memberOfTeam' => []]);
+        }
+    } elseif (!empty($teamIds) && is_array($teamIds)) {
+        $queryString = http_build_query(['teamIds' => $teamIds]);
+        $apiEndpoint = "{$baseApiUrl}teams?{$queryString}";
 
         \Log::info('Calling third-party API', ['url' => $apiEndpoint]);
 
@@ -73,6 +83,7 @@ class TeamInstructorRepository extends BaseRepository implements
         $request->merge(['memberOfTeam' => []]);
     }
 }
+
 
     /**
      * @param array|string[] $columns
