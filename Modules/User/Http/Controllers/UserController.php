@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Modules\StudentBookACall\Jobs\AddUserToMeetingsAPI;
 use Modules\User\Http\Requests\Store;
@@ -150,8 +151,30 @@ class UserController extends Controller
 
             return $user;
         });
+
+        if (!is_null($request['meeting_email'])) {
+            /** CHECK IF MEETING ID is there in Other App */
+            $response = Http::post(env('OTHER_APP_URL') . '/api/v1/users/meeting-details', [
+                'email' => $request->meeting_email
+            ]);
+
+            $data = $response->json();
+
+            if (isset($data['data']['meeting_id']) && $data['data']['meeting_id'] > 0) {
+                $userMeetingUpdate = User::find($user->id);
+                $userMeetingUpdate->meeting_id = $data['data']['meeting_id'];
+                $userMeetingUpdate->meeting_status = $data['data']['meeting_status'];
+                $userMeetingUpdate->meeting_link_status = 'secondary';
+
+                $userMeetingUpdate->save();
+            }
+        }
+
         // Dispatch the job after the transaction
-        if ($request->is_instructor == "true") {
+        if (
+            $request->is_instructor == "true" &&
+            $user->meeting_id == null
+        ) {
             try {
                 AddUserToMeetingsAPI::dispatchSync($user);
             } catch (RequestException $exception) {
@@ -228,6 +251,22 @@ class UserController extends Controller
                     UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email, $user->meeting_id, $user->meeting_status);
                 } else {
                     UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email);
+                }
+
+                /** CHECK IF MEETING ID is there in Other App */
+                $response = Http::post(env('OTHER_APP_URL') . '/api/v1/users/meeting-details', [
+                    'email' => $request->meeting_email
+                ]);
+
+                $data = $response->json();
+
+                if (isset($data['data']['meeting_id']) && $data['data']['meeting_id'] > 0) {
+                    $userMeetingUpdate = User::find($user->id);
+                    $userMeetingUpdate->meeting_id = $data['data']['meeting_id'];
+                    $userMeetingUpdate->meeting_status = $data['data']['meeting_status'];
+                    $userMeetingUpdate->meeting_link_status = 'secondary';
+
+                    $userMeetingUpdate->save();
                 }
             } else {
                 $this->userEmailRepository->deleteUserEmailMapping(

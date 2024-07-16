@@ -352,5 +352,18 @@ trait UserTrait
         return apiResponse([], 'User\'s Meeting Id Updated Successfully', statusCode: 200);
     
     }
+    public function getUserMeetingDetails(Request $request) : JsonResponse {
+        
+        Validator::make($request->all(), [
+            'email' => ['required','email']
+        ])->validate();
+
+        $getUser = User::query()
+        ->where('email',$request->email)
+        ->where('meeting_link_status','primary')
+        ->first(['meeting_id','meeting_status']);
+
+        return apiResponse($getUser, 'User Meeting details', statusCode: 200);
+    }
 
 }
