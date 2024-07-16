@@ -142,7 +142,7 @@ class UserController extends Controller
                     'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
 
-                UpdateUserInOtherApp::dispatch($request->email,$request->meeting_email);
+                UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email);
             }
             // Assigning the request role to user
             $user->assignRole($request->only('role'));
@@ -214,27 +214,20 @@ class UserController extends Controller
                 ])
             );
 
-            if ($request->is_instructor == "true" && $user->meeting_id == null) {
-                try {
-                    AddUserToMeetingsAPI::dispatchSync($user);
-                } catch (RequestException $exception) {
-                    return response()->json(['error' => $exception->getMessage()], 500);
-                }
-            }
 
             if (!is_null($request['meeting_email'])) {
                 $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id
                 );
-               $this->userEmailRepository->create([
+                $this->userEmailRepository->create([
                     'user_id' => $user->id,
                     'email' => $request->meeting_email,
                     'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
-                if($user->meeting_id != null){
-                    UpdateUserInOtherApp::dispatch($request->email,$request->meeting_email,$user->meeting_id,$user->meeting_status);
+                if ($user->meeting_id != null) {
+                    UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email, $user->meeting_id, $user->meeting_status);
                 } else {
-                    UpdateUserInOtherApp::dispatch($request->email,$request->meeting_email);
+                    UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email);
                 }
             } else {
                 $this->userEmailRepository->deleteUserEmailMapping(
@@ -247,7 +240,7 @@ class UserController extends Controller
                     '__line__' => __LINE__,
                 ]);
 
-                if($user->meeting_link_status == 'secondary'){
+                if ($user->meeting_link_status == 'secondary') {
 
                     $userMeetingUpdate = User::find($user->id);
                     $userMeetingUpdate->meeting_id = null;
@@ -255,10 +248,21 @@ class UserController extends Controller
                     $userMeetingUpdate->meeting_link_status = null;
 
                     $userMeetingUpdate->save();
-                       
                 }
 
                 UnlinkUserConnection::dispatch($request->email);
+            }
+
+            if (
+                $request->is_instructor == "true" &&
+                $user->meeting_id == null &&
+                !is_null($request['meeting_email'])
+            ) {
+                try {
+                    AddUserToMeetingsAPI::dispatchSync($user);
+                } catch (RequestException $exception) {
+                    return response()->json(['error' => $exception->getMessage()], 500);
+                }
             }
 
             if (!is_null($request['job_roles'])) {
