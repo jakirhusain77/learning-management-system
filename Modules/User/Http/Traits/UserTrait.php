@@ -8,6 +8,7 @@ use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\User\Http\Resources\UserSearchResource;
@@ -338,6 +339,11 @@ trait UserTrait
             ->where('email',$request->user_email)
             ->pluck('user_id');
 
+            Log::info([
+                'response' =>  $getUser,
+                '__file__' => __FILE__,
+                '__line__' => __LINE__,
+            ]);
 
         if(count($getUser) > 0){
             // $updateUser = User::where()find($getUser[0]);
@@ -352,6 +358,12 @@ trait UserTrait
                     'meeting_id' => $request->meeting_id,
                     'meeting_status' => $request->meeting_status ? $request->meeting_status : 'pending',
                     'meeting_link_status' => 'secondary'
+                    ]);
+
+                    Log::info([
+                        'response' =>  User::find($getUser[0]),
+                        '__file__' => __FILE__,
+                        '__line__' => __LINE__,
                     ]);
 
         } else {
