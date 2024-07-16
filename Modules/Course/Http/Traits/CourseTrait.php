@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Request as FacadesRequest;
 use Modules\Course\Entities\Course;
 use Modules\Course\Entities\MockQuestion;
 use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
@@ -27,13 +28,32 @@ trait CourseTrait
     /**
      * @return AnonymousResourceCollection
      */
-    public function search(): AnonymousResourceCollection
+    public function search(Request $request)
     {
-        return SearchCourseResource::collection(
-            $this->courseRepo->searchCourses()
-        )->additional([
-            'meta' => ['total' => $this->courseRepo->searchCoursesCount()]
+        $courses = $this->courseRepo->searchCourses();
+       
+        $filteredCourses = $courses->filter(function ($course) use ($request) {
+            if (!is_null($request->input('except')) && $course->id == $request->input('except')) {
+                return false;
+            }
+            if (!is_null($request->input('search')) && !str_contains($course->course_name, $request->input('search'))) {
+                return false;
+            }
+            return true;
+        });
+        
+        return SearchCourseResource::collection($filteredCourses)->additional([
+            'meta' => ['total' => $filteredCourses->count()]
         ]);
+
+        
+
+        // return SearchCourseResource::collection($allCourses);
+        // return SearchCourseResource::collection(
+        //     $this->courseRepo->searchCourses()
+        // )->additional([
+        //     'meta' => ['total' => $this->courseRepo->searchCoursesCount()]
+        // ]);
     }
 
     /**

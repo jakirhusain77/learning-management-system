@@ -7,6 +7,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Entities\Course;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
@@ -236,33 +237,44 @@ class CourseRepository extends BaseRepository implements
     public function searchCourses(
         array $columns = ['id', 'course_name']
     ): Collection {
-        $offset = request('offset') ?? 0;
-        $limit = request('limit') ?? 10;
-        return $this->model::query()
-            ->where('status', Course::STATUS_ACTIVE)
-            ->when(
-                !is_null(request('except')) && request()?->input('except') > 0,
-                fn (Builder $builder) => $builder->where(
-                    'id',
-                    '!=',
-                    request()?->input('except')
-                )
-            )
-            ->when(
-                !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'course_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
-            ->offset($offset)
-            ->limit($limit)
-            ->get($columns);
+
+        $cacheKey = 'all_courses';
+
+        return Cache::remember($cacheKey, 60 * 60 * 24,  function () {
+            return $this->model::where('status', Course::STATUS_ACTIVE)->get(['id', 'course_name']);
+            
+        });
+
+        // return $courses;
+
+        // $offset = request('offset') ?? 0;
+        // $limit = request('limit') ?? 10;
+        // return $this->model::query()
+        //     ->where('status', Course::STATUS_ACTIVE)
+        //     ->when(
+        //         !is_null(request('except')) && request()?->input('except') > 0,
+        //         fn (Builder $builder) => $builder->where(
+        //             'id',
+        //             '!=',
+        //             request()?->input('except')
+        //         )
+        //     )
+        //     ->when(
+        //         !is_null(request('search')),
+        //         fn (Builder $builder) => $builder->where(function ($query) {
+        //             $query
+        //                 ->where('id', 'LIKE', '%' . request('search') . '%')
+        //                 ->orWhere(
+        //                     'course_name',
+        //                     'LIKE',
+        //                     '%' . request('search') . '%'
+        //                 );
+        //         })
+        //     )
+        //     ->offset($offset)
+        //     ->limit($limit)
+        //     ->get($columns);
+
     }
 
     /**
