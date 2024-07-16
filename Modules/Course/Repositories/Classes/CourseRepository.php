@@ -237,67 +237,62 @@ class CourseRepository extends BaseRepository implements
     public function searchCourses(
         array $columns = ['id', 'course_name']
     ): Collection {
-
-        $cacheKey = 'all_courses';
-
-        return Cache::remember($cacheKey, 60 * 60 * 24,  function () {
-            return $this->model::where('status', Course::STATUS_ACTIVE)->get(['id', 'course_name']);
-            
+        // Check if the cache exists, otherwise cache it
+        $allCourses = Cache::rememberForever('all_courses', function () {
+            return $this->model::query()
+                ->where('status', Course::STATUS_ACTIVE)
+                ->get();
         });
-
-        // return $courses;
-
-        // $offset = request('offset') ?? 0;
-        // $limit = request('limit') ?? 10;
-        // return $this->model::query()
-        //     ->where('status', Course::STATUS_ACTIVE)
-        //     ->when(
-        //         !is_null(request('except')) && request()?->input('except') > 0,
-        //         fn (Builder $builder) => $builder->where(
-        //             'id',
-        //             '!=',
-        //             request()?->input('except')
-        //         )
-        //     )
-        //     ->when(
-        //         !is_null(request('search')),
-        //         fn (Builder $builder) => $builder->where(function ($query) {
-        //             $query
-        //                 ->where('id', 'LIKE', '%' . request('search') . '%')
-        //                 ->orWhere(
-        //                     'course_name',
-        //                     'LIKE',
-        //                     '%' . request('search') . '%'
-        //                 );
-        //         })
-        //     )
-        //     ->offset($offset)
-        //     ->limit($limit)
-        //     ->get($columns);
-
+    
+        // Apply filtering logic
+        $filteredCourses = $allCourses
+            ->when(
+                !is_null(request('except')) && request()->input('except') > 0,
+                fn($collection) => $collection->filter(function ($course) {
+                    return $course->id != request()->input('except');
+                })
+            )
+            ->when(
+                !is_null(request('search')),
+                fn($collection) => $collection->filter(function ($course) {
+                    $search = request('search');
+                    return stripos($course->id, $search) !== false ||
+                        stripos($course->course_name, $search) !== false;
+                })
+            );
+    
+        // Return the final collection with specified columns
+        return $filteredCourses->map(fn($course) => $course->only($columns));
     }
+    
 
     /**
      * @param array $relations
      * @return mixed
      */
-    public function searchCoursesCount(array $relations = []): mixed
-    {
-        return $this->model::query()
+    public function searchCoursesCount(array $relations = []): mixed {
+        // Check if the cache exists, otherwise cache it
+        $allCourses = Cache::rememberForever('all_courses', function () {
+            return $this->model::query()
+                ->where('status', Course::STATUS_ACTIVE)
+                ->get();
+        });
+
+        // Apply filtering logic
+        $filteredCourses = $allCourses
             ->when(
                 !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'course_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                fn($collection) => $collection->filter(function ($course) {
+                    $search = request('search');
+                    return stripos($course->id, $search) !== false ||
+                        stripos($course->course_name, $search) !== false;
                 })
-            )
-            ->count();
+            );
+
+        // Return the count of the filtered collection
+        return $filteredCourses->count();
     }
+
 
     /**
      * @param array $columns

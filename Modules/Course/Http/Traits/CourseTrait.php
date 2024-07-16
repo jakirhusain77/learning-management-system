@@ -28,32 +28,13 @@ trait CourseTrait
     /**
      * @return AnonymousResourceCollection
      */
-    public function search(Request $request)
+    public function search() : AnonymousResourceCollection
     {
-        $courses = $this->courseRepo->searchCourses();
-       
-        $filteredCourses = $courses->filter(function ($course) use ($request) {
-            if (!is_null($request->input('except')) && $course->id == $request->input('except')) {
-                return false;
-            }
-            if (!is_null($request->input('search')) && !str_contains($course->course_name, $request->input('search'))) {
-                return false;
-            }
-            return true;
-        });
-        
-        return SearchCourseResource::collection($filteredCourses)->additional([
-            'meta' => ['total' => $filteredCourses->count()]
+        return SearchCourseResource::collection(
+            $this->courseRepo->searchCourses()
+        )->additional([
+            'meta' => ['total' => $this->courseRepo->searchCoursesCount()]
         ]);
-
-        
-
-        // return SearchCourseResource::collection($allCourses);
-        // return SearchCourseResource::collection(
-        //     $this->courseRepo->searchCourses()
-        // )->additional([
-        //     'meta' => ['total' => $this->courseRepo->searchCoursesCount()]
-        // ]);
     }
 
     /**
