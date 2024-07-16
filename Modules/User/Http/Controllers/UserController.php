@@ -160,6 +160,14 @@ class UserController extends Controller
 
             $data = $response->json();
 
+
+            Log::info([
+                'response' => $data,
+                '__file__' => __FILE__,
+                '__line__' => __LINE__,
+            ]);
+
+
             if (isset($data['data']['meeting_id']) && $data['data']['meeting_id'] > 0) {
                 $userMeetingUpdate = User::find($user->id);
                 $userMeetingUpdate->meeting_id = $data['data']['meeting_id'];
@@ -169,6 +177,8 @@ class UserController extends Controller
                 $userMeetingUpdate->save();
             }
         }
+
+        $user->refresh();
 
         // Dispatch the job after the transaction
         if (
@@ -260,6 +270,12 @@ class UserController extends Controller
 
                 $data = $response->json();
 
+                Log::info([
+                    'response' => $data,
+                    '__file__' => __FILE__,
+                    '__line__' => __LINE__,
+                ]);
+
                 if (isset($data['data']['meeting_id']) && $data['data']['meeting_id'] > 0) {
                     $userMeetingUpdate = User::find($user->id);
                     $userMeetingUpdate->meeting_id = $data['data']['meeting_id'];
@@ -291,6 +307,8 @@ class UserController extends Controller
 
                 UnlinkUserConnection::dispatch($request->email);
             }
+
+            $user->refresh();
 
             if (
                 $request->is_instructor == "true" &&

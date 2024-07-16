@@ -340,11 +340,20 @@ trait UserTrait
 
 
         if(count($getUser) > 0){
-            $updateUser = User::find($getUser[0]);
-            $updateUser->meeting_id = $request->meeting_id;
-            $updateUser->meeting_status = $request->meeting_status ? $request->meeting_status : 'pending';
-            $updateUser->meeting_link_status = 'secondary';
-            $updateUser->save();
+            // $updateUser = User::where()find($getUser[0]);
+            // $updateUser->meeting_id = $request->meeting_id;
+            // $updateUser->meeting_status = $request->meeting_status ? $request->meeting_status : 'pending';
+            // $updateUser->meeting_link_status = 'secondary';
+            // $updateUser->save();
+
+            User::where('id', $getUser[0])
+            ->where('meeting_link_status','!=','primary')
+                ->update([
+                    'meeting_id' => $request->meeting_id,
+                    'meeting_status' => $request->meeting_status ? $request->meeting_status : 'pending',
+                    'meeting_link_status' => 'secondary'
+                    ]);
+
         } else {
             return apiResponse([], 'User not found','error', statusCode: 422);
         }
