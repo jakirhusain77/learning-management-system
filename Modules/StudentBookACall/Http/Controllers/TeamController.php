@@ -31,7 +31,7 @@ class TeamController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    public function index(Request $request)
+public function index(Request $request)
 {
     try {
         // Determine the number of rows to fetch (default to 15 if not specified)
@@ -69,34 +69,34 @@ class TeamController extends Controller
             throw new \Exception('Invalid response structure from third-party API');
         }
 
-        // Transform the third-party teams data to include team members
-        $transformedThirdPartyTeams = collect($thirdPartyTeams['data'])->map(function ($team) {
-            // Map the team members to include meeting_id and local database id
-            $teamMembers = collect($team['teamMembers'])->map(function ($member) {
-                $localUser = User::where('meeting_id', $member['id'])->first();
-                return [
-                    'id' => $localUser ? $localUser->id : null,
-                    'meeting_id' => $member['id'],
-                    'name' => $member['name'],
-                    'email' => $member['email'],
-                ];
-            });
+        // Transform the local teams data
+        $transformedLocalTeams = $localTeams->map(function ($team) {
+            return [
+                'id' => $team->id,
+                'title' => $team->title,
+                'type' => $team->type,
+                'event_id' => $team->event_id,
+                'subject_type' => $team->subject_type,
+                'created_at' => $team->created_at,
+                'updated_at' => $team->updated_at,
+            ];
+        });
 
+        // Transform the third-party teams data
+        $transformedThirdPartyTeams = collect($thirdPartyTeams['data'])->map(function ($team) {
             return [
                 'id' => $team['id'],
-                'organizationId' => $team['organizationId'],
-                'name' => $team['name'],
-                'slug' => $team['slug'],
-                'description' => $team['description'],
+                'title' => $team['name'],
+                'type' => 'external_link', // Assuming type for third-party teams
+                'event_id' => $team['slug'], // Assuming slug corresponds to event_id
+                'subject_type' => 'BookCallUserEvent', // Assuming subject_type for third-party teams
                 'created_at' => $team['created_at'],
                 'updated_at' => $team['updated_at'],
-                'deleted_at' => $team['deleted_at'],
-                'count' => $team['count'],
             ];
         });
 
         // Combine local teams and third-party teams
-        $combinedTeams = $localTeams->toBase()->merge($transformedThirdPartyTeams);
+        $combinedTeams = $transformedLocalTeams->toBase()->merge($transformedThirdPartyTeams);
 
         // Convert combined teams to a collection of TeamResource
         $teamResourceCollection = TeamResource::collection($combinedTeams);
@@ -118,6 +118,7 @@ class TeamController extends Controller
         ], 500);
     }
 }
+
 
    public function newTeamindex(Request $request)
 {
