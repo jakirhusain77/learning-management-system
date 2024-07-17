@@ -118,7 +118,9 @@ trait StudentMeetingTrait
                     'team/slots?&eventId=' . $request->eventId .
                     '&startDate=' .  $request->startDate .
                     '&endDate=' . $request->endDate .
-                    '&teamId=' .  $request->teamId
+                    '&teamId=' .  $request->teamId .
+                    '&timeZone=' .  $request->timeZone
+
                 );
 
             if ($response->successful()) {
