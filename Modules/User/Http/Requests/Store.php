@@ -57,7 +57,7 @@ class Store extends FormRequest
                 'nullable',
                 'email',
                 'unique:user_emails,email',
-                new PrimaryEmailCheck(Request::input('email'))
+                new PrimaryEmailCheck(Request::input('email'),Request::input('is_instructor'))
             ],
             
            'calendly_link' => [

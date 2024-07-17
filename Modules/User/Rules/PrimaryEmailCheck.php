@@ -15,11 +15,12 @@ class PrimaryEmailCheck implements Rule
      *
      * @return void
      */
-    public function __construct(protected $user_email)
+    public function __construct(protected $user_email, protected $is_instructor = null)
     {
         $this->apiUrl = env('MEETING_API_BASE_URL');
         $this->apiKey = env('API_KEY');
         $this->user_email = $user_email;
+        $this->is_instructor = $is_instructor;
     }
 
     /**
@@ -30,8 +31,22 @@ class PrimaryEmailCheck implements Rule
      * @return bool
      */
     public function passes($attribute, $value)
-    {       
+    {
         $apiUrl = $this->apiUrl . 'email-users';
+
+        if($this->is_instructor != null && $this->is_instructor == true){
+            $response = Http::post($apiUrl, [
+                'email' => $value
+            ]);
+            if ($response->successful()) {
+    
+                $data = $response->json();
+    
+                if (isset($data['data']) && $data['data'] > 0) {
+                    return false;
+                }
+            }
+        }
 
         $resp = Http::post($apiUrl, [
             'email' => $this->user_email

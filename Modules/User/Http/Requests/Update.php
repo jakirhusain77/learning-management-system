@@ -58,7 +58,7 @@ class Update extends FormRequest
                 'nullable',
                 'email',
                 Rule::unique('user_emails', 'email')->ignore($this->input('user_id'),'user_id'),
-                new PrimaryEmailCheck(Request::input('email'))
+                new PrimaryEmailCheck(Request::input('email'),Request::input('is_instructor'))
 
             ],
 
