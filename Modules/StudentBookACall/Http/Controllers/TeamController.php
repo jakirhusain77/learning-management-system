@@ -43,7 +43,7 @@ public function index(Request $request)
 
         // Fetch data from the third-party API
         $baseApiUrl = env('MEETING_API_BASE_URL');
-        $apiEndpoint = "{$baseApiUrl}teams";
+        $apiEndpoint = "{$baseApiUrl}student-team";
 
         // Prepare the query parameters
         $queryParams = [
