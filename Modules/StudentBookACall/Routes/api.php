@@ -172,7 +172,7 @@ Route::middleware(['auth:student', 'json.response'])
             Route::get('team-slots', [StudentMeetingController::class, 'getTeamSlots']);
 
 
-
+            Route::get('team-event/{teamId}', [EventController::class, 'teamEvents']);
 
             Route::post('student/review', [StudentMeetingController::class, 'storeStudentReview']);
 
