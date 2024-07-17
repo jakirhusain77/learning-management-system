@@ -22,6 +22,7 @@ class BookACallCourseController extends Controller
     public function getInstructorsOfCourse($courseId)
     {
         $studentId = Auth::user()->id;
+        \Log::info($studentId);
 
         // Fetch active enrollments for the student with non-null batch_id
         $enrollments = Enrollment::where('student_id', $studentId)
