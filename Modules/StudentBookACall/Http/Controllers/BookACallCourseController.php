@@ -21,40 +21,64 @@ class BookACallCourseController extends Controller
      */
     public function getInstructorsOfCourse($courseId)
     {
+        $studentId = Auth::user()->id;
 
+        // Fetch active enrollments for the student with non-null batch_id
+        $enrollments = Enrollment::where('student_id', $studentId)
+            ->where('status', Enrollment::ACTIVE)
+            ->whereNotNull('batch_id')
+            ->get();
+
+        // Check if enrollments exist
+        if ($enrollments->isEmpty()) {
+            return response()->json([
+                'status' => 'success',
+                'instructors' => [],
+                'message' => 'Batch is not assigned for this course'
+            ], 200);
+        }
+
+        // Find the course
         $course = Course::findOrFail($courseId);
 
-        $course_instructors = $course->instructors()->with('user')->get();
+        // Fetch instructors of the course with their user details
+        $courseInstructors = $course->instructors()->with('user')->get();
 
+        // Collect instructors
         $instructors = collect();
-        if (!$course_instructors) {
-            return response()->json(['error' => 'Instructor not found'], 404);
-        }else {
-            $course_instructors->each(function ($instructor) use ($instructors) {
+
+        if ($courseInstructors->isEmpty()) {
+            return response()->json(['error' => 'Instructors not found'], 404);
+        } else {
+            $courseInstructors->each(function ($instructor) use ($instructors) {
                 $instructors->push($instructor->user);
             });
         }
 
-      $instructorList = [];
+        // Filter instructors who have events
+        $instructorList = [];
 
-    // Loop through each instructor
         foreach ($instructors as $instructor) {
-            $user_id = $instructor->id;
+            $userId = $instructor->id;
 
             // Check if the specific user has events
-            $userHasEvent = User::where('id', $user_id)->where('has_event', User::HAS_EVENT)->exists();
+            $userHasEvent = User::where('id', $userId)
+                ->where('has_event', User::HAS_EVENT)
+                ->exists();
 
             // If the user has events, add the instructor to the list
             if ($userHasEvent) {
                 $instructorList[] = $instructor;
             }
         }
+
         return response()->json([
             'status' => 'success',
-            'instrucors' => $instructorList,
+            'instructors' => $instructorList,
             'message' => 'Instructors fetched successfully'
         ], 200);
     }
+
 
 
 
@@ -69,7 +93,6 @@ class BookACallCourseController extends Controller
 
         $enrollments = $student->enrollments()
         ->where('status', Enrollment::ACTIVE)
-        ->whereNotNull('batch_id')
         ->get();
 
 
