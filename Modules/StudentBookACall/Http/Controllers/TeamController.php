@@ -87,9 +87,9 @@ public function index(Request $request)
             return [
                 'id' => $team['id'],
                 'title' => $team['name'],
-                'type' => 'external_link', // Assuming type for third-party teams
-                'event_id' => $team['slug'], // Assuming slug corresponds to event_id
-                'subject_type' => 'BookCallUserEvent', // Assuming subject_type for third-party teams
+                'type' => 'Team Event',
+                'event_id' => $team['id'],
+                'subject_type' => 'BookCallUserEvent',
                 'created_at' => $team['created_at'],
                 'updated_at' => $team['updated_at'],
             ];
