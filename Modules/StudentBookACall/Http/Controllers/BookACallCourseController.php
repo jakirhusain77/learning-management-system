@@ -21,23 +21,23 @@ class BookACallCourseController extends Controller
      */
     public function getInstructorsOfCourse($courseId)
     {
-        $studentId = Auth::user()->id;
-        \Log::info($studentId);
+        // $studentId = Auth::user()->id;
+        // \Log::info($studentId);
 
-        // Fetch active enrollments for the student with non-null batch_id
-        $enrollments = Enrollment::where('student_id', $studentId)
-            ->where('status', Enrollment::ACTIVE)
-            ->whereNotNull('batch_id')
-            ->get();
+        // // Fetch active enrollments for the student with non-null batch_id
+        // $enrollments = Enrollment::where('student_id', $studentId)
+        //     ->where('status', Enrollment::ACTIVE)
+        //     ->whereNotNull('batch_id')
+        //     ->get();
 
         // Check if enrollments exist
-        if ($enrollments->isEmpty()) {
-            return response()->json([
-                'status' => 'success',
-                'instructors' => [],
-                'message' => 'Batch is not assigned for this course'
-            ], 200);
-        }
+        // if ($enrollments->isEmpty()) {
+        //     return response()->json([
+        //         'status' => 'success',
+        //         'instructors' => [],
+        //         'message' => 'Batch is not assigned for this course'
+        //     ], 200);
+        // }
 
         // Find the course
         $course = Course::findOrFail($courseId);
