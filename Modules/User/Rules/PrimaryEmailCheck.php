@@ -34,7 +34,7 @@ class PrimaryEmailCheck implements Rule
     {
         $apiUrl = $this->apiUrl . 'email-users';
 
-        if($this->is_instructor != null && $this->is_instructor != false){
+        if($this->is_instructor != null && $this->is_instructor != 'false'){
             $response = Http::post($apiUrl, [
                 'email' => $value
             ]);
