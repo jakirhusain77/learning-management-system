@@ -221,7 +221,7 @@
                                                                                                         style="text-decoration: none;color: #425d74;"
                                                                                                         href="#">
                                                                                                         <img alt="logo"
-                                                                                                            src="https://assignment-portal-staging.s3.ap-south-1.amazonaws.com/uploads/scheduleapp/profile/pic/1720081541pic66865c85cb3809.310285961.png"
+                                                                                                            src="https://assignment-portal-staging.s3.ap-south-1.amazonaws.com/uploads/scheduleApp/profile/pic/1721189299pic669743b3428ce3.18702591199.png"
                                                                                                             width="180"
                                                                                                             style="max-width:180px;">
                                                                                                     </a>

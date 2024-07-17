@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Emails\CancelBookingEmail;
+use Modules\StudentBookACall\Emails\CreateBookMail;
 use Modules\StudentBookACall\Emails\RescheduleBookingEmail;
 use Modules\StudentBookACall\Transformers\MeetingResource;
 use Modules\StudentBookACall\Transformers\PersonalMeetingResource;
@@ -56,7 +57,7 @@ trait MeetingBookingTrait
                     // Insert the data into your local database
                     $booking = new BookACallMeeting();
                     $booking->meeting_id = $responseData['data']['id']; // Assuming the ID from the third-party API response is in 'data' => 'id'
-                    $booking->instructor_id =  $userId; // Use userId from the request
+                    $booking->instructor_id = $userId; // Use userId from the request
                     $booking->event_id = $request->eventId;
                     $booking->meeting_title = $request->title ?? 'Default Title'; // Use default if not provided
                     $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
@@ -80,6 +81,54 @@ trait MeetingBookingTrait
                     $booking->adminTimeZone = $responseData['data']['adminTimeZone'] ?? "Asia/Kolkata";
 
                     $booking->save();
+
+                    // Calculate the difference between start_time and end_time
+                    $startTime = Carbon::parse($request->startTime);
+                    $endTime = Carbon::parse($request->endTime);
+                    $durationInMinutes = $startTime->diffInMinutes($endTime);
+
+                    // Format duration in hours and minutes
+                    $duration = '';
+                    if ($durationInMinutes >= 60) {
+                        $hours = intdiv($durationInMinutes, 60);
+                        $minutes = $durationInMinutes % 60;
+                        $duration = sprintf('%d hour%s %d minute%s', $hours, $hours === 1 ? '' : 's', $minutes, $minutes === 1 ? '' : 's');
+                    } else {
+                        $duration = sprintf('%d minute%s', $durationInMinutes, $durationInMinutes === 1 ? '' : 's');
+                    }
+
+                    // Format start_time and end_time
+                    $startTimeFormatted = $startTime->format('F j, Y g:i A');
+                    $endTimeFormatted = $endTime->format('F j, Y g:i A');
+
+                    // Fetch instructor and student details
+                    $instructor = User::find($userId);
+                    $student = Student::find($studentId);
+
+                    // Send create booking email
+                    Mail::to($instructor->email)->send(new CreateBookMail(
+                        $booking,
+                        $instructor,
+                        $student,
+                        $startTimeFormatted,
+                        $endTimeFormatted,
+                        $instructor->name,
+                        $booking->adminTimeZone,
+                        $booking->meeting_link,
+                        $duration
+                    ));
+                    Mail::to($student->email)->send(new CreateBookMail(
+                        $booking,
+                        $instructor,
+                        $student,
+                        $startTimeFormatted,
+                        $endTimeFormatted,
+                        $student->name,
+                        $booking->attendeeTimeZone,
+                        $booking->meeting_link,
+                        $duration
+                    ));
+
                     return response()->json([
                         'status' => 'success',
                         'data' => $booking,
@@ -99,6 +148,8 @@ trait MeetingBookingTrait
             return response()->json(['error' => 'Something went wrong', 'details' => $e->getMessage()], 500);
         }
     }
+
+
 
 
     /**
