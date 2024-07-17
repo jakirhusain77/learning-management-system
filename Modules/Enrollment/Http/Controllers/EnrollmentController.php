@@ -139,7 +139,7 @@ class EnrollmentController extends Controller
             $this->enrollmentRepo->searchBootcamp()
         )->additional([
             'meta' => [
-                'total' => count($this->enrollmentRepo->searchBootcampCount())
+                'total' => count($this->enrollmentRepo->searchBootcamp())
             ]
         ]);
     }
