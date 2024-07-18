@@ -24,7 +24,7 @@ class PersonalMeetingResource extends JsonResource
             "meeting_title" => $this->meeting_title,
             "meeting_start_time" => $this->start_time,
             "meeting_end_time" => $this->end_time,
-            "meeting_link" => $this->event?->event_link,
+            "meeting_link" => $this->meeting_link,
             "meeting_duration" => $meeting_duration,
             "meeting_status" => $this->meeting_status,
             "team_id" => $this->team?->id,
