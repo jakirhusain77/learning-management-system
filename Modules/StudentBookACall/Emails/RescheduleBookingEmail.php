@@ -49,6 +49,8 @@ class RescheduleBookingEmail extends Mailable
      */
     public function build()
     {
+         $subject = "Your Meeting Has Been Rescheduled – New Time Inside!";
+
         return $this->view('studentbookacall::emails.reschedule-booking')
             ->with([
                 'booking' => $this->booking,
@@ -60,7 +62,7 @@ class RescheduleBookingEmail extends Mailable
                 'timeZone' => $this->timeZone,
                 'meeting_link' => $this->meeting_link,
                 'timeDifference' => $this->timeDifference,
-            ]);
+            ])->subject($subject);
     }
 }
 

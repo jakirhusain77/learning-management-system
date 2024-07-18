@@ -49,18 +49,19 @@ class CancelBookingEmail extends Mailable
      */
     public function build()
     {// Assuming $this->startTime and $this->endTime are Carbon instances or can be parsed into Carbon instances
-    return $this->view('studentbookacall::emails.cancel-booking')
-          ->with([
-                'booking' => $this->booking,
-                'instructor' => $this->instructor,
-                'student' => $this->student,
-                'startTime' => $this->startTimeFormatted,
-                'endTime' => $this->endTimeFormatted,
-                'recipientName' => $this->recipientName,
-                'timeZone' => $this->timeZone,
-                'meeting_link' => $this->meeting_link,
-                'timeDifference' => $this->timeDifference,
-            ]);
+        $subject = "We're Sorry, Your Meeting Has Been Canceled";
+        return $this->view('studentbookacall::emails.cancel-booking')
+            ->with([
+                    'booking' => $this->booking,
+                    'instructor' => $this->instructor,
+                    'student' => $this->student,
+                    'startTime' => $this->startTimeFormatted,
+                    'endTime' => $this->endTimeFormatted,
+                    'recipientName' => $this->recipientName,
+                    'timeZone' => $this->timeZone,
+                    'meeting_link' => $this->meeting_link,
+                    'timeDifference' => $this->timeDifference,
+                ])->subject($subject);
     }
 }
 
