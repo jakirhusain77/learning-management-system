@@ -1,4 +1,3 @@
-let userHTML = `
 <!DOCTYPE html>
 <html lang='en'>
 
@@ -412,5 +411,4 @@ let userHTML = `
 
 </body>
 
-</html>`;
-module.exports = userHTML;
+</html>
