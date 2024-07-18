@@ -1,3 +1,4 @@
+let userHTML = `
 <!DOCTYPE html>
 <html lang='en'>
 
@@ -216,19 +217,20 @@
 
                                                                                         <tbody>
                                                                                             <tr>
-                                                                                                <td width="180">
+                                                                                                <td>
                                                                                                     <a target="_blank"
-                                                                                                        style="text-decoration: none;color: #425d74;"
+                                                                                                    style="text-decoration: none;font-family:'Inter', sans-serif;font-size:30px;display: block;text-align: center;font-weight:500;color: #000;"
                                                                                                         href="#">
-                                                                                                        <img alt="logo"
-                                                                                                            src="https://assignment-portal-staging.s3.ap-south-1.amazonaws.com/uploads/scheduleApp/profile/pic/1721285346pic6698bae2996850.54780006214.png"
+                                                                                                        <span style="color:#6250fc;;">Scheduling</span> App
+                                                                                                        <!-- <img alt="logo"
+                                                                                                            src="https://accio-content-development.lawsikho.dev/accio-logo.png"
                                                                                                             width="180"
-                                                                                                            style="max-width:180px;">
+                                                                                                            style="max-width:180px;"> -->
                                                                                                     </a>
                                                                                                 </td>
 
                                                                                                 <td> &nbsp;</td>
-                                                                                                <td width="46">
+                                                                                                <td width="20">
                                                                                                     <!-- <img alt="logo"
                                                                         src=""
                                                                         width="46"
@@ -282,7 +284,7 @@
                                                                                 <td class="em_dark_grey_txt"
                                                                                     style="font-family:'Inter', sans-serif;font-size:16px;color:#000000;font-weight:600; ">
 
-                                                                                    Hello <?php echo $name; ?>,
+                                                                                    Hello {{ name }},
 
                                                                                 </td>
                                                                             </tr>
@@ -299,7 +301,7 @@
 
                                                                                     <!-- {comment}   -->
 
-                                                                                    You have been requested for sign up on the scheduling system
+                                                                                    You have been requested for sign in on the scheduling system
                                                                                 </td>
                                                                             </tr>
                                                                             <tr>
@@ -322,7 +324,7 @@
 
                                                                                     <a target="_blank"
                                                                                         style="color:#ffffff;text-decoration: none;background: #6250FC;box-shadow: 0px 1px 3px 0px #6158F733,0px 6px 6px 0px #6158F72B,0px 13px 8px 0px #6158F71A,0px 23px 9px 0px #6158F708,0px 36px 10px 0px #6158F700;border-radius: 10px;padding: 14px 18px 14px 18px;font-weight: 600;font-size: 16px;min-width: 120px;display: inline-block;text-align: center;"
-                                                                                        href="<?php echo $url;?>">Sign Up
+                                                                                        href="#">Sign In
                                                                                     </a>
 
                                                                                 </td>
@@ -410,4 +412,5 @@
 
 </body>
 
-</html>
+</html>`;
+module.exports = userHTML;
