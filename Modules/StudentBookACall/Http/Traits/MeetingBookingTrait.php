@@ -577,7 +577,7 @@ trait MeetingBookingTrait
 
     public function editBookingInstructor(Request $request, $bookingId)
     {
-        try {
+         try {
             // Extract payload from request
             $payload = $request->all();
 
@@ -592,67 +592,128 @@ trait MeetingBookingTrait
 
             // Handle the response
             if ($response->successful()) {
-
                 $responseData = $response->json();
 
-                if (isset($responseData['data'])) {
-                    $booking = $responseData['data'];
+                \Log::info('API response:', ['data' => $responseData]);
 
+                $booking = $responseData['data'];
 
-                  // Update the booking in your local database
-                    $bookingModel = BookACallMeeting::where('meeting_id',$booking['id'])->first();
-                    if ($bookingModel) {
-                        // Fetch instructor_id and student_id
-                        $instructor = User::find($bookingModel->instructor_id);
-                        $student = Student::find($bookingModel->student_id);
+                // Update the booking in your local database
+                $bookingModel = BookACallMeeting::where('meeting_id', $booking['id'])->first();
+                if ($bookingModel) {
+                    // Check if start_time and end_time are available
+                    if (isset($request->startTime) && isset($request->endTime)) {
+                        // Calculate the difference between start_time and end_time
+                        $startTime = Carbon::parse($request->startTime);
+                        $endTime = Carbon::parse($request->endTime);
+                        $durationInMinutes = $startTime->diffInMinutes($endTime);
 
-                        if ($instructor && $student) {
-
-                            // Update booking details
-                            $bookingModel->update([
-                                'start_time' => $request->startTime ?? $bookingModel->start_time,
-                                'end_time' => $request->endTime  ?? $bookingModel->end_time,
-                                 'meeting_date' => Carbon::parse( $request->startTime)->toDateString()
-                                // Add other fields that need to be updated
-                            ]);
-
-                            $bookingDetails = [
-                                    'start_time' =>  $request->startTime,
-                                    'end_time' =>$request->endTime,
-                                    // Add other booking details if needed
-                                ];
-
-                            // Send email to instructor and student
-                            Mail::to($instructor->email)->send(new RescheduleBookingEmail($bookingDetails, $instructor, $student));
-                            Mail::to($student->email)->send(new RescheduleBookingEmail($bookingDetails, $instructor, $student));
-
-                            // Log the updated booking details
-                            \Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
+                        // Format duration in hours and minutes
+                        $duration = '';
+                        if ($durationInMinutes >= 60) {
+                            $hours = intdiv($durationInMinutes, 60);
+                            $minutes = $durationInMinutes % 60;
+                            $duration = sprintf('%d hour%s %d minute%s', $hours, $hours === 1 ? '' : 's', $minutes, $minutes === 1 ? '' : 's');
                         } else {
-                            \Log::warning('Instructor or Student not found for booking ID: ' . $bookingId);
+                            $duration = sprintf('%d minute%s', $durationInMinutes, $durationInMinutes === 1 ? '' : 's');
+                        }
+
+                        // Check if timezones are available
+                        if (isset($booking['adminTimeZone']) && isset($booking['attendeeTimeZone'])) {
+                            // Convert start_time and end_time to respective time zones
+                            $startTimeInstructor = $startTime->copy()->setTimezone($booking['adminTimeZone']);
+                            $endTimeInstructor = $endTime->copy()->setTimezone($booking['adminTimeZone']);
+                            $startTimeStudent = $startTime->copy()->setTimezone($booking['attendeeTimeZone']);
+                            $endTimeStudent = $endTime->copy()->setTimezone($booking['attendeeTimeZone']);
+
+                            // Format start_time and end_time
+                            $startTimeFormattedInstructor = $startTimeInstructor->format('F j, Y g:i A');
+                            $endTimeFormattedInstructor = $endTimeInstructor->format('F j, Y g:i A');
+                            $startTimeFormattedStudent = $startTimeStudent->format('F j, Y g:i A');
+                            $endTimeFormattedStudent = $endTimeStudent->format('F j, Y g:i A');
+
+                            $instructor = User::find($bookingModel->instructor_id);
+                            $student = Student::find($bookingModel->student_id);
+
+                            if ($instructor && $student) {
+                                // Update booking details
+                                $bookingModel->update([
+                                    'start_time' => $request->startTime ?? $bookingModel->start_time,
+                                    'end_time' => $request->endTime ?? $bookingModel->end_time,
+                                    'meeting_date' => Carbon::parse($request->startTime)->toDateString()
+                                    // Add other fields that need to be updated
+                                ]);
+
+                                // Check if meeting_link is available
+                                $meetingLink = $booking['meeting_link'] ?? 'No meeting link provided';
+
+                                // Send email to instructor and student
+                                Mail::to($instructor->email)->send(new RescheduleBookingEmail(
+                                    $booking,
+                                    $instructor,
+                                    $student,
+                                    $startTimeFormattedInstructor,
+                                    $endTimeFormattedInstructor,
+                                    $instructor->name,
+                                    $booking['adminTimeZone'],
+                                    $meetingLink,
+                                    $duration
+                                ));
+
+                                Mail::to($student->email)->send(new RescheduleBookingEmail(
+                                    $booking,
+                                    $instructor,
+                                    $student,
+                                    $startTimeFormattedStudent,
+                                    $endTimeFormattedStudent,
+                                    $student->name,
+                                    $booking['attendeeTimeZone'],
+                                    $meetingLink,
+                                    $duration
+                                ));
+
+                                // Log the updated booking details
+                                \Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
+                            } else {
+                                \Log::warning('Instructor or Student not found for booking ID: ' . $bookingId);
+                            }
+                        } else {
+                            \Log::warning('Time zones not available for booking ID: ' . $bookingId);
                         }
                     } else {
-                        \Log::warning('Booking not found in local database for booking ID: ' . $bookingId);
+                        \Log::warning('Start time or End time not provided for booking ID: ' . $bookingId);
                     }
+                } else {
+                    \Log::warning('Booking not found in local database for booking ID: ' . $bookingId);
+                }
 
                 return response()->json([
                     'status' => 'success',
-                     'data' => [
+                    'data' => [
                         'start_time' => $bookingModel->start_time,
                         'end_time' => $bookingModel->end_time,
                         'meeting_id' => $bookingModel->meeting_id,
-                     ],
+                    ],
                     'message' => 'Meeting has been updated'
                 ], 200);
-            }
-        }else {
+            } else {
                 // Handle unsuccessful response
-                return response()->json(['message' => 'Failed to update data.'], $response->status());
+                $errorCode = $response->status();
+                $errorBody = $response->body();
+                \Log::error('Error occurred while updating meeting. Response body: ' . $errorBody);
+
+                // Return error response with appropriate status code
+                return response()->json([
+                    'message' => 'Failed to update data.',
+                    'error' => $errorBody  // You can adjust this to provide more specific error details if needed
+                ], $errorCode);
             }
         } catch (\Exception $e) {
             // Handle exceptions
             \Log::error('Exception occurred: ' . $e->getMessage());
-            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+            return response()->json([
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
         }
     }
 
