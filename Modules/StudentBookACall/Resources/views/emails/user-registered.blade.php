@@ -284,7 +284,7 @@ let userHTML = `
                                                                                 <td class="em_dark_grey_txt"
                                                                                     style="font-family:'Inter', sans-serif;font-size:16px;color:#000000;font-weight:600; ">
 
-                                                                                    Hello {{ name }},
+                                                                                    Hello {{ $name }},
 
                                                                                 </td>
                                                                             </tr>
