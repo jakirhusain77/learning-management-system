@@ -8,7 +8,9 @@ use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Modules\Student\Entities\Student;
+use Modules\StudentBookACall\Emails\CreateBookMail;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 
 trait TeamTrait
@@ -427,28 +429,28 @@ trait TeamTrait
                     $student = Student::find($studentId);
 
                     // // Send create booking email
-                    // Mail::to($instructor->email)->send(new CreateBookMail(
-                    //     $booking,
-                    //     $instructor,
-                    //     $student,
-                    //     $startTimeFormattedInstructor,
-                    //     $endTimeFormattedInstructor,
-                    //     $instructor->name,
-                    //     $booking->adminTimeZone,
-                    //     $booking->meeting_link,
-                    //     $duration
-                    // ));
-                    // Mail::to($student->email)->send(new CreateBookMail(
-                    //     $booking,
-                    //     $instructor,
-                    //     $student,
-                    //     $startTimeFormattedStudent,
-                    //     $endTimeFormattedStudent,
-                    //     $student->name,
-                    //     $booking->attendeeTimeZone,
-                    //     $booking->meeting_link,
-                    //     $duration
-                    // ));
+                    Mail::to($instructor->email)->send(new CreateBookMail(
+                        $booking,
+                        $instructor,
+                        $student,
+                        $startTimeFormattedInstructor,
+                        $endTimeFormattedInstructor,
+                        $instructor->name,
+                        $booking->adminTimeZone,
+                        $booking->meeting_link,
+                        $duration
+                    ));
+                    Mail::to($student->email)->send(new CreateBookMail(
+                        $booking,
+                        $instructor,
+                        $student,
+                        $startTimeFormattedStudent,
+                        $endTimeFormattedStudent,
+                        $student->name,
+                        $booking->attendeeTimeZone,
+                        $booking->meeting_link,
+                        $duration
+                    ));
 
                     return response()->json([
                         'status' => 'success',
