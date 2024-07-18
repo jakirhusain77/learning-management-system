@@ -343,15 +343,21 @@ trait TeamTrait
     }
 
 
+
     public function createTeamBooking(Request $request)
     {
-         try {
-            // Get the logged-in student's ID
-            $studentId = Auth::id();
+        try {
+            // Get the logged-in student
+            $student = Auth::user();
+
+            // Extract instructor ID
             $userId = User::where('meeting_id', $request->userId)->value('id');
 
-            // Extract payload from the request
+            // Extract payload from the request and add student details
             $payload = $request->all();
+            $payload['student_name'] = $student->full_name;
+            $payload['student_email'] = $student->email;
+            $payload['student_phone'] = $student->phone; // Ensure the phone attribute is available in the User model
 
             // Get the base URL from .env file
             $baseApiUrl = env('MEETING_API_BASE_URL');
@@ -364,21 +370,20 @@ trait TeamTrait
 
             // Handle the response
             if ($response->successful()) {
-
                 $responseData = $response->json();
 
                 // Check if the response contains the meeting ID in the data array
                 if (isset($responseData['data']['id'])) {
                     // Insert the data into your local database
                     $booking = new BookACallMeeting();
-                    $booking->meeting_id = $responseData['data']['id'];
-                    $booking->instructor_id = $userId;
+                    $booking->meeting_id = $responseData['data']['id']; // Assuming the ID from the third-party API response is in 'data' => 'id'
+                    $booking->instructor_id = $userId; // Use userId from the request
                     $booking->event_id = $request->eventId;
-                    $booking->meeting_title = $request->title ?? 'Default Title';
+                    $booking->meeting_title = $request->title ?? 'Default Title'; // Use default if not provided
                     $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
                     $booking->start_time = $request->startTime;
                     $booking->end_time = $request->endTime;
-                    $booking->team_id = $request->teamId ?? 0;
+                    $booking->team_id = 1;
                     $booking->course_id = 1;
 
                     // Explicitly set the event status
@@ -391,7 +396,10 @@ trait TeamTrait
                     $booking->meeting_status = 'ACCEPTED';
                     $booking->meeting_link = $responseData['data']['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
                     $booking->metadata = json_encode($responseData['data']['metadata'] ?? []); // Encode as JSON string
-                    $booking->student_id = $studentId; // Assign logged-in student's ID
+                    $booking->student_id = $student->id; // Assign logged-in student's ID
+                    // $booking->student_name = $student->name;
+                    // $booking->student_email = $student->email;
+                    // $booking->student_phone = $student->phone;
                     $booking->attendeeTimeZone = $responseData['data']['attendeeTimeZone'];
                     $booking->adminTimeZone = $responseData['data']['adminTimeZone'] ?? "Asia/Kolkata";
 
@@ -424,11 +432,10 @@ trait TeamTrait
                     $startTimeFormattedStudent = $startTimeStudent->format('F j, Y g:i A');
                     $endTimeFormattedStudent = $endTimeStudent->format('F j, Y g:i A');
 
-                    // Fetch instructor and student details
+                    // Fetch instructor details
                     $instructor = User::find($userId);
-                    $student = Student::find($studentId);
 
-                    // // Send create booking email
+                    // Send create booking email
                     Mail::to($instructor->email)->send(new CreateBookMail(
                         $booking,
                         $instructor,
@@ -461,14 +468,13 @@ trait TeamTrait
                     return response()->json(['error' => 'Meeting ID not found in response'], 400);
                 }
             } else {
-
                 // Log the error response
-                \Log::error('Failed to create booking: ' . $response->body());
+                Log::error('Failed to create booking: ' . $response->body());
                 return response()->json(['error' => 'Failed to create booking', 'details' => $response->body()], $response->status());
             }
         } catch (\Exception $e) {
             // Log the exception
-            \Log::error('Exception occurred: ' . $e->getMessage());
+            Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong', 'details' => $e->getMessage()], 500);
         }
     }
