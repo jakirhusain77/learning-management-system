@@ -469,12 +469,12 @@ trait TeamTrait
                 }
             } else {
                 // Log the error response
-                Log::error('Failed to create booking: ' . $response->body());
+                \Log::error('Failed to create booking: ' . $response->body());
                 return response()->json(['error' => 'Failed to create booking', 'details' => $response->body()], $response->status());
             }
         } catch (\Exception $e) {
             // Log the exception
-            Log::error('Exception occurred: ' . $e->getMessage());
+            \Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong', 'details' => $e->getMessage()], 500);
         }
     }
