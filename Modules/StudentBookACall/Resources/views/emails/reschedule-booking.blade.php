@@ -3,7 +3,7 @@
 
 <head>
 
-    <title>Rescheduled Meeting</title>
+    <title></title>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="x-apple-disable-message-reformatting">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -216,19 +216,20 @@
 
                                                                                         <tbody>
                                                                                             <tr>
-                                                                                                <td width="180">
+                                                                                                <td>
                                                                                                     <a target="_blank"
-                                                                                                        style="text-decoration: none;color: #425d74;"
+                                                                                                    style="text-decoration: none;font-family:'Inter', sans-serif;font-size:30px;display: block;text-align: center;font-weight:500;color: #000;"
                                                                                                         href="#">
-                                                                                                        <img alt="logo"
-                                                                                                            src="https://assignment-portal-staging.s3.ap-south-1.amazonaws.com/uploads/scheduleApp/profile/pic/1721189299pic669743b3428ce3.18702591199.png"
+                                                                                                        <span style="color:#6250fc;;">Scheduling</span> App
+                                                                                                        <!-- <img alt="logo"
+                                                                                                            src="https://accio-content-development.lawsikho.dev/accio-logo.png"
                                                                                                             width="180"
-                                                                                                            style="max-width:180px;">
+                                                                                                            style="max-width:180px;"> -->
                                                                                                     </a>
                                                                                                 </td>
 
                                                                                                 <td> &nbsp;</td>
-                                                                                                <td width="46">
+                                                                                                <td width="20">
                                                                                                     <!-- <img alt="logo"
                                                                         src=""
                                                                         width="46"
@@ -242,7 +243,7 @@
                                                                                 </td>
                                                                             </tr>
                                                                             <tr>
-                                                                                <td height="20"
+                                                                                <td height="10"
                                                                                     style="line-height:1px;font-size:1px;">
                                                                                     &nbsp;
                                                                                 </td>
@@ -271,7 +272,23 @@
 
                                                                         <tbody>
                                                                             <tr>
-                                                                                <td height="20"
+                                                                                <td height="10"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+
+
+                                                                            <tr>
+                                                                                <td class="em_dark_grey_txt"
+                                                                                    style="font-family:'Inter', sans-serif;font-size:20px;color:#000000;font-weight:600;text-align: center; ">
+
+                                                                                    Your event has been Rescheduled
+
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td height="12"
                                                                                     style="line-height:1px;font-size:1px;">
                                                                                     &nbsp;
                                                                                 </td>
@@ -279,15 +296,14 @@
 
                                                                             <tr>
                                                                                 <td class="nopad"
-                                                                                    style="font-family:'Inter', sans-serif;font-size:14px;color:#000000B5;line-height:16px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+                                                                                    style="font-family:'Inter', sans-serif;font-size:18px;color:#000000B5;line-height:16px;font-weight:400;-moz-osx-font-smoothing: grayscale;text-align: center;">
+                                                                                    We sent an email to everyone with
+                                                                                    this information.
 
-                                                                                    <!-- {comment}   -->
-
-                                                                                   Your Meeting Has Been Reschedule
                                                                                 </td>
                                                                             </tr>
                                                                             <tr>
-                                                                                <td height="15"
+                                                                                <td height="40"
                                                                                     style="line-height:1px;font-size:1px;">
                                                                                     &nbsp;
                                                                                 </td>
@@ -295,10 +311,204 @@
 
                                                                             <tr>
                                                                                 <td class="em_dark_grey_txt"
-                                                                                    style="font-family:'Inter', sans-serif;font-size:16px;color:#000000;font-weight:600;">
-                                                                                    Rescheduled Meeting Details
+                                                                                    style="font-family:'Inter', sans-serif;font-size:16px;color:#000000;font-weight:500; ">
+
+                                                                                    What
+
                                                                                 </td>
                                                                             </tr>
+                                                                            <tr>
+                                                                                <td height="12"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+
+                                                                            <tr>
+                                                                                <td class="nopad"
+                                                                                    style="font-family:'Inter', sans-serif;font-size:15px;color:#000000B5;line-height:16px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+                                                                                    {{ $timeDifference }} meeting between {{ $instructor->full_name }}
+                                                                                    and {{ $student->full_name }}
+
+
+
+                                                                                </td>
+                                                                            </tr>
+
+                                                                            <tr>
+                                                                                <td height="30"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+
+                                                                            <tr>
+                                                                                <td class="em_dark_grey_txt"
+                                                                                    style="font-family:'Inter', sans-serif;font-size:16px;color:#000000;font-weight:500; ">
+
+                                                                                    When
+
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td height="12"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+
+                                                                            <tr>
+                                                                                <td class="nopad"
+                                                                                    style="font-family:'Inter', sans-serif;font-size:15px;color:#000000B5;line-height:16px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+                                                                                    {{ $startTimeFormatted }} -{{ $endTimeFormatted }} ({{ $timeZone }})
+
+
+
+
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td height="20"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+
+                                                                            <tr>
+                                                                                <td class="em_dark_grey_txt"
+                                                                                    style="font-family:'Inter', sans-serif;font-size:16px;color:#000000;font-weight:500; ">
+
+                                                                                    Who
+
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td height="12"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+
+                                                                            <tr>
+                                                                                <td class="nopad"
+                                                                                    style="font-family:'Inter', sans-serif;font-size:15px;color:#000000B5;line-height:16px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+                                                                                    {{ $instructor->full_name }} - Organizer <a target="_blank"
+                                                                                    style="color:#000000B5;display: inline-block;"
+                                                                                    href="mailto:">{{ $instructor->email }}
+                                                                                </a>
+
+
+                                                                                </td>
+                                                                             </tr>
+
+                                                                             <tr>
+                                                                                <td height="8"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+
+<tr>
+    <td class="nopad"
+    style="font-family:'Inter', sans-serif;font-size:15px;color:#000000B5;line-height:16px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+   {{ $student->full_name }}- Guest <a target="_blank"
+   style="color:#000000B5;display: inline-block;"
+   href="mailto:">{{ $student->email }}
+</a>
+
+</td>
+
+</tr>
+
+                                                                            <tr>
+                                                                                <td height="20"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="em_dark_grey_txt"
+                                                                                    style="font-family:'Inter', sans-serif;font-size:16px;color:#000000;font-weight:500; ">
+
+                                                                                    Where
+
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td height="12"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+
+                                                                            <tr>
+                                                                                <td class="nopad"
+                                                                                    style="font-family:'Inter', sans-serif;font-size:15px;color:#000000B5;line-height:16px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+                                                                                    <a target="_blank"
+                                                                                    style="color:#000000B5;display: inline-block;"
+                                                                                    href="#">Cal Video
+                                                                                </a>
+
+
+                                                                                </td>
+                                                                             </tr>
+                                                                             <tr>
+                                                                                <td height="8"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+
+<tr>
+    <td class="nopad"
+    style="font-family:'Inter', sans-serif;font-size:15px;color:#000000B5;line-height:16px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+    Meeting URL: <a target="_blank"
+    style="color:#000000B5;display: inline-block;"
+    href="#">{{ $meeting_link }}
+</a>
+
+
+
+</td>
+
+</tr>
+
+                                                                             <tr>
+                                                                                <td height="20"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="em_dark_grey_txt"
+                                                                                    style="font-family:'Inter', sans-serif;font-size:16px;color:#000000;font-weight:500; ">
+
+                                                                                    Description
+
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td height="12"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+
+                                                                            <tr>
+                                                                                <td class="nopad"
+                                                                                    style="font-family:'Inter', sans-serif;font-size:15px;color:#000000B5;line-height:16px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+                                                                                    Please remember to start the recording once the meeting begins
+
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td height="20"
+                                                                                    style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
+
+
                                                                             <tr>
                                                                                 <td height="25"
                                                                                     style="line-height:1px;font-size:1px;">
@@ -307,75 +517,76 @@
                                                                             </tr>
 
                                                                             <tr>
-                                                                                <td class="em_dark_grey_txt"
-                                                                                    style="font-family:'Inter', sans-serif;font-size:14px;color:#000000B5;font-weight:400;">
-                                                                                    <strong>Instructor Name:</strong> {{ $instructor_name }}
+                                                                                <td class="nopad"
+                                                                                    style="font-family:'Inter', sans-serif;font-size:14px;color:#000000;line-height:16px;font-weight:400;-moz-osx-font-smoothing: grayscale;text-align: center;">
+
+
+                                                                                    Need to make a change?
+                                                                                    <a target="_blank"
+                                                                                    style="color:#000000B5;display: inline-block;"
+                                                                                    href="#">Reschedule
+                                                                                </a>
+                                                                                or
+                                                                                <a target="_blank"
+                                                                                style="color:#000000B5;display: inline-block;"
+                                                                                href="#">Cancel
+                                                                            </a>
+
                                                                                 </td>
                                                                             </tr>
-
-                                                                            {{-- <tr>
-                                                                                <td class="em_dark_grey_txt"
-                                                                                    style="font-family:'Inter', sans-serif;font-size:14px;color:#000000B5;font-weight:400;">
-                                                                                    <strong>Instructor Email:</strong> {{ $instructor_email }}
-                                                                                </td>
-                                                                            </tr> --}}
-
                                                                             <tr>
-                                                                                <td class="em_dark_grey_txt"
-                                                                                    style="font-family:'Inter', sans-serif;font-size:14px;color:#000000B5;font-weight:400;">
-                                                                                    <strong>Student Name:</strong> {{ $student_name }}
-                                                                                </td>
-                                                                            </tr>
-
-                                                                            {{-- <tr>
-                                                                                <td class="em_dark_grey_txt"
-                                                                                    style="font-family:'Inter', sans-serif;font-size:14px;color:#000000B5;font-weight:400;">
-                                                                                    <strong>Student Email:</strong> {{ $student_email }}
-                                                                                </td>
-                                                                            </tr> --}}
-
-                                                                            <tr>
-                                                                                <td class="em_dark_grey_txt"
-                                                                                    style="font-family:'Inter', sans-serif;font-size:14px;color:#000000B5;font-weight:400;">
-                                                                                    <strong>Rescheduled Meeting Time:</strong> {{ $start_time }}
-                                                                                </td>
-                                                                            </tr>
-
-                                                                            <tr>
-                                                                                <td height="15"
+                                                                                <td height="55"
                                                                                     style="line-height:1px;font-size:1px;">
                                                                                     &nbsp;
+                                                                                </td>
+                                                                            </tr>
+
+                                                                            <tr>
+                                                                                <td class="nopad"
+                                                                                    style="font-family:'Inter', sans-serif;font-size:13px;color:#000000;line-height:16px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+
+
+                                                                                    Thank you,
+                                                                                    <br />
+                                                                                    Scheduler App Team
                                                                                 </td>
                                                                             </tr>
 
                                                                         </tbody>
                                                                     </table>
                                                                 </td>
-                                                                <td width="30" class="em_hide">&nbsp;</td>
+
+                                                                <td width="50" class="em_hide">&nbsp;</td>
                                                             </tr>
                                                         </tbody>
                                                     </table>
                                                 </td>
                                             </tr>
 
-                                            <tr>
-                                                <td height="30" style="line-height:1px;font-size:1px;">&nbsp;</td>
-                                            </tr>
+
+
 
                                         </tbody>
                                     </table>
                                 </td>
                             </tr>
-                            <tr>
-                                <td height="15" style="line-height:1px;font-size:1px;">&nbsp;</td>
-                            </tr>
 
+
+                            <tr>
+                                <td height="10" style="line-height:1px;font-size:1px;">&nbsp;</td>
+                            </tr>
                         </tbody>
                     </table>
                 </td>
             </tr>
         </tbody>
     </table>
+
+    <div style="display:none; white-space:nowrap; font:20px courier; color:#ffffff; background-color:#ffffff;">- - - - -
+        - - - - - - - - - - - - - - - - - -
+    </div>
+
+
 </body>
 
 </html>

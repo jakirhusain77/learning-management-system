@@ -11,25 +11,35 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 class CancelBookingEmail extends Mailable
 {
     use Queueable, SerializesModels;
-
     public $booking;
     public $instructor;
     public $student;
-    public $startTime;
-    public $endTime;
+    public $startTimeFormatted;
+    public $endTimeFormatted;
+    public $recipientName;
+    public $timeZone;
+    public $timeDifference;
+    public $meeting_link;
+
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($booking, $instructor, $student)
+    public function __construct($booking, $instructor, $student, $startTime, $endTime, $recipientName, $timeZone, $meeting_link, $timeDifference)
     {
         $this->booking = $booking;
         $this->instructor = $instructor;
         $this->student = $student;
-        $this->startTime = $booking->start_time;
-        $this->endTime = $booking->end_time;
+        $this->recipientName = $recipientName;
+        $this->timeZone = $timeZone;
+        $this->meeting_link = $meeting_link;
+        $this->timeDifference = $timeDifference;
+
+        // Handle undefined keys
+        $this->startTimeFormatted = $startTime ?? 'N/A';
+        $this->endTimeFormatted = $endTime ?? 'N/A';
     }
 
     /**
@@ -39,17 +49,18 @@ class CancelBookingEmail extends Mailable
      */
     public function build()
     {// Assuming $this->startTime and $this->endTime are Carbon instances or can be parsed into Carbon instances
-        $startTimeFormatted = Carbon::parse($this->startTime)->format('F j, Y g:i A');
-        $endTimeFormatted = Carbon::parse($this->endTime)->format('F j, Y g:i A');
-
     return $this->view('studentbookacall::emails.cancel-booking')
-        ->with([
-            'booking' => $this->booking,
-            'instructor_name' => $this->instructor->full_name,
-            'student_name' => $this->student->full_name,
-            'start_time' => $startTimeFormatted,
-            'end_time' => $endTimeFormatted,
-        ]);
+          ->with([
+                'booking' => $this->booking,
+                'instructor' => $this->instructor,
+                'student' => $this->student,
+                'startTime' => $this->startTimeFormatted,
+                'endTime' => $this->endTimeFormatted,
+                'recipientName' => $this->recipientName,
+                'timeZone' => $this->timeZone,
+                'meeting_link' => $this->meeting_link,
+                'timeDifference' => $this->timeDifference,
+            ]);
     }
 }
 

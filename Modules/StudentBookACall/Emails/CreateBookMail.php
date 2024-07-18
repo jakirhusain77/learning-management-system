@@ -22,7 +22,6 @@ class CreateBookMail extends Mailable
     public $endTimeFormatted;
     public $timeZone;
     public $timeDifference;
-
     public  $meeting_link;
 
     /**
