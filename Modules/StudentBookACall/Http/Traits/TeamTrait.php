@@ -3,9 +3,13 @@
 namespace Modules\StudentBookACall\Http\Traits;
 
 use App\Models\User;
+use Carbon\Carbon;
+use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Modules\Student\Entities\Student;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 
 trait TeamTrait
 {
@@ -337,6 +341,135 @@ trait TeamTrait
     }
 
 
-    
+    public function createTeamBooking(Request $request)
+    {
+         try {
+            // Get the logged-in student's ID
+            $studentId = Auth::id();
+            $userId = User::where('meeting_id', $request->userId)->value('id');
+
+            // Extract payload from the request
+            $payload = $request->all();
+
+            // Get the base URL from .env file
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+
+            // Append the endpoint to the base URL for creating a booking
+            $apiEndpoint = $baseApiUrl . 'team/bookings';
+
+            // Send the POST request with headers
+            $response = Http::post($apiEndpoint, $payload);
+
+            // Handle the response
+            if ($response->successful()) {
+
+                $responseData = $response->json();
+
+                // Check if the response contains the meeting ID in the data array
+                if (isset($responseData['data']['id'])) {
+                    // Insert the data into your local database
+                    $booking = new BookACallMeeting();
+                    $booking->meeting_id = $responseData['data']['id'];
+                    $booking->instructor_id = $userId;
+                    $booking->event_id = $request->eventId;
+                    $booking->meeting_title = $request->title ?? 'Default Title';
+                    $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
+                    $booking->start_time = $request->startTime;
+                    $booking->end_time = $request->endTime;
+                    $booking->team_id = 1;
+                    $booking->course_id = 1;
+
+                    // Explicitly set the event status
+                    $booking->event_status = "1";
+
+                    // Extract the date from start_time
+                    $startDateTime = new DateTime($request->startTime);
+                    $booking->meeting_date = $startDateTime->format('Y-m-d');
+
+                    $booking->meeting_status = 'ACCEPTED';
+                    $booking->meeting_link = $responseData['data']['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
+                    $booking->metadata = json_encode($responseData['data']['metadata'] ?? []); // Encode as JSON string
+                    $booking->student_id = $studentId; // Assign logged-in student's ID
+                    $booking->attendeeTimeZone = $responseData['data']['attendeeTimeZone'];
+                    $booking->adminTimeZone = $responseData['data']['adminTimeZone'] ?? "Asia/Kolkata";
+
+                    $booking->save();
+
+                    // Calculate the difference between start_time and end_time
+                    $startTime = Carbon::parse($request->startTime);
+                    $endTime = Carbon::parse($request->endTime);
+                    $durationInMinutes = $startTime->diffInMinutes($endTime);
+
+                    // Format duration in hours and minutes
+                    $duration = '';
+                    if ($durationInMinutes >= 60) {
+                        $hours = intdiv($durationInMinutes, 60);
+                        $minutes = $durationInMinutes % 60;
+                        $duration = sprintf('%d hour%s %d minute%s', $hours, $hours === 1 ? '' : 's', $minutes, $minutes === 1 ? '' : 's');
+                    } else {
+                        $duration = sprintf('%d minute%s', $durationInMinutes, $durationInMinutes === 1 ? '' : 's');
+                    }
+
+                    // Convert start_time and end_time to respective time zones
+                    $startTimeInstructor = $startTime->copy()->setTimezone($booking->adminTimeZone);
+                    $endTimeInstructor = $endTime->copy()->setTimezone($booking->adminTimeZone);
+                    $startTimeStudent = $startTime->copy()->setTimezone($booking->attendeeTimeZone);
+                    $endTimeStudent = $endTime->copy()->setTimezone($booking->attendeeTimeZone);
+
+                    // Format start_time and end_time
+                    $startTimeFormattedInstructor = $startTimeInstructor->format('F j, Y g:i A');
+                    $endTimeFormattedInstructor = $endTimeInstructor->format('F j, Y g:i A');
+                    $startTimeFormattedStudent = $startTimeStudent->format('F j, Y g:i A');
+                    $endTimeFormattedStudent = $endTimeStudent->format('F j, Y g:i A');
+
+                    // Fetch instructor and student details
+                    $instructor = User::find($userId);
+                    $student = Student::find($studentId);
+
+                    // // Send create booking email
+                    // Mail::to($instructor->email)->send(new CreateBookMail(
+                    //     $booking,
+                    //     $instructor,
+                    //     $student,
+                    //     $startTimeFormattedInstructor,
+                    //     $endTimeFormattedInstructor,
+                    //     $instructor->name,
+                    //     $booking->adminTimeZone,
+                    //     $booking->meeting_link,
+                    //     $duration
+                    // ));
+                    // Mail::to($student->email)->send(new CreateBookMail(
+                    //     $booking,
+                    //     $instructor,
+                    //     $student,
+                    //     $startTimeFormattedStudent,
+                    //     $endTimeFormattedStudent,
+                    //     $student->name,
+                    //     $booking->attendeeTimeZone,
+                    //     $booking->meeting_link,
+                    //     $duration
+                    // ));
+
+                    return response()->json([
+                        'status' => 'success',
+                        'data' => $booking,
+                        'message' => 'Booking created successfully'
+                    ], 201);
+                } else {
+                    return response()->json(['error' => 'Meeting ID not found in response'], 400);
+                }
+            } else {
+
+                // Log the error response
+                \Log::error('Failed to create booking: ' . $response->body());
+                return response()->json(['error' => 'Failed to create booking', 'details' => $response->body()], $response->status());
+            }
+        } catch (\Exception $e) {
+            // Log the exception
+            \Log::error('Exception occurred: ' . $e->getMessage());
+            return response()->json(['error' => 'Something went wrong', 'details' => $e->getMessage()], 500);
+        }
+    }
+
 
 }

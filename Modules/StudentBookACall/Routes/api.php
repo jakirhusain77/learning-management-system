@@ -102,6 +102,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
 
 
+
+
+
+
+
         Route::get('team-filter', [TeamController::class, 'teamFilterList']);
 
         Route::post('default-team', [TeamController::class, 'storeDefaultTeam']);
@@ -195,5 +200,7 @@ Route::middleware(['auth:student', 'json.response'])
             Route::get('booking/reschedule/{id}', [MeetingBookingController::class, 'rescheduleShow']);
 
             Route::get('timezones', [MeetingBookingController::class, 'timezones']);
+
+            Route::post('team-booking', [TeamController::class, 'createTeamBooking']);
         }
     );
