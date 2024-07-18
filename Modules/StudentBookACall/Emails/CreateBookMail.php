@@ -52,6 +52,8 @@ class CreateBookMail extends Mailable
      */
     public function build()
     {
+        $subject = "Exciting News! Your Meeting is Scheduled";
+
         return $this->view('studentbookacall::emails.create-booking')
                     ->with([
                         'booking' => $this->booking,
@@ -63,6 +65,7 @@ class CreateBookMail extends Mailable
                         'timeZone' => $this->timeZone,
                         'meeting_link'=> $this->meeting_link,
                         'timeDifference' => $this->timeDifference,
-                    ]);
+                    ])
+                    ->subject($subject); // Set the email subject here
     }
 }
