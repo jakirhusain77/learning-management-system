@@ -378,7 +378,7 @@ trait TeamTrait
                     $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
                     $booking->start_time = $request->startTime;
                     $booking->end_time = $request->endTime;
-                    $booking->team_id = 1;
+                    $booking->team_id = $request->teamId ?? 0;
                     $booking->course_id = 1;
 
                     // Explicitly set the event status
