@@ -504,34 +504,9 @@ trait MeetingBookingTrait
                 if ($bookingModel) {
                     // Check if start_time and end_time are available
                     if (isset($request->startTime) && isset($request->endTime)) {
-                        // Calculate the difference between start_time and end_time
-                        $startTime = Carbon::parse($request->startTime);
-                        $endTime = Carbon::parse($request->endTime);
-                        $durationInMinutes = $startTime->diffInMinutes($endTime);
-
-                        // Format duration in hours and minutes
-                        $duration = '';
-                        if ($durationInMinutes >= 60) {
-                            $hours = intdiv($durationInMinutes, 60);
-                            $minutes = $durationInMinutes % 60;
-                            $duration = sprintf('%d hour%s %d minute%s', $hours, $hours === 1 ? '' : 's', $minutes, $minutes === 1 ? '' : 's');
-                        } else {
-                            $duration = sprintf('%d minute%s', $durationInMinutes, $durationInMinutes === 1 ? '' : 's');
-                        }
-
                         // Check if timezones are available
                         if (isset($booking['adminTimeZone']) && isset($booking['attendeeTimeZone'])) {
-                            // Convert start_time and end_time to respective time zones
-                            $startTimeInstructor = $startTime->copy()->setTimezone($booking['adminTimeZone']);
-                            $endTimeInstructor = $endTime->copy()->setTimezone($booking['adminTimeZone']);
-                            $startTimeStudent = $startTime->copy()->setTimezone($booking['attendeeTimeZone']);
-                            $endTimeStudent = $endTime->copy()->setTimezone($booking['attendeeTimeZone']);
 
-                            // Format start_time and end_time
-                            $startTimeFormattedInstructor = $startTimeInstructor->format('F j, Y g:i A');
-                            $endTimeFormattedInstructor = $endTimeInstructor->format('F j, Y g:i A');
-                            $startTimeFormattedStudent = $startTimeStudent->format('F j, Y g:i A');
-                            $endTimeFormattedStudent = $endTimeStudent->format('F j, Y g:i A');
 
                             $instructor = User::find($bookingModel->instructor_id);
                             $student = Student::find($bookingModel->student_id);
@@ -545,33 +520,7 @@ trait MeetingBookingTrait
                                     // Add other fields that need to be updated
                                 ]);
 
-                                // Check if meeting_link is available
-                                $meetingLink = $booking['meeting_link'] ?? 'No meeting link provided';
 
-                                // Send email to instructor and student
-                                Mail::to($instructor->email)->send(new RescheduleBookingEmail(
-                                    $booking,
-                                    $instructor,
-                                    $student,
-                                    $startTimeFormattedInstructor,
-                                    $endTimeFormattedInstructor,
-                                    $instructor->name,
-                                    $booking['adminTimeZone'],
-                                    $meetingLink,
-                                    $duration
-                                ));
-
-                                Mail::to($student->email)->send(new RescheduleBookingEmail(
-                                    $booking,
-                                    $instructor,
-                                    $student,
-                                    $startTimeFormattedStudent,
-                                    $endTimeFormattedStudent,
-                                    $student->name,
-                                    $booking['attendeeTimeZone'],
-                                    $meetingLink,
-                                    $duration
-                                ));
 
                                 // Log the updated booking details
                                 \Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
@@ -617,61 +566,6 @@ trait MeetingBookingTrait
             ], 500);
         }
     }
-
-
-
-
-    // public function editBookingInstructor(Request $request, $bookingId)
-    // {
-    //     // Define the URL of the third-party API endpoint
-    //     $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-    //     $url = "{$meetingApiBaseUrl}bookings/{$bookingId}";
-
-    //     // Prepare the payload you need to send
-    //     $payload = $request->all();
-
-    //     // Ensure that the payload contains all required fields
-    //     Log::info('Payload:', $payload);
-
-    //     try {
-    //         // Add the authorization token if required
-    //         $apiKey = env('API_KEY'); // Replace with the actual key or token if required
-
-    //         // Send the HTTP request to the third-party API with authentication
-    //         $response = Http::withHeaders([
-    //             'Authorization' => "Bearer {$apiKey}"
-    //         ])->put($url, $payload);
-
-    //         // Log the request and response for troubleshooting
-    //         Log::info('Request to third-party API', ['url' => $url, 'payload' => $payload]);
-    //         Log::info('Response from third-party API', ['response' => $response->json(), 'status' => $response->status()]);
-
-    //         // Handle the response
-    //         if ($response->successful()) {
-    //             // Return a success response
-    //             return response()->json([
-    //                 'success' => true,
-    //                 'message' => 'Record updated successfully.',
-    //                 'data' => $response->json(),
-    //             ]);
-    //         } else {
-    //             // Handle the error
-    //             return response()->json([
-    //                 'success' => false,
-    //                 'message' => 'Failed to update the record.',
-    //                 'error' => $response->json(),
-    //             ], $response->status());
-    //         }
-    //     } catch (\Exception $e) {
-    //         // Handle any exceptions
-    //         return response()->json([
-    //             'success' => false,
-    //             'message' => 'An error occurred while updating the record.',
-    //             'error' => $e->getMessage(),
-    //         ], 500);
-    //     }
-    // }
-
 
 
     public function personalMeetings(Request $request)
