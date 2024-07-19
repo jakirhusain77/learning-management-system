@@ -21,8 +21,8 @@ class CreateBookACallMeetingsTable extends Migration
             $table->date('meeting_date');
             $table->string('start_time')->nullable();
             $table->string('end_time')->nullable();
-            $table->unsignedBigInteger('team_id');
-            $table->unsignedBigInteger('course_id');
+            $table->unsignedBigInteger('team_id')->nullable();
+            $table->unsignedBigInteger('course_id')->nullable();
             $table->enum('event_status', ['0', '1'])->default('1');
             $table->enum('meeting_status', ['ACCEPTED', 'PENDING', 'REJECTED', 'MISSED', 'CANCELLED']);
             $table->unsignedBigInteger('student_id');

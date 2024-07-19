@@ -16,8 +16,6 @@ use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\Student\Entities\Student;
-use Modules\StudentBookACall\Emails\CancelBookingEmail;
-use Modules\StudentBookACall\Emails\CreateBookMail;
 use Modules\StudentBookACall\Emails\RescheduleBookingEmail;
 use Modules\StudentBookACall\Transformers\MeetingResource;
 use Modules\StudentBookACall\Transformers\PersonalMeetingResource;
@@ -68,8 +66,6 @@ trait MeetingBookingTrait
                     $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
                     $booking->start_time = $request->startTime;
                     $booking->end_time = $request->endTime;
-                    $booking->team_id = 1;
-                    $booking->course_id = 1;
 
                     // Explicitly set the event status
                     $booking->event_status = "1";
@@ -145,34 +141,8 @@ trait MeetingBookingTrait
                 if ($bookingModel) {
                     // Check if start_time and end_time are available
                     if (isset($request->startTime) && isset($request->endTime)) {
-                        // Calculate the difference between start_time and end_time
-                        $startTime = Carbon::parse($request->startTime);
-                        $endTime = Carbon::parse($request->endTime);
-                        $durationInMinutes = $startTime->diffInMinutes($endTime);
 
-                        // Format duration in hours and minutes
-                        $duration = '';
-                        if ($durationInMinutes >= 60) {
-                            $hours = intdiv($durationInMinutes, 60);
-                            $minutes = $durationInMinutes % 60;
-                            $duration = sprintf('%d hour%s %d minute%s', $hours, $hours === 1 ? '' : 's', $minutes, $minutes === 1 ? '' : 's');
-                        } else {
-                            $duration = sprintf('%d minute%s', $durationInMinutes, $durationInMinutes === 1 ? '' : 's');
-                        }
-
-                        // Check if timezones are available
                         if (isset($booking['adminTimeZone']) && isset($booking['attendeeTimeZone'])) {
-                            // Convert start_time and end_time to respective time zones
-                            $startTimeInstructor = $startTime->copy()->setTimezone($booking['adminTimeZone']);
-                            $endTimeInstructor = $endTime->copy()->setTimezone($booking['adminTimeZone']);
-                            $startTimeStudent = $startTime->copy()->setTimezone($booking['attendeeTimeZone']);
-                            $endTimeStudent = $endTime->copy()->setTimezone($booking['attendeeTimeZone']);
-
-                            // Format start_time and end_time
-                            $startTimeFormattedInstructor = $startTimeInstructor->format('F j, Y g:i A');
-                            $endTimeFormattedInstructor = $endTimeInstructor->format('F j, Y g:i A');
-                            $startTimeFormattedStudent = $startTimeStudent->format('F j, Y g:i A');
-                            $endTimeFormattedStudent = $endTimeStudent->format('F j, Y g:i A');
 
                             $instructor = User::find($bookingModel->instructor_id);
                             $student = Student::find($bookingModel->student_id);
@@ -186,36 +156,7 @@ trait MeetingBookingTrait
                                     // Add other fields that need to be updated
                                 ]);
 
-                                // Check if meeting_link is available
-                                $meetingLink = $booking['meeting_link'] ?? 'No meeting link provided';
 
-                                // Send email to instructor and student
-                                Mail::to($instructor->email)->send(new RescheduleBookingEmail(
-                                    $booking,
-                                    $instructor,
-                                    $student,
-                                    $startTimeFormattedInstructor,
-                                    $endTimeFormattedInstructor,
-                                    $instructor->name,
-                                    $booking['adminTimeZone'],
-                                    $meetingLink,
-                                    $duration
-                                ));
-
-                                Mail::to($student->email)->send(new RescheduleBookingEmail(
-                                    $booking,
-                                    $instructor,
-                                    $student,
-                                    $startTimeFormattedStudent,
-                                    $endTimeFormattedStudent,
-                                    $student->name,
-                                    $booking['attendeeTimeZone'],
-                                    $meetingLink,
-                                    $duration
-                                ));
-
-                                // Log the updated booking details
-                                \Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
                             } else {
                                 \Log::warning('Instructor or Student not found for booking ID: ' . $bookingId);
                             }

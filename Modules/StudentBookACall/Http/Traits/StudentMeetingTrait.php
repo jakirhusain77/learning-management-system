@@ -12,32 +12,6 @@ use Modules\StudentBookACall\Transformers\StudentMeetingResource;
 
 trait StudentMeetingTrait
 {
-//    public function studentMeetings(Request $request)
-//     {
-//         $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
-
-//         $rows = $request->has('rows') ? (int) $request->rows : 15;
-
-//         $studentId = Auth::user()->id;
-
-//         $request->merge(['studentId' => $studentId]);
-
-//         if(!$request->has('meeting_status')){
-//             $request->merge(['meeting_status' => "default"]);
-//         }
-
-//         return StudentMeetingResource::collection(
-//             $this->studentMeetingRepository->allWithSearch(
-//                 ['*'],
-//                 ['instructor', 'event', 'team', 'course'],
-//                 $rows
-//             )
-//         )->additional([
-//             'meta' => [
-//                 'range' => $this->calculateRangeForCursor($rows)
-//             ],
-//         ]);
-//     }
 
    public function studentMeetings(Request $request)
     {
