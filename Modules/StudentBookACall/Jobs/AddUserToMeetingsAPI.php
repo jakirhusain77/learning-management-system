@@ -159,9 +159,9 @@ class AddUserToMeetingsAPI implements ShouldQueue
     if ($response->successful()) {
         \Log::info("User inserted successfully for {$user->id}");
 
-        $url = 'https://scheduling-app-development.lawsikho.dev/create-account?token=' . $token;
+        // $url = 'https://scheduling-app-development.lawsikho.dev/create-account?token=' . $token;
 
-        Mail::to($user->email)->send(new UserRegisteredInSchedulingApp($user, $url));
+        // Mail::to($user->email)->send(new UserRegisteredInSchedulingApp($user, $url));
 
         $this->updateInsertedUserMeetingId($user, $response->json());
     } else {
