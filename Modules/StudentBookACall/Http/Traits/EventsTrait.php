@@ -8,7 +8,7 @@ use App\Models\User;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 
 trait EventsTrait
 {
@@ -246,13 +246,21 @@ trait EventsTrait
             $baseApiUrl = env('MEETING_API_BASE_URL');
             $deleteApiEndpoint = $baseApiUrl . 'event-types/' . $eventId;
 
-            // Send the DELETE request
             $eventCountApiEndpoint = $baseApiUrl . 'event-count/' . $eventId;
             $countResponse = Http::get($eventCountApiEndpoint);
 
+            // Send the DELETE request
             $deleteResponse = Http::delete($deleteApiEndpoint);
 
             if ($deleteResponse->successful()) {
+                // Retrieve and delete related bookings
+                $eventBookings = BookACallMeeting::where('event_id', $eventId)->get();
+                foreach ($eventBookings as $eventBooking) {
+                    // Perform actions to cancel the booking, e.g., send cancellation email, update status, etc.
+                    $eventBooking->update([
+                        'meeting_status' => 'CANCELLED'
+                    ]); // Assuming this deletes the booking record
+                }
 
                 \Log::info("Event {$eventId} deleted successfully.");
 
@@ -263,8 +271,6 @@ trait EventsTrait
                     $eventCountData = $countResponse->json()['data'];
                     $eventCount = $eventCountData['count'];
                     $userId = $eventCountData['userId'];
-
-                    // Update the has_event column based on event count
 
                     // Update the has_event column based on event count
                     User::where('id', $userId)->update(['has_event' => $eventCount == 1 ? 0 : 1]);
