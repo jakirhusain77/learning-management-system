@@ -174,12 +174,6 @@ class InstructorController extends Controller
             // Decode the response data
             $responseData = $response->json();
 
-            // // Construct the URL with the email token
-            // $url = 'https://scheduling-app-development.lawsikho.dev/create-account?token=' . $responseData['email_token'];
-
-            // // Attempt to send the email
-            // Mail::to($user->email)->send(new UserResendRegister($responseData, $url));
-
             return response()->json([
                 "status" => "Success",
                 "message" => "Email sent successfully to the user's email address."
