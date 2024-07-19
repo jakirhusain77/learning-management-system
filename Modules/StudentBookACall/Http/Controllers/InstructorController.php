@@ -157,7 +157,7 @@ class InstructorController extends Controller
         $baseApiUrl = env('MEETING_API_BASE_URL');
 
         // Build the full API endpoint URL with query parameters
-        $apiEndpoint = "{$baseApiUrl}users/{$user->meeting_id}";
+        $apiEndpoint = "{$baseApiUrl}resend-user/{$user->meeting_id}";
 
         try {
             // Send the GET request to the external API
@@ -174,11 +174,11 @@ class InstructorController extends Controller
             // Decode the response data
             $responseData = $response->json();
 
-            // Construct the URL with the email token
-            $url = 'https://scheduling-app-development.lawsikho.dev/create-account?token=' . $responseData['email_token'];
+            // // Construct the URL with the email token
+            // $url = 'https://scheduling-app-development.lawsikho.dev/create-account?token=' . $responseData['email_token'];
 
-            // Attempt to send the email
-            Mail::to($user->email)->send(new UserResendRegister($responseData, $url));
+            // // Attempt to send the email
+            // Mail::to($user->email)->send(new UserResendRegister($responseData, $url));
 
             return response()->json([
                 "status" => "Success",
