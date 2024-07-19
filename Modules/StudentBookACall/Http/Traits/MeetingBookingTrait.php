@@ -112,10 +112,10 @@ trait MeetingBookingTrait
     public function editBooking(Request $request, $bookingId)
     {
         try {
-             $student = Auth::user();
+            $student = Auth::user();
             // Extract payload from request
             $payload = $request->all();
-             $payload['student_name'] = $student->full_name;
+            $payload['student_name'] = $student->full_name;
             $payload['student_email'] = $student->email;
             $payload['student_phone'] = $student->phone;
 
@@ -141,9 +141,7 @@ trait MeetingBookingTrait
                 if ($bookingModel) {
                     // Check if start_time and end_time are available
                     if (isset($request->startTime) && isset($request->endTime)) {
-
                         if (isset($booking['adminTimeZone']) && isset($booking['attendeeTimeZone'])) {
-
                             $instructor = User::find($bookingModel->instructor_id);
                             $student = Student::find($bookingModel->student_id);
 
@@ -156,7 +154,8 @@ trait MeetingBookingTrait
                                     // Add other fields that need to be updated
                                 ]);
 
-
+                                // Log the updated booking details
+                                \Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
                             } else {
                                 \Log::warning('Instructor or Student not found for booking ID: ' . $bookingId);
                             }
@@ -170,12 +169,43 @@ trait MeetingBookingTrait
                     \Log::warning('Booking not found in local database for booking ID: ' . $bookingId);
                 }
 
+
+                // Fetch the updated booking details from the local database
+                $updatedBookingModel = BookACallMeeting::with(['instructor', 'student'])->where('meeting_id', $booking['id'])->first();
+
+                     $meeting_duration = Carbon::parse($updatedBookingModel->start_time)->diffInMinutes(Carbon::parse($updatedBookingModel->end_time));
+        $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
+
                 return response()->json([
                     'status' => 'success',
                     'data' => [
-                        'start_time' => $bookingModel->start_time,
-                        'end_time' => $bookingModel->end_time,
-                        'meeting_id' => $bookingModel->meeting_id,
+                        'meeting_id' => $updatedBookingModel->meeting_id,
+                        'instructor_name' => $updatedBookingModel->instructor->name,
+                        'instructor_email' => $updatedBookingModel->instructor->email,
+                        'instructor_phone' => $updatedBookingModel->instructor->phone,
+                        "meeting_title" => $updatedBookingModel->meeting_title,
+                        "meeting_link"=> $updatedBookingModel->meeting_link,
+                        "meeting_description" => $updatedBookingModel->meeting_description,
+                        "meeting_start_time" => $updatedBookingModel->start_time,
+                        "meeting_end_time" =>$updatedBookingModel->end_time,
+                        "meeting_date"=> $updatedBookingModel->meeting_date ,
+                        "meeting_duration" => $meeting_duration,
+                        "meeting_status" => $updatedBookingModel->meeting_status,
+                        "attendeeTimeZone" => $updatedBookingModel->attendeeTimeZone,
+                        "adminTimeZone" => $updatedBookingModel->adminTimeZone,
+                        "time_zone" =>  $updatedBookingModel->timezone,
+                        "id" => $updatedBookingModel->event_id,
+                        "start_time" => $updatedBookingModel->start_time,
+                        "end_time" => $updatedBookingModel->end_time,
+                        "student_feedback" => $updatedBookingModel->student_comment,
+                        'feedback_status' => $updatedBookingModel->student_comment ? "Yes" : "No",
+                        "team_id" => $updatedBookingModel->team?->id,
+                        "team_title" => $updatedBookingModel->team?->title,
+                        "course_id" => $updatedBookingModel->course?->id,
+                        "course_name" => $updatedBookingModel->course?->course_name,
+                        "event_status" => $updatedBookingModel->event_status,
+                        "attendeeTimeZone" => $updatedBookingModel->attendeeTimeZone,
+                        "adminTimeZone" => $updatedBookingModel->adminTimeZone
                     ],
                     'message' => 'Meeting has been updated'
                 ], 200);
@@ -199,6 +229,7 @@ trait MeetingBookingTrait
             ], 500);
         }
     }
+
 
     /**
      * function to show Reschedule booking
