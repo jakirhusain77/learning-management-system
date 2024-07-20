@@ -16,6 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use App\Models\User;
+use Carbon\Carbon;
 use Modules\StudentBookACall\Emails\InviteTeamMember;
 use Illuminate\Support\Facades\Mail;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
@@ -411,11 +412,15 @@ public function deleteTeam(Request $request, $teamId)
                 foreach ($eventData['data'] as $event) {
                     $eventId = $event['id'];
 
-                    // Step 2: Update the status of the associated meeting_id in your local database
-                    BookACallMeeting::where('event_id', $eventId)
-                        ->update(['meeting_status' => 'CANCELLED']);
+                    // Step 2: Get future bookings for the event and update their status
+                    $futureBookings = BookACallMeeting::where('event_id', $eventId)
+                        ->where('start_time', '>', Carbon::now('UTC'))
+                        ->get();
 
-
+                    foreach ($futureBookings as $booking) {
+                        $booking->meeting_status = 'CANCELLED';
+                        $booking->save();
+                    }
                 }
 
                 // Step 3: Delete the team using the third-party API
@@ -424,7 +429,7 @@ public function deleteTeam(Request $request, $teamId)
 
                 if ($deleteResponse->successful()) {
                     return response()->json([
-                        'message' => 'Team deleted successfully and associated event bookings cancelled.'
+                        'message' => 'Team deleted successfully and associated future event bookings cancelled.'
                     ], 200);
                 } else {
                     // Handle unsuccessful delete response
