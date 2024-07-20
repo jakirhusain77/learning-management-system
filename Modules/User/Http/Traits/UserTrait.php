@@ -141,14 +141,16 @@ trait UserTrait
                     $token->delete();
                 });
 
-                // Call third-party API to deactivate user
-                $baseApiUrl = env('THIRD_PARTY_API_BASE_URL');
-                $deactivateEndpoint = "{$baseApiUrl}/user-delete/{$user->meeting_id}";
-                $apiResponse = Http::post($deactivateEndpoint);
+                // Call third-party API to deactivate user if meeting_id is not null
+                if ($user->meeting_id !== null) {
+                    $baseApiUrl = env('THIRD_PARTY_API_BASE_URL');
+                    $deactivateEndpoint = "{$baseApiUrl}/user-delete/{$user->meeting_id}";
+                    $apiResponse = Http::get($deactivateEndpoint);
 
-                if ($apiResponse->failed()) {
-                    // Log the error or handle accordingly
-                    \Log::error('Failed to call third-party API for user ID: ' . $user->id . '. Response: ' . $apiResponse->body());
+                    if ($apiResponse->failed()) {
+                        // Log the error or handle accordingly
+                        \Log::error('Failed to call third-party API for user ID: ' . $user->id . '. Response: ' . $apiResponse->body());
+                    }
                 }
             }
 
@@ -185,6 +187,7 @@ trait UserTrait
 
         return apiResponse([], 'users activated successfully', statusCode: 200);
     }
+
     public function export(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
