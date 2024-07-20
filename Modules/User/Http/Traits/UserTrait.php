@@ -154,15 +154,16 @@ trait UserTrait
             });
 
               // Update meeting status to CANCELLED for future meetings
-            BookACallMeeting::where('instructor_id', $user->id)
-                ->where('start_time', '>', Carbon::now('UTC'))
-                ->update(['meeting_status' => 'CANCELLED']);
+
 
             // Call third-party API to deactivate user if meeting_id is not null
             if ($user->meeting_id !== null) {
                 $baseApiUrl = env('MEETING_API_BASE_URL');
                 $deactivateEndpoint = "{$baseApiUrl}user-delete/{$user->meeting_id}";
-                $apiResponse = Http::get($deactivateEndpoint);
+                $apiResponse = Http::post($deactivateEndpoint);
+                  BookACallMeeting::where('instructor_id', $user->id)
+                ->where('start_time', '>', Carbon::now('UTC'))
+                ->update(['meeting_status' => 'CANCELLED']);
 
                 if ($apiResponse->failed()) {
                     // Log the error or handle accordingly
