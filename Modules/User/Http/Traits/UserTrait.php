@@ -154,7 +154,7 @@ trait UserTrait
             });
 
               // Update meeting status to CANCELLED for future meetings
-            Book_A_meeting::where('instructor_id', $user->id)
+            BookACallMeeting::where('instructor_id', $user->id)
                 ->where('start_time', '>', Carbon::now('UTC'))
                 ->update(['meeting_status' => 'CANCELLED']);
 
