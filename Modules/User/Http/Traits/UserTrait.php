@@ -4,12 +4,14 @@ namespace Modules\User\Http\Traits;
 
 use App\Models\User;
 use App\Traits\ActivationAndDeactivationProcess;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\User\Http\Resources\UserSearchResource;
 use Modules\User\Jobs\UserCSVDownloadStart;
 
@@ -120,73 +122,78 @@ trait UserTrait
      * @return JsonResponse
      */
     public function changeStatus(Request $request): JsonResponse
-    {
-        Validator::make($request->all(), [
-            'user_ids' => ['required', 'array'],
-            'user_ids.*' => ['exists:users,id'],
-            'comment' => ['required', 'string'],
-            'status' => ['required', 'in:activate,deactivate']
-        ])->validate();
+{
+    Validator::make($request->all(), [
+        'user_ids' => ['required', 'array'],
+        'user_ids.*' => ['exists:users,id'],
+        'comment' => ['required', 'string'],
+        'status' => ['required', 'in:activate,deactivate']
+    ])->validate();
 
-        if ($request['status'] === 'deactivate') {
-            User::query()
-                ->whereIn('id', $request['user_ids'])
-                ->update(['status' => User::USER_DISABLED]);
-
-            // Remove all tokens for deactivated users
-            $users = User::whereIn('id', $request['user_ids'])->get();
-
-            foreach ($users as $user) {
-                $user->tokens->each(function ($token, $key) {
-                    $token->delete();
-                });
-
-                // Call third-party API to deactivate user if meeting_id is not null
-                if ($user->meeting_id !== null) {
-                    $baseApiUrl = env('MEETING_API_BASE_URL');
-                    $deactivateEndpoint = "{$baseApiUrl}user-delete/{$user->meeting_id}";
-                    $apiResponse = Http::get($deactivateEndpoint);
-
-                    if ($apiResponse->failed()) {
-                        // Log the error or handle accordingly
-                        \Log::error('Failed to call third-party API for user ID: ' . $user->id . '. Response: ' . $apiResponse->body());
-                    }
-                }
-            }
-
-            // Deactivate Users
-            $this->addActivityLogsAndComments(
-                $request['user_ids'],
-                $request,
-                'user_activation_and_deactivation',
-                User::class,
-                'user_deactivated',
-                0
-            );
-
-            return apiResponse(
-                [],
-                'users deactivated successfully',
-                statusCode: 200
-            );
-        }
-
+    if ($request['status'] === 'deactivate') {
         User::query()
             ->whereIn('id', $request['user_ids'])
-            ->update(['status' => User::USER_APPROVED]);
+            ->update(['status' => User::USER_DISABLED]);
 
-        // Activate Users
+        // Remove all tokens for deactivated users
+        $users = User::whereIn('id', $request['user_ids'])->get();
+
+        foreach ($users as $user) {
+            $user->tokens->each(function ($token, $key) {
+                $token->delete();
+            });
+
+            // Update meeting status to CANCELLED for future meetings
+            BookACallMeeting::where('instructor_id', $user->id)
+                ->where('start_time', '>', Carbon::now('UTC'))
+                ->update(['meeting_status' => 'CANCELLED']);
+
+            // Call third-party API to deactivate user if meeting_id is not null
+            if ($user->meeting_id !== null) {
+                $baseApiUrl = env('MEETING_API_BASE_URL');
+                $deactivateEndpoint = "{$baseApiUrl}user-delete/{$user->meeting_id}";
+                $apiResponse = Http::get($deactivateEndpoint);
+
+                if ($apiResponse->failed()) {
+                    // Log the error or handle accordingly
+                    \Log::error('Failed to call third-party API for user ID: ' . $user->id . '. Response: ' . $apiResponse->body());
+                }
+            }
+        }
+
+        // Deactivate Users
         $this->addActivityLogsAndComments(
             $request['user_ids'],
             $request,
             'user_activation_and_deactivation',
             User::class,
-            'user_activated',
-            1
+            'user_deactivated',
+            0
         );
 
-        return apiResponse([], 'users activated successfully', statusCode: 200);
+        return apiResponse(
+            [],
+            'users deactivated successfully',
+            statusCode: 200
+        );
     }
+
+    User::query()
+        ->whereIn('id', $request['user_ids'])
+        ->update(['status' => User::USER_APPROVED]);
+
+    // Activate Users
+    $this->addActivityLogsAndComments(
+        $request['user_ids'],
+        $request,
+        'user_activation_and_deactivation',
+        User::class,
+        'user_activated',
+        1
+    );
+
+    return apiResponse([], 'users activated successfully', statusCode: 200);
+}
 
     public function export(Request $request): JsonResponse
     {
