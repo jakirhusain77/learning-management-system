@@ -144,7 +144,7 @@ trait UserTrait
                 // Call third-party API to deactivate user if meeting_id is not null
                 if ($user->meeting_id !== null) {
                     $baseApiUrl = env('THIRD_PARTY_API_BASE_URL');
-                    $deactivateEndpoint = "{$baseApiUrl}/user-delete/{$user->meeting_id}";
+                    $deactivateEndpoint = "{$baseApiUrl}user-delete/{$user->meeting_id}";
                     $apiResponse = Http::get($deactivateEndpoint);
 
                     if ($apiResponse->failed()) {
