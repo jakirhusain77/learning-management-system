@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Http;
 use App\Models\User;
 use Modules\StudentBookACall\Emails\InviteTeamMember;
 use Illuminate\Support\Facades\Mail;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 
 class TeamController extends Controller
 {
@@ -391,102 +392,126 @@ public function index(Request $request)
         }
     }
 
-     public function deleteTeam(Request $request,$teamId)
+public function deleteTeam(Request $request, $teamId)
+{
+    try {
+        $userId = Auth::id();
+
+        // Get the base URL from .env file or configuration
+        $baseApiUrl = env('MEETING_API_BASE_URL');
+
+        // Step 1: Get all events by team ID from the third-party API
+        $eventEndpoint = "{$baseApiUrl}team-event/{$teamId}";
+        $eventResponse = Http::get($eventEndpoint);
+
+        if ($eventResponse->successful()) {
+            $eventData = $eventResponse->json();
+
+            if (!empty($eventData['data'])) {
+                foreach ($eventData['data'] as $event) {
+                    $eventId = $event['id'];
+
+                    // Step 2: Update the status of the associated meeting_id in your local database
+                    BookACallMeeting::where('event_id', $eventId)
+                        ->update(['meeting_status' => 'CANCELLED']);
+
+
+                }
+
+                // Step 3: Delete the team using the third-party API
+                $deleteEndpoint = "{$baseApiUrl}teams/{$teamId}";
+                $deleteResponse = Http::delete($deleteEndpoint);
+
+                if ($deleteResponse->successful()) {
+                    return response()->json([
+                        'message' => 'Team deleted successfully and associated event bookings cancelled.'
+                    ], 200);
+                } else {
+                    // Handle unsuccessful delete response
+                    $errorCode = $deleteResponse->status();
+                    $errorBody = $deleteResponse->body();
+                    Log::error('Error occurred while deleting team. Response body: ' . $errorBody);
+
+                    return response()->json([
+                        'message' => 'Failed to delete team.',
+                        'error' => $errorBody
+                    ], $errorCode);
+                }
+            } else {
+                return response()->json([
+                    'message' => 'No events found for the specified team.'
+                ], 404);
+            }
+        } else {
+            // Handle unsuccessful event fetch response
+            $errorCode = $eventResponse->status();
+            $errorBody = $eventResponse->body();
+            Log::error('Error occurred while fetching events. Response body: ' . $errorBody);
+
+            return response()->json([
+                'message' => 'Failed to fetch event details.',
+                'error' => $errorBody
+            ], $errorCode);
+        }
+    } catch (\Exception $e) {
+        // Handle exceptions
+        Log::error('Exception occurred: ' . $e->getMessage());
+        return response()->json([
+            'message' => 'Error: ' . $e->getMessage()
+        ], 500);
+    }
+}
+
+    public function getToken()
     {
         try {
-             $userId = Auth::id();
+            // Get the authenticated user's ID
+            $userId = Auth::id();
+            if (!$userId) {
+                return response()->json(['message' => 'User not authenticated.'], 401);
+            }
 
-             $meeting_id = User::where('id',$$userId)->value('$userId');
+            // Get the meeting_id based on the authenticated user's ID
+            $meetingId = User::where('id', $userId)->value('meeting_id');
+            if (!$meetingId) {
+                return response()->json(['message' => 'Meeting ID not found for the user.'], 404);
+            }
 
-            // Get the base URL from .env file or configuration
+            // Get the base URL from .env file
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            // Build the full API endpoint URL for creating a team
-            $apiEndpoint = "{$baseApiUrl}teams/{$teamId}";
+            // Append the endpoint to the base URL for update
+            $apiEndpoint = "{$baseApiUrl}get-token/{$meetingId}";
 
-            // Send the POST request with the payload
-            $response = Http::delete($apiEndpoint);
+            // Send the GET request with query parameters
+            $response = Http::get($apiEndpoint);
+
+            // Print the full response for debugging
+            $responseData = $response->json();
+
+            // Log the third-party API response
+            logger()->info('Third-party API response:', ['response' => $responseData]);
 
             // Handle the response
             if ($response->successful()) {
+                // Check for required fields in the response
+                if (!isset($responseData['id']) || !isset($responseData['email_token'])) {
+                    return response()->json(['message' => 'Incomplete response data.'], 500);
+                }
 
-                $responseData = $response->json();
+                // Construct the URL with the desired query parameters
+                $redirectUrl = 'https://scheduling-app-development.lawsikho.dev/manage-calendar?userId=' . $responseData['id'] . '&token=' . $responseData['email_token'];
 
-                // Optionally, you can save the team data to your local database
-                // Team::create($responseData);
-
-                return $responseData;
-            } else {
-                // Handle unsuccessful response
-                $errorCode = $response->status();
-                $errorBody = $response->body();
-                \Log::error('Error occurred while creating team. Response body: ' . $errorBody);
-
-                // Return error response with appropriate status code
                 return response()->json([
-                    'message' => 'Failed to create team.',
-                    'error' => $errorBody  // You can adjust this to provide more specific error details if needed
-                ], $errorCode);
+                    'redirectUrl' => $redirectUrl
+                ]);
+            } else {
+                return response()->json(['message' => 'Failed to retrieve data from the API.'], 500);
             }
         } catch (\Exception $e) {
-            // Handle exceptions
-            \Log::error('Exception occurred: ' . $e->getMessage());
-            return response()->json([
-                'message' => 'Error: ' . $e->getMessage()
-            ], 500);
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
     }
-
-    public function getToken()
-{
-    try {
-        // Get the authenticated user's ID
-        $userId = Auth::id();
-        if (!$userId) {
-            return response()->json(['message' => 'User not authenticated.'], 401);
-        }
-
-        // Get the meeting_id based on the authenticated user's ID
-        $meetingId = User::where('id', $userId)->value('meeting_id');
-        if (!$meetingId) {
-            return response()->json(['message' => 'Meeting ID not found for the user.'], 404);
-        }
-
-        // Get the base URL from .env file
-        $baseApiUrl = env('MEETING_API_BASE_URL');
-
-        // Append the endpoint to the base URL for update
-        $apiEndpoint = "{$baseApiUrl}get-token/{$meetingId}";
-
-        // Send the GET request with query parameters
-        $response = Http::get($apiEndpoint);
-
-        // Print the full response for debugging
-        $responseData = $response->json();
-
-        // Log the third-party API response
-        logger()->info('Third-party API response:', ['response' => $responseData]);
-
-        // Handle the response
-        if ($response->successful()) {
-            // Check for required fields in the response
-            if (!isset($responseData['id']) || !isset($responseData['email_token'])) {
-                return response()->json(['message' => 'Incomplete response data.'], 500);
-            }
-
-            // Construct the URL with the desired query parameters
-            $redirectUrl = 'https://scheduling-app-development.lawsikho.dev/manage-calendar?userId=' . $responseData['id'] . '&token=' . $responseData['email_token'];
-
-            return response()->json([
-                'redirectUrl' => $redirectUrl
-            ]);
-        } else {
-            return response()->json(['message' => 'Failed to retrieve data from the API.'], 500);
-        }
-    } catch (\Exception $e) {
-        return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
-    }
-}
 
     public function getDefaultTeamById(Request $request)
     {
@@ -524,7 +549,5 @@ public function index(Request $request)
             return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
     }
-
-
 
 }
