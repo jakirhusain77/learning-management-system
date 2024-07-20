@@ -5,6 +5,7 @@ namespace Modules\StudentBookACall\Http\Traits;
 use Illuminate\Support\Facades\Http;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -254,9 +255,10 @@ trait EventsTrait
 
             if ($deleteResponse->successful()) {
                 // Retrieve and delete related bookings
-                $eventBookings = BookACallMeeting::where('event_id', $eventId)->get();
+                $eventBookings = BookACallMeeting::where('event_id', $eventId)
+                   ->where('start_time', '>', Carbon::now('UTC'))->get();
                 foreach ($eventBookings as $eventBooking) {
-                    // Perform actions to cancel the booking, e.g., send cancellation email, update status, etc.
+
                     $eventBooking->update([
                         'meeting_status' => 'CANCELLED'
                     ]); // Assuming this deletes the booking record

@@ -393,79 +393,79 @@ public function index(Request $request)
         }
     }
 
-public function deleteTeam(Request $request, $teamId)
-{
-    try {
-        $userId = Auth::id();
+    public function deleteTeam(Request $request, $teamId)
+    {
+        try {
+            $userId = Auth::id();
 
-        // Get the base URL from .env file or configuration
-        $baseApiUrl = env('MEETING_API_BASE_URL');
+            // Get the base URL from .env file or configuration
+            $baseApiUrl = env('MEETING_API_BASE_URL');
 
-        // Step 1: Get all events by team ID from the third-party API
-        $eventEndpoint = "{$baseApiUrl}team-event/{$teamId}";
-        $eventResponse = Http::get($eventEndpoint);
+            // Step 1: Get all events by team ID from the third-party API
+            $eventEndpoint = "{$baseApiUrl}team-event/{$teamId}";
+            $eventResponse = Http::get($eventEndpoint);
 
-        if ($eventResponse->successful()) {
-            $eventData = $eventResponse->json();
+            if ($eventResponse->successful()) {
+                $eventData = $eventResponse->json();
 
-            if (!empty($eventData['data'])) {
-                foreach ($eventData['data'] as $event) {
-                    $eventId = $event['id'];
+                if (!empty($eventData['data'])) {
+                    foreach ($eventData['data'] as $event) {
+                        $eventId = $event['id'];
 
-                    // Step 2: Get future bookings for the event and update their status
-                    $futureBookings = BookACallMeeting::where('event_id', $eventId)
-                        ->where('start_time', '>', Carbon::now('UTC'))
-                        ->get();
+                        // Step 2: Get future bookings for the event and update their status
+                        $futureBookings = BookACallMeeting::where('event_id', $eventId)
+                            ->where('start_time', '>', Carbon::now('UTC'))
+                            ->get();
 
-                    foreach ($futureBookings as $booking) {
-                        $booking->meeting_status = 'CANCELLED';
-                        $booking->save();
+                        foreach ($futureBookings as $booking) {
+                            $booking->meeting_status = 'CANCELLED';
+                            $booking->save();
+                        }
                     }
-                }
 
-                // Step 3: Delete the team using the third-party API
-                $deleteEndpoint = "{$baseApiUrl}teams/{$teamId}";
-                $deleteResponse = Http::delete($deleteEndpoint);
+                    // Step 3: Delete the team using the third-party API
+                    $deleteEndpoint = "{$baseApiUrl}teams/{$teamId}";
+                    $deleteResponse = Http::delete($deleteEndpoint);
 
-                if ($deleteResponse->successful()) {
-                    return response()->json([
-                        'message' => 'Team deleted successfully and associated future event bookings cancelled.'
-                    ], 200);
+                    if ($deleteResponse->successful()) {
+                        return response()->json([
+                            'message' => 'Team deleted successfully and associated future event bookings cancelled.'
+                        ], 200);
+                    } else {
+                        // Handle unsuccessful delete response
+                        $errorCode = $deleteResponse->status();
+                        $errorBody = $deleteResponse->body();
+                        Log::error('Error occurred while deleting team. Response body: ' . $errorBody);
+
+                        return response()->json([
+                            'message' => 'Failed to delete team.',
+                            'error' => $errorBody
+                        ], $errorCode);
+                    }
                 } else {
-                    // Handle unsuccessful delete response
-                    $errorCode = $deleteResponse->status();
-                    $errorBody = $deleteResponse->body();
-                    Log::error('Error occurred while deleting team. Response body: ' . $errorBody);
-
                     return response()->json([
-                        'message' => 'Failed to delete team.',
-                        'error' => $errorBody
-                    ], $errorCode);
+                        'message' => 'No events found for the specified team.'
+                    ], 404);
                 }
             } else {
-                return response()->json([
-                    'message' => 'No events found for the specified team.'
-                ], 404);
-            }
-        } else {
-            // Handle unsuccessful event fetch response
-            $errorCode = $eventResponse->status();
-            $errorBody = $eventResponse->body();
-            Log::error('Error occurred while fetching events. Response body: ' . $errorBody);
+                // Handle unsuccessful event fetch response
+                $errorCode = $eventResponse->status();
+                $errorBody = $eventResponse->body();
+                Log::error('Error occurred while fetching events. Response body: ' . $errorBody);
 
+                return response()->json([
+                    'message' => 'Failed to fetch event details.',
+                    'error' => $errorBody
+                ], $errorCode);
+            }
+        } catch (\Exception $e) {
+            // Handle exceptions
+            Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json([
-                'message' => 'Failed to fetch event details.',
-                'error' => $errorBody
-            ], $errorCode);
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
         }
-    } catch (\Exception $e) {
-        // Handle exceptions
-        Log::error('Exception occurred: ' . $e->getMessage());
-        return response()->json([
-            'message' => 'Error: ' . $e->getMessage()
-        ], 500);
     }
-}
 
     public function getToken()
     {
