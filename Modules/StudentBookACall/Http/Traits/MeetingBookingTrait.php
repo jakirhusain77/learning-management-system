@@ -83,6 +83,8 @@ trait MeetingBookingTrait
 
                     $booking->save();
 
+                    $booking->start_time = Carbon::parse($booking->start_time, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
+                    $booking->end_time = Carbon::parse($request->endTime, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
                     return response()->json([
                         'status' => 'success',
                         'data' => $booking,
@@ -173,8 +175,8 @@ trait MeetingBookingTrait
                 // Fetch the updated booking details from the local database
                 $updatedBookingModel = BookACallMeeting::with(['instructor', 'student'])->where('meeting_id', $booking['id'])->first();
 
-                     $meeting_duration = Carbon::parse($updatedBookingModel->start_time)->diffInMinutes(Carbon::parse($updatedBookingModel->end_time));
-        $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
+                $meeting_duration = Carbon::parse($updatedBookingModel->start_time)->diffInMinutes(Carbon::parse($updatedBookingModel->end_time));
+                $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
 
                 return response()->json([
                     'status' => 'success',
@@ -184,11 +186,11 @@ trait MeetingBookingTrait
                         'instructor_email' => $updatedBookingModel->instructor->email,
                         'instructor_phone' => $updatedBookingModel->instructor->phone,
                         "meeting_title" => $updatedBookingModel->meeting_title,
-                        "meeting_link"=> $updatedBookingModel->meeting_link,
+                        "meeting_link" => $updatedBookingModel->meeting_link,
                         "meeting_description" => $updatedBookingModel->meeting_description,
                         "meeting_start_time" => $updatedBookingModel->start_time,
-                        "meeting_end_time" =>$updatedBookingModel->end_time,
-                        "meeting_date"=> $updatedBookingModel->meeting_date ,
+                        "meeting_end_time" => $updatedBookingModel->end_time,
+                        "meeting_date" => $updatedBookingModel->meeting_date,
                         "meeting_duration" => $meeting_duration,
                         "meeting_status" => $updatedBookingModel->meeting_status,
                         "attendeeTimeZone" => $updatedBookingModel->attendeeTimeZone,
@@ -253,7 +255,7 @@ trait MeetingBookingTrait
                     'meeting_link' => $meeting->meeting_link ?? null,
                     'created_at' => $meeting->created_at,
                     'updated_at' => $meeting->updated_at,
-                     // Ensure the phone attribute is available in the User model
+                    // Ensure the phone attribute is available in the User model
                 ],
                 'team' => [
                     'id' => $meeting->team->id ?? null,
@@ -450,7 +452,7 @@ trait MeetingBookingTrait
 
     public function editBookingInstructor(Request $request, $bookingId)
     {
-         try {
+        try {
             // Extract payload from request
             $payload = $request->all();
 
