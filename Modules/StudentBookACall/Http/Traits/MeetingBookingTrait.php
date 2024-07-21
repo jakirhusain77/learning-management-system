@@ -135,6 +135,12 @@ trait MeetingBookingTrait
             $apiEndpoint = $baseApiUrl . 'bookings/' . $bookingId;
 
             // Send the PUT request with headers
+            $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
+            $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
+            $request->merge([
+                'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
+                'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
+            ]);
             $response = Http::put($apiEndpoint, $payload);
 
             // Handle the response
@@ -157,8 +163,8 @@ trait MeetingBookingTrait
                             if ($instructor && $student) {
                                 // Update booking details
                                 $bookingModel->update([
-                                    'start_time' => $request->startTime ?? $bookingModel->start_time,
-                                    'end_time' => $request->endTime ?? $bookingModel->end_time,
+                                    'start_time' => $request->startTime,
+                                    'end_time' => $request->endTime,
                                     'meeting_date' => Carbon::parse($request->startTime)->toDateString()
                                     // Add other fields that need to be updated
                                 ]);
