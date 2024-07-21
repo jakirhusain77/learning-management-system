@@ -458,6 +458,7 @@ trait MeetingBookingTrait
             $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
             $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
 
+
             // Get the base URL from .env file
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
@@ -465,7 +466,9 @@ trait MeetingBookingTrait
             $apiEndpoint = $baseApiUrl . 'bookings/' . $bookingId;
 
             // Send the PUT request with headers
+
             $response = Http::put($apiEndpoint, $payload);
+
 
             // Handle the response
             if ($response->successful()) {
@@ -474,10 +477,7 @@ trait MeetingBookingTrait
                 \Log::info('API response:', ['data' => $responseData]);
 
                 $booking = $responseData['data'];
-                $request->merge([
-                    'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
-                    'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
-                ]);
+
                 // Update the booking in your local database
                 $bookingModel = BookACallMeeting::where('meeting_id', $booking['id'])->first();
                 if ($bookingModel) {
@@ -493,9 +493,9 @@ trait MeetingBookingTrait
                             if ($instructor && $student) {
                                 // Update booking details
                                 $bookingModel->update([
-                                    'start_time' => $request->startTime ?? $bookingModel->start_time,
-                                    'end_time' => $request->endTime ?? $bookingModel->end_time,
-                                    'meeting_date' => Carbon::parse($request->startTime)->toDateString()
+                                    'start_time' =>  $startTime->format('Y-m-d\TH:i:s\Z'),
+                                    'end_time' => $endTime->format('Y-m-d\TH:i:s\Z'),
+                                    'meeting_date' => Carbon::parse($startTime)->toDateString()
                                     // Add other fields that need to be updated
                                 ]);
 
