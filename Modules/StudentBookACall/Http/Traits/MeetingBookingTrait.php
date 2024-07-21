@@ -178,8 +178,7 @@ trait MeetingBookingTrait
                 $meeting_duration = Carbon::parse($updatedBookingModel->start_time)->diffInMinutes(Carbon::parse($updatedBookingModel->end_time));
                 $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
 
-                $booking->start_time = Carbon::parse($booking->start_time, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
-                $booking->end_time = Carbon::parse($request->endTime, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
+
 
                 return response()->json([
                     'status' => 'success',
