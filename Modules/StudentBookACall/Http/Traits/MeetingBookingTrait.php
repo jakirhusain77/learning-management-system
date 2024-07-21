@@ -455,6 +455,8 @@ trait MeetingBookingTrait
         try {
             // Extract payload from request
             $payload = $request->all();
+            $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
+            $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
 
             // Get the base URL from .env file
             $baseApiUrl = env('MEETING_API_BASE_URL');
@@ -472,7 +474,10 @@ trait MeetingBookingTrait
                 \Log::info('API response:', ['data' => $responseData]);
 
                 $booking = $responseData['data'];
-
+                $request->merge([
+                    'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
+                    'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
+                ]);
                 // Update the booking in your local database
                 $bookingModel = BookACallMeeting::where('meeting_id', $booking['id'])->first();
                 if ($bookingModel) {
