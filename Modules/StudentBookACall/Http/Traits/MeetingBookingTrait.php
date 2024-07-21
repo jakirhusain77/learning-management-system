@@ -30,6 +30,13 @@ trait MeetingBookingTrait
     public function createBooking(Request $request)
     {
         try {
+            $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
+            $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
+            $request->merge([
+                'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
+                'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
+            ]);
+
             // Get the logged-in student
             $student = Auth::user();
 
