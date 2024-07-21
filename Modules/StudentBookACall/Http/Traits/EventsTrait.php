@@ -275,7 +275,7 @@ trait EventsTrait
                     $userId = $eventCountData['userId'];
 
                     // Update the has_event column based on event count
-                    User::where('id', $userId)->update(['has_event' => $eventCount == 1 ? 0 : 1]);
+                    User::where('meeting_id', $userId)->update(['has_event' => $eventCount == 1 ? 0 : 1]);
 
                     return response()->json([
                         'status' => 'success',
