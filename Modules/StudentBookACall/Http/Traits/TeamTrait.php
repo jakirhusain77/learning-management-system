@@ -397,67 +397,13 @@ trait TeamTrait
                     $booking->meeting_link = $responseData['data']['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
                     $booking->metadata = json_encode($responseData['data']['metadata'] ?? []); // Encode as JSON string
                     $booking->student_id = $student->id; // Assign logged-in student's ID
-                    // $booking->student_name = $student->name;
-                    // $booking->student_email = $student->email;
-                    // $booking->student_phone = $student->phone;
                     $booking->attendeeTimeZone = $responseData['data']['attendeeTimeZone'];
                     $booking->adminTimeZone = $responseData['data']['adminTimeZone'] ?? "Asia/Kolkata";
 
                     $booking->save();
 
-                    // Calculate the difference between start_time and end_time
-                    $startTime = Carbon::parse($request->startTime);
-                    $endTime = Carbon::parse($request->endTime);
-                    $durationInMinutes = $startTime->diffInMinutes($endTime);
-
-                    // Format duration in hours and minutes
-                    $duration = '';
-                    if ($durationInMinutes >= 60) {
-                        $hours = intdiv($durationInMinutes, 60);
-                        $minutes = $durationInMinutes % 60;
-                        $duration = sprintf('%d hour%s %d minute%s', $hours, $hours === 1 ? '' : 's', $minutes, $minutes === 1 ? '' : 's');
-                    } else {
-                        $duration = sprintf('%d minute%s', $durationInMinutes, $durationInMinutes === 1 ? '' : 's');
-                    }
-
-                    // Convert start_time and end_time to respective time zones
-                    $startTimeInstructor = $startTime->copy()->setTimezone($booking->adminTimeZone);
-                    $endTimeInstructor = $endTime->copy()->setTimezone($booking->adminTimeZone);
-                    $startTimeStudent = $startTime->copy()->setTimezone($booking->attendeeTimeZone);
-                    $endTimeStudent = $endTime->copy()->setTimezone($booking->attendeeTimeZone);
-
-                    // Format start_time and end_time
-                    $startTimeFormattedInstructor = $startTimeInstructor->format('F j, Y g:i A');
-                    $endTimeFormattedInstructor = $endTimeInstructor->format('F j, Y g:i A');
-                    $startTimeFormattedStudent = $startTimeStudent->format('F j, Y g:i A');
-                    $endTimeFormattedStudent = $endTimeStudent->format('F j, Y g:i A');
-
-                    // Fetch instructor details
-                    $instructor = User::find($userId);
-
-                    // Send create booking email
-                    Mail::to($instructor->email)->send(new CreateBookMail(
-                        $booking,
-                        $instructor,
-                        $student,
-                        $startTimeFormattedInstructor,
-                        $endTimeFormattedInstructor,
-                        $instructor->name,
-                        $booking->adminTimeZone,
-                        $booking->meeting_link,
-                        $duration
-                    ));
-                    Mail::to($student->email)->send(new CreateBookMail(
-                        $booking,
-                        $instructor,
-                        $student,
-                        $startTimeFormattedStudent,
-                        $endTimeFormattedStudent,
-                        $student->name,
-                        $booking->attendeeTimeZone,
-                        $booking->meeting_link,
-                        $duration
-                    ));
+                    $booking->start_time = Carbon::parse($booking->start_time, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
+                    $booking->end_time = Carbon::parse($request->endTime, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
 
                     return response()->json([
                         'status' => 'success',
