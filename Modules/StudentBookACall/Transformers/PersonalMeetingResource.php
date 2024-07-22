@@ -9,11 +9,13 @@ use Modules\StudentBookACall\Helpers\TimezoneHelper;
 
 class PersonalMeetingResource extends JsonResource
 {
+
     public function toArray($request)
     {
         $meeting_duration = Carbon::parse($this->start_time)->diffInMinutes(Carbon::parse($this->end_time));
         $timezone = TimezoneHelper::getUserTimezone($request->userId);
         $isAbleToJoin = Carbon::parse($this->start_time)->isPast() ? "No" : "Yes";
+        $teamId = $this->team_id;
         return [
             "event_id" => $this->event_id,
             'instructor_name' => $this->instructor->full_name,
@@ -27,8 +29,8 @@ class PersonalMeetingResource extends JsonResource
             "meeting_link" => $this->meeting_link,
             "meeting_duration" => $meeting_duration,
             "meeting_status" => $this->meeting_status,
-            "team_id" => $this->team_id,
-            "team_title" => $this->team?->title,
+            "team_id" => $teamId,
+            "team_title" => $this->teamName($teamId),
             "student_feedback" => $this?->student_comment,
             "instructor_feedback" => $this?->instructor_comment,
             "timezone" =>  $timezone,
@@ -96,5 +98,37 @@ class PersonalMeetingResource extends JsonResource
         }
 
         return $combinedData;
+    }
+
+     public function teamName($teamId)
+    {
+        // Define the third-party API URL and the endpoint to fetch the team by ID
+        $baseApiUrl = env('MEETING_API_BASE_URL');
+        $apiEndpoint = $baseApiUrl . 'team-id/' . $teamId;
+
+        try {
+            // Make a GET request to the third-party API
+            $response = Http::get($apiEndpoint);
+
+            // Check if the request was successful
+            if ($response->successful()) {
+                // Extract the team name from the response
+                $teamName = $response->json('name');
+
+                if ($teamName) {
+                    // Return the team name
+                    return $teamName;
+                } else {
+                    // Return null if the name is not found
+                    return null;
+                }
+            } else {
+                // Return null if the API call was not successful
+                return null;
+            }
+        } catch (\Exception $e) {
+            // Return null if an exception occurred
+            return null;
+        }
     }
 }

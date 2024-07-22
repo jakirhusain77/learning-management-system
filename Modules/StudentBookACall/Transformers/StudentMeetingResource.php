@@ -45,9 +45,9 @@ class StudentMeetingResource extends JsonResource
             "student_feedback" => $this->student_comment,
             'feedback_status' => $this->student_comment ? "Yes" : "No",
             "student_response" => $this->getStudentresponse($request),
-            "team_id" => $teamId,
+            "team_id" => $teamId  ?? 1 ,
             "team_title" => $this->teamName($teamId),
-            "course_id" => $this->course?->id,
+            "course_id" => $this->course_id ?? null,
             "course_name" => $this->course?->course_name,
             "event_status" => $this->event_status,
             "attendeeTimeZone" => $this->attendeeTimeZone,
@@ -113,34 +113,34 @@ class StudentMeetingResource extends JsonResource
     }
 
     public function teamName($teamId)
-{
-    // Define the third-party API URL and the endpoint to fetch the team by ID
-    $baseApiUrl = env('MEETING_API_BASE_URL');
-    $apiEndpoint = $baseApiUrl . 'team-id/' . $teamId;
+    {
+        // Define the third-party API URL and the endpoint to fetch the team by ID
+        $baseApiUrl = env('MEETING_API_BASE_URL');
+        $apiEndpoint = $baseApiUrl . 'team-id/' . $teamId;
 
-    try {
-        // Make a GET request to the third-party API
-        $response = Http::get($apiEndpoint);
+        try {
+            // Make a GET request to the third-party API
+            $response = Http::get($apiEndpoint);
 
-        // Check if the request was successful
-        if ($response->successful()) {
-            // Extract the team name from the response
-            $teamName = $response->json('name');
+            // Check if the request was successful
+            if ($response->successful()) {
+                // Extract the team name from the response
+                $teamName = $response->json('name');
 
-            if ($teamName) {
-                // Return the team name
-                return $teamName;
+                if ($teamName) {
+                    // Return the team name
+                    return $teamName;
+                } else {
+                    // Return null if the name is not found
+                    return 'Class and Acadamic';
+                }
             } else {
-                // Return null if the name is not found
+                // Return null if the API call was not successful
                 return null;
             }
-        } else {
-            // Return null if the API call was not successful
+        } catch (\Exception $e) {
+            // Return null if an exception occurred
             return null;
         }
-    } catch (\Exception $e) {
-        // Return null if an exception occurred
-        return null;
     }
-}
 }

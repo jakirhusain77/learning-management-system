@@ -8,9 +8,6 @@ use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Mail;
-use Modules\Student\Entities\Student;
-use Modules\StudentBookACall\Emails\CreateBookMail;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 
 trait TeamTrait

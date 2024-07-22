@@ -15,6 +15,7 @@ use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Modules\Course\Entities\Course;
 use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Emails\RescheduleBookingEmail;
 use Modules\StudentBookACall\Transformers\MeetingResource;
@@ -73,20 +74,18 @@ trait MeetingBookingTrait
                     $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
                     $booking->start_time = $request->startTime;
                     $booking->end_time = $request->endTime;
-
-                    // Explicitly set the event status
+                    $booking->end_time = $request->endTime;
                     $booking->event_status = "1";
-
-                    // Extract the date from start_time
                     $startDateTime = new DateTime($request->startTime);
                     $booking->meeting_date = $startDateTime->format('Y-m-d');
-
                     $booking->meeting_status = 'ACCEPTED';
                     $booking->meeting_link = $responseData['data']['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
                     $booking->metadata = json_encode($responseData['data']['metadata'] ?? []); // Encode as JSON string
                     $booking->student_id = $student->id; // Assign logged-in student's ID
                     $booking->attendeeTimeZone = $responseData['data']['attendeeTimeZone'];
                     $booking->adminTimeZone = $responseData['data']['adminTimeZone'] ?? "Asia/Kolkata";
+                    $booking->course_id = $request->courseId;
+
 
                     $booking->save();
 
