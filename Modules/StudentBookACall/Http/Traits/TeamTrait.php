@@ -348,6 +348,15 @@ trait TeamTrait
     public function createTeamBooking(Request $request)
     {
         try {
+
+            $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
+            $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
+            $request->merge([
+                'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
+                'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
+            ]);
+
+
             // Get the logged-in student
             $student = Auth::user();
 
@@ -404,6 +413,7 @@ trait TeamTrait
 
                     $booking->start_time = Carbon::parse($booking->start_time, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
                     $booking->end_time = Carbon::parse($request->endTime, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
+
 
                     return response()->json([
                         'status' => 'success',
