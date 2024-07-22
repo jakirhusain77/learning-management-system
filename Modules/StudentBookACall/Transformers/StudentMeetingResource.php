@@ -55,7 +55,7 @@ class StudentMeetingResource extends JsonResource
              "team_title" => $teamTitle,
             "team_type" => $teamType,
             "course_id" => $this->course?->id,
-            "event__id" => $this->event_id,
+            "event_id" => $this->event_id,
             "course_name" => $this->course?->course_name,
             "event_status" => $this->event_status,
             "attendeeTimeZone" => $this->attendeeTimeZone,
