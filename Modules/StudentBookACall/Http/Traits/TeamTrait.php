@@ -350,14 +350,12 @@ trait TeamTrait
     public function createTeamBooking(Request $request)
     {
         try {
-
             $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
             $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
             $request->merge([
                 'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
                 'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
             ]);
-
 
             // Get the logged-in student
             $student = Auth::user();
@@ -383,7 +381,7 @@ trait TeamTrait
 
                 // Check if the response contains the meeting ID in the data array
                 if (isset($responseData['data']['id'])) {
-                    $userId = User::where('meeting_id',$responseData['data']['userId'])->pluck('id')->first();
+                    $userId = User::where('meeting_id', $responseData['data']['userId'])->pluck('id')->first();
 
                     // Insert the data into your local database
                     $booking = new BookACallMeeting();
@@ -416,7 +414,6 @@ trait TeamTrait
                     $booking->start_time = Carbon::parse($booking->start_time, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
                     $booking->end_time = Carbon::parse($request->endTime, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
 
-
                     return response()->json([
                         'status' => 'success',
                         'data' => $booking,
@@ -426,16 +423,26 @@ trait TeamTrait
                     return response()->json(['error' => 'Meeting ID not found in response'], 400);
                 }
             } else {
-                // Log the error response
+                // Handle API error response
+                $errorDetails = $response->json();
                 \Log::error('Failed to create booking: ' . $response->body());
-                return response()->json(['error' => 'Failed to create booking', 'details' => $response->body()], $response->status());
+
+                return response()->json([
+                    'error' => 'Failed to create booking',
+                    'details' => $errorDetails
+                ], $response->status());
             }
         } catch (\Exception $e) {
             // Log the exception
             \Log::error('Exception occurred: ' . $e->getMessage());
-            return response()->json(['error' => 'Something went wrong', 'details' => $e->getMessage()], 500);
+
+            return response()->json([
+                'error' => 'Something went wrong',
+                'details' => $e->getMessage()
+            ], 500);
         }
     }
+
 
 
 }

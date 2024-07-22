@@ -434,7 +434,7 @@ trait EventsTrait
      * @param \Illuminate\Http\Request $request
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-   public function teamEvents(Request $request, $teamId)
+    public function teamEvents(Request $request, $teamId)
 {
     try {
         // Get the base URL from .env file or configuration
@@ -503,7 +503,6 @@ trait EventsTrait
             'error' => $e->getMessage()
         ], 500);
     }
-}
-
+    }
 
 }
