@@ -50,7 +50,7 @@ class StudentMeetingResource extends JsonResource
             "student_feedback" => $this->student_comment,
             'feedback_status' => $this->student_comment ? "Yes" : "No",
             "student_response" => $this->getStudentresponse($request),
-            "team_id" => $teamId ?? 1,
+            "team_id" => $teamId ?? null,
             "team_title" => $teamTitle,
             "team_type" => $teamType,
             "course_id" => $this->course_id ?? null,
