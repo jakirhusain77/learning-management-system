@@ -43,8 +43,6 @@ public function __construct(User $model, Request $request)
         $queryString = http_build_query(['teamIds' => $teamIds]);
         $apiEndpoint = "{$baseApiUrl}teams?{$queryString}";
 
-        \Log::info('Calling third-party API', ['url' => $apiEndpoint]);
-
         $response = Http::get($apiEndpoint);
 
         if ($response->failed()) {
