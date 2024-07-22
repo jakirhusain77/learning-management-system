@@ -20,6 +20,7 @@ class StudentMeetingResource extends JsonResource
     {
         $meeting_duration = Carbon::parse($this->start_time)->diffInMinutes(Carbon::parse($this->end_time));
         $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
+        $teamId = $this->team_id;
 
         return [
             "meeting_id" => $this->meeting_id,
@@ -44,8 +45,8 @@ class StudentMeetingResource extends JsonResource
             "student_feedback" => $this->student_comment,
             'feedback_status' => $this->student_comment ? "Yes" : "No",
             "student_response" => $this->getStudentresponse($request),
-            "team_id" => $this->team?->id,
-            "team_title" => $this->team?->title,
+            "team_id" => $teamId,
+            "team_title" => $this->teamName($teamId),
             "course_id" => $this->course?->id,
             "course_name" => $this->course?->course_name,
             "event_status" => $this->event_status,
@@ -110,4 +111,36 @@ class StudentMeetingResource extends JsonResource
 
         return $combinedData;
     }
+
+    public function teamName($teamId)
+{
+    // Define the third-party API URL and the endpoint to fetch the team by ID
+    $baseApiUrl = env('MEETING_API_BASE_URL');
+    $apiEndpoint = $baseApiUrl . 'team-id/' . $teamId;
+
+    try {
+        // Make a GET request to the third-party API
+        $response = Http::get($apiEndpoint);
+
+        // Check if the request was successful
+        if ($response->successful()) {
+            // Extract the team name from the response
+            $teamName = $response->json('name');
+
+            if ($teamName) {
+                // Return the team name
+                return $teamName;
+            } else {
+                // Return null if the name is not found
+                return null;
+            }
+        } else {
+            // Return null if the API call was not successful
+            return null;
+        }
+    } catch (\Exception $e) {
+        // Return null if an exception occurred
+        return null;
+    }
+}
 }
