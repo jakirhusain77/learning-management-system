@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\Class\Entities\ClassPackage;
 use Modules\Enrollment\Entities\Enrollment;
@@ -27,6 +28,31 @@ class Package extends Model
     {
         return PackageFactory::new();
     }
+
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::saved(function () {
+            Cache::forget('all_packages');
+
+            // Re-cache the data
+            Cache::rememberForever('all_packages', function () {
+                return self::select('id', 'name')->get();
+            });
+        });
+
+        static::deleted(function () {
+            Cache::forget('all_packages');
+
+            // Re-cache the data
+            Cache::rememberForever('all_packages', function () {
+                return self::select('id', 'name')->get();
+            });
+        });
+    }
+
 
     /**
      * @return HasMany

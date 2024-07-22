@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Support\Facades\Cache;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
@@ -59,6 +60,42 @@ class Enrollment extends Model
     protected static function newFactory()
     {
         return EnrollmentFactory::new();
+    }
+
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::saved(function () {
+            Cache::forget('all_bootcamps');
+
+            // Re-cache the data
+            Cache::rememberForever('all_bootcamps', function () {
+                return self::query()
+                ->select('id', 'batch_date') 
+                ->where('bootcamp_id', '!=', null)
+                ->where('bootcamp_name', '!=', null)
+                ->where('bootcamp_id', '!=', 0)
+                ->groupBy('bootcamp_id')
+                ->get(['id', 'bootcamp_id', 'bootcamp_name']);
+            });
+        });
+
+        static::deleted(function () {
+            Cache::forget('all_bootcamps');
+
+            // Re-cache the data
+            Cache::rememberForever('all_bootcamps', function () {
+                return self::query()
+                ->select('id', 'batch_date') 
+                ->where('bootcamp_id', '!=', null)
+                ->where('bootcamp_name', '!=', null)
+                ->where('bootcamp_id', '!=', 0)
+                ->groupBy('bootcamp_id')
+                ->get(['id', 'bootcamp_id', 'bootcamp_name']);
+            });
+        });
     }
 
     /**

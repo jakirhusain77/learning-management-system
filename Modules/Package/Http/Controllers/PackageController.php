@@ -185,7 +185,7 @@ class PackageController extends Controller
             $this->packageRepo->searchPackages()
         )->additional([
             'meta' => [
-                'total' => $this->packageRepo->searchPackagesCount()
+                'total' => count($this->packageRepo->searchPackages())
             ]
         ]);
     }
