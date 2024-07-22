@@ -343,7 +343,11 @@ trait TeamTrait
     }
 
 
-
+    /**
+     * function to create team booking
+     * @param \Illuminate\Http\Request $request
+     * @return mixed|\Illuminate\Http\JsonResponse
+     */
     public function createTeamBooking(Request $request)
     {
         try {
@@ -383,8 +387,8 @@ trait TeamTrait
                     $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
                     $booking->start_time = $request->startTime;
                     $booking->end_time = $request->endTime;
-                    $booking->team_id = 1;
-                    $booking->course_id = 1;
+                    $booking->team_id = $request->teamId ?? null;
+                    $booking->course_id = $request->course_id ?? null;
 
                     // Explicitly set the event status
                     $booking->event_status = "1";
