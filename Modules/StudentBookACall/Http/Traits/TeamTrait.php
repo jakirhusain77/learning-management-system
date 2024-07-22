@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Entities\Team;
 
 trait TeamTrait
 {
