@@ -92,6 +92,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('personal-meetings', [MeetingBookingController::class, 'personalMeetings']);
 
+        Route::get('team-slots', [StudentMeetingController::class, 'getTeamSlots']);
+
+
         /**
          * Routes For Team
          */
