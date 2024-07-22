@@ -31,7 +31,7 @@ private function fetchTeamNames($meetingId)
                 foreach ($team['teamMembers'] as $member) {
                     if ($member['id'] == $meetingId) {
                         $teamNames[] = $team['name'];
-                        break; // Exit the inner loop once a match is found for a team
+                        break;
                     }
                 }
             }

@@ -101,12 +101,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
 
 
-
-
-
-
-
-
         Route::get('team-filter', [TeamController::class, 'teamFilterList']);
 
         Route::post('default-team', [TeamController::class, 'storeDefaultTeam']);
