@@ -434,7 +434,7 @@ trait EventsTrait
      * @param \Illuminate\Http\Request $request
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-public function teamEvents(Request $request, $teamId)
+   public function teamEvents(Request $request, $teamId)
 {
     try {
         // Get the base URL from .env file or configuration
@@ -480,14 +480,10 @@ public function teamEvents(Request $request, $teamId)
                 ]
             ];
 
-            // Transform events to include team_type
-            $transformedEvents = collect($events)->map(function ($event) {
-                return array_merge($event, ['team_type' => 'Team Event']);
-            });
-
             // Return events and pagination details as JSON response
             return response()->json([
-                'data' => $transformedEvents,
+                'team_type' => 'Team Event',
+                'data' => $events,
                 'links' => $pagination['links'],
                 'meta' => $pagination['meta'],
                 'message' => "Events Fetched Successfully"
@@ -508,7 +504,6 @@ public function teamEvents(Request $request, $teamId)
         ], 500);
     }
 }
-
 
 
 }
