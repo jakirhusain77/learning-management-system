@@ -434,9 +434,8 @@ trait EventsTrait
      * @param \Illuminate\Http\Request $request
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-    public function teamEvents(Request $request,$teamId)
-    {
-
+public function teamEvents(Request $request, $teamId)
+{
     try {
         // Get the base URL from .env file or configuration
         $baseApiUrl = env('MEETING_API_BASE_URL');
@@ -472,7 +471,7 @@ trait EventsTrait
                 'meta' => [
                     'path' => url()->current(),
                     'per_page' => 15,
-                    'total events' => count($events),
+                    'total_events' => count($events),
                     'range' => [
                         'from' => 1,
                         'to' => count($events),
@@ -481,9 +480,14 @@ trait EventsTrait
                 ]
             ];
 
+            // Transform events to include team_type
+            $transformedEvents = collect($events)->map(function ($event) {
+                return array_merge($event, ['team_type' => 'Team Event']);
+            });
+
             // Return events and pagination details as JSON response
             return response()->json([
-                'data' => $events,
+                'data' => $transformedEvents,
                 'links' => $pagination['links'],
                 'meta' => $pagination['meta'],
                 'message' => "Events Fetched Successfully"
@@ -503,9 +507,8 @@ trait EventsTrait
             'error' => $e->getMessage()
         ], 500);
     }
+}
 
-
-    }
 
 
 }
