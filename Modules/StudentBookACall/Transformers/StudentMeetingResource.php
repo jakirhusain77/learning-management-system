@@ -56,6 +56,8 @@ class StudentMeetingResource extends JsonResource
             "course_id" => $this->course_id ?? null,
             "course_name" => $this->course?->course_name,
             "event_status" => $this->event_status,
+            "event_id" => $this->event_id,
+
         ];
     }
 
