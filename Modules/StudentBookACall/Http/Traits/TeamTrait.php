@@ -351,9 +351,6 @@ trait TeamTrait
             // Get the logged-in student
             $student = Auth::user();
 
-            // Extract instructor ID
-            $userId = User::where('meeting_id', $request->userId)->value('id');
-
             // Extract payload from the request and add student details
             $payload = $request->all();
             $payload['student_name'] = $student->full_name;
@@ -375,6 +372,8 @@ trait TeamTrait
 
                 // Check if the response contains the meeting ID in the data array
                 if (isset($responseData['data']['id'])) {
+                    $userId = User::where('meeting_id',$responseData['data']['userId'])->pluck('id')->first();
+
                     // Insert the data into your local database
                     $booking = new BookACallMeeting();
                     $booking->meeting_id = $responseData['data']['id']; // Assuming the ID from the third-party API response is in 'data' => 'id'
