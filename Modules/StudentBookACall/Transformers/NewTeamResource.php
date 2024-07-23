@@ -12,7 +12,7 @@ class NewTeamResource extends JsonResource
      * @param  \Illuminate\Http\Request
      * @return array
      */
-    public function toArray($request)
+      public function toArray($request)
     {
         $data = parent::toArray($request);
 
@@ -20,9 +20,13 @@ class NewTeamResource extends JsonResource
         $teamMembers = isset($this->team_members) ? explode(',', $this->team_members) : [];
         $totalMembers = count($teamMembers);
 
-        // Merge the total members count into the response data
-        return array_merge($data, [
-            'count' => $totalMembers
-        ]);
+        // Rename 'title' to 'name' and remove 'title'
+        $data['name'] = $data['title'];
+        unset($data['title']);
+
+        // Add 'total_members' to the response data
+        $data['total_members'] = $totalMembers;
+
+        return $data;
     }
 }
