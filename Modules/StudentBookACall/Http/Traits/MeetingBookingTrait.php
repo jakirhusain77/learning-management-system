@@ -69,7 +69,7 @@ trait MeetingBookingTrait
                 if (isset($responseData['data']['id'])) {
                     // Insert the data into your local database
                     $booking = new BookACallMeeting();
-                    $booking->meeting_id = $responseData['data']['id']; // Assuming the ID from the third-party API response is in 'data' => 'id'
+                    $booking->meeting_id = $responseData['data']['id'];
                     $booking->instructor_id = $userId; // Use userId from the request
                     $booking->event_id = $request->eventId;
                     $booking->meeting_title = $request->title ?? 'Default Title'; // Use default if not provided
