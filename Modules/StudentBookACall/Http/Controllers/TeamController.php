@@ -374,10 +374,6 @@ public function index(Request $request)
             if ($response->successful()) {
                 $responseData = $response->json(); // Extract the response data from the API response
 
-                // Optionally, log the API response data
-                \Log::info('API response:', ['data' => $responseData]);
-
-
                 // Convert teamMembers array to a comma-separated string
                 $teamMembers = implode(',', $payload['teamMembers']);
 
