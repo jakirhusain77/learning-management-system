@@ -25,9 +25,9 @@ class NewTeamResource extends JsonResource
         unset($data['title']);
 
         // Add 'total_members' to the response data
-        $data['count'] = $totalMembers;
+        $data['total_members'] = $totalMembers;
 
-        // Replace 'id' with 'team_id' as 'id'
+        // Replace 'team_id' with 'id'
         if (isset($data['team_id'])) {
             $data['id'] = $data['team_id'];
             unset($data['team_id']);
