@@ -3,19 +3,14 @@
 namespace Modules\StudentBookACall\Http\Controllers;
 
 use App\Models\User;
-use Carbon\Carbon;
-use GrahamCampbell\ResultType\Success;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\StudentBookACall\Transformers\InstructorResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Excel;
-use Modules\StudentBookACall\Emails\UserResendRegister;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
-use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Http\Traits\InstructorTrait;
 use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
 use Modules\StudentBookACall\Repositories\Interfaces\TeamInstructorRepositoryInterface;

@@ -18,7 +18,6 @@ class MeetingResource extends JsonResource
     public function toArray($request)
     {
         $meeting_duration = Carbon::parse($this->start_time)->diffInMinutes(Carbon::parse($this->end_time));
-        $timezone = TimezoneHelper::getUserTimezone($request->userId);
         $isAbleToJoin = Carbon::parse($this->start_time)->isPast() ? "No" : "Yes";
         $teamId = $this->team_id;
           // Get the team title
@@ -43,7 +42,7 @@ class MeetingResource extends JsonResource
             "student_feedback" => $this->student_comment,
             "team_id" => null,
             "team_title" => null,
-            "timezone" =>  $timezone,
+            "timezone" => $this->adminTimeZone,
             "student_response" => $this->studentResponses ?? null,
             "instructor_feedback" => $this->instructor_comment,
             "feedback_status" => $this->instructor_comment ? "Yes" : "No",
