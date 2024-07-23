@@ -79,6 +79,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('/get-token', [TeamController::class, 'getToken']);
 
+        Route::get('personal-meetings/slots', [MeetingBookingController::class, 'personalMeetingsSlots']);
+
         Route::get('/defaultTeamById', [TeamController::class, 'getDefaultTeamById']);
 
 
