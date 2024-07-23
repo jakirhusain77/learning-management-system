@@ -36,6 +36,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('admin/events/{userId}', [EventController::class, 'adminIndex']);
 
+        Route::post('team/reschedule', [MeetingBookingController::class, 'teamReschedule']);
+
 
         Route::get('/my-events', [EventController::class, 'myEvents']);
 
@@ -184,7 +186,7 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::get('courses/instructor/{courseId}', [BookACallCourseController::class, 'getInstructorsOfCourse']);
 
-
+            Route::post('team/reschedule', [MeetingBookingController::class, 'teamReschedule']);
 
             Route::get('student/courses', [BookACallCourseController::class, 'getCoursesForStudent']);
 
