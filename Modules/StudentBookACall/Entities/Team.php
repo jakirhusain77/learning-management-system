@@ -10,12 +10,22 @@ class Team extends Model
 {
     use HasFactory;
 
-    protected $fillable = [];
 
     // protected static function newFactory()
     // {
     //     return TeamFactory::new();
     // }
+
+     protected $fillable = [
+        'title',
+        'team_id',
+        'team_members',
+        'type'
+    ];
+
+    protected $casts = [
+        'team_members' => 'json',
+    ];
 
     public function meetings()
     {

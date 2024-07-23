@@ -46,6 +46,8 @@ trait MeetingBookingTrait
 
             // Extract payload from the request and add student details
             $payload = $request->all();
+            $payload['responses']['name'] = $student->full_name;
+            $payload['responses']['email'] = $student->email;
             $payload['student_name'] = $student->full_name;
             $payload['student_email'] = $student->email;
             $payload['student_phone'] = $student->phone;
@@ -80,10 +82,12 @@ trait MeetingBookingTrait
                     $booking->meeting_date = $startDateTime->format('Y-m-d');
                     $booking->meeting_status = 'ACCEPTED';
                     $booking->meeting_link = $responseData['data']['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
+                    $booking->metadata = $responseData['data']['metadata'] ?? []; // Encode as JSON string
                     $booking->metadata = json_encode($responseData['data']['metadata'] ?? []); // Encode as JSON string
                     $booking->student_id = $student->id; // Assign logged-in student's ID
                     $booking->attendeeTimeZone = $responseData['data']['attendeeTimeZone'];
                     $booking->adminTimeZone = $responseData['data']['adminTimeZone'] ?? "Asia/Kolkata";
+                    $booking->studentResponses = $responseData['data']['responses'] ?? null;
                     $booking->course_id = $request->courseId;
 
 
