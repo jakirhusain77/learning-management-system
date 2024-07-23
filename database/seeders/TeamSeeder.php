@@ -20,6 +20,10 @@ class TeamSeeder extends Seeder
                 'type' => 'course',
                 'team_members' => null,
                 'team_id' => null,
+                'slug' => null,
+                'team_members' =>null,
+                'status' => 4,
+                'type' => 'course',
              ]
             // [
             //     'title' => 'Test Prep',
