@@ -76,7 +76,6 @@ trait MeetingBookingTrait
                     $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
                     $booking->start_time = $request->startTime;
                     $booking->end_time = $request->endTime;
-                    $booking->end_time = $request->endTime;
                     $booking->event_status = "1";
                     $startDateTime = new DateTime($request->startTime);
                     $booking->meeting_date = $startDateTime->format('Y-m-d');
