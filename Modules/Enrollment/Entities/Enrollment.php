@@ -73,7 +73,6 @@ class Enrollment extends Model
             // Re-cache the data
             Cache::rememberForever('all_bootcamps', function () {
                 return self::query()
-                ->select('id', 'batch_date') 
                 ->where('bootcamp_id', '!=', null)
                 ->where('bootcamp_name', '!=', null)
                 ->where('bootcamp_id', '!=', 0)
@@ -88,7 +87,6 @@ class Enrollment extends Model
             // Re-cache the data
             Cache::rememberForever('all_bootcamps', function () {
                 return self::query()
-                ->select('id', 'batch_date') 
                 ->where('bootcamp_id', '!=', null)
                 ->where('bootcamp_name', '!=', null)
                 ->where('bootcamp_id', '!=', 0)
