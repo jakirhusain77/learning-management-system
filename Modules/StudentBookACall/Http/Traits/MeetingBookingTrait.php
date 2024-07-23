@@ -658,6 +658,8 @@ trait MeetingBookingTrait
             $payload['student_name'] = $student->full_name;
             $payload['student_email'] = $student->email;
             $payload['student_phone'] = $student->phone;
+            $payload['startDate'] = $request->startTime;
+            $payload['endDate'] = $request->endTime;
 
             // Get the base URL from .env file
             $baseApiUrl = env('MEETING_API_BASE_URL');
