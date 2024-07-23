@@ -18,8 +18,8 @@ class TeamSeeder extends Seeder
             [
                 'title' => 'Class and Acadamic',
                 'type' => 'course',
-                'event_id' => null,
-                'subject_type' => null,
+                'team_members' => null,
+                'team_id' => null,
              ]
             // [
             //     'title' => 'Test Prep',
