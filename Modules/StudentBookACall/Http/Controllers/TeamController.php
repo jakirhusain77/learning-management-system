@@ -33,93 +33,93 @@ class TeamController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-public function index(Request $request)
-{
-    try {
-        // Determine the number of rows to fetch (default to 15 if not specified)
-        $rows = $request->query('rows', 15);
-        $searchName = $request->query('search');
+    public function index(Request $request)
+    {
+        try {
+            // Determine the number of rows to fetch (default to 15 if not specified)
+            $rows = $request->query('rows', 15);
+            $searchName = $request->query('search');
 
-        // Fetch data from the local database
-        $localTeams = $this->teamRepository->allWithSearch(['*'], [], $rows);
+            // Fetch data from the local database
+            $localTeams = $this->teamRepository->allWithSearch(['*'], [], $rows);
 
-        // Fetch data from the third-party API
-        $baseApiUrl = env('MEETING_API_BASE_URL');
-        $apiEndpoint = "{$baseApiUrl}student-team";
+            // Fetch data from the third-party API
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+            $apiEndpoint = "{$baseApiUrl}student-team";
 
-        // Prepare the query parameters
-        $queryParams = [
-            'rows' => $rows,
-        ];
-
-        if ($searchName) {
-            $queryParams['search'] = $searchName;
-        }
-
-        $response = Http::get($apiEndpoint, $queryParams);
-
-        // Check if the request was successful
-        if ($response->failed()) {
-            throw new \Exception('Failed to fetch teams from third-party API');
-        }
-
-        // Decode the response JSON
-        $thirdPartyTeams = $response->json();
-
-        // Check if 'data' key exists in the response
-        if (!isset($thirdPartyTeams['data'])) {
-            throw new \Exception('Invalid response structure from third-party API');
-        }
-
-        // Transform the local teams data
-        $transformedLocalTeams = $localTeams->map(function ($team) {
-            return [
-                'id' => $team->id,
-                'title' => $team->title,
-                'type' => $team->type,
-                'event_id' => $team->event_id,
-                'subject_type' => $team->subject_type,
-                'created_at' => $team->created_at,
-                'updated_at' => $team->updated_at,
+            // Prepare the query parameters
+            $queryParams = [
+                'rows' => $rows,
             ];
-        });
 
-        // Transform the third-party teams data
-        $transformedThirdPartyTeams = collect($thirdPartyTeams['data'])->map(function ($team) {
-            return [
-                'id' => $team['id'],
-                'title' => $team['name'],
-                'type' => 'Team Event',
-                'event_id' => $team['id'],
-                'subject_type' => 'BookCallUserEvent',
-                'created_at' => $team['created_at'],
-                'updated_at' => $team['updated_at'],
-            ];
-        });
+            if ($searchName) {
+                $queryParams['search'] = $searchName;
+            }
 
-        // Combine local teams and third-party teams
-        $combinedTeams = $transformedLocalTeams->toBase()->merge($transformedThirdPartyTeams);
+            $response = Http::get($apiEndpoint, $queryParams);
 
-        // Convert combined teams to a collection of TeamResource
-        $teamResourceCollection = TeamResource::collection($combinedTeams);
+            // Check if the request was successful
+            if ($response->failed()) {
+                throw new \Exception('Failed to fetch teams from third-party API');
+            }
 
-        return $teamResourceCollection->additional([
-            'meta' => [
-                'total' => $this->teamRepository->totalTeams(),
-                'range' => $this->calculateRangeForCursor($rows)
-            ]
-        ]);
-    } catch (\Exception $e) {
-        // Log the error
-        Log::error('Error fetching teams: ' . $e->getMessage());
+            // Decode the response JSON
+            $thirdPartyTeams = $response->json();
 
-        // Return error response
-        return response()->json([
-            'status' => 'error',
-            'message' => 'Failed to fetch teams',
-        ], 500);
+            // Check if 'data' key exists in the response
+            if (!isset($thirdPartyTeams['data'])) {
+                throw new \Exception('Invalid response structure from third-party API');
+            }
+
+            // Transform the local teams data
+            $transformedLocalTeams = $localTeams->map(function ($team) {
+                return [
+                    'id' => $team->id,
+                    'title' => $team->title,
+                    'type' => $team->type,
+                    'event_id' => $team->event_id,
+                    'subject_type' => $team->subject_type,
+                    'created_at' => $team->created_at,
+                    'updated_at' => $team->updated_at,
+                ];
+            });
+
+            // Transform the third-party teams data
+            $transformedThirdPartyTeams = collect($thirdPartyTeams['data'])->map(function ($team) {
+                return [
+                    'id' => $team['id'],
+                    'title' => $team['name'],
+                    'type' => 'Team Event',
+                    'event_id' => $team['id'],
+                    'subject_type' => 'BookCallUserEvent',
+                    'created_at' => $team['created_at'],
+                    'updated_at' => $team['updated_at'],
+                ];
+            });
+
+            // Combine local teams and third-party teams
+            $combinedTeams = $transformedLocalTeams->toBase()->merge($transformedThirdPartyTeams);
+
+            // Convert combined teams to a collection of TeamResource
+            $teamResourceCollection = TeamResource::collection($combinedTeams);
+
+            return $teamResourceCollection->additional([
+                'meta' => [
+                    'total' => $this->teamRepository->totalTeams(),
+                    'range' => $this->calculateRangeForCursor($rows)
+                ]
+            ]);
+        } catch (\Exception $e) {
+            // Log the error
+            Log::error('Error fetching teams: ' . $e->getMessage());
+
+            // Return error response
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to fetch teams',
+            ], 500);
+        }
     }
-}
 
 
     public function newTeamindex(Request $request)
@@ -216,40 +216,65 @@ public function index(Request $request)
      * Function to Update Team
      */
 
-    public function update(Request $request, $teamId)
-    {
-        try {
-            // Extract payload from the request
-            $payload = $request->all();
+public function update(Request $request, $teamId)
+{
+    try {
+        // Extract payload from the request
+        $payload = $request->all();
 
-            // Get the base URL from .env file or configuration
-            $baseApiUrl = env('MEETING_API_BASE_URL');
+        // Get the base URL from .env file or configuration
+        $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            // Build the full API endpoint URL with the team ID
-            $apiEndpoint = "{$baseApiUrl}teams/{$teamId}";
+        // Build the full API endpoint URL with the team ID
+        $apiEndpoint = "{$baseApiUrl}teams/{$teamId}";
 
-            // Send the PUT request with the payload
-            $response = Http::put($apiEndpoint, $payload);
+        // Send the PUT request with the payload
+        $response = Http::put($apiEndpoint, $payload);
 
-            // Handle the response from the third-party API
-            if ($response->successful()) {
-                // Return the response from the third-party API
-                return $response->json(); // You can return the response directly if needed
-            } else {
-                // Log error if request was not successful
-                Log::error("Failed to update team data: " . $response->body());
+        // Handle the response from the third-party API
+        if ($response->successful()) {
+            $responseData = $response->json(); // Extract the response data from the API response
 
-                // Return error response
-                return response()->json(['message' => 'Failed to update team data.'], $response->status());
+            // Convert teamMembers array to a comma-separated string
+            $teamMembers = implode(',', $payload['teamMembers']);
+
+            // Find the existing team by team_id and update the local database
+            $team = Team::where('team_id', $teamId)->first();
+            if ($team) {
+                $team->update([
+                    'title' => $payload['name'],
+                    'description' => $payload['description'],
+                    'team_members' => $teamMembers,
+                    "type" => 'Team Event',
+                    'updated_at' => $responseData['data']['updated_at'],
+                ]);
             }
-        } catch (\Exception $e) {
-            // Log any exceptions that occur during the request
-            Log::error("Error updating team data: " . $e->getMessage());
+
+            return response()->json([
+                'message' => 'Team updated successfully',
+                'data' => $responseData['data']
+            ], 200);
+        } else {
+            // Log error if request was not successful
+            \Log::error("Failed to update team data: " . $response->body());
 
             // Return error response
-            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+            return response()->json([
+                'message' => 'Failed to update team data.',
+                'error' => $response->body()
+            ], $response->status());
         }
+    } catch (\Exception $e) {
+        // Log any exceptions that occur during the request
+        \Log::error("Error updating team data: " . $e->getMessage());
+
+        // Return error response
+        return response()->json([
+            'message' => 'Error: ' . $e->getMessage()
+        ], 500);
     }
+}
+
 
 
     public function export(Request $request): JsonResponse
@@ -339,9 +364,7 @@ public function index(Request $request)
 
             // Handle the response
             if ($response->successful()) {
-                $responseData = $response->json(); // Extract only the 'data' array from the API response
-
-                 return $responseData;
+                return $response->json(); // Extract only the 'data' array from the API response
             } else {
                 Log::error("Failed to fetch data: " . $response->body());
                 return response()->json(['message' => 'Failed to fetch data.'], $response->status());
@@ -490,6 +513,7 @@ public function index(Request $request)
     public function getToken()
     {
         try {
+
             // Get the authenticated user's ID
             $userId = Auth::id();
             if (!$userId) {
@@ -503,6 +527,7 @@ public function index(Request $request)
             }
 
             // Get the base URL from .env file
+
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
             // Append the endpoint to the base URL for update
@@ -523,6 +548,7 @@ public function index(Request $request)
                 if (!isset($responseData['id']) || !isset($responseData['email_token'])) {
                     return response()->json(['message' => 'Incomplete response data.'], 500);
                 }
+
 
                 // Construct the URL with the desired query parameters
                 $redirectUrl = 'https://scheduling-app-development.lawsikho.dev/manage-calendar?userId=' . $responseData['id'] . '&token=' . $responseData['email_token'];
