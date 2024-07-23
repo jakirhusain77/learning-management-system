@@ -216,64 +216,63 @@ class TeamController extends Controller
      * Function to Update Team
      */
 
-public function update(Request $request, $teamId)
-{
-    try {
-        // Extract payload from the request
-        $payload = $request->all();
+    public function update(Request $request, $teamId)
+    {
+        try {
+            // Extract payload from the request
+            $payload = $request->all();
 
-        // Get the base URL from .env file or configuration
-        $baseApiUrl = env('MEETING_API_BASE_URL');
+            // Get the base URL from .env file or configuration
+            $baseApiUrl = env('MEETING_API_BASE_URL');
 
-        // Build the full API endpoint URL with the team ID
-        $apiEndpoint = "{$baseApiUrl}teams/{$teamId}";
+            // Build the full API endpoint URL with the team ID
+            $apiEndpoint = "{$baseApiUrl}teams/{$teamId}";
 
-        // Send the PUT request with the payload
-        $response = Http::put($apiEndpoint, $payload);
+            // Send the PUT request with the payload
+            $response = Http::put($apiEndpoint, $payload);
 
-        // Handle the response from the third-party API
-        if ($response->successful()) {
-            $responseData = $response->json(); // Extract the response data from the API response
+            // Handle the response from the third-party API
+            if ($response->successful()) {
+                $responseData = $response->json(); // Extract the response data from the API response
 
-            // Convert teamMembers array to a comma-separated string
-            $teamMembers = implode(',', $payload['teamMembers']);
+                // Convert teamMembers array to a comma-separated string
+                $teamMembers = implode(',', $payload['teamMembers']);
 
-            // Find the existing team by team_id and update the local database
-            $team = Team::where('team_id', $teamId)->first();
-            if ($team) {
-                $team->update([
-                    'title' => $payload['name'],
-                    'description' => $payload['description'],
-                    'team_members' => $teamMembers,
-                    "type" => 'Team Event',
-                    'updated_at' => $responseData['data']['updated_at'],
-                ]);
+                // Find the existing team by team_id and update the local database
+                $team = Team::where('team_id', $teamId)->first();
+                if ($team) {
+                    $team->update([
+                        'title' => $payload['name'],
+                        'team_members' => $teamMembers,
+                        "type" => 'Team Event',
+                        'updated_at' => $responseData['data']['updated_at'],
+                    ]);
+                }
+
+                return response()->json([
+                    'message' => 'Team updated successfully',
+                    'data' => $responseData['data']
+                ], 200);
+            } else {
+                // Log error if request was not successful
+                \Log::error("Failed to update team data: " . $response->body());
+
+                // Return error response
+                return response()->json([
+                    'message' => 'Failed to update team data.',
+                    'error' => $response->body()
+                ], $response->status());
             }
-
-            return response()->json([
-                'message' => 'Team updated successfully',
-                'data' => $responseData['data']
-            ], 200);
-        } else {
-            // Log error if request was not successful
-            \Log::error("Failed to update team data: " . $response->body());
+        } catch (\Exception $e) {
+            // Log any exceptions that occur during the request
+            \Log::error("Error updating team data: " . $e->getMessage());
 
             // Return error response
             return response()->json([
-                'message' => 'Failed to update team data.',
-                'error' => $response->body()
-            ], $response->status());
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
         }
-    } catch (\Exception $e) {
-        // Log any exceptions that occur during the request
-        \Log::error("Error updating team data: " . $e->getMessage());
-
-        // Return error response
-        return response()->json([
-            'message' => 'Error: ' . $e->getMessage()
-        ], 500);
     }
-}
 
 
 
