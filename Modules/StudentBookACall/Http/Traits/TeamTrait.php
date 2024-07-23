@@ -348,100 +348,107 @@ trait TeamTrait
      * @return mixed|\Illuminate\Http\JsonResponse
      */
     public function createTeamBooking(Request $request)
-    {
-        try {
-            $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
-            $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
-            $request->merge([
-                'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
-                'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
-            ]);
+{
+    try {
+        $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
+        $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
+        $request->merge([
+            'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
+            'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
+        ]);
 
-            // Get the logged-in student
-            $student = Auth::user();
+        // Get the logged-in student
+        $student = Auth::user();
 
-            // Extract payload from the request and add student details
-            $payload = $request->all();
-            $payload['student_name'] = $student->full_name;
-            $payload['student_email'] = $student->email;
-            $payload['student_phone'] = $student->phone; // Ensure the phone attribute is available in the User model
+        // Extract payload from the request and add student details
+        $payload = $request->all();
+        $payload['student_name'] = $student->full_name;
+        $payload['student_email'] = $student->email;
+        $payload['student_phone'] = $student->phone; // Ensure the phone attribute is available in the User model
 
-            // Get the base URL from .env file
-            $baseApiUrl = env('MEETING_API_BASE_URL');
+        // Get the base URL from .env file
+        $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            // Append the endpoint to the base URL for creating a booking
-            $apiEndpoint = $baseApiUrl . 'team/bookings';
+        // Append the endpoint to the base URL for creating a booking
+        $apiEndpoint = $baseApiUrl . 'team/bookings';
 
-            // Send the POST request with headers
-            $response = Http::post($apiEndpoint, $payload);
+        // Send the POST request with headers
+        $response = Http::post($apiEndpoint, $payload);
 
-            // Handle the response
-            if ($response->successful()) {
-                $responseData = $response->json();
+        // Handle the response
+        if ($response->successful()) {
+            $responseData = $response->json();
 
-                // Check if the response contains the meeting ID in the data array
-                if (isset($responseData['data']['id'])) {
-                    $userId = User::where('meeting_id', $responseData['data']['userId'])->pluck('id')->first();
+            // Check if the response contains the meeting ID in the data array
+            if (isset($responseData['data']['id'])) {
+                $userId = User::where('meeting_id', $responseData['data']['userId'])->pluck('id')->first();
 
-                    // Insert the data into your local database
-                    $booking = new BookACallMeeting();
-                    $booking->meeting_id = $responseData['data']['id']; // Assuming the ID from the third-party API response is in 'data' => 'id'
-                    $booking->instructor_id = $userId; // Use userId from the request
-                    $booking->event_id = $request->eventId;
-                    $booking->meeting_title = $request->title ?? 'Default Title'; // Use default if not provided
-                    $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
-                    $booking->start_time = $request->startTime;
-                    $booking->end_time = $request->endTime;
-                    $booking->team_id = $request->teamId ?? null;
-                    $booking->course_id = $request->course_id ?? null;
+                // Insert the data into your local database
+                $booking = new BookACallMeeting();
+                $booking->meeting_id = $responseData['data']['id']; // Assuming the ID from the third-party API response is in 'data' => 'id'
+                $booking->instructor_id = $userId; // Use userId from the request
+                $booking->event_id = $request->eventId;
+                $booking->meeting_title = $request->title ?? 'Default Title'; // Use default if not provided
+                $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
+                $booking->start_time = $request->startTime;
+                $booking->end_time = $request->endTime;
+                $booking->team_id = $request->teamId ?? null;
+                $booking->course_id = $request->course_id ?? null;
 
-                    // Explicitly set the event status
-                    $booking->event_status = "1";
+                // Explicitly set the event status
+                $booking->event_status = "1";
 
-                    // Extract the date from start_time
-                    $startDateTime = new DateTime($request->startTime);
-                    $booking->meeting_date = $startDateTime->format('Y-m-d');
+                // Extract the date from start_time
+                $startDateTime = new DateTime($request->startTime);
+                $booking->meeting_date = $startDateTime->format('Y-m-d');
 
-                    $booking->meeting_status = 'ACCEPTED';
-                    $booking->meeting_link = $responseData['data']['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
-                    $booking->metadata = json_encode($responseData['data']['metadata'] ?? []); // Encode as JSON string
-                    $booking->student_id = $student->id; // Assign logged-in student's ID
-                    $booking->attendeeTimeZone = $responseData['data']['attendeeTimeZone'];
-                    $booking->adminTimeZone = $responseData['data']['adminTimeZone'] ?? "Asia/Kolkata";
+                $booking->meeting_status = 'ACCEPTED';
+                $booking->meeting_link = $responseData['data']['meetingUrl'] ?? 'https://meet.google.com/fxu-vrkc-ewe'; // Assuming the meeting URL is returned in the response
+                $booking->metadata = json_encode($responseData['data']['metadata'] ?? []); // Encode as JSON string
+                $booking->student_id = $student->id; // Assign logged-in student's ID
+                $booking->attendeeTimeZone = $responseData['data']['attendeeTimeZone'];
+                $booking->adminTimeZone = $responseData['data']['adminTimeZone'] ?? "Asia/Kolkata";
 
-                    $booking->save();
+                // Add team_type directly to the booking instance
 
-                    $booking->start_time = Carbon::parse($booking->start_time, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
-                    $booking->end_time = Carbon::parse($request->endTime, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
 
-                    return response()->json([
-                        'status' => 'success',
-                        'data' => $booking,
-                        'message' => 'Booking created successfully'
-                    ], 201);
-                } else {
-                    return response()->json(['error' => 'Meeting ID not found in response'], 400);
-                }
-            } else {
-                // Handle API error response
-                $errorDetails = $response->json();
-                \Log::error('Failed to create booking: ' . $response->body());
+                $booking->save();
+
+                $booking->start_time = Carbon::parse($booking->start_time, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
+                $booking->end_time = Carbon::parse($request->end_time, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
+                $booking->team_type = 'Team Event';
+
 
                 return response()->json([
-                    'error' => 'Failed to create booking',
-                    'details' => $errorDetails
-                ], $response->status());
+                    'status' => 'success',
+                    'data' => $booking,
+                    'message' => 'Booking created successfully'
+                ], 201);
+            } else {
+                return response()->json(['error' => 'Meeting ID not found in response'], 400);
             }
-        } catch (\Exception $e) {
-            // Log the exception
-            \Log::error('Exception occurred: ' . $e->getMessage());
+        } else {
+            // Handle API error response
+            $errorDetails = $response->json();
+            \Log::error('Failed to create booking: ' . $response->body());
 
             return response()->json([
-                'error' => 'Something went wrong',
-                'details' => $e->getMessage()
-            ], 500);
+                'error' => 'Failed to create booking',
+                'details' => $errorDetails
+            ], $response->status());
         }
+    } catch (\Exception $e) {
+        // Log the exception
+        \Log::error('Exception occurred: ' . $e->getMessage());
+
+        return response()->json([
+            'error' => 'Something went wrong',
+            'details' => $e->getMessage()
+        ], 500);
     }
+}
+
+
 
 
 
