@@ -40,12 +40,14 @@ class TeamsRepository extends BaseRepository implements TeamsRepositoryInterface
     {
         return $this->model
             ::query()
+            // Exclude records with status = 4
+            ->where('status', '!=', 4)
+            // Filter by team_id if provided
             ->when(
                 !is_null(request('team_id')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query->Where('id', request('team_id'));
-                })
+                fn (Builder $builder) => $builder->where('id', request('team_id'))
             )
+            // Filter by date range if date_from is provided
             ->when(
                 request('date_from') && request('date_from') !== '',
                 function (Builder $builder) {
@@ -54,54 +56,44 @@ class TeamsRepository extends BaseRepository implements TeamsRepositoryInterface
                         $dateTo = Carbon::make(request('date_to'));
                         return $builder->whereBetween('created_at', [
                             $dateFrom,
-                            $dateTo?->addDays()
+                            $dateTo->addDay() // Add a day to include the end date
                         ]);
                     }
 
                     return $builder->where('created_at', '>', $dateFrom);
                 }
             )
+            // Filter by date_to if date_from is not provided
             ->when(
-                request('date_to') &&
-                    request('date_to') !== '' &&
-                    !request('date_from'),
+                request('date_to') && request('date_to') !== '' && !request('date_from'),
                 fn (Builder $builder) => $builder->where(
                     'created_at',
                     '<',
-                    Carbon::make(request('date_to'))?->addDays()
+                    Carbon::make(request('date_to'))->addDay() // Add a day to include the end date
                 )
             )
+            // Filter by status if provided (but will not include status = 4 due to previous condition)
             ->when(
                 !is_null(request('status')),
-                fn (Builder $builder) => $builder->where(
-                    'status',
-                    request('status')
-                )
+                fn (Builder $builder) => $builder->where('status', request('status'))
             )
+            // Filter by search term if provided
             ->when(
                 !is_null(request('search')),
                 fn (Builder $builder) => $builder->where(function ($query) {
+                    $searchTerm = '%' . request('search') . '%';
                     $query
-                        ->where(
-                            'title',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'type',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'subject_type',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                        ->where('title', 'LIKE', $searchTerm)
+                        ->orWhere('type', 'LIKE', $searchTerm)
+                        ->orWhere('subject_type', 'LIKE', $searchTerm);
                 })
             )
+            // Eager load relations if provided
             ->with($relations)
+            // Order by ID in descending order
             ->latest('id');
     }
+
 
     /**
      * @param array $columns

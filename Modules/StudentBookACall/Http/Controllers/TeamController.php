@@ -123,6 +123,7 @@ class TeamController extends Controller
     }
 
 
+
     // public function newTeamindex(Request $request)
     // {
     //     try {
