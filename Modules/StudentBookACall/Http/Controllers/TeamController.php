@@ -355,7 +355,7 @@ public function index(Request $request)
      /**
       * function to create Add Team Function
       */
-   public function createTeam(Request $request)
+    public function createTeam(Request $request)
     {
         try {
             // Get the base URL from .env file or configuration
@@ -377,10 +377,24 @@ public function index(Request $request)
                 // Optionally, log the API response data
                 \Log::info('API response:', ['data' => $responseData]);
 
-                // Optionally, you can save the team data to your local database
-                // Team::create($responseData);
 
-                return $responseData;
+                // Convert teamMembers array to a comma-separated string
+                $teamMembers = implode(',', $payload['teamMembers']);
+
+                // Save the team data to your local database
+                Team::create([
+                    'team_id' => $responseData['data']['id'],
+                    'title' => $payload['name'],
+                    'type' => 'Team Event',
+                    'team_members' => $teamMembers,
+                    'created_at' => $responseData['data']['created_at'],
+                    'updated_at' => $responseData['data']['updated_at'],
+                ]);
+
+                return response()->json([
+                    'message' => 'Team created successfully',
+                    'data' => $responseData['data']
+                ], 201);
             } else {
                 // Handle unsuccessful response
                 $errorCode = $response->status();
@@ -401,6 +415,7 @@ public function index(Request $request)
             ], 500);
         }
     }
+
 
     public function deleteTeam(Request $request, $teamId)
     {
