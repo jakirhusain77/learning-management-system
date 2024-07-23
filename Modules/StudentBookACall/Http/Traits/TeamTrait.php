@@ -415,6 +415,7 @@ trait TeamTrait
                     $booking->start_time = Carbon::parse($booking->start_time, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
                     $booking->end_time = Carbon::parse($booking->end_time, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
                     $booking->team_type = 'Team Event';
+                    $booking->title = $booking->meeting_title;
 
 
                     return response()->json([
