@@ -20,6 +20,7 @@ use Carbon\Carbon;
 use Modules\StudentBookACall\Emails\InviteTeamMember;
 use Illuminate\Support\Facades\Mail;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Transformers\NewTeamResource;
 
 class TeamController extends Controller
 {
@@ -212,6 +213,25 @@ class TeamController extends Controller
         }
     }
 
+    // public function newTeamindex(): AnonymousResourceCollection
+    // {
+    //     $rows = 15;
+    //     if (request()?->has('rows')) {
+    //         $rows = (int) request('rows');
+    //     }
+    //     return NewTeamResource::collection(
+    //         $this->teamRepository->allWithSearch(
+    //             ['*'],
+    //             [],
+    //             $rows
+    //         ))->additional([
+    //         'meta' => [
+    //             'total_teams' => $this->teamRepository->totalTeams(),
+    //             'range' => $this->calculateRangeForCursor($rows)
+    //         ]
+    //     ]);
+    // }
+
     /**
      * Function to Update Team
      */
@@ -245,6 +265,7 @@ class TeamController extends Controller
                         'title' => $payload['name'],
                         'team_members' => $teamMembers,
                         "type" => 'Team Event',
+                        'slug' => $request->slug,
                         'updated_at' => $responseData['data']['updated_at'],
                     ]);
                 }
@@ -403,6 +424,7 @@ class TeamController extends Controller
                 Team::create([
                     'team_id' => $responseData['data']['id'],
                     'title' => $payload['name'],
+                    'slug' =>$request->slug,
                     'type' => 'Team Event',
                     'team_members' => $teamMembers,
                     'created_at' => $responseData['data']['created_at'],
