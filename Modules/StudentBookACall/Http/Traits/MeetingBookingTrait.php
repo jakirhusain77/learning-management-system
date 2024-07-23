@@ -644,7 +644,7 @@ trait MeetingBookingTrait
         }
     }
 
-      /**
+    /**
      *
      * function to reschedule team booking
      */
@@ -672,7 +672,7 @@ trait MeetingBookingTrait
                 'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
                 'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
             ]);
-            $response = Http::put($apiEndpoint, $payload);
+            $response = Http::post($apiEndpoint, $payload);
 
             // Handle the response
             if ($response->successful()) {
@@ -775,6 +775,4 @@ trait MeetingBookingTrait
             ], 500);
         }
     }
-
-
 }
