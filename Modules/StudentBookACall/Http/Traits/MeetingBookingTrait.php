@@ -94,7 +94,7 @@ trait MeetingBookingTrait
                     $booking->save();
 
                     $booking->start_time = Carbon::parse($booking->start_time, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
-                    $booking->end_time = Carbon::parse($request->endTime, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
+                    $booking->end_time = Carbon::parse($booking->endTime, 'UTC')->setTimezone($booking->attendeeTimeZone)->format('Y-m-d H:i:s');
                     return response()->json([
                         'status' => 'success',
                         'data' => $booking,
