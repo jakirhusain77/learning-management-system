@@ -644,7 +644,7 @@ trait MeetingBookingTrait
         }
     }
 
-      /**
+    /**
      *
      * function to reschedule team booking
      */
@@ -658,6 +658,8 @@ trait MeetingBookingTrait
             $payload['student_name'] = $student->full_name;
             $payload['student_email'] = $student->email;
             $payload['student_phone'] = $student->phone;
+            $payload['startDate'] = $request->startTime;
+            $payload['endDate'] = $request->endTime;
 
             // Get the base URL from .env file
             $baseApiUrl = env('MEETING_API_BASE_URL');
@@ -672,7 +674,7 @@ trait MeetingBookingTrait
                 'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
                 'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
             ]);
-            $response = Http::put($apiEndpoint, $payload);
+            $response = Http::post($apiEndpoint, $payload);
 
             // Handle the response
             if ($response->successful()) {
@@ -720,7 +722,7 @@ trait MeetingBookingTrait
                 $updatedBookingModel = BookACallMeeting::with(['instructor', 'student'])->where('meeting_id', $booking['id'])->first();
 
                 $meeting_duration = Carbon::parse($updatedBookingModel->start_time)->diffInMinutes(Carbon::parse($updatedBookingModel->end_time));
-                $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
+                //$timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
 
 
 
@@ -747,11 +749,13 @@ trait MeetingBookingTrait
                         "end_time" => Carbon::parse($updatedBookingModel->end_time, 'UTC')->setTimezone($updatedBookingModel->attendeeTimeZone)->format('Y-m-d H:i:s'),
                         "student_feedback" => $updatedBookingModel->student_comment,
                         'feedback_status' => $updatedBookingModel->student_comment ? "Yes" : "No",
-                        "team_id" => $updatedBookingModel->team?->id,
+                        "team_id" => $updatedBookingModel->team_id,
                         "team_title" => $updatedBookingModel->team?->title,
                         "course_id" => $updatedBookingModel->course?->id,
                         "course_name" => $updatedBookingModel->course?->course_name,
-                        "event_status" => $updatedBookingModel->event_status
+                        "event_status" => $updatedBookingModel->event_status,
+                        "team_type" => 'Team Event',
+                        "event_id" => $updatedBookingModel->event_id,
                     ],
                     'message' => 'Meeting has been updated'
                 ], 200);
@@ -775,6 +779,4 @@ trait MeetingBookingTrait
             ], 500);
         }
     }
-
-
 }

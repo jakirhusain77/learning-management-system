@@ -175,10 +175,10 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::get('slots', [StudentMeetingController::class, 'getSlots']);
 
-            Route::get('team-slots', [StudentMeetingController::class, 'getTeamSlots']);
 
 
-            Route::get('team-event/{teamId}', [EventController::class, 'teamEvents']);
+
+
 
             Route::post('student/review', [StudentMeetingController::class, 'storeStudentReview']);
 
@@ -194,14 +194,20 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::put('booking/edit/{bookingId}', [MeetingBookingController::class, 'editBooking']);
 
-            Route::get('teams', [TeamController::class, 'index']);
+
 
             Route::get('user-availability', [AvailabilityController::class, 'availabilityOfUser']);
 
             Route::get('booking/reschedule/{id}', [MeetingBookingController::class, 'rescheduleShow']);
 
+
+            /** Common */
             Route::get('timezones', [MeetingBookingController::class, 'timezones']);
 
+            /*** Team */
+            Route::get('teams', [TeamController::class, 'index']);
             Route::post('team-booking', [TeamController::class, 'createTeamBooking']);
+            Route::get('team-slots', [StudentMeetingController::class, 'getTeamSlots']);
+            Route::get('team-event/{teamId}', [EventController::class, 'teamEvents']);
         }
     );
