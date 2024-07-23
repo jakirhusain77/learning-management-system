@@ -424,7 +424,13 @@ trait TeamTrait
                         'message' => 'Booking created successfully'
                     ], 201);
                 } else {
-                    return response()->json(['error' => 'Meeting ID not found in response'], 400);
+                    // return response()->json(['error' => 'Meeting ID not found in response'], 400);
+                   return response()->json([
+                    'status' => 'success',
+                    'data' => [],
+                    'message' => 'No slots found'
+                ], 200);
+
                 }
             } else {
                 // Handle API error response
