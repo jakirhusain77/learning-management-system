@@ -10,7 +10,7 @@ class Team extends Model
 {
     use HasFactory;
 
-
+    public const ACTIVE = 1;
     // protected static function newFactory()
     // {
     //     return TeamFactory::new();

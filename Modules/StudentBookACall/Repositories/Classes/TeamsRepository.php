@@ -40,9 +40,6 @@ class TeamsRepository extends BaseRepository implements TeamsRepositoryInterface
     {
         return $this->model
             ::query()
-            // Exclude records with status = 4
-            ->where('status', '!=', 4)
-            // Filter by team_id if provided
             ->when(
                 !is_null(request('team_id')),
                 fn (Builder $builder) => $builder->where('id', request('team_id'))
