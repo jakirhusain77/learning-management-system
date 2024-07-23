@@ -435,77 +435,79 @@ trait EventsTrait
      * @return mixed|\Illuminate\Http\JsonResponse
      */
     public function teamEvents(Request $request, $teamId)
-    {
-        try {
-            // Get the base URL from .env file or configuration
-            $baseApiUrl = env('MEETING_API_BASE_URL');
+{
+    try {
+        // Get the base URL from .env file or configuration
+        $baseApiUrl = env('MEETING_API_BASE_URL');
 
-            // Extract search query from request
-            $searchQuery = $request->query('search');
+        // Extract search query from request
+        $searchQuery = $request->query('search');
 
-            // Append the endpoint to the base URL for event types
-            $apiEndpoint = "{$baseApiUrl}team-event/{$teamId}";
+        // Append the endpoint to the base URL for event types
+        $apiEndpoint = "{$baseApiUrl}team-event/{$teamId}";
 
-            // Add search query parameter if provided
-            if ($searchQuery) {
-                // URL encode the search query
-                $encodedQuery = urlencode($searchQuery);
-                $apiEndpoint .= "?search={$encodedQuery}";
-            }
+        // Add search query parameter if provided
+        if ($searchQuery) {
+            // URL encode the search query
+            $encodedQuery = urlencode($searchQuery);
+            $apiEndpoint .= "?search={$encodedQuery}";
+        }
 
-            // Make a request to the third-party API
-            $response = Http::get($apiEndpoint);
+        // Make a request to the third-party API
+        $response = Http::get($apiEndpoint);
 
+        if ($response->successful()) {
+            // Parse events from the API response
+            $events = $response->json()['data']; // Adjust based on API response structure
 
-            if ($response->successful()) {
-                // Parse events from the API response
-                $events = $response->json()['data']; // Adjust based on API response structure
-
-                // Initialize pagination details
-                $pagination = [
-                    'links' => [
-                        'first' => null,
-                        'last' => null,
-                        'prev' => null,
-                        'next' => null
-                    ],
-                    'meta' => [
-                        'path' => url()->current(),
-                        'per_page' => 15,
-                        'total_events' => count($events),
-                        'range' => [
-                            'from' => 1,
-                            'to' => count($events),
-                            'total' => count($events)
-                        ]
+            // Initialize pagination details
+            $pagination = [
+                'links' => [
+                    'first' => null,
+                    'last' => null,
+                    'prev' => null,
+                    'next' => null
+                ],
+                'meta' => [
+                    'path' => url()->current(),
+                    'per_page' => 15,
+                    'total_events' => count($events),
+                    'range' => [
+                        'from' => 1,
+                        'to' => count($events),
+                        'total' => count($events)
                     ]
-                ];
+                ]
+            ];
 
-                // Return events and pagination details as JSON response
-                return response()->json([
-                    'team_type' => 'Team Event',
-                    'team_title' => $events[0]['team_title'],
+            // Check if events array is not empty to avoid undefined array key error
+            $teamTitle = count($events) > 0 ? $events[0]['team_title'] : null;
 
-                    'data' => $events,
-                    'links' => $pagination['links'],
-                    'meta' => $pagination['meta'],
-                    'message' => "Events Fetched Successfully"
-                ], 200);
-            } else {
-                // Handle API error response
-                return response()->json([
-                    'message' => 'Failed to fetch events.',
-                    'error' => $response->body()
-                ], $response->status());
-            }
-        } catch (\Exception $e) {
-            // Handle exceptions
-            \Log::error('Error occurred while fetching events', ['message' => $e->getMessage()]);
+            // Return events and pagination details as JSON response
+            return response()->json([
+                'team_type' => 'Team Event',
+                'team_title' => $teamTitle,
+                'data' => $events,
+                'links' => $pagination['links'],
+                'meta' => $pagination['meta'],
+                'message' => "Events Fetched Successfully"
+            ], 200);
+        } else {
+            // Handle API error response
             return response()->json([
                 'message' => 'Failed to fetch events.',
-                'error' => $e->getMessage()
-            ], 500);
+                'error' => $response->body()
+            ], $response->status());
         }
+    } catch (\Exception $e) {
+        // Handle exceptions
+        \Log::error('Error occurred while fetching events', ['message' => $e->getMessage()]);
+        return response()->json([
+            'message' => 'Failed to fetch events.',
+            'error' => $e->getMessage()
+        ], 500);
     }
+}
+
 
 }

@@ -16,6 +16,11 @@ class PersonalMeetingResource extends JsonResource
         $timezone = TimezoneHelper::getUserTimezone($request->userId);
         $isAbleToJoin = Carbon::parse($this->start_time)->isPast() ? "No" : "Yes";
         $teamId = $this->team_id;
+
+        $teamTitle = $this->teamName($teamId) ?? "Class and Acadamic";
+
+        // Determine the team type based on the team title
+        $teamType = ($teamTitle === "Class and Acadamic") ? "course" : "Team Event";
         return [
             "event_id" => $this->event_id,
             'instructor_name' => $this->instructor->full_name,
@@ -30,10 +35,11 @@ class PersonalMeetingResource extends JsonResource
             "meeting_duration" => $meeting_duration,
             "meeting_status" => $this->meeting_status,
             "team_id" => $teamId,
-            "team_title" => $this->teamName($teamId),
+            "team_title" => $this->team?->team_title,
             "student_feedback" => $this?->student_comment,
             "instructor_feedback" => $this?->instructor_comment,
             "timezone" =>  $timezone,
+            "team_type" => $teamType,
             "student_response" => $this->studentResponses ?? null,,
             "instructor_feedback" => $this?->instructor_comment,
             "feedback_status" => $this->instructor_comment ? "Yes" : "No",
