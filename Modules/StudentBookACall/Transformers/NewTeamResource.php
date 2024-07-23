@@ -12,7 +12,7 @@ class NewTeamResource extends JsonResource
      * @param  \Illuminate\Http\Request
      * @return array
      */
-      public function toArray($request)
+    public function toArray($request)
     {
         $data = parent::toArray($request);
 
