@@ -689,7 +689,7 @@ trait MeetingBookingTrait
                     // Check if start_time and end_time are available
                     if (isset($request->startTime) && isset($request->endTime)) {
                         if (isset($booking['adminTimeZone']) && isset($booking['attendeeTimeZone'])) {
-                            $instructor = User::find($bookingModel->instructor_id);
+                            $instructor = User::where('meeting_id',$booking['userId'])->pluck('id')->first();
                             $student = Student::find($bookingModel->student_id);
 
                             if ($instructor && $student) {
@@ -697,7 +697,11 @@ trait MeetingBookingTrait
                                 $bookingModel->update([
                                     'start_time' => $request->startTime,
                                     'end_time' => $request->endTime,
-                                    'meeting_date' => Carbon::parse($request->startTime)->toDateString()
+                                    'meeting_date' => Carbon::parse($request->startTime)->toDateString(),
+                                    'instructor_id' => $instructor,
+                                    'attendeeTimeZone' => $booking['attendeeTimeZone'],
+                                    'adminTimeZone' =>$booking['adminTimeZone'],
+
                                     // Add other fields that need to be updated
                                 ]);
 
@@ -721,8 +725,6 @@ trait MeetingBookingTrait
                 $updatedBookingModel = BookACallMeeting::with(['instructor', 'student'])->where('meeting_id', $booking['id'])->first();
 
                 $meeting_duration = Carbon::parse($updatedBookingModel->start_time)->diffInMinutes(Carbon::parse($updatedBookingModel->end_time));
-                //$timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
-
 
 
                 return response()->json([
