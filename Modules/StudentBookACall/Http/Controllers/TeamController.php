@@ -20,13 +20,15 @@ use Carbon\Carbon;
 use Modules\StudentBookACall\Emails\InviteTeamMember;
 use Illuminate\Support\Facades\Mail;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Repositories\Interfaces\StudentTeamRepositoryInterface;
 use Modules\StudentBookACall\Transformers\NewTeamResource;
-
 class TeamController extends Controller
 {
     use TeamTrait;
     public function __construct(
         protected TeamsRepositoryInterface $teamRepository,
+        protected StudentTeamRepositoryInterface $studentTeamRepository,
+
     ) {
     }
 
@@ -42,7 +44,7 @@ class TeamController extends Controller
             $searchName = $request->query('search');
 
             // Fetch data from the local database
-            $localTeams = $this->teamRepository->allWithSearch(['*'], [], $rows);
+            $localTeams = $this->studentTeamRepository->allWithSearch(['*'], [], $rows);
 
             // Fetch data from the third-party API
             $baseApiUrl = env('MEETING_API_BASE_URL');
@@ -106,7 +108,7 @@ class TeamController extends Controller
 
             return $teamResourceCollection->additional([
                 'meta' => [
-                    'total' => $this->teamRepository->totalTeams(),
+                    'total' => $this->studentTeamRepository->totalTeams(),
                     'range' => $this->calculateRangeForCursor($rows)
                 ]
             ]);

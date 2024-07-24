@@ -22,7 +22,7 @@ class StudentMeetingResource extends JsonResource
         $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
         $teamId = $this->team_id;
           // Get the team title
-        $teamTitle = $this->teamName($teamId) ?? "Class and Acadamic";
+        $teamTitle = $this->teamName($teamId) ?? null;
 
         // Determine the team type based on the team title
         $teamType = ($teamTitle === "Class and Acadamic") ? "course" : "Team Event";
@@ -50,9 +50,9 @@ class StudentMeetingResource extends JsonResource
             "end_time" => Carbon::parse($this->end_time, 'UTC')->setTimezone($this->attendeeTimeZone)->format("Y-m-d H:i:s"),
             "student_feedback" => $this->student_comment,
             'feedback_status' => $this->student_comment ? "Yes" : "No",
-             "student_response" => $this->studentResponses ?? null,
-            "team_id" => $teamId ?? 1,
-             "team_title" => $teamTitle,
+            "student_response" => $this->studentResponses ?? null,
+            "team_id" => $teamId ?? null,
+            "team_title" => $teamTitle,
             "team_type" => $teamType,
             "course_id" => $this->course?->id,
             "event_id" => $this->event_id,
@@ -64,7 +64,7 @@ class StudentMeetingResource extends JsonResource
     }
 
 
-        public function teamName($teamId)
+    public function teamName($teamId)
     {
         // Define the third-party API URL and the endpoint to fetch the team by ID
         $baseApiUrl = env('MEETING_API_BASE_URL');
