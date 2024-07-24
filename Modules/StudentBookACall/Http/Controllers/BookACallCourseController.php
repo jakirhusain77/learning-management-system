@@ -25,19 +25,20 @@ class BookACallCourseController extends Controller
 
          // // Fetch active enrollments for the student with non-null batch_id
         $enrollments = Enrollment::where('student_id', $studentId)
+            ->where('course_id', $courseId)
             ->where('status', Enrollment::ACTIVE)
             ->whereNotNull('batch_id')
-            ->get();
+            ->first();
+
 
         // Check if enrollments exist
-            if ($enrollments->isEmpty()) {
+            if (!$enrollments) {
                 return response()->json([
                     'status' => 'success',
                     'instructors' => [],
                     'message' => 'Batch is not assigned for this course'
                 ], 200);
             }else{
-
             $course = Course::findOrFail($courseId);
 
             $course_instructors = $course->instructors()->with('user')->get();
