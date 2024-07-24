@@ -35,7 +35,7 @@ class PersonalMeetingResource extends JsonResource
             "meeting_duration" => $meeting_duration,
             "meeting_status" => $this->meeting_status,
             "team_id" => $teamId,
-            "team_title" => $this->team?->team_title,
+            "team_title" => $this->teamName($teamId),
             "student_feedback" => $this?->student_comment,
             "instructor_feedback" => $this?->instructor_comment,
             "timezone" =>  $timezone,
@@ -67,10 +67,9 @@ class PersonalMeetingResource extends JsonResource
                 $teamName = $response->json('name');
 
                 if ($teamName) {
-                    // Return the team name
                     return $teamName;
                 } else {
-                    // Return null if the name is not found
+
                     return null;
                 }
             } else {

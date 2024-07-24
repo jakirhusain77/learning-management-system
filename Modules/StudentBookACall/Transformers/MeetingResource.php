@@ -21,7 +21,7 @@ class MeetingResource extends JsonResource
         $isAbleToJoin = Carbon::parse($this->start_time)->isPast() ? "No" : "Yes";
         $teamId = $this->team_id;
           // Get the team title
-        $teamTitle = $this->teamName($teamId) ?? "Class and Acadamic";
+        $teamTitle = $this->teamName($teamId) ?? null;
 
         // Determine the team type based on the team title
         $teamType = ($teamTitle === "Class and Acadamic") ? "course" : "Team Event";
@@ -40,8 +40,6 @@ class MeetingResource extends JsonResource
             "meeting_duration" => $meeting_duration,
             "meeting_status" => $this->meeting_status,
             "student_feedback" => $this->student_comment,
-            "team_id" => null,
-            "team_title" => null,
             "timezone" => $this->adminTimeZone,
             "student_response" => $this->studentResponses ?? null,
             "instructor_feedback" => $this->instructor_comment,
@@ -49,67 +47,12 @@ class MeetingResource extends JsonResource
             "isAbleToJoin" => $isAbleToJoin,
             "attendeeTimeZone" => $this->attendeeTimeZone,
             "adminTimeZone" => $this->adminTimeZone,
-            "team_id" => $teamId ?? 1,
+            "team_id" => $teamId ,
             "team_title" => $teamTitle,
             "team_type" => $teamType,
         ];
     }
 
-    // public function getStudentresponse($request)
-    // {
-    //     $meetingApiBaseUrl = env('MEETING_API_BASE_URL');
-    //     // Getting meeting_id directly from $this->meeting_id
-    //     $meeting_id = $this->meeting_id;
-    //     // Extract dateFrom and dateTo from the $request
-    //     $dateFrom = $request->dateFrom;
-    //     $dateTo = $request->dateTo;
-    //     $studentResponse = Http::get($meetingApiBaseUrl . 'bookings/' . $meeting_id .  "&userId=" . $meeting_id . "&dateFrom=" . $dateFrom . "&dateTo=" . $dateTo);
-    //     $studentResponse = $studentResponse->json();
-    //     // Check if "responses" key exists in the returned JSON data
-
-    //     $bookingQuestions = Http::get($meetingApiBaseUrl . 'event-types/' . $this->event_id);
-    //     $bookingQuestions = $bookingQuestions->json();
-
-    //     if (isset($studentResponse['booking']['responses']) && isset($bookingQuestions['event_type']['bookingFields'])) {
-    //         $student_responses = $studentResponse['booking']['responses'];
-    //         $booking_fields = $bookingQuestions['event_type']['bookingFields'];
-
-    //         $combinedData = $this->combineBookingData($booking_fields, $student_responses);
-
-    //         return $combinedData;
-    //     } else {
-    //         // Return null or handle the case where "responses" key is not found
-    //         return null;
-    //     }
-    // }
-
-    // public function combineBookingData($bookingFields, $responses)
-    // {
-    //     // Initialize the combined data array
-    //     $combinedData = [];
-
-    //     // Loop through each booking field
-    //     foreach ($bookingFields as $field) {
-    //         $fieldName = $field['name'];
-
-    //         // Check if the field name exists in the responses data
-    //         if (isset($responses[$fieldName])) {
-    //             // Add the field data from bookingFields and the corresponding response value
-    //             $combinedData[] = [
-    //                 'field' => $field,
-    //                 'response' => $responses[$fieldName]
-    //             ];
-    //         } else {
-    //             // If the field name doesn't exist in responses, add only the bookingFields data
-    //             $combinedData[] = [
-    //                 'field' => $field,
-    //                 'response' => null
-    //             ];
-    //         }
-    //     }
-
-    //     return $combinedData;
-    // }
 
     public function teamName($teamId)
     {
