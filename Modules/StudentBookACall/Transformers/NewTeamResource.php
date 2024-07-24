@@ -31,15 +31,21 @@ class NewTeamResource extends JsonResource
     private function teammambers($teamMembers): array
     {
         $members = [];
+
         foreach ($teamMembers as $member) {
+
             $localUser = User::where('meeting_id', $member)->first();
-            $members[] =  [
-                'id' => $localUser ? $localUser->id : null,
-                'meeting_id' => $member['id'],
-                'name' => $member['name'],
-                'email' => $member['email'],
-            ];
+             \Log::info($localUser);
+            if($localUser){
+                $members[] =  [
+                    'id' => $localUser ? $localUser->id : null,
+                    'meeting_id' => $localUser->meeting_id ,
+                    'name' => $localUser->full_name,
+                    'email' => $localUser->email,
+                ];
+            }
         }
         return $members;
+
     }
 }
