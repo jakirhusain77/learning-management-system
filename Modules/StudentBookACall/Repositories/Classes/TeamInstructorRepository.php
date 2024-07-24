@@ -12,6 +12,9 @@ use Modules\StudentBookACall\Repositories\Interfaces\TeamInstructorRepositoryInt
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
+use Modules\StudentBookACall\Entities\Team;
+
+use function PHPUnit\Framework\isNull;
 
 class TeamInstructorRepository extends BaseRepository implements
     TeamInstructorRepositoryInterface
@@ -21,78 +24,23 @@ class TeamInstructorRepository extends BaseRepository implements
      *
      * @param User $model
      */
-public function __construct(User $model, Request $request)
-{
-    $this->model = $model;
+    public function __construct(User $model, Request $request)
+    {
+        $this->model = $model;
 
-    $baseApiUrl = env('MEETING_API_BASE_URL');
-    $teamIds = $request->query('teamIds', []);
-    $teamsAll = $request->query('teams', '');
+        $baseApiUrl = env('MEETING_API_BASE_URL');
 
-    // if ($teamsAll === 'all') {
-    //     // Retrieve all instructors who have a meeting_id
-    //     $allInstructors = User::whereNotNull('meeting_id')
-    //         ->pluck('id');
-
-    //     if ($allInstructors->isNotEmpty()) {
-    //         $request->merge(['memberOfTeam' => $allInstructors->toArray()]);
-    //     } else {
-    //         $request->merge(['memberOfTeam' => []]);
-    //     }
-    // }
-     if (!empty($teamIds) && is_array($teamIds)) {
-        $queryString = http_build_query(['teamIds' => $teamIds]);
-        $apiEndpoint = "{$baseApiUrl}teams?{$queryString}";
-
-        $response = Http::get($apiEndpoint);
-
-        if ($response->failed()) {
-            throw new \Exception('Failed to retrieve data from the external API.');
-        }
-
-        $responseData = $response->json();
-
-        if (!isset($responseData['data'])) {
-            throw new \Exception('Invalid response structure from the external API.');
-        }
-
-        $memberOfTeam = [];
-        foreach ($responseData['data'] as $team) {
-            if (isset($team['teamMembers']) && is_array($team['teamMembers'])) {
-                foreach ($team['teamMembers'] as $member) {
-                    if (isset($member['id'])) {
-                        $memberOfTeam[] = $member['id'];
-                    }
-                }
-            }
-        }
-
-        if (!empty($memberOfTeam)) {
-            $members = User::whereIn('meeting_id', $memberOfTeam)->pluck('id');
-
-            if ($members->isNotEmpty()) {
-                $request->merge(['memberOfTeam' => $members->toArray()]);
-            } else {
-                $request->merge(['memberOfTeam' => []]);
-            }
-        } else {
-            $request->merge(['memberOfTeam' => []]);
+        if (!empty($request->teamIds) && is_array($request->teamIds)) {
+            $teamMembers = Team::whereIn('id', $request->teamIds)
+                ->get()
+                ->flatMap(function ($team) {
+                    return json_decode($team->team_members, true);
+                })
+                ->flatten()
+                ->toArray();
+            $request->merge(['teammembers' => $teamMembers]);
         }
     }
-     else {
-        // $request->merge(['memberOfTeam' => []]);
-
-        // Retrieve all instructors who have a meeting_id
-        $allInstructors = User::whereNotNull('meeting_id')
-            ->pluck('id');
-
-        if ($allInstructors->isNotEmpty()) {
-            $request->merge(['memberOfTeam' => $allInstructors->toArray()]);
-        } else {
-            $request->merge(['memberOfTeam' => []]);
-        }
-    }
-}
 
 
     /**
@@ -117,7 +65,7 @@ public function __construct(User $model, Request $request)
             ->whereIn('id', request('memberOfTeam'))
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where(
                             'full_name',
@@ -134,6 +82,12 @@ public function __construct(User $model, Request $request)
                             'LIKE',
                             '%' . request('search') . '%'
                         );
+                })
+            )
+            ->when(
+                !isNull(request('teammembers')),
+                fn (Builder $builder) => $builder->where(function ($query) {
+                    $query->whereIn('meeting_id', request('teammembers'));
                 })
             )
             ->with($relations)
@@ -274,7 +228,7 @@ public function __construct(User $model, Request $request)
 
         return $this->searchQuery($relations)
             ->withCount(['meetings as upcoming_meetings_count' => function ($query) use ($today) {
-                $query->where('meeting_date', '>' , $today)
+                $query->where('meeting_date', '>', $today)
                     ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
             }])
             ->get()
@@ -293,7 +247,7 @@ public function __construct(User $model, Request $request)
 
         return $this->searchQuery($relations)
             ->withCount(['meetings as passed_meetings_count' => function ($query) use ($today) {
-                $query->where('meeting_date', '<' , $today)
+                $query->where('meeting_date', '<', $today)
                     ->whereNotIn('meeting_status', ["CANCELLED", "MISSED"]);
             }])
             ->get()
@@ -327,6 +281,4 @@ public function __construct(User $model, Request $request)
             ->get()
             ->sum('cancelled_meetings_count');
     }
-
 }
-
