@@ -142,6 +142,7 @@ trait MeetingBookingTrait
             // Send the PUT request with headers
             $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
             $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
+
             $request->merge([
                 'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
                 'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
@@ -168,8 +169,8 @@ trait MeetingBookingTrait
                             if ($instructor && $student) {
                                 // Update booking details
                                 $bookingModel->update([
-                                    'start_time' => $booking['startTime'],
-                                    'end_time' => $booking['endTime'],
+                                    'start_time' => Carbon::parse($booking['startTime'],'UTC')->format('Y-m-d\TH:i:s\Z'),
+                                    'end_time' => Carbon::parse($booking['endTime'],'UTC')->format('Y-m-d\TH:i:s\Z'),
                                     'meeting_date' => Carbon::parse($request->startTime)->toDateString()
                                     // Add other fields that need to be updated
                                 ]);
