@@ -146,6 +146,20 @@ class EnrollmentRepository extends BaseRepository implements
                 }
             )
             ->when(
+                !is_null(request('is_batch_assigned')) &&
+                    strtolower(request('is_batch_assigned')) == 'yes',
+                function (Builder $builder) {
+                    return $builder->whereNotNull('batch_id');
+                }
+            )
+            ->when(
+                !is_null(request('is_batch_assigned')) &&
+                strtolower(request('is_batch_assigned')) == 'no',
+                function (Builder $builder) {
+                    return $builder->whereNull('batch_id');
+                }
+            )
+            ->when(
                 !is_null(request('search')),
                 fn (Builder $builder) => $builder->where(function ($query) {
                     $searchTerm = '%' . request('search') . '%';
