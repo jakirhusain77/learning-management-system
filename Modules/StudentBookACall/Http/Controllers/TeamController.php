@@ -78,8 +78,8 @@ class TeamController extends Controller
                     'id' => $team->id,
                     'title' => $team->title,
                     'type' => $team->type,
-                    'event_id' => $team->event_id,
-                    'subject_type' => $team->subject_type,
+                    'event_id' => $team->team_id,
+                    'subject_type' => 'BookCallUserEvent',
                     'created_at' => $team->created_at,
                     'updated_at' => $team->updated_at,
                 ];
