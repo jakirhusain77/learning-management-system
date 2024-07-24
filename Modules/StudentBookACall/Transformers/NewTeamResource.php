@@ -2,6 +2,7 @@
 
 namespace Modules\StudentBookACall\Transformers;
 
+use App\Models\User;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class NewTeamResource extends JsonResource
@@ -14,25 +15,31 @@ class NewTeamResource extends JsonResource
      */
     public function toArray($request)
     {
-        $data = parent::toArray($request);
-
-        // Calculate the total members from the comma-separated string
         $teamMembers = isset($this->team_members) ? explode(',', $this->team_members) : [];
-        $totalMembers = count($teamMembers);
+        return [
+            'id' => $this->id,
+            'name' => $this->title,
+            'slug' => $this->slug,
+            'status' => $this->status,
+            'team_members' => $this->teammambers($teamMembers),
+            'count' => count($teamMembers),
+            'type' => 'Team Event',
+            'description' => "",
+        ];
+    }
 
-        // Rename 'title' to 'name' and remove 'title'
-        $data['name'] = $data['title'];
-        unset($data['title']);
-
-        // Add 'total_members' to the response data
-        $data['total_members'] = $totalMembers;
-
-        // Replace 'team_id' with 'id'
-        if (isset($data['team_id'])) {
-            $data['id'] = $data['team_id'];
-            unset($data['team_id']);
+    private function teammambers($teamMembers): array
+    {
+        $members = [];
+        foreach ($teamMembers as $member) {
+            $localUser = User::where('meeting_id', $member)->first();
+            $members[] =  [
+                'id' => $localUser ? $localUser->id : null,
+                'meeting_id' => $member['id'],
+                'name' => $member['name'],
+                'email' => $member['email'],
+            ];
         }
-
-        return $data;
+        return $members;
     }
 }
