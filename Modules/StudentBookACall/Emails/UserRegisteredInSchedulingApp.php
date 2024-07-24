@@ -22,10 +22,12 @@ class UserRegisteredInSchedulingApp extends Mailable
 
     public function build()
     {
+        $subject = "You're Invited: Register Now for Our Scheduling App";
+
         return $this->view('studentbookacall::emails.user-registered')
                     ->with([
                         'name' => $this->user->first_name,
                         'url' => $this->url
-                    ]);
+                    ])->subject($subject);
     }
 }
