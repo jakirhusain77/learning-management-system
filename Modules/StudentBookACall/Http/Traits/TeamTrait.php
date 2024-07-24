@@ -141,7 +141,7 @@ trait TeamTrait
             // Retrieve the meeting_id corresponding to the authenticated user
             $meeting_id = User::where('id', $userId)->value('meeting_id');
 
-             if (!$meeting_id) {
+            if (!$meeting_id) {
                 return response()->json([
                     'status' => 'success',
                     'data' => [],
@@ -242,7 +242,7 @@ trait TeamTrait
             $meeting_id = User::where('id', $userId)->value('meeting_id');
             if (!$meeting_id) {
                 return response()->json([
-                    'status' =>'success',
+                    'status' => 'success',
                     'data' => [],
                     'message' => 'You are not registered in the Scheduling App yet.',
                 ], 200);
@@ -429,12 +429,11 @@ trait TeamTrait
                         'message' => 'Booking created successfully'
                     ], 201);
                 } else {
-                   return response()->json([
-                    'status' => 'success',
-                    'data' => [],
-                    'message' => 'No slots found'
-                ], 200);
-
+                    return response()->json([
+                        'status' => 'success',
+                        'data' => [],
+                        'message' => 'This slots is not available for booking, please try for another time slot.'
+                    ], 200);
                 }
             } else {
                 // Handle API error response
@@ -442,8 +441,8 @@ trait TeamTrait
                 \Log::error('Failed to create booking: ' . $response->body());
 
                 return response()->json([
-                    'error' => 'Failed to create booking',
-                    'details' => $errorDetails
+                    'status' => 'Error',
+                    'message' => "Sorry. not able to "
                 ], $response->status());
             }
         } catch (\Exception $e) {
@@ -452,7 +451,7 @@ trait TeamTrait
 
             return response()->json([
                 'error' => 'Something went wrong',
-                'details' => $e->getMessage()
+                'message' => $e->getMessage()
             ], 500);
         }
     }

@@ -173,7 +173,8 @@ trait MeetingBookingTrait
                                 $bookingModel->update([
                                     'start_time' => $request->startTime,
                                     'end_time' => $request->endTime,
-                                    'meeting_date' => Carbon::parse($request->startTime)->toDateString()
+                                    'meeting_date' => Carbon::parse($request->startTime)->toDateString(),
+                                    'attendeeTimeZone' => $request->timeZone
                                     // Add other fields that need to be updated
                                 ]);
 
@@ -520,10 +521,10 @@ trait MeetingBookingTrait
                                 $bookingModel->update([
                                     'start_time' =>  $startTime->format('Y-m-d\TH:i:s\Z'),
                                     'end_time' => $endTime->format('Y-m-d\TH:i:s\Z'),
-                                    'meeting_date' => Carbon::parse($startTime)->toDateString()
+                                    'meeting_date' => Carbon::parse($startTime)->toDateString(),
+                                    'adminTimeZone' => $request->adminTimeZone
                                     // Add other fields that need to be updated
                                 ]);
-
 
 
                                 // Log the updated booking details
