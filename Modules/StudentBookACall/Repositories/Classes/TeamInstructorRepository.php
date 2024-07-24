@@ -29,17 +29,18 @@ public function __construct(User $model, Request $request)
     $teamIds = $request->query('teamIds', []);
     $teamsAll = $request->query('teams', '');
 
-    if ($teamsAll === 'all') {
-        // Retrieve all instructors who have a meeting_id
-        $allInstructors = User::whereNotNull('meeting_id')
-            ->pluck('id');
+    // if ($teamsAll === 'all') {
+    //     // Retrieve all instructors who have a meeting_id
+    //     $allInstructors = User::whereNotNull('meeting_id')
+    //         ->pluck('id');
 
-        if ($allInstructors->isNotEmpty()) {
-            $request->merge(['memberOfTeam' => $allInstructors->toArray()]);
-        } else {
-            $request->merge(['memberOfTeam' => []]);
-        }
-    } elseif (!empty($teamIds) && is_array($teamIds)) {
+    //     if ($allInstructors->isNotEmpty()) {
+    //         $request->merge(['memberOfTeam' => $allInstructors->toArray()]);
+    //     } else {
+    //         $request->merge(['memberOfTeam' => []]);
+    //     }
+    // }
+     if (!empty($teamIds) && is_array($teamIds)) {
         $queryString = http_build_query(['teamIds' => $teamIds]);
         $apiEndpoint = "{$baseApiUrl}teams?{$queryString}";
 
@@ -77,8 +78,19 @@ public function __construct(User $model, Request $request)
         } else {
             $request->merge(['memberOfTeam' => []]);
         }
-    } else {
-        $request->merge(['memberOfTeam' => []]);
+    }
+     else {
+        // $request->merge(['memberOfTeam' => []]);
+
+        // Retrieve all instructors who have a meeting_id
+        $allInstructors = User::whereNotNull('meeting_id')
+            ->pluck('id');
+
+        if ($allInstructors->isNotEmpty()) {
+            $request->merge(['memberOfTeam' => $allInstructors->toArray()]);
+        } else {
+            $request->merge(['memberOfTeam' => []]);
+        }
     }
 }
 

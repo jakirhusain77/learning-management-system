@@ -143,10 +143,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('event-availabilities', [AvailabilityController::class, 'eventAvailability']);
 
-
-
-
-
         Route::post('availability/create', [AvailabilityController::class, 'createAvailability']);
 
         Route::put('availability/edit/{scheduleId}', [AvailabilityController::class, 'editAvailability']);
