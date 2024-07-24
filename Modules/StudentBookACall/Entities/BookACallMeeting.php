@@ -35,7 +35,7 @@ class BookACallMeeting extends Model
         'end' => 'datetime',
         'metadata' => 'json',
         'attendees' => 'json',
-        'studentResponses' => 'json'
+        'studentResponses' => 'array'
     ];
 
 
