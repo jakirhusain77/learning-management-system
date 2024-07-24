@@ -31,14 +31,19 @@ class TeamInstructorRepository extends BaseRepository implements
         $baseApiUrl = env('MEETING_API_BASE_URL');
 
         if (!empty($request->teamIds) && is_array($request->teamIds)) {
-            $teamMembers = Team::whereIn('id', $request->teamIds)
-                ->get()
-                ->flatMap(function ($team) {
-                    return json_decode($team->team_members, true);
-                })
-                ->flatten()
-                ->toArray();
-            $request->merge(['teammembers' => $teamMembers]);
+            $teamMembers = Team::whereIn('team_id', $request->teamIds)->get();
+
+            $allTeamMembers = [];
+
+            foreach($teamMembers  as $team ){
+                $members = explode(",",$team->team_members);
+
+                $allTeamMembers = array_merge($allTeamMembers, $members);
+            }
+
+
+            $request->merge(['teammembers' => $allTeamMembers]);
+
         }
     }
 
@@ -59,10 +64,10 @@ class TeamInstructorRepository extends BaseRepository implements
 
     private function searchQuery($relations)
     {
+        // dd(request('teammembers'));
         return $this->model
             ::query()
             ->where('status', User::USER_APPROVED)
-            ->whereIn('id', request('memberOfTeam'))
             ->when(
                 !is_null(request('search')),
                 fn (Builder $builder) => $builder->where(function ($query) {
@@ -85,9 +90,9 @@ class TeamInstructorRepository extends BaseRepository implements
                 })
             )
             ->when(
-                !isNull(request('teammembers')),
+                request('teammembers'),
                 fn (Builder $builder) => $builder->where(function ($query) {
-                    $query->whereIn('meeting_id', request('teammembers'));
+                    $query->whereIn('meeting_id',request('teammembers'));
                 })
             )
             ->with($relations)

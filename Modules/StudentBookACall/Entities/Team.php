@@ -25,7 +25,7 @@ class Team extends Model
     ];
 
     protected $casts = [
-        'team_members' => 'json',
+        'team_members' => 'array',
     ];
 
     public function meetings()
