@@ -125,8 +125,6 @@ trait EventsTrait
      */
     public function myEvents(Request $request)
     {
-    try {
-
         $userId = Auth::id();
 
         $meetingId = User::where('id', $userId)->value('meeting_id');
@@ -138,72 +136,72 @@ trait EventsTrait
                 'message' => 'You are not registered in the Scheduling App yet.'
             ], 200);
         }
+        try {
 
-        // Get the base URL from .env file or configuration
-        $baseApiUrl = env('MEETING_API_BASE_URL');
+            // Get the base URL from .env file or configuration
+            $baseApiUrl = env('MEETING_API_BASE_URL');
 
-        // Extract search query from request
-        $searchQuery = $request->query('search');
+            // Extract search query from request
+            $searchQuery = $request->query('search');
 
-        // Append the endpoint to the base URL for event types
-        $apiEndpoint = $baseApiUrl . 'admin-event-view/' . $meetingId;
+            // Append the endpoint to the base URL for event types
+            $apiEndpoint = $baseApiUrl . 'admin-event-view/' . $meetingId;
 
-        // Add search query parameter if provided
-        if ($searchQuery) {
-            // URL encode the search query
-            $encodedQuery = urlencode($searchQuery);
-            $apiEndpoint .= "?search={$encodedQuery}";
-        }
+            // Add search query parameter if provided
+            if ($searchQuery) {
+                // URL encode the search query
+                $encodedQuery = urlencode($searchQuery);
+                $apiEndpoint .= "?search={$encodedQuery}";
+            }
 
-        // Make a request to the third-party API
-        $response = Http::get($apiEndpoint);
+            // Make a request to the third-party API
+            $response = Http::get($apiEndpoint);
 
-        if ($response->successful()) {
-            // Parse events from the API response
-            $events = $response->json()['data']; // Adjust based on API response structure
+            if ($response->successful()) {
+                // Parse events from the API response
+                $events = $response->json()['data']; // Adjust based on API response structure
 
-            // Initialize pagination details
-            $pagination = [
-                'links' => [
-                    'first' => null,
-                    'last' => null,
-                    'prev' => null,
-                    'next' => null
-                ],
-                'meta' => [
-                    'path' => url()->current(),
-                    'per_page' => 15,
-                    'total events' => count($events),
-                    'range' => [
-                        'from' => 1,
-                        'to' => count($events),
-                        'total' => count($events)
+                // Initialize pagination details
+                $pagination = [
+                    'links' => [
+                        'first' => null,
+                        'last' => null,
+                        'prev' => null,
+                        'next' => null
+                    ],
+                    'meta' => [
+                        'path' => url()->current(),
+                        'per_page' => 15,
+                        'total events' => count($events),
+                        'range' => [
+                            'from' => 1,
+                            'to' => count($events),
+                            'total' => count($events)
+                        ]
                     ]
-                ]
-            ];
+                ];
 
-            // Return events and pagination details as JSON response
-            return response()->json([
-                'data' => $events,
-                'links' => $pagination['links'],
-                'meta' => $pagination['meta'],
-                'message' => "Events Fetched Successfully"
-            ], 200);
-        } else {
-            // Handle API error response
+                // Return events and pagination details as JSON response
+                return response()->json([
+                    'data' => $events,
+                    'links' => $pagination['links'],
+                    'meta' => $pagination['meta'],
+                    'message' => "Events Fetched Successfully"
+                ], 200);
+            } else {
+                // Handle API error response
+                return response()->json([
+                    'message' => 'Failed to fetch events.',
+                    'error' => $response->body()
+                ], $response->status());
+            }
+        } catch (\Exception $e) {
+
             return response()->json([
                 'message' => 'Failed to fetch events.',
-                'error' => $response->body()
-            ], $response->status());
+                'error' => $e->getMessage()
+            ], 500);
         }
-    } catch (\Exception $e) {
-        // Handle exceptions
-        \Log::error('Error occurred while fetching events', ['message' => $e->getMessage()]);
-        return response()->json([
-            'message' => 'Failed to fetch events.',
-            'error' => $e->getMessage()
-        ], 500);
-    }
     }
 
 
