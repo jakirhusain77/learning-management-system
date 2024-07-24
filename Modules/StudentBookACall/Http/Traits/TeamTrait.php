@@ -142,7 +142,7 @@ trait TeamTrait
             $meeting_id = User::where('id', $userId)->value('meeting_id');
             if (!$meeting_id) {
                 return response()->json([
-                    'message' => 'Meeting ID not found for the user.'
+                    'message' => 'Register in the Scheduling App first'
                 ], 404);
             }
 
@@ -239,7 +239,7 @@ trait TeamTrait
             $meeting_id = User::where('id', $userId)->value('meeting_id');
             if (!$meeting_id) {
                 return response()->json([
-                    'message' => 'Meeting ID not found for the user.'
+                    'message' => ''
                 ], 404);
             }
 
@@ -296,7 +296,7 @@ trait TeamTrait
             $meeting_id = User::where('id', $userId)->value('meeting_id');
             if (!$meeting_id) {
                 return response()->json([
-                    'message' => 'Meeting ID not found for the user.'
+                    'message' => 'Register in the Scheduling App first'
                 ], 404);
             }
 

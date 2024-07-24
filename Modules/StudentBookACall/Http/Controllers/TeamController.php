@@ -547,7 +547,7 @@ class TeamController extends Controller
             // Get the meeting_id based on the authenticated user's ID
             $meetingId = User::where('id', $userId)->value('meeting_id');
             if (!$meetingId) {
-                return response()->json(['message' => 'Meeting ID not found for the user.'], 404);
+                return response()->json(['message' => 'Register in the Scheduling App first'], 404);
             }
 
             // Get the base URL from .env file
