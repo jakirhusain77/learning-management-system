@@ -19,64 +19,62 @@ class BookACallCourseController extends Controller
      * Display a listing of the courses for specific instructor.
      * @return Renderable
      */
-    public function getInstructorsOfCourse($courseId)
-{
-    $studentId = Auth::user()->id;
+ public function getInstructorsOfCourse($courseId)
+    {
+        $studentId = Auth::user()->id;
 
-    // Fetch active enrollments for the student with non-null batch_id
-    $enrollment = Enrollment::where('student_id', $studentId)
-        ->where('status', Enrollment::ACTIVE)
-        ->where('course_id', $courseId)
-        ->whereNotNull('batch_id')
-        ->first();
+         // // Fetch active enrollments for the student with non-null batch_id
+        $enrollments = Enrollment::where('student_id', $studentId)
+            ->where('status', Enrollment::ACTIVE)
+            ->where('course_id',$courseId)
+            ->whereNotNull('batch_id')
+            ->first();
 
-    // Check if enrollment exists
-    if (is_null($enrollment)) {
-        return response()->json([
-            'status' => 'success',
-            'instructors' => [],
-            'message' => 'Batch is not assigned for this course'
-        ], 200);
-    } else {
-        $course = Course::findOrFail($courseId);
 
-        $course_instructors = $course->instructors()->with('user')->get();
+        // Check if enrollments exist
+            if ($enrollments->isEmpty()) {
+                return response()->json([
+                    'status' => 'success',
+                    'instructors' => [],
+                    'message' => 'Batch is not assigned for this course'
+                ], 200);
+            }else{
 
-        $instructors = collect();
-        if ($course_instructors->isEmpty()) {
+            $course = Course::findOrFail($courseId);
+
+            $course_instructors = $course->instructors()->with('user')->get();
+
+            $instructors = collect();
+            if (!$course_instructors) {
+                return response()->json(['error' => 'Instructor not found'], 404);
+            }else {
+                $course_instructors->each(function ($instructor) use ($instructors) {
+                    $instructors->push($instructor->user);
+                });
+            }
+
+      $instructorList = [];
+
+    // Loop through each instructor
+            foreach ($instructors as $instructor) {
+                $user_id = $instructor->id;
+
+                // Check if the specific user has events
+                $userHasEvent = User::where('id', $user_id)->where('has_event', User::HAS_EVENT)->exists();
+
+                // If the user has events, add the instructor to the list
+                if ($userHasEvent) {
+                    $instructorList[] = $instructor;
+                }
+            }
             return response()->json([
                 'status' => 'success',
-                'data' => [],
-                'message' => 'No Instructors Assign to this Course'
+                'instrucors' => $instructorList,
+                'message' => 'Instructors fetched successfully'
             ], 200);
-        } else {
-            $course_instructors->each(function ($instructor) use ($instructors) {
-                $instructors->push($instructor->user);
-            });
         }
-
-        $instructorList = [];
-
-        // Loop through each instructor
-        foreach ($instructors as $instructor) {
-            $user_id = $instructor->id;
-
-            // Check if the specific user has events
-            $userHasEvent = User::where('id', $user_id)->where('has_event', User::HAS_EVENT)->exists();
-
-            // If the user has events, add the instructor to the list
-            if ($userHasEvent) {
-                $instructorList[] = $instructor;
-            }
-        }
-
-        return response()->json([
-            'status' => 'success',
-            'instructors' => $instructorList,
-            'message' => 'Instructors fetched successfully'
-        ], 200);
     }
-}
+
 
 
 
