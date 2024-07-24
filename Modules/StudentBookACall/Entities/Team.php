@@ -11,10 +11,10 @@ class Team extends Model
     use HasFactory;
 
     public const ACTIVE = 1;
-    // protected static function newFactory()
-    // {
-    //     return TeamFactory::new();
-    // }
+    public const DELETE = 2;
+    public const PERSONALMEETING = 4;
+
+
 
      protected $fillable = [
         'title',

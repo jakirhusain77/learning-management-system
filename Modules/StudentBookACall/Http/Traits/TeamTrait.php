@@ -110,14 +110,14 @@ trait TeamTrait
                 return response()->json(['data' => $userData, 'message' => 'User fetched successfully.'], 200);
             } else {
                 // Log error if request was not successful
-                Log::error("Failed to fetch user data: " . $response->body());
+                \Log::error("Failed to fetch user data: " . $response->body());
 
                 // Return error response
                 return response()->json(['message' => 'Failed to fetch user data.'], $response->status());
             }
         } catch (\Exception $e) {
             // Log any exceptions that occur during the request
-            Log::error("Error fetching user data: " . $e->getMessage());
+            \Log::error("Error fetching user data: " . $e->getMessage());
 
             // Return error response
             return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);

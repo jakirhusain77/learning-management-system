@@ -40,6 +40,8 @@ class TeamsRepository extends BaseRepository implements TeamsRepositoryInterface
     {
         return $this->model
             ::query()
+            // Exclude teams with status 2 or 4
+            ->whereNotIn('status', [2, 4])
             ->when(
                 !is_null(request('team_id')),
                 fn (Builder $builder) => $builder->where('id', request('team_id'))
@@ -56,7 +58,6 @@ class TeamsRepository extends BaseRepository implements TeamsRepositoryInterface
                             $dateTo->addDay() // Add a day to include the end date
                         ]);
                     }
-
                     return $builder->where('created_at', '>', $dateFrom);
                 }
             )
@@ -69,7 +70,7 @@ class TeamsRepository extends BaseRepository implements TeamsRepositoryInterface
                     Carbon::make(request('date_to'))->addDay() // Add a day to include the end date
                 )
             )
-            // Filter by status if provided (but will not include status = 4 due to previous condition)
+            // Filter by status if provided (excluding 2 and 4)
             ->when(
                 !is_null(request('status')),
                 fn (Builder $builder) => $builder->where('status', request('status'))
@@ -90,6 +91,7 @@ class TeamsRepository extends BaseRepository implements TeamsRepositoryInterface
             // Order by ID in descending order
             ->latest('id');
     }
+
 
 
     /**
