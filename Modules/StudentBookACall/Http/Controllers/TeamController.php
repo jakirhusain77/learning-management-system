@@ -39,40 +39,10 @@ class TeamController extends Controller
     public function index(Request $request)
     {
         try {
-            // Determine the number of rows to fetch (default to 15 if not specified)
             $rows = $request->query('rows', 15);
-            $searchName = $request->query('search');
 
             // Fetch data from the local database
             $localTeams = $this->studentTeamRepository->allWithSearch(['*'], [], $rows);
-
-            // Fetch data from the third-party API
-            $baseApiUrl = env('MEETING_API_BASE_URL');
-            $apiEndpoint = "{$baseApiUrl}student-team";
-
-            // Prepare the query parameters
-            $queryParams = [
-                'rows' => $rows,
-            ];
-
-            if ($searchName) {
-                $queryParams['search'] = $searchName;
-            }
-
-            $response = Http::get($apiEndpoint, $queryParams);
-
-            // Check if the request was successful
-            if ($response->failed()) {
-                throw new \Exception('Failed to fetch teams from third-party API');
-            }
-
-            // Decode the response JSON
-            $thirdPartyTeams = $response->json();
-
-            // Check if 'data' key exists in the response
-            if (!isset($thirdPartyTeams['data'])) {
-                throw new \Exception('Invalid response structure from third-party API');
-            }
 
             // Transform the local teams data
             $transformedLocalTeams = $localTeams->map(function ($team) {
@@ -87,21 +57,9 @@ class TeamController extends Controller
                 ];
             });
 
-            // Transform the third-party teams data
-            $transformedThirdPartyTeams = collect($thirdPartyTeams['data'])->map(function ($team) {
-                return [
-                    'id' => $team['id'],
-                    'title' => $team['name'],
-                    'type' => 'Team Event',
-                    'event_id' => $team['id'],
-                    'subject_type' => 'BookCallUserEvent',
-                    'created_at' => $team['created_at'],
-                    'updated_at' => $team['updated_at'],
-                ];
-            });
 
             // Combine local teams and third-party teams
-            $combinedTeams = $transformedLocalTeams->toBase()->merge($transformedThirdPartyTeams);
+            $combinedTeams =  $transformedLocalTeams;
 
             // Convert combined teams to a collection of TeamResource
             $teamResourceCollection = TeamResource::collection($combinedTeams);
