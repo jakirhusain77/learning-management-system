@@ -242,8 +242,10 @@ trait TeamTrait
             $meeting_id = User::where('id', $userId)->value('meeting_id');
             if (!$meeting_id) {
                 return response()->json([
-                    'message' => ''
-                ], 404);
+                    'status' =>'success',
+                    'data' => [],
+                    'message' => 'You are not registered in the Scheduling App yet.',
+                ], 200);
             }
 
             // Build the full API endpoint URL for retrieving the default team with meeting_id as userId
