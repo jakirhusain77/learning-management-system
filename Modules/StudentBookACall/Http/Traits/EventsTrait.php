@@ -126,14 +126,17 @@ trait EventsTrait
     public function myEvents(Request $request)
     {
     try {
+
         $userId = Auth::id();
-        // Retrieve the meeting_id from the User model based on the provided id
+
         $meetingId = User::where('id', $userId)->value('meeting_id');
 
         if (!$meetingId) {
             return response()->json([
-                'message' => 'User meeting ID not found'
-            ], 404);
+                'status' => 'success',
+                'data' => [],
+                'message' => 'You are not registered in the Scheduling App yet.'
+            ], 200);
         }
 
         // Get the base URL from .env file or configuration

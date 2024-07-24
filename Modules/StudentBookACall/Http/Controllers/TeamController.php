@@ -376,8 +376,16 @@ class TeamController extends Controller
             // Get the base URL from .env file or configuration
             $baseApiUrl = env('MEETING_API_BASE_URL');
             $userId = Auth::id();
-
             $meeting_id  = User::where('id',$userId)->value('meeting_id');
+
+            if (!$meeting_id) {
+                return response()->json([
+                    'status' => 'success',
+                    'data' => [],
+                    'message' => 'You are not registered in the Scheduling App yet.'
+                ], 200);
+            }
+
 
             // Build the full API endpoint URL with query parameters
             $apiEndpoint = "{$baseApiUrl}my-team/{$meeting_id}";
@@ -441,13 +449,11 @@ class TeamController extends Controller
             } else {
                 // Handle unsuccessful response
                 $errorCode = $response->status();
-                $errorBody = $response->body();
-                \Log::error('Error occurred while creating team. Response body: ' . $errorBody);
-
                 // Return error response with appropriate status code
                 return response()->json([
+                    'status' =>'success',
+                    'data' => [],
                     'message' => 'Failed to create team.',
-                    'error' => $errorBody  // You can adjust this to provide more specific error details if needed
                 ], $errorCode);
             }
         } catch (\Exception $e) {

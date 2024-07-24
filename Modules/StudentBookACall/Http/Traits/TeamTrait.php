@@ -140,10 +140,13 @@ trait TeamTrait
 
             // Retrieve the meeting_id corresponding to the authenticated user
             $meeting_id = User::where('id', $userId)->value('meeting_id');
-            if (!$meeting_id) {
+
+             if (!$meeting_id) {
                 return response()->json([
-                    'message' => 'Register in the Scheduling App first'
-                ], 404);
+                    'status' => 'success',
+                    'data' => [],
+                    'message' => 'You are not registered in the Scheduling App yet.'
+                ], 200);
             }
 
             // Get the team IDs from the request
@@ -424,7 +427,6 @@ trait TeamTrait
                         'message' => 'Booking created successfully'
                     ], 201);
                 } else {
-                    // return response()->json(['error' => 'Meeting ID not found in response'], 400);
                    return response()->json([
                     'status' => 'success',
                     'data' => [],

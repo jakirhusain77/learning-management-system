@@ -76,10 +76,10 @@ trait AvailabilityTrait
             $meetingId = User::where('id', $userId)->value('meeting_id');
             if (!$meetingId) {
                 return response()->json([
-                    'status' => 'error',
-                    'data' => null,
-                    'message' => 'Meeting ID not found for the given user ID.'
-                ], 404);
+                    'status' => 'success',
+                    'data' => [],
+                    'message' => 'You are not registered in the Scheduling App yet.'
+                ], 200);
             }
 
             // Replace userId in the payload with meeting_id
@@ -246,14 +246,20 @@ trait AvailabilityTrait
             $userId = Auth::id();
             $meetingId = User::where('id', $userId)->value('meeting_id');
 
+            if (!$meetingId) {
+                return response()->json([
+                    'status' => 'success',
+                    'data' => [],
+                    'message' => 'You are not registered in the Scheduling App yet.'
+                ], 200);
+            }
+
             // Get the base URL from .env file or configuration
             $baseApiUrl = env('MEETING_API_BASE_URL');
 
             // Build the full API endpoint URL with query parameters
             $searchQuery = $request->query('search');
             $apiEndpoint = "{$baseApiUrl}availability/{$meetingId}?search=" . urlencode($searchQuery);
-
-            \Log::info("Requesting URL: " . $apiEndpoint);
 
             // Send the GET request
             $response = Http::get($apiEndpoint);
