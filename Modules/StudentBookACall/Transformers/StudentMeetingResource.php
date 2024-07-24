@@ -22,7 +22,7 @@ class StudentMeetingResource extends JsonResource
         $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
         $teamId = $this->team_id;
           // Get the team title
-        $teamTitle = $this->teamName($teamId) ?? null;
+       $teamTitle = $this->teamName($teamId) ?? "Class and Acadamic";
 
         // Determine the team type based on the team title
         $teamType = ($teamTitle === "Class and Acadamic") ? "course" : "Team Event";
