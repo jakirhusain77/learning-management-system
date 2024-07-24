@@ -82,8 +82,7 @@ class TeamsRepository extends BaseRepository implements TeamsRepositoryInterface
                     $searchTerm = '%' . request('search') . '%';
                     $query
                         ->where('title', 'LIKE', $searchTerm)
-                        ->orWhere('type', 'LIKE', $searchTerm)
-                        ->orWhere('subject_type', 'LIKE', $searchTerm);
+                        ->orWhere('type', 'LIKE', $searchTerm);
                 })
             )
             // Eager load relations if provided
