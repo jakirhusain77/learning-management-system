@@ -119,8 +119,6 @@ trait MeetingBookingTrait
         }
     }
 
-
-
     /**
      * function to edit the booking
      */
@@ -170,8 +168,8 @@ trait MeetingBookingTrait
                             if ($instructor && $student) {
                                 // Update booking details
                                 $bookingModel->update([
-                                    'start_time' => $request->startTime,
-                                    'end_time' => $request->endTime,
+                                    'start_time' => $booking['startTime'],
+                                    'end_time' => $booking['endTime'],
                                     'meeting_date' => Carbon::parse($request->startTime)->toDateString()
                                     // Add other fields that need to be updated
                                 ]);
