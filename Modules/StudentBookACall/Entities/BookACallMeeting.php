@@ -27,8 +27,7 @@ class BookACallMeeting extends Model
         'student_option',
         'instructor_comment',
         'instructor_option',
-        'studentResponses',
-        'studentResponses' => 'json'
+        'studentResponses'
     ];
 
     protected $casts = [
@@ -36,6 +35,7 @@ class BookACallMeeting extends Model
         'end' => 'datetime',
         'metadata' => 'json',
         'attendees' => 'json',
+        'studentResponses' => 'json'
     ];
 
 
