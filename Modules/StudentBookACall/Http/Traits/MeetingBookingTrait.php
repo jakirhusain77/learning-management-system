@@ -101,11 +101,10 @@ trait MeetingBookingTrait
                     ], 201);
                 } else {
                     return response()->json([
-                    'status' => 'success',
-                    'data' => [],
-                    'message' => 'No slots found'
+                        'status' => 'success',
+                        'data' => [],
+                        'message' => 'No slots found'
                     ], 200);
-
                 }
             } else {
                 // Log the error response
@@ -140,8 +139,13 @@ trait MeetingBookingTrait
             $apiEndpoint = $baseApiUrl . 'bookings/' . $bookingId;
 
             // Send the PUT request with headers
-            $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
-            $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
+            if ($request->has('adminTimeZone')) {
+                $startTime = Carbon::parse($request->startTime, $request->adminTimeZone)->setTimezone('UTC');
+                $endTime = Carbon::parse($request->endTime, $request->adminTimeZone)->setTimezone('UTC');
+            } else {
+                $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
+                $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
+            }
 
             $request->merge([
                 'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
@@ -152,8 +156,6 @@ trait MeetingBookingTrait
             // Handle the response
             if ($response->successful()) {
                 $responseData = $response->json();
-
-                \Log::info('API response:', ['data' => $responseData]);
 
                 $booking = $responseData['data'];
 
@@ -169,8 +171,8 @@ trait MeetingBookingTrait
                             if ($instructor && $student) {
                                 // Update booking details
                                 $bookingModel->update([
-                                    'start_time' => Carbon::parse($booking['startTime'],'UTC')->format('Y-m-d\TH:i:s\Z'),
-                                    'end_time' => Carbon::parse($booking['endTime'],'UTC')->format('Y-m-d\TH:i:s\Z'),
+                                    'start_time' => $request->startTime,
+                                    'end_time' => $request->endTime,
                                     'meeting_date' => Carbon::parse($request->startTime)->toDateString()
                                     // Add other fields that need to be updated
                                 ]);
@@ -274,7 +276,7 @@ trait MeetingBookingTrait
                     'meeting_link' => $meeting->meeting_link ?? null,
                     'created_at' => $meeting->created_at,
                     'updated_at' => $meeting->updated_at,
-                   ],
+                ],
                 'team' => [
                     'id' => $meeting->team->id ?? null,
                     'title' => $meeting->team->title ?? null,
@@ -691,7 +693,7 @@ trait MeetingBookingTrait
                     // Check if start_time and end_time are available
                     if (isset($request->startTime) && isset($request->endTime)) {
                         if (isset($booking['adminTimeZone']) && isset($booking['attendeeTimeZone'])) {
-                            $instructor = User::where('meeting_id',$booking['userId'])->pluck('id')->first();
+                            $instructor = User::where('meeting_id', $booking['userId'])->pluck('id')->first();
                             $student = Student::find($bookingModel->student_id);
 
                             if ($instructor && $student) {
@@ -702,7 +704,7 @@ trait MeetingBookingTrait
                                     'meeting_date' => Carbon::parse($request->startTime)->toDateString(),
                                     'instructor_id' => $instructor,
                                     'attendeeTimeZone' => $booking['attendeeTimeZone'],
-                                    'adminTimeZone' =>$booking['adminTimeZone'],
+                                    'adminTimeZone' => $booking['adminTimeZone'],
 
                                     // Add other fields that need to be updated
                                 ]);
