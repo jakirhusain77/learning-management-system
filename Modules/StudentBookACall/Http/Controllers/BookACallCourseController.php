@@ -19,17 +19,15 @@ class BookACallCourseController extends Controller
      * Display a listing of the courses for specific instructor.
      * @return Renderable
      */
- public function getInstructorsOfCourse($courseId)
+    public function getInstructorsOfCourse($courseId)
     {
         $studentId = Auth::user()->id;
 
          // // Fetch active enrollments for the student with non-null batch_id
         $enrollments = Enrollment::where('student_id', $studentId)
             ->where('status', Enrollment::ACTIVE)
-            ->where('course_id',$courseId)
             ->whereNotNull('batch_id')
-            ->first();
-
+            ->get();
 
         // Check if enrollments exist
             if ($enrollments->isEmpty()) {
@@ -74,7 +72,6 @@ class BookACallCourseController extends Controller
             ], 200);
         }
     }
-
 
 
 
