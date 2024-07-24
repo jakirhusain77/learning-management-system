@@ -475,8 +475,14 @@ trait MeetingBookingTrait
         try {
             // Extract payload from request
             $payload = $request->all();
-            $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
-            $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
+
+            if ($request->has('adminTimeZone')) {
+                $startTime = Carbon::parse($request->startTime, $request->adminTimeZone)->setTimezone('UTC');
+                $endTime = Carbon::parse($request->endTime, $request->adminTimeZone)->setTimezone('UTC');
+            } else {
+                $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
+                $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
+            }
 
 
             // Get the base URL from .env file
