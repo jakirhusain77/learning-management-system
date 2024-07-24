@@ -270,8 +270,7 @@ trait MeetingBookingTrait
                     'meeting_link' => $meeting->meeting_link ?? null,
                     'created_at' => $meeting->created_at,
                     'updated_at' => $meeting->updated_at,
-                    // Ensure the phone attribute is available in the User model
-                ],
+                   ],
                 'team' => [
                     'id' => $meeting->team->id ?? null,
                     'title' => $meeting->team->title ?? null,

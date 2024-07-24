@@ -19,9 +19,10 @@ class MeetingResource extends JsonResource
     {
         $meeting_duration = Carbon::parse($this->start_time)->diffInMinutes(Carbon::parse($this->end_time));
         $isAbleToJoin = Carbon::parse($this->start_time)->isPast() ? "No" : "Yes";
+
         $teamId = $this->team_id;
           // Get the team title
-        $teamTitle = $this->teamName($teamId) ?? null;
+       $teamTitle = $this->teamName($teamId) ?? "Class and Acadamic";
 
         // Determine the team type based on the team title
         $teamType = ($teamTitle === "Class and Acadamic") ? "course" : "Team Event";
