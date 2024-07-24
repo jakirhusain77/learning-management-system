@@ -44,7 +44,11 @@ class BookACallCourseController extends Controller
 
         $instructors = collect();
         if ($course_instructors->isEmpty()) {
-            return response()->json(['error' => 'Instructor not found'], 404);
+            return response()->json([
+                'status' => 'success',
+                'data' => [],
+                'message' => 'No Instructors Assign to this Course'
+            ], 200);
         } else {
             $course_instructors->each(function ($instructor) use ($instructors) {
                 $instructors->push($instructor->user);
