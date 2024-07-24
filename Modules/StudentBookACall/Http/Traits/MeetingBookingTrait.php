@@ -488,7 +488,6 @@ trait MeetingBookingTrait
             if ($response->successful()) {
                 $responseData = $response->json();
 
-                \Log::info('API response:', ['data' => $responseData]);
 
                 $booking = $responseData['data'];
 

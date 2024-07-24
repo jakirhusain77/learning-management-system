@@ -17,7 +17,7 @@ class PersonalMeetingResource extends JsonResource
         $isAbleToJoin = Carbon::parse($this->start_time)->isPast() ? "No" : "Yes";
         $teamId = $this->team_id;
 
-        $teamTitle = $this->teamName($teamId) ?? "Class and Acadamic";
+        $teamTitle = $this->teamName($teamId) ?? null;
 
         // Determine the team type based on the team title
         $teamType = ($teamTitle === "Class and Acadamic") ? "course" : "Team Event";
