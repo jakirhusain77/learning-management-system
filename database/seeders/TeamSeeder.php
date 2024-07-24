@@ -19,7 +19,7 @@ class TeamSeeder extends Seeder
                 'title' => 'Class and Acadamic',
                 'type' => 'course',
                 'team_members' => null,
-                'team_id' => null,
+                'team_id' => "class-and-acadamic",
                 'slug' => null,
                 'team_members' =>null,
                 'status' => 4,
