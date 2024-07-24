@@ -25,7 +25,7 @@ class MeetingResource extends JsonResource
        $teamTitle = $this->teamName($teamId) ?? null;
 
         // Determine the team type based on the team title
-        $teamType = ($teamTitle === "Class and Acadamic") ? "course" : "Team Event";
+        $teamType = ($teamTitle === null) ? "course" : "Team Event";
         return [
             "event_id" => $this->event_id,
             'instructor_name' => $this->instructor->full_name,
