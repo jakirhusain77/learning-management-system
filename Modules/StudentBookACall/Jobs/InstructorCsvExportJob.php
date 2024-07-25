@@ -68,7 +68,8 @@ class InstructorCsvExportJob implements ShouldQueue
             'Todays Meeting',
             'Upcoming Meeting',
             'Cancelled Meeting',
-            'Passed Meeting'
+            'Passed Meeting',
+            'test'
         ]);
 
         $this->getPerformanceCoaches()->each(function ($instructor) use (
