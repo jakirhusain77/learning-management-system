@@ -21,6 +21,8 @@ class TeamSeeder extends Seeder
                 'team_members' => null,
                 'team_id' => null,
                 'slug' => "class-and-acadamic",
+                'organizationId' => 1,
+                'description' => 'Class and Acadamic Description',
                 'team_members' =>null,
                 'status' => 4,
                 'type' => 'course',

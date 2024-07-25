@@ -21,7 +21,9 @@ class Team extends Model
         'team_id',
         'team_members',
         'type',
-        'slug'
+        'slug',
+        'organizationId',
+        'description'
     ];
 
     protected $casts = [

@@ -221,12 +221,15 @@ class TeamController extends Controller
 
                 // Find the existing team by team_id and update the local database
                 $team = Team::where('team_id', $teamId)->first();
+
                 if ($team) {
                     $team->update([
                         'title' => $payload['name'],
                         'team_members' => $teamMembers,
                         "type" => 'Team Event',
                         'slug' => $request->slug,
+                        'description' =>$request->description,
+                        'organizationId' =>$request->organizationId,
                         'updated_at' => $responseData['data']['updated_at'],
                     ]);
                 }
@@ -394,6 +397,8 @@ class TeamController extends Controller
                     'team_id' => $responseData['data']['id'],
                     'title' => $payload['name'],
                     'slug' =>$request->slug,
+                    'description' =>$request->description,
+                    'organizationId' =>$request->organizationId,
                     'type' => 'Team Event',
                     'team_members' => $teamMembers,
                     'created_at' => $responseData['data']['created_at'],

@@ -24,9 +24,12 @@ class NewTeamResource extends JsonResource
             'team_members' => $this->teammambers($teamMembers),
             'count' => count($teamMembers),
             'type' => 'Team Event',
-            'description' => "",
+            'description' => $this->description ?? null,
+            'organizationId' => $this->organizationId ?? null
         ];
     }
+
+
 
     private function teammambers($teamMembers): array
     {
