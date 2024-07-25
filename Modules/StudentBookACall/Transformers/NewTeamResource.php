@@ -17,7 +17,7 @@ class NewTeamResource extends JsonResource
     {
         $teamMembers = isset($this->team_members) ? explode(',', $this->team_members) : [];
         return [
-            'id' => $this->id,
+            'id' => $this->team_id,
             'name' => $this->title,
             'slug' => $this->slug,
             'status' => $this->status,
