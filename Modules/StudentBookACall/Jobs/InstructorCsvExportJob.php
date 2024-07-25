@@ -3,6 +3,7 @@
 namespace Modules\StudentBookACall\Jobs;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,11 +16,12 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\LazyCollection;
 use Modules\StudentBookACall\Emails\InstructorCSVCompletedMail;
+use Modules\StudentBookACall\Entities\Team;
 use Modules\StudentBookACall\Notifications\InstructorCsvCompletedNotification;
 
 class InstructorCsvExportJob implements ShouldQueue
 {
-     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     /**
      * Create a new job instance.
@@ -63,17 +65,59 @@ class InstructorCsvExportJob implements ShouldQueue
             'Instructor Name',
             'Email',
             'Phone Number',
-            'Events Count'
+            'Todays Meeting',
+            'Upcoming Meeting',
+            'Cancelled Meeting',
+            'Passed Meeting'
         ]);
 
         $this->getPerformanceCoaches()->each(function ($instructor) use (
             $handle
         ) {
+
+            $today = Carbon::today()->toDateString();
+            // Initialize counters
+            $cancelledCalls = 0;
+            $instructorMissedCount = 0;
+            $upcomingCalls = 0;
+            $instructorTodayCount = 0;
+            $passedCalls = 0;
+
+
+            $activeMeetings = $instructor->meetings;
+            foreach ($activeMeetings as $meeting) {
+
+                if ($meeting->meeting_status === 'CANCELLED') {
+                    $cancelledCalls++;
+                    continue;
+                }
+
+                if ($meeting->meeting_status === 'MISSED') {
+                    $instructorMissedCount++;
+                    continue;
+                }
+
+                if ($meeting->meeting_date == $today && $meeting->meeting_status != 'MISSED' && $meeting->meeting_status != 'CANCELLED') {
+                    $instructorTodayCount++;
+                }
+
+                if ($meeting->meeting_date < $today && $meeting->meeting_status != 'MISSED' && $meeting->meeting_status != 'CANCELLED') {
+                    $passedCalls++;
+                }
+
+                if ($meeting->meeting_date > $today && $meeting->meeting_status != 'MISSED' && $meeting->meeting_status != 'CANCELLED') {
+                    $upcomingCalls++;
+                }
+            }
+
             fputcsv($handle, [
                 $instructor->full_name,
                 $instructor->email,
                 $instructor->phone ?? '',
-                $instructor->events->count(),
+                $instructorTodayCount,
+                $upcomingCalls,
+                $cancelledCalls,
+                $passedCalls
             ]);
         });
 
@@ -103,6 +147,17 @@ class InstructorCsvExportJob implements ShouldQueue
      */
     private function getPerformanceCoaches(): LazyCollection
     {
+        $allTeamMembers = [];
+        if (!empty($this->request['teamIds']) && is_array($this->request['teamIds'])) {
+            $teamMembers = Team::whereIn('team_id', $this->request['teamIds'])->get();
+
+
+            foreach ($teamMembers  as $team) {
+                $members = explode(",", $team->team_members);
+                $allTeamMembers = array_merge($allTeamMembers, $members);
+            }
+        }
+
         return User::query()
             ->where('status', '!=', User::USER_DISABLED)
             ->when(
@@ -115,22 +170,7 @@ class InstructorCsvExportJob implements ShouldQueue
                             '%' . $this->request['search'] . '%'
                         )
                         ->orWhere(
-                            'id',
-                            'LIKE',
-                            '%' . $this->request['search'] . '%'
-                        )
-                        ->orWhere(
                             'first_name',
-                            'LIKE',
-                            '%' . $this->request['search'] . '%'
-                        )
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            '%' . $this->request['search'] . '%'
-                        )
-                        ->orWhere(
-                            'phone',
                             'LIKE',
                             '%' . $this->request['search'] . '%'
                         )
@@ -141,7 +181,13 @@ class InstructorCsvExportJob implements ShouldQueue
                         );
                 })
             )
-
+            ->when(
+                count($allTeamMembers),
+                fn (Builder $builder) => $builder->where(function ($query) use ($allTeamMembers) {
+                    $query->whereIn('meeting_id', $allTeamMembers);
+                })
+            )
+            ->with('meetings')
             ->whereNotNull('meeting_id')
             ->latest('id')
             ->lazy();
