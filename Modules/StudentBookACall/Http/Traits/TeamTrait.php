@@ -434,7 +434,7 @@ trait TeamTrait
 
                 return response()->json([
                     'status' => 'Error',
-                    'message' => "Sorry. not able to "
+                    'message' => "This slots is not available for booking, please try for another time slot."
                 ], $response->status());
             }
         } catch (\Exception $e) {
