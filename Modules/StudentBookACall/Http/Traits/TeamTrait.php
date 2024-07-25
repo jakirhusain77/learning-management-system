@@ -379,15 +379,16 @@ trait TeamTrait
 
                     // Insert the data into your local database
                     $booking = new BookACallMeeting();
-                    $booking->meeting_id = $responseData['data']['id']; // Assuming the ID from the third-party API response is in 'data' => 'id'
-                    $booking->instructor_id = $userId; // Use userId from the request
+                    $booking->meeting_id = $responseData['data']['id'];
+                    $booking->instructor_id = $userId;
                     $booking->event_id = $request->eventId;
-                    $booking->meeting_title = $request->title ?? 'Default Title'; // Use default if not provided
+                    $booking->meeting_title = $responseData['data']['title'];
                     $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
                     $booking->start_time = $request->startTime;
                     $booking->end_time = $request->endTime;
                     $booking->team_id = $request->teamId ?? null;
                     $booking->course_id = $request->course_id ?? null;
+                    $booking->studentResponses = $responseData['data']['responses'];
 
                     // Explicitly set the event status
                     $booking->event_status = "1";
