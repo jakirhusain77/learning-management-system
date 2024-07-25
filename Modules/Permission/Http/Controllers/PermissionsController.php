@@ -73,9 +73,7 @@ class PermissionsController extends Controller
                 ->where('parent_id', $permission->id)
                 ->pluck('name');
             if ($childPermissions->count() > 0) {
-                $responsePermissions[
-                    $permission->name
-                ] = $childPermissions->toArray();
+                $responsePermissions[$permission->name] = $childPermissions->toArray();
             }
         }
 
@@ -83,6 +81,15 @@ class PermissionsController extends Controller
         if (!is_null(auth()->user()->edmingle_id)) {
             $lms = 'lms';
             $responsePermissions[$lms] = [$lms];
+        }
+
+        // Check for Scheduling Application Meeting
+
+        if (
+            is_null(auth()->user()->meeting_id)  ||
+            auth()->user()->meeting_status != 'Completed'
+        ) {
+            unset($responsePermissions['Schedule_My_Meeting_Managment']);
         }
 
         return apiResponse([
