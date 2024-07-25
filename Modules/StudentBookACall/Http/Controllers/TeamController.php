@@ -227,7 +227,7 @@ class TeamController extends Controller
                         'title' => $payload['name'],
                         'team_members' => $teamMembers,
                         "type" => 'Team Event',
-                        'slug' => $request->slug,
+                        'slug' =>env('REDIRECT_URL').$request->slug,
                         'description' =>$request->description,
                         'organizationId' =>$request->organizationId,
                         'updated_at' => $responseData['data']['updated_at'],
@@ -396,7 +396,7 @@ class TeamController extends Controller
                 Team::create([
                     'team_id' => $responseData['data']['id'],
                     'title' => $payload['name'],
-                    'slug' =>$request->slug,
+                    'slug' =>env('REDIRECT_URL').$request->slug,
                     'description' =>$request->description,
                     'organizationId' =>$request->organizationId,
                     'type' => 'Team Event',
