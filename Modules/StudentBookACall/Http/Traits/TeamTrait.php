@@ -211,13 +211,13 @@ trait TeamTrait
             // Retrieve the default teams for the user from the local database
             $defaultTeams = DefaultTeam::where('userId', $meeting_id)->get();
 
-            if ($defaultTeams->isEmpty()) {
-                return response()->json([
-                    'status' => 'success',
-                    'data' => [],
-                    'message' => 'No default teams found for the user.',
-                ], 200);
-            }
+            // if ($defaultTeams->isEmpty()) {
+            //     return response()->json([
+            //         'status' => 'success',
+            //         'data' => [],
+            //         'message' => 'No default teams found for the user.',
+            //     ], 200);
+            // }
 
             // Log the retrieved default teams
             \Log::info('Retrieved default teams:', ['defaultTeams' => $defaultTeams]);
