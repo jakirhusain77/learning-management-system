@@ -46,7 +46,7 @@ class PersonalMeetingResource extends JsonResource
             "isAbleToJoin" => $isAbleToJoin,
             "attendeeTimeZone" => $this->attendeeTimeZone,
             "adminTimeZone" => $this->adminTimeZone,
-            "recording_url" =>null
+            "recording_url" =>"https://drive.google.com/file/d/1Rv_wSt9KJlIOlNekpxIDk8nQ_aIsGCVb/view"
         ];
     }
 
