@@ -151,7 +151,6 @@ class InstructorCsvExportJob implements ShouldQueue
         if (!empty($this->request['teamIds']) && is_array($this->request['teamIds'])) {
             $teamMembers = Team::whereIn('team_id', $this->request['teamIds'])->get();
 
-
             foreach ($teamMembers  as $team) {
                 $members = explode(",", $team->team_members);
                 $allTeamMembers = array_merge($allTeamMembers, $members);
