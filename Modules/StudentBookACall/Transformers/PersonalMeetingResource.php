@@ -45,7 +45,8 @@ class PersonalMeetingResource extends JsonResource
             "feedback_status" => $this->instructor_comment ? "Yes" : "No",
             "isAbleToJoin" => $isAbleToJoin,
             "attendeeTimeZone" => $this->attendeeTimeZone,
-            "adminTimeZone" => $this->adminTimeZone
+            "adminTimeZone" => $this->adminTimeZone,
+            "recording_url" =>null
         ];
     }
 

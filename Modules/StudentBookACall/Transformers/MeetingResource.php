@@ -51,6 +51,7 @@ class MeetingResource extends JsonResource
             "team_id" => $teamId ,
             "team_title" => $teamTitle,
             "team_type" => $teamType,
+            "recording_url" => null
         ];
     }
 
