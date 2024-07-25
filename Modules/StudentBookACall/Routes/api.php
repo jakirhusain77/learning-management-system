@@ -20,6 +20,8 @@ use Modules\StudentBookACall\Http\Controllers\TeamController;
 |
 */
 
+//Open URL
+Route::post('update-recording-url', [MeetingBookingController::class, 'updateRecordingUrl']);
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
@@ -38,7 +40,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::post('team/reschedule', [MeetingBookingController::class, 'teamReschedule']);
 
-        Route::get('update-recording-url', [MeetingBookingController::class, 'updateRecordingUrl']);
+
 
 
         Route::get('/my-events', [EventController::class, 'myEvents']);
@@ -205,8 +207,5 @@ Route::middleware(['auth:student', 'json.response'])
             Route::post('team-booking', [TeamController::class, 'createTeamBooking']);
             Route::get('team-slots', [StudentMeetingController::class, 'getTeamSlots']);
             Route::get('team-event/{teamId}', [EventController::class, 'teamEvents']);
-
-
-
         }
     );
