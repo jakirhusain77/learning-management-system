@@ -55,31 +55,22 @@ trait TeamTrait
         ];
     }
 
-    public function teamFilterList()
+
+   public function teamFilterList()
     {
+        $teamData = Team::whereNotIn('status', [Team::DELETE, Team::PERSONALMEETING])
+                        ->select('id', 'title as name')
+                        ->get();
 
-        try {
+        $response = [
+            'status' => 'success',
+            'data' => $teamData,
+            'message' => 'Teams Fetched Successfully',
+        ];
 
-            $baseApiUrl = env('MEETING_API_BASE_URL');
-
-            $apiEndpoint = "{$baseApiUrl}team-filter";
-
-            // Send the GET request
-            $response = Http::get($apiEndpoint);
-
-            // Handle the response
-            if ($response->successful()) {
-                $responseData = $response->json();
-                return response()->json($responseData, 200);
-            } else {
-                \Log::error("Failed to fetch data: " . $response->body());
-                return response()->json(['message' => 'Failed to fetch data.'], $response->status());
-            }
-        } catch (\Exception $e) {
-            \Log::error("Error fetching data: " . $e->getMessage());
-            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
-        }
+        return response()->json($response);
     }
+
 
     public function getUrlWithTokenAndUserId()
     {

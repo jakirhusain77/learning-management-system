@@ -64,7 +64,6 @@ class TeamInstructorRepository extends BaseRepository implements
 
     private function searchQuery($relations)
     {
-        // dd(request('teammembers'));
         return $this->model
             ::query()
             ->where('status', User::USER_APPROVED)
