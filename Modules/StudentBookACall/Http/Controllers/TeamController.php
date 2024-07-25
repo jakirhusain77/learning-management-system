@@ -84,97 +84,7 @@ class TeamController extends Controller
 
 
 
-    // public function newTeamindex(Request $request)
-    // {
-    //     try {
-    //         // Determine the number of rows to fetch (default to 15 if not specified)
-    //         $rows = $request->query('rows', 15);
-    //         $searchName = $request->query('search');
-    //         $baseApiUrl = env('MEETING_API_BASE_URL');
-    //         $apiEndpoint = "{$baseApiUrl}teams";
-
-    //         // Prepare the query parameters
-    //         $queryParams = [
-    //             'rows' => $rows,
-    //         ];
-
-    //         if ($searchName) {
-    //             $queryParams['search'] = $searchName;
-    //         }
-
-    //         // Fetch data from the third-party API
-    //         $response = Http::get($apiEndpoint, $queryParams);
-
-    //         // Check if the request was successful
-    //         if ($response->failed()) {
-    //             throw new \Exception('Failed to fetch teams from third-party API');
-    //         }
-
-    //         // Decode the response JSON
-    //         $data = $response->json();
-
-    //         // Check if the necessary keys exist in the response
-    //         if (!isset($data['data']) || !isset($data['meta'])) {
-    //             throw new \Exception('Invalid response structure from third-party API');
-    //         }
-
-    //         $teams = $data['data'];
-    //         $paginationMeta = $data['meta'];
-
-    //         // Transform the teams data to include team members
-    //         $transformedTeams = collect($teams)->map(function ($team) {
-    //             // Map the team members to include meeting_id and local database id
-    //             $teamMembers = collect($team['teamMembers'])->map(function ($member) {
-    //                 $localUser = User::where('meeting_id', $member['id'])->first();
-    //                 return [
-    //                     'id' => $localUser ? $localUser->id : null,
-    //                     'meeting_id' => $member['id'],
-    //                     'name' => $member['name'],
-    //                     'email' => $member['email'],
-    //                 ];
-    //             });
-
-    //             return [
-    //                 'id' => $team['id'],
-    //                 'organizationId' => $team['organizationId'],
-    //                 'name' => $team['name'],
-    //                 'slug' => $team['slug'],
-    //                 'description' => $team['description'],
-    //                 'created_at' => $team['created_at'],
-    //                 'updated_at' => $team['updated_at'],
-    //                 'deleted_at' => $team['deleted_at'],
-    //                 'count' => $team['count'],
-    //                 'teamMembers' => $teamMembers,
-    //             ];
-    //         });
-
-    //         // Return JSON response with transformed teams data and pagination metadata
-    //         return response()->json([
-    //             'status' => 'success',
-    //             'data' => $transformedTeams,
-    //             'meta' => [
-    //                 'total' => $paginationMeta['total'] ?? 0,
-    //                 'per_page' => $paginationMeta['per_page'] ?? $rows,
-    //                 'current_page' => $paginationMeta['current_page'] ?? 1,
-    //                 'last_page' => $paginationMeta['last_page'] ?? 1,
-    //                 'next_page_url' => $paginationMeta['next_page_url'] ?? null,
-    //                 'prev_page_url' => $paginationMeta['prev_page_url'] ?? null,
-    //             ],
-    //         ], 200);
-
-    //     } catch (\Exception $e) {
-    //         // Log the error
-    //         Log::error('Error fetching teams: ' . $e->getMessage());
-
-    //         // Return error response
-    //         return response()->json([
-    //             'status' => 'error',
-    //             'message' => 'Failed to fetch teams',
-    //         ], 500);
-    //     }
-    // }
-
-    public function newTeamindex(): AnonymousResourceCollection
+     public function newTeamindex(): AnonymousResourceCollection
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -562,8 +472,6 @@ class TeamController extends Controller
         try {
             // Retrieve team IDs from the query parameter 'search'
             $teamIds = $request->query('search');
-
-
 
             // Get the base URL from .env file
             $baseApiUrl = env('MEETING_API_BASE_URL');
