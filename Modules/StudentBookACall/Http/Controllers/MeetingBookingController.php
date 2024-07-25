@@ -72,15 +72,16 @@ class MeetingBookingController extends Controller
      */
     public function updateRecordingUrl(Request $request): JsonResponse
     {
+        // Get Request
         $request->validate([
             'meetingId' => 'required',
             'recordingUrl' => 'required',
         ]);
 
-        $affectedRows = BookACallMeeting::findOrFail($request->meetingId)->update([
+        // Update Database
+        $affectedRows = BookACallMeeting::where('meeting_id', $request->meetingId)->update([
             'recording_url' => $request->recordingUrl
         ]);
-
         if ($affectedRows > 0) {
             // Update was successful
             return response()->json([
