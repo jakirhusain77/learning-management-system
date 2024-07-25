@@ -21,7 +21,7 @@ use Modules\StudentBookACall\Http\Controllers\TeamController;
 */
 
 //Open URL
-Route::get('update-recording-url', [MeetingBookingController::class, 'updateRecordingUrl']);
+Route::post('update-recording-url', [MeetingBookingController::class, 'updateRecordingUrl']);
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
