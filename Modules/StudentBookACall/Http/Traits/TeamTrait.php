@@ -245,8 +245,6 @@ trait TeamTrait
             // Send the GET request to the third-party API with meeting_id as userId
             $response = Http::get($apiEndpoint, ['userId' => $meeting_id]);
 
-            dd($response);
-
             // Handle the response
             if ($response->successful()) {
                 $responseData = $response->json(); // Extract the response data from the API response
