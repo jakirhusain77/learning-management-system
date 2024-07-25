@@ -21,7 +21,7 @@ class NewTeamResource extends JsonResource
             'name' => $this->title,
             'slug' => $this->slug,
             'status' => $this->status,
-            'team_members' => $this->teammambers($teamMembers),
+            'teamMembers' => $this->teammambers($teamMembers),
             'count' => count($teamMembers),
             'type' => 'Team Event',
             'description' => $this->description ?? null,
