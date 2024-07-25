@@ -87,7 +87,7 @@ class InstructorController extends Controller
                 'total_instructor' => $this->teamInstructorRepository->totalInstructors(),
                 'total_active_instructor' => $this->teamInstructorRepository->totalActiveInstructors(),
                 'total_deactive_instructor' => $this->teamInstructorRepository->totalDeactiveInstructors(),
-                'range' => $this->calculateRangeForCursor($rows)
+                'range' => $this->calculateRangeForCursorTeamInstructor($rows)
             ]
         ]);
 
