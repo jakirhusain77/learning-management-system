@@ -791,4 +791,10 @@ trait MeetingBookingTrait
             ], 500);
         }
     }
+
+
+    public function updateRecordingUrl()
+    {
+        return "Hello";
+    }
 }
