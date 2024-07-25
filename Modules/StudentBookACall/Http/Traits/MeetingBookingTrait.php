@@ -72,7 +72,7 @@ trait MeetingBookingTrait
                     $booking->meeting_id = $responseData['data']['id'];
                     $booking->instructor_id = $userId; // Use userId from the request
                     $booking->event_id = $request->eventId;
-                    $booking->meeting_title = $request->title ?? 'Default Title'; // Use default if not provided
+                    $booking->meeting_title = $responseData['data']['title'];
                     $booking->meeting_description = $request->description ?? 'Please remember to start the recording once the meeting begins';
                     $booking->start_time = $request->startTime;
                     $booking->end_time = $request->endTime;
