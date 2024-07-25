@@ -59,7 +59,7 @@ trait TeamTrait
    public function teamFilterList()
     {
         $teamData = Team::whereNotIn('status', [Team::DELETE, Team::PERSONALMEETING])
-                        ->select('id', 'title as name')
+                        ->select('team_id as id', 'title as name')
                         ->get();
 
         $response = [
@@ -244,6 +244,8 @@ trait TeamTrait
 
             // Send the GET request to the third-party API with meeting_id as userId
             $response = Http::get($apiEndpoint, ['userId' => $meeting_id]);
+
+            dd($response);
 
             // Handle the response
             if ($response->successful()) {
