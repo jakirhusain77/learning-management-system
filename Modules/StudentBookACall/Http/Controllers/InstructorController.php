@@ -74,6 +74,7 @@ class InstructorController extends Controller
             ['meetings'],
             $rows
         );
+        \Log::info($instructors);
 
         return InstructorResource::collection($instructors)->additional([
             'meta' => [
