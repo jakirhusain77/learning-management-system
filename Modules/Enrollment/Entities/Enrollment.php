@@ -56,6 +56,9 @@ class Enrollment extends Model
     public const BATCH_MIGRATED = 1;
     public const BATCH_NOT_MIGRATED = 0;
 
+    public const BATCH_ASSIGNED = 1;
+    public const BATCH_NOT_ASSIGNED = 0;
+
     protected static function newFactory()
     {
         return EnrollmentFactory::new();
