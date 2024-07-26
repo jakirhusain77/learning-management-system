@@ -362,7 +362,7 @@ trait StudentDashboardManagementTrait
                    if($stepExist){
                     if($stepExist->is_published == StudentDashboardJourneyStep::IS_PUBLISHED){
                         $isParent = 0;
-                        if(isset($step['reference_id']) && $step['idDeletable'] == "No"){
+                        if(isset($step['reference_id']) && $step['is_editable'] == "No"){
                             $isParent = 1;
                         }
                         $parentStep = StudentDashboardJourneyStep::create([
@@ -427,7 +427,7 @@ trait StudentDashboardManagementTrait
                        if($substepExist){
                         if($substepExist->is_published == StudentDashboardJourneyStep::IS_PUBLISHED){
                             $isParent = 0;
-                            if(isset($substeps['reference_id']) && $substeps['idDeletable'] == "No"){
+                            if(isset($substeps['reference_id']) && $substeps['is_editable'] == "No"){
                                 $isParent = 1;
                             }
                             $substepData = [

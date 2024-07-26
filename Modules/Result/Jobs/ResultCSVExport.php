@@ -64,8 +64,13 @@ class ResultCSVExport implements ShouldQueue
 
         $localFileName = storage_path("tmp/{$filename}");
 
-        $handle = fopen($localFileName, 'w');
+        try {
+            $handle = fopen($localFileName, 'w');
+            if ($handle === false) {
+                throw new \Exception('Failed to open file for writing: ' . $localFileName);
+            }
 
+    
         // DYNAMIC HEADER
         $headers = [
             'Enrollment Code',
@@ -89,66 +94,119 @@ class ResultCSVExport implements ShouldQueue
         ];
 
         // CHECK MAX SCORES NUMBER FOR RESULT TABLE
-        if (count($this->getResults()) > 0) {
-            $exercise_count = [];
-            foreach ($this->getResults() as $result) {
-                $exercise = $result->resultExerciseScores;
-                $exercise_count[] = count($exercise);
-            }
+        // if (count($this->getResults()) > 0) {
+        //     $exercise_count = [];
+        //     foreach ($this->getResults() as $result) {
+        //         $exercise = $result->resultExerciseScores;
+        //         $exercise_count[] = count($exercise);
+        //     }
+        //     $max_count = max($exercise_count);
+        //     if ($max_count > 0) {
+        //         $scores = [];
+        //         for ($i = 1; $i <= $max_count; $i++) {
+        //             $headers[] = 'Score - ' . $i;
+        //         }
+        //     }
+        // }
+
+
+        $exercise_count = [];
+            $this->getResults()->chunk(1000, function ($results) use (&$exercise_count) {
+                foreach ($results as $result) {
+                    $exercise = $result->resultExerciseScores;
+                    $exercise_count[] = count($exercise);
+                }
+            });
+
             $max_count = max($exercise_count);
             if ($max_count > 0) {
-                $scores = [];
                 for ($i = 1; $i <= $max_count; $i++) {
                     $headers[] = 'Score - ' . $i;
                 }
             }
-        }
 
         fputcsv($handle, $headers);
 
-        $this->getResults()->each(function ($result) use ($handle) {
-            $output = [
-                $result->student_assignment->enrollment->enrollment_code,
-                $result->student->full_name,
-                $result->student->phone,
-                $result->student->countryRelation?->phone_code,
-                $result->student_assignment->enrollment->course->course_name,
-                $result->student_assignment->enrollment->batch->batch_date ??
-                null,
-                $result->student_assignment->id,
-                // $result->student_assignment->assignment->assignment_code,
-                $result->student_assignment->assignment->assignment_type === 0
-                    ? 'Subjective'
-                    : 'Written',
-                $result->student_assignment->assignment->topic->title ?? null,
-                $result->plagiarism_result,
-                $result->submitted_date,
-                $result->evaluator?->full_name,
-                $result->evaluation_date,
-                $result->waive_marks,
+        // $this->getResults()->chunk(1000, function ($results) use ($handle) {
+        //     $output = [
+        //         $result->student_assignment->enrollment->enrollment_code,
+        //         $result->student->full_name,
+        //         $result->student->phone,
+        //         $result->student->countryRelation?->phone_code,
+        //         $result->student_assignment->enrollment->course->course_name,
+        //         $result->student_assignment->enrollment->batch->batch_date ??
+        //         null,
+        //         $result->student_assignment->id,
+        //         // $result->student_assignment->assignment->assignment_code,
+        //         $result->student_assignment->assignment->assignment_type === 0
+        //             ? 'Subjective'
+        //             : 'Written',
+        //         $result->student_assignment->assignment->topic->title ?? null,
+        //         $result->plagiarism_result,
+        //         $result->submitted_date,
+        //         $result->evaluator?->full_name,
+        //         $result->evaluation_date,
+        //         $result->waive_marks,
                 
-                getStudentWeeklyAvailability(
-                    $result->student->weekdayAvailability
-                ),
-                $result->student_assignment->enrollment->status ==Enrollment::ACTIVE ?  'Enrollment Active' : 'Enrollment Deactivated',
-            ];
+        //         getStudentWeeklyAvailability(
+        //             $result->student->weekdayAvailability
+        //         ),
+        //         $result->student_assignment->enrollment->status ==Enrollment::ACTIVE ?  'Enrollment Active' : 'Enrollment Deactivated',
+        //     ];
 
-            // GET RESULT EXERCISES SCORE & PUT IT IN CSV'S COLUMN
-            if (count($this->getResults()) > 0) {
+        //     // GET RESULT EXERCISES SCORE & PUT IT IN CSV'S COLUMN
+        //     if (count($this->getResults()) > 0) {
+        //         foreach ($result->resultExerciseScores as $score) {
+        //             $output[] = $score->obtain_marks;
+        //         }
+        //     }
+
+        //     fputcsv($handle, $output);
+        // });
+
+        $this->getResults()->chunk(1000, function ($results) use ($handle) {
+            foreach ($results as $result) {
+                $output = [
+                    $result->student_assignment->enrollment->enrollment_code,
+                    $result->student->full_name,
+                    $result->student->phone,
+                    $result->student->countryRelation?->phone_code,
+                    $result->student_assignment->enrollment->course->course_name,
+                    $result->student_assignment->enrollment->batch->batch_date ?? null,
+                    $result->student_assignment->id,
+                    $result->student_assignment->assignment->assignment_type === 0 ? 'Subjective' : 'Written',
+                    $result->student_assignment->assignment->topic->title ?? null,
+                    $result->plagiarism_result,
+                    $result->submitted_date,
+                    $result->evaluator?->full_name,
+                    $result->evaluation_date,
+                    $result->waive_marks,
+                    getStudentWeeklyAvailability($result->student->weekdayAvailability),
+                    $result->student_assignment->enrollment->status == Enrollment::ACTIVE ? 'Enrollment Active' : 'Enrollment Deactivated',
+                ];
+
+                // GET RESULT EXERCISES SCORE & PUT IT IN CSV'S COLUMN
                 foreach ($result->resultExerciseScores as $score) {
                     $output[] = $score->obtain_marks;
                 }
-            }
 
-            fputcsv($handle, $output);
+                fputcsv($handle, $output);
+            }
         });
+
+        fclose($handle);
+        
+        // Check if file exists before uploading
+        if (!File::exists($localFileName)) {
+            throw new \Exception('The file ' . $localFileName . ' does not exist.');
+        }
 
         $storageInstance->putFileAs(
             $fileS3Path,
             new \Illuminate\Http\File($localFileName),
             $filename
         );
-
+        
         $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
         $data['path'] = $s3FileUrl;
 
@@ -161,12 +219,19 @@ class ResultCSVExport implements ShouldQueue
         Mail::to($this->user->email)->send(
             new EnrollmentCSVCompletedMail(data: $data)
         );
+
+        } catch (\Exception $e) {
+            if (app()->bound('sentry')) {
+                app('sentry')->captureException($e);
+            }
+            \Log::error('Error in CSV export job: ' . $e->getMessage());  
+        }
     }
 
     /**
      * @return LazyCollection
      */
-    private function getResults(): LazyCollection
+    private function getResults()
     {
         return Result::query()
             ->searchAndFilter($this->user, $this->request)
@@ -181,8 +246,8 @@ class ResultCSVExport implements ShouldQueue
                 'student.weekdayAvailability.weekDay',
                 'student.weekdayAvailability.range'
             ])
-            ->latest('id')
-            ->lazy();
+            ->orderBy('id');
+            // ->lazy();
     }
 
     private function checkEvaluationStatus($data): bool

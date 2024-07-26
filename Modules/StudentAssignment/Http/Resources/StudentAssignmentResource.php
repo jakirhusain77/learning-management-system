@@ -38,7 +38,7 @@ class StudentAssignmentResource extends JsonResource
             'updated_date' => $this->updated_at?->format('Y-m-d H:i:s'),
             'oldPlagRecord' => $this->getResubmittedRecords(
                 $this->results,
-                $this->enrollment->student_id
+                $this->student_id
             ), //Not Found in new database (Plag_history_table)
             'plagVal' => $this->getDataFromResultsTable(
                 $this->results,
@@ -55,14 +55,14 @@ class StudentAssignmentResource extends JsonResource
             'plagreq' => $this->assignment->plagiarism ? 'Y' : 'N',
             'rating_id' => $this->getReason(
                 $this->results,
-                $this->enrollment->student_id
+                $this->student_id
             ),
             'enrollment' => $this->getEnrollmentInfo($this->enrollment),
             'assignment' => $this->getAssignmentInfo($this->assignment),
             'enrollment_type' => $this->get_enrollment_type($this->enrollment),
-            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name'),
-            'edmingle_batch_name' => $this->enrollment?->edmingleBatch?->edmingle_batch_name
+            // 'edmingle_batch_name' => $this->enrollment?->edmingleBatch?->edmingle_batch_name
         ];
     }
 
@@ -116,7 +116,7 @@ class StudentAssignmentResource extends JsonResource
 
     private function getDataFromResultsTable($results, $string)
     {
-        
+
         $datas = null;
         $data = $results;
         if ($string == 'is_email_sent') {
@@ -170,43 +170,41 @@ class StudentAssignmentResource extends JsonResource
             }
         }
         return null;
-
     }
 
     private function getEnrollmentInfo($enrollment)
     {
         return [
             'student' => [
-                'full_name' => $enrollment->student->full_name,
-                'email' => $enrollment->student->email,
-                'country_code' => $enrollment->student?->countryRelation?->phone_code,
-                'phone' => $enrollment->student->phone,
-                'id' => $enrollment->student->id,
+                'full_name' => $this->full_name,
+                'email' => $this->email,
+                // 'country_code' => $enrollment->student?->countryRelation?->phone_code,
+                'phone' => $this->phone,
+                'id' => $this->student_id,
             ],
-            'bootcamp_name' => $enrollment->bootcamp_name,
-            'enrollment_code' => $enrollment->enrollment_code,
+            'bootcamp_name' => $this->bootcamp_name,
+            'enrollment_code' => $this->enrollment_code,
             'total_exercises' => $enrollment->total_exercises,
             'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
-                $enrollment->student_id,
+                $this->student_id,
                 $enrollment->id,
-                $enrollment->bootcamp_id
+                $this->bootcamp_id
             ),
             'witten_exercises' =>
             $enrollment->written_assignments_exercise_count,
             'subjective_exercises_completed' => app(
                 CourseCompletionMasterController::class
             )->getSubjectiDoneByStudent(
-                $enrollment->student->id,
+                $this->student_id,
                 $enrollment->id
             ),
             'subjective_exercises' =>
             $enrollment->subjective_assignments_exercise_count,
-            'course' => $enrollment->course->only('id', 'course_name'),
-            'batch' => $enrollment->batch
-                ? [
-                    'batch_date' => $enrollment->batch->batch_date
-                ]
-                : null
+            'course' => ['id' => $this->course_id, 'course_name' => $this->course_name],
+            'batch' => [
+                'id' => $this->batch_id,
+                'batch_date' => $this->batch
+            ]
         ];
     }
 

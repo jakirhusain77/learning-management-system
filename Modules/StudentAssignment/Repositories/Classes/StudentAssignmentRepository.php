@@ -9,20 +9,26 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Validator;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\StudentAssignment\Entities\StudentAssignmentView;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 
 class StudentAssignmentRepository extends BaseRepository implements
     StudentAssignmentRepositoryInterface
 {
+    private StudentAssignmentView $studentAssignmentView;
     /**
      * UserRepository constructor.
      *
      * @param StudentAssignment $model
      */
-    public function __construct(StudentAssignment $model)
-    {
+    public function __construct(
+        StudentAssignment $model,
+        StudentAssignmentView $studentAssignmentView
+    ) {
         parent::__construct($model);
+        $this->studentAssignmentView = $studentAssignmentView;
     }
+
 
     /**
      * @param array $columns
@@ -42,121 +48,20 @@ class StudentAssignmentRepository extends BaseRepository implements
 
     protected function searchQuery($relations)
     {
-        return $this->model
-            ::query()
-            ->when(
-                !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollment',
-                    function (Builder $query) {
-                        $query->whereHas('batch', function (Builder $query) {
-                            $query->whereIn('id', request('course_batch_id'));
-                        });
-                    }
-                )
-            )
-            ->when(
-                !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollment',
-                    function (Builder $query) {
-                        $query->whereHas('course', function (Builder $query) {
-                            $query->whereIn('id', request('course_id'));
-                        });
-                    }
-                )
-            )
-            ->when(
-                !is_null(request('topic_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'assignment',
-                    function (Builder $query) {
-                        $query->whereHas('topic', function (Builder $query) {
-                            $query->whereIn('id', request('topic_id'));
-                        });
-                    }
-                )
-            )
-            ->when(
-                request('date_from') && request('date_from') !== '',
-                function (Builder $builder) {
-                    $dateFrom = Carbon::make(request('date_from'));
-                    if (request('date_to') && request('date_to') !== '') {
-                        $dateTo = Carbon::make(request('date_to'));
-                        return $builder->whereBetween('created_at', [
-                            $dateFrom,
-                            $dateTo?->addDays()
-                        ]);
-                    }
-
-                    return $builder->where('created_at', '>', $dateFrom);
-                }
-            )
-            ->when(
-                request('date_to') &&
-                    request('date_to') !== '' &&
-                    !request('date_from'),
-                fn(Builder $builder) => $builder->where(
-                    'created_at',
-                    '<',
-                    Carbon::make(request('date_to'))->addDays()
-                )
-            )
-            ->when(
-                !is_null(request('status')) &&
-                    request('status') != 6 &&
-                    request('status') != 2,
-                fn(Builder $builder) => $builder->where(
-                    'status',
-                    request('status')
-                )
-            )
-            ->when(
-                !is_null(request('status')) && request('status') == 2,
-                fn(Builder $builder) => $builder
-                    ->where('status', '!=', 5)
-                    ->where('status', '!=', 3)
-                    ->where(function ($query) {
-                        return $query->where(
-                            'submission_last_date',
-                            '>',
-                            date('Y-m-d')
-                        );
-                    })
-            )
-            ->when(
-                !is_null(request('status')) && request('status') == 6,
-                fn(Builder $builder) => $builder
-                    ->where('submission_last_date', '<', date('Y-m-d'))
-                    ->where('submit_counter', 4)
-            )
-            ->when(
-                request('search') && request('search') !== '',
-                fn(Builder $builder) => $builder->where(
-                    fn(Builder $query) => $query
-                        ->where('id', request('search'))
-                        ->orWhereRelation(
-                            'enrollment',
-                            'enrollment_code',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'enrollment.student',
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'assignment.topic',
-                            'title',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                )
-            )
-            ->with($relations)
-            ->latest('id');
+        $allParams = request()->all();
+        if (
+            (count($allParams) == 1 && array_key_exists('rows', $allParams)) ||
+            (count($allParams) == 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
+            || (count($allParams) === 0)
+        ) {
+            return $this->model::query()->with($relations)->latest('id');
+        } else {
+            return $this->studentAssignmentView
+                ::query()
+                ->searchAndFilters(request()->all())
+                ->with($relations)
+                ->latest('student_assignments_view.id');
+        }
     }
 
     /**
@@ -165,7 +70,16 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function allWithSearchTotalCount(array $relations = []): mixed
     {
-        return $this->searchQuery($relations)->count();
+        $allParams = request()->all();
+        if (
+            (count($allParams) === 1 && array_key_exists('rows', $allParams)) ||
+            (count($allParams) === 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
+        ) {
+            $data =  $this->model::query()->selectRaw('count(id) as total')->first();
+            return $data->total;
+        } else {
+            return $this->searchQuery($relations)->count();
+        }
     }
 
     /**
@@ -191,9 +105,20 @@ class StudentAssignmentRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): int {
-        return $this->searchQuery($relations)
+        $allParams = request()->all();
+        if (
+            (count($allParams) == 1 && array_key_exists('rows', $allParams)) ||
+            (count($allParams) == 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
+            || (count($allParams) === 0)
+        ) {
+            return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
+        } else {
+            return $this->searchQuery($relations)
+            ->where('student_assignments_view.id', '>=', $id)
+            ->count($columns);
+        }
     }
 
     /**
@@ -207,9 +132,21 @@ class StudentAssignmentRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): int {
-        return $this->searchQuery($relations)
+        $allParams = request()->all();
+        if (
+            (count($allParams) == 1 && array_key_exists('rows', $allParams)) ||
+            (count($allParams) == 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
+            || (count($allParams) === 0)
+        ) {
+            return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
+        } else {
+            return $this->searchQuery($relations)
+            ->where('student_assignments_view.id', '<=', $id)
+            ->count($columns);
+        }
+        
     }
 
     /**
@@ -250,8 +187,7 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function deleteMultipleWhereStatusIsNotSubmitted(array $ids): int
     {
-        return $this->model
-            ::query()
+        return $this->model::query()
             ->where('status', '!=', StudentAssignment::STATUS_SUBMITTED)
             ->where('status', '!=', StudentAssignment::STATUS_EVALUATED)
             ->whereIn('id', $ids)
@@ -266,7 +202,7 @@ class StudentAssignmentRepository extends BaseRepository implements
     {
         return $this->searchQuery($relations)
             ->where(
-                fn($builder) => $builder
+                fn ($builder) => $builder
                     ->where('status', StudentAssignment::STATUS_SUBMITTED)
                     ->orWhere('status', StudentAssignment::STATUS_EVALUATED)
             )
@@ -280,15 +216,31 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function allWithSearchOnlySubmittedCount(
         array $relations = []
     ): mixed {
-        return $this->searchQuery($relations)
-            ->where(
-                fn($builder) => $builder->whereIn('status', [
+
+        $allParams = request()->all();
+        if (
+            (count($allParams) === 1 && array_key_exists('rows', $allParams)) ||
+            (count($allParams) === 2  && array_key_exists('rows', $allParams) && array_key_exists('cursor', $allParams))
+            || (count($allParams) === 0)
+        ) {
+            $data =  $this->model::query()
+                ->whereIn('status', [
                     StudentAssignment::STATUS_SUBMITTED,
                     StudentAssignment::STATUS_EVALUATED,
-                    StudentAssignment::STATUS_RESUBMITTED
                 ])
-            )
-            ->count();
+                ->selectRaw('count(*) as total')->first();
+
+            return $data->total;
+        } else {
+            return $this->searchQuery($relations)
+                ->where(
+                    fn ($builder) => $builder->whereIn('student_assignments_view.status', [
+                        StudentAssignment::STATUS_SUBMITTED,
+                        StudentAssignment::STATUS_EVALUATED,
+                    ])
+                )
+                ->count();
+        }
     }
 
     /**
@@ -406,9 +358,9 @@ class StudentAssignmentRepository extends BaseRepository implements
             ->where('status', StudentAssignment::STATUS_SUBMITTED)
             ->count(['id']) +
             $this->model
-                ::query()
-                ->where('status', StudentAssignment::STATUS_EVALUATED)
-                ->count(['id']);
+            ::query()
+            ->where('status', StudentAssignment::STATUS_EVALUATED)
+            ->count(['id']);
     }
 
     /**

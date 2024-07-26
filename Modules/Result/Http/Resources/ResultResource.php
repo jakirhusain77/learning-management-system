@@ -254,10 +254,10 @@ class ResultResource extends JsonResource
 
     public function getStudentData($student){
         return [
-            'full_name'=> $student->full_name,
-            'email'=>$student->email,
-            'phone'=>$student->phone,
-            'country_code'=>$student->countryRelation?->phone_code
+            'full_name'=> $student?->full_name,
+            'email'=>$student?->email,
+            'phone'=>$student?->phone,
+            'country_code'=>$student?->countryRelation?->phone_code
         ];
 
     }

@@ -25,6 +25,7 @@ use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Notifications\StudentAssignmentCreated as StudentAssignmentCreatedNotification;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
@@ -211,7 +212,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 }
             }
 
-            $studentAssignment = $this->studentAssignmentRepo->create([
+            $studentAssignment = StudentAssignment::create([
                 'enrollment_id' => $enrollment->id,
                 'assignment_id' => $assignment->id,
                 'submission_last_date' =>
