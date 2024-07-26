@@ -203,6 +203,7 @@ trait TeamTrait
             if (!$meeting_id) {
                 return response()->json([
                     'status' => 'success',
+                    'teams' => [],
                     'data' => [],
                     'message' => 'You are not registered in the Scheduling App yet.',
                 ], 200);
@@ -216,22 +217,16 @@ trait TeamTrait
                     'status' => 'success',
                     'teams' => [],
                     'data' => [],
-
                     'message' => 'No default teams found for the user.',
                 ], 200);
             }
 
-            // Log the retrieved default teams
-            \Log::info('Retrieved default teams:', ['defaultTeams' => $defaultTeams]);
 
             // Collect and decode team IDs from the default teams
             $teamIds = $defaultTeams->pluck('subject_ids')->flatten()->map(function ($item) {
                 return json_decode($item, true);
             })->flatten()->unique()->toArray();
 
-
-            // Log the collected team IDs
-            \Log::info('Collected team IDs:', ['teamIds' => $teamIds]);
 
             // Fetch team details based on the collected team IDs
             $teams = Team::whereIn('team_id', $teamIds)->get(['team_id', 'title']);
