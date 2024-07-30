@@ -256,15 +256,15 @@ class EnrollmentCsvDownload implements ShouldQueue
                     ->whereNotNull('bootcamp_name')
             )
             ->when(
-                !is_null(request('is_batch_assigned')) &&
-                    request('is_batch_assigned') == Enrollment::BATCH_ASSIGNED,
+                Arr::has($this->request, 'is_batch_assigned') &&
+                $this->request['is_batch_assigned'] == Enrollment::BATCH_ASSIGNED,
                 function (Builder $builder) {
                     return $builder->whereNotNull('batch_id');
                 }
             )
             ->when(
-                !is_null(request('is_batch_assigned')) &&
-                request('is_batch_assigned') == Enrollment::BATCH_NOT_ASSIGNED,
+                Arr::has($this->request, 'is_batch_assigned') &&
+                $this->request['is_batch_assigned'] == Enrollment::BATCH_NOT_ASSIGNED,
                 function (Builder $builder) {
                     return $builder->whereNull('batch_id');
                 }
