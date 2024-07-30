@@ -73,7 +73,7 @@ class ResultResource extends JsonResource
             ),
             'student_assignment' => [
                 'id' => $this->student_assignment?->id,
-                'submission_last_date' => $this->student_assignment->submission_last_date ? $this->student_assignment->submission_last_date . ' 23:59:59' : null,
+                'submission_last_date' => $this->student_assignment?->submission_last_date ? $this->student_assignment?->submission_last_date . ' 23:59:59' : null,
             ],
             'enrollment_type' => $this->get_enrollment_type(
                 $this->student_assignment?->enrollment
@@ -89,7 +89,7 @@ class ResultResource extends JsonResource
                 $this->resultExerciseScores
             ),
             'edmingle_batch_name' => $this->student_assignment?->enrollment?->edmingleBatch?->edmingle_batch_name,
-           'enrollment_status' => $this->student_assignment->enrollment->status == Enrollment::ACTIVE ? 'Enrollment Active' : 'Enrollment Deactivated'
+           'enrollment_status' => $this->student_assignment?->enrollment->status == Enrollment::ACTIVE ? 'Enrollment Active' : 'Enrollment Deactivated'
         ];
     }
 
