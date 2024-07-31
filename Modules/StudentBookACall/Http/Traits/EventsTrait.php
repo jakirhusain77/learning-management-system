@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Dotenv\Exception\ValidationException;
 use Exception;
 use Firebase\JWT\JWT;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -16,6 +17,11 @@ use Modules\StudentBookACall\Entities\BookACallMeeting;
 
 trait EventsTrait
 {
+    public $errMsg = 'User meeting ID not found';
+    public $creationFailMsg = 'Failed to create event';
+    public $errorLog = 'Error occurred while creating event';
+    public $fetchEventErr = 'Failed to fetch events.';
+
     public function createInstructorEvent($request)
     {
         try {
@@ -25,7 +31,7 @@ trait EventsTrait
             if (!$userId) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'User meeting ID not found'
+                    'message' => $this->errMsg
                 ], 404);
             }
 
@@ -41,12 +47,11 @@ trait EventsTrait
             $payload['userId'] = $userId;  // Ensure meeting_id is sent as userId
 
             // Send the POST request to the third-party API
-            $response = Http::post($apiEndpoint, $payload);
-       ;
+            $response = Http::post($apiEndpoint, $payload);;
             if ($response->successful()) {
 
-                 User::where('id',$request->userId)->update([
-                        'has_event' => User::HAS_EVENT
+                User::where('id', $request->userId)->update([
+                    'has_event' => User::HAS_EVENT
                 ]);
 
                 return  $response->json();
@@ -54,16 +59,16 @@ trait EventsTrait
                 // Handle API error response
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Failed to create event',
+                    'message' => $this->creationFailMsg,
                     'error' => $response->body()
                 ], $response->status());
             }
         } catch (\Exception $e) {
             // Handle exceptions
-            \Log::error('Error occurred while creating event', ['message' => $e->getMessage()]);
+            \Log::error($this->errorLog, ['message' => $e->getMessage()]);
             return response()->json([
                 'status' => 'error',
-                'message' => 'Failed to create event',
+                'message' => $this->creationFailMsg,
                 'error' => $e->getMessage()
             ], 500);
         }
@@ -72,50 +77,53 @@ trait EventsTrait
     public function userEvent(Request $request, $userId)
     {
         try {
-                // Retrieve the meeting_id from the User model based on the provided id
-                $meetingId = User::where('id', $userId)->value('meeting_id');
+            // Retrieve the meeting_id from the User model based on the provided id
+            $meetingId = User::where('id', $userId)->value('meeting_id');
 
-                // Check if meeting_id is retrieved correctly
-                if (!$meetingId) {
-                    return response()->json([
-                        'message' => 'User meeting ID not found'
-                    ], 404);
-                }
 
-                // Get the base URL from .env file
-                $baseApiUrl = env('MEETING_API_BASE_URL');
+            // Check if meeting_id is retrieved correctly
+            if (!$meetingId) {
+                return response()->json([
+                    'message' => 'User meeting ID not found'
+                ], 404);
+            }
 
-                // Append the endpoint to the base URL for event creation
-                $apiEndpoint = $baseApiUrl . 'event-types';
 
-                // Define the payload based on the request input and replace userId with meeting_id
-                $payload = $request->all();
-                $payload['userId'] = $meetingId;  // Ensure meeting_id is sent as userId
+            // Get the base URL from .env file
+            $baseApiUrl = env('MEETING_API_BASE_URL');
 
-                // Send the POST request to the third-party API
-                $response = Http::post($apiEndpoint, $payload);
+            // Append the endpoint to the base URL for event creation
+            $apiEndpoint = $baseApiUrl . 'event-types';
 
-                if ($response->successful()) {
-                    User::where('id',$request->userId)->update([
-                        'has_event' => User::HAS_EVENT
-                    ]);
-                    // Extract response data
-                    $responseData = $response->json();
+            // Define the payload based on the request input and replace userId with meeting_id
+            $payload = $request->all();
+            $payload['userId'] = $meetingId;  // Ensure meeting_id is sent as userId
 
-                    // Return success response with the required format
-                    return $responseData;
-                } else {
-                    // Handle API error response
-                    return response()->json([
-                        'message' => 'Failed to create event',
-                        'error' => $response->body()
-                    ], $response->status());
-                }
+            // Send the POST request to the third-party API
+            $response = Http::post($apiEndpoint, $payload);
+
+
+            if ($response->successful()) {
+                User::where('id', $request->userId)->update([
+                    'has_event' => User::HAS_EVENT
+                ]);
+                // Extract response data
+                $responseData = $response->json();
+
+                // Return success response with the required format
+                return $responseData;
+            } else {
+                // Handle API error response
+                return response()->json([
+                    'message' => 'Failed to create event',
+                    'error' => $response->body()
+                ], $response->status());
+            }
         } catch (\Exception $e) {
             // Handle exceptions
-            \Log::error('Error occurred while creating event', ['message' => $e->getMessage()]);
+            \Log::error($this->errorLog, ['message' => $e->getMessage()]);
             return response()->json([
-                'message' => 'Failed to create event',
+                'message' => $this->creationFailMsg,
                 'error' => $e->getMessage()
             ], 500);
         }
@@ -134,6 +142,7 @@ trait EventsTrait
 
         if (!$meetingId) {
             return response()->json([
+
                 'status' => 'success',
                 'data' => [],
                 'message' => 'You are not registered in the Scheduling App yet.'
@@ -201,9 +210,9 @@ trait EventsTrait
         } catch (\Exception $e) {
 
             return response()->json([
-                'message' => 'Failed to fetch events.',
-                'error' => $e->getMessage()
-            ], 500);
+                'message' => $this->fetchEventErr,
+                'error' => $response->body()
+            ], $response->status());
         }
     }
 
@@ -216,7 +225,7 @@ trait EventsTrait
      */
     public function editEventType(Request $request, $eventId)
     {
-          try {
+        try {
             // Extract payload from request
             $payload = $request->all();
 
@@ -231,8 +240,7 @@ trait EventsTrait
 
             // Handle the response
             if ($response->successful()) {
-                $responseData = $response->json();
-                return $responseData;
+                return $response->json();
             } else {
                 return response()->json(['message' => 'Failed to update data.'], 500);
             }
@@ -260,7 +268,7 @@ trait EventsTrait
             if ($deleteResponse->successful()) {
                 // Retrieve and delete related bookings
                 $eventBookings = BookACallMeeting::where('event_id', $eventId)
-                   ->where('start_time', '>', Carbon::now('UTC'))->get();
+                    ->where('start_time', '>', Carbon::now('UTC'))->get();
                 foreach ($eventBookings as $eventBooking) {
 
                     $eventBooking->update([
@@ -356,11 +364,11 @@ trait EventsTrait
     public function createTeamEvent(Request $request)
     {
         try {
-                $meetingId = User::where('id', $request->userId)->value('meeting_id');
-                  // Check if meeting_id is retrieved correctly
+            $meetingId = User::where('id', $request->userId)->value('meeting_id');
+            // Check if meeting_id is retrieved correctly
             if (!$meetingId) {
                 return response()->json([
-                    'message' => 'User meeting ID not found'
+                    'message' => $this->errMsg
                 ], 404);
             }
             // Get the base URL from .env file
@@ -371,35 +379,32 @@ trait EventsTrait
 
             // Define the payload based on the request input and replace userId with meeting_id
             $payload = $request->all();
-             $payload['userId'] = $meetingId;
+            $payload['userId'] = $meetingId;
 
             // Send the POST request to the third-party API
             $response = Http::post($apiEndpoint, $payload);
 
             if ($response->successful()) {
                 // Extract response data
-                $responseData = $response->json();
-
-                // Return success response with the required format
-                return $responseData;
+                return $response->json();
             } else {
                 // Handle API error response
                 return response()->json([
-                    'message' => 'Failed to create event',
+                    'message' => $this->creationFailMsg,
                     'error' => $response->body()
                 ], $response->status());
             }
         } catch (\Exception $e) {
             // Handle exceptions
-            \Log::error('Error occurred while creating event', ['message' => $e->getMessage()]);
+            \Log::error($this->errorLog, ['message' => $e->getMessage()]);
             return response()->json([
-                'message' => 'Failed to create event',
+                'message' => $this->creationFailMsg,
                 'error' => $e->getMessage()
             ], 500);
         }
     }
 
-      /**
+    /**
      * Edit Team Event
      * @param \Illuminate\Http\Request $request
      * @param mixed $eventId
@@ -407,7 +412,7 @@ trait EventsTrait
      */
     public function editTeamEvent(Request $request, $eventId)
     {
-          try {
+        try {
             // Extract payload from request
             $payload = $request->all();
 
@@ -422,8 +427,7 @@ trait EventsTrait
 
             // Handle the response
             if ($response->successful()) {
-                $responseData = $response->json();
-                return $responseData;
+                return $response->json();
             } else {
                 return response()->json(['message' => 'Failed to update data.'], 500);
             }
@@ -433,7 +437,7 @@ trait EventsTrait
     }
 
 
-     /**
+    /**
      * Event to get TeamEvent
      * @param \Illuminate\Http\Request $request
      * @return mixed|\Illuminate\Http\JsonResponse
@@ -462,7 +466,7 @@ trait EventsTrait
 
             if ($response->successful()) {
                 // Parse events from the API response
-                $events = $response->json()['data']; // Adjust based on API response structure
+                $events = $response->json()['data'];
 
                 // Initialize pagination details
                 $pagination = [
@@ -513,75 +517,75 @@ trait EventsTrait
         }
     }
 
+    // public function loginToBookACall(Request $request): JsonResponse
+    // {
+    //     $request->validate(['token' => 'required|string']);
 
-    public function loginToBookACall(Request $request)
+    //     $user = User::query()
+    //         ->where('tmp_verification_token', $request->input('token'))
+    //         ->first();
+
+    //     if (
+    //         is_null($user) ||
+    //         is_null($user?->tmp_verification_token_expire_at) ||
+    //         $user?->tmp_verification_token_expire_at->lt(now())
+    //     ) {
+    //         return response()->json(
+    //             ['status' => 'error', 'message' => 'SSO Failed'],
+    //             401
+    //         );
+    //     }
+    //     $addressRequired = (
+
+    //         empty($user->phone)
+
+    //     ) ? 'Y' : 'N';
+
+    //     return response()->json([
+    //         'status' => 'success',
+    //         'message' => 'SSO verified',
+    //         'data' => [
+    //             'token' => $user->createToken($user->full_name)
+    //                 ->plainTextToken,
+    //             'addressRequired' => $addressRequired,
+    //             'lms' => $user?->lms_id ? 'Y' : 'N',
+    //             'enrollmentDataRequired' => $user->enrollment_form_filled_at
+    //                 ? 'N'
+    //                 : 'Y',
+    //             'profileImage' =>
+    //             $user?->image ??
+    //                 'https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/system/student/profile/profile.png',
+    //             'userInfo' => [
+    //                 'name' => $user->full_name,
+    //                 'email' => $user->email,
+    //                 'phone' => $user->phone
+    //             ]
+    //         ]
+    //     ]);
+    // }
+
+    public function loginToBookACall(User $user): JsonResponse
     {
-        $request->validate(['token' => 'required|string']);
-
-        // write the logic to validate the JWT token
-        try {
-            $token = JWT::decode($request->token, env('JWT_TOKEN_PUBLIC_KEY'), [
-                'RS256'
+        if ($user->status != User::USER_APPROVED) {
+            throw ValidationException::withMessages([
+                'message' => ['This Student is not Active for logging in!']
             ]);
-        } catch (Exception $e) {
-            return apiResponse('', 'Invalid Token', 'error', 401);
         }
 
-        // check that the token has email and full_name
-        if (
-            !isset($token->email) ||
-            !isset($token->iss) ||
-            !isset($token->exp) ||
-            !isset($token->iat)
-        ) {
-            return apiResponse('', 'Invalid Token', 'error', 401);
-        }
+        $user = auth()->user();
 
-        // check that the token has not expired
-        if (time() > $token->exp) {
-            return apiResponse('', 'Invalid Token', 'error', 401);
-        }
 
-        // check that the iss matches our expected value
-        if ($token->iss !== env('JWT_TOKEN_EDMINGLE_ISSUER')) {
-            return apiResponse('', 'Invalid Token', 'error', 401);
-        }
-
-        $student = User::query()
-            ->where('email', $token->email)
-            ->first();
-
-        // check if student exists
-        if (is_null($student)) {
-            return apiResponse('', 'Invalid Token', 'error', 401);
-        }
-
-        // vanillaForumAuthentication($student, uniqid('oas', true));
-
-        $student->update(['last_login' => now()]);
-
-        return response()->json([
-            'status' => 'success',
-            'message' => 'edmingles SSO verified',
-            'data' => [
-                'token' => $student->createToken($student->full_name)
-                    ->plainTextToken,
-                'addressRequired' => is_null($student->address) ? 'Y' : 'N',
-                'lms' => $student?->lms_id ? 'Y' : 'N',
-                'enrollmentDataRequired' => $student->enrollment_form_filled_at
-                    ? 'N'
-                    : 'Y',
-                'profileImage' =>
-                $student?->image ??
-                    'https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/system/student/profile/profile.png',
-                'userInfo' => [
-                    'name' => $student->full_name,
-                    'email' => $student->email,
-                    'phone' => $student->phone
-                ]
-            ]
+        $token =
+            $user->id .
+            Str::random(40) .
+            Str::substr($user->full_name, 0, 2);
+        $userId = auth()->user()->id;
+        $user->update([
+            'tmp_verification_token' => $token,
+            'tmp_verification_token_expire_at' => now()->addMinutes(5)
         ]);
 
-
+        return response()->json(['status' => 'success', 'token' => $token, 'admin_id' => $userId]);
     }
+
 }
