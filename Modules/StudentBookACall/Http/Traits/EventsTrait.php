@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Modules\Permission\Entities\Permission;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 
 trait EventsTrait
@@ -518,55 +519,40 @@ trait EventsTrait
         }
     }
 
-    // public function loginToBookACall(Request $request): JsonResponse
-    // {
-    //     $request->validate(['token' => 'required|string']);
-
-    //     $user = User::query()
-    //         ->where('tmp_verification_token', $request->input('token'))
-    //         ->first();
-
-    //     if (
-    //         is_null($user) ||
-    //         is_null($user?->tmp_verification_token_expire_at) ||
-    //         $user?->tmp_verification_token_expire_at->lt(now())
-    //     ) {
-    //         return response()->json(
-    //             ['status' => 'error', 'message' => 'SSO Failed'],
-    //             401
-    //         );
-    //     }
-    //     $addressRequired = (
-
-    //         empty($user->phone)
-
-    //     ) ? 'Y' : 'N';
-
-    //     return response()->json([
-    //         'status' => 'success',
-    //         'message' => 'SSO verified',
-    //         'data' => [
-    //             'token' => $user->createToken($user->full_name)
-    //                 ->plainTextToken,
-    //             'addressRequired' => $addressRequired,
-    //             'lms' => $user?->lms_id ? 'Y' : 'N',
-    //             'enrollmentDataRequired' => $user->enrollment_form_filled_at
-    //                 ? 'N'
-    //                 : 'Y',
-    //             'profileImage' =>
-    //             $user?->image ??
-    //                 'https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/system/student/profile/profile.png',
-    //             'userInfo' => [
-    //                 'name' => $user->full_name,
-    //                 'email' => $user->email,
-    //                 'phone' => $user->phone
-    //             ]
-    //         ]
-    //     ]);
-    // }
 
     protected function loginToBookACall(User $user)
     {
+         $permissions = $user->getAllPermissions();
+           $responsePermissions = [];
+
+        $allPermissions = Permission::query()
+            ->whereNull('parent_id')
+            ->get();
+
+        foreach ($allPermissions as $permission) {
+            $childPermissions = $permissions
+                ->where('parent_id', $permission->id)
+                ->pluck('name');
+            if ($childPermissions->count() > 0) {
+                $responsePermissions[$permission->name] = $childPermissions->toArray();
+            }
+        }
+
+          // check for lms
+        if (!is_null(auth()->user()->edmingle_id)) {
+            $lms = 'lms';
+            $responsePermissions[$lms] = [$lms];
+        }
+
+        // Check for Scheduling Application Meeting
+
+        if (
+            is_null(auth()->user()->meeting_id)  ||
+            auth()->user()->meeting_status != 'Completed'
+        ) {
+            unset($responsePermissions['Schedule_My_Meeting_Managment']);
+        }
+
 
         $issuedAt = time();
         $expire = $issuedAt + 36000; //Plus 2 minutes of issuing the token
@@ -579,7 +565,7 @@ trait EventsTrait
             'last_name' => auth()->user()->last_name,
             'email' => auth()->user()->email,
             'meeting_id' => auth()->user()->meeting_id,
-            'permission' => auth()->user()->permission,
+            'permission' => $responsePermissions,
             'channel_id' => 1,
         ];
         $token = [
