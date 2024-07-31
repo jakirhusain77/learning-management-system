@@ -8,6 +8,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Dotenv\Exception\ValidationException;
 use Exception;
+use Facade\FlareClient\Http\Client;
 use Firebase\JWT\JWT;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -564,28 +565,29 @@ trait EventsTrait
     //     ]);
     // }
 
-    public function loginToBookACall(User $user): JsonResponse
+    protected function loginToBookACall(User $user)
     {
-        if ($user->status != User::USER_APPROVED) {
-            throw ValidationException::withMessages([
-                'message' => ['This Student is not Active for logging in!']
-            ]);
-        }
 
-        $user = auth()->user();
+        $issuedAt = time();
+        $expire = $issuedAt + 36000; //Plus 2 minutes of issuing the token
+        //Generate key
+        $payload = [
+            'iss' => 'Online JWT Builder',
+            'iat' => $issuedAt,
+            'exp' => $expire,
+            'first_name' => auth()->user()->first_name,
+            'last_name' => auth()->user()->last_name,
+            'email' => auth()->user()->email,
+            'meeting_id' => auth()->user()->meeting_id,
+            'permission' => auth()->user()->permission,
+            'channel_id' => 1,
+        ];
+        $token = [
+            'key' => JWT::encode($payload, env('LMS_SECRET'))
+        ];
+        return $token;
+        // return JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");
 
-
-        $token =
-            $user->id .
-            Str::random(40) .
-            Str::substr($user->full_name, 0, 2);
-        $userId = auth()->user()->id;
-        $user->update([
-            'tmp_verification_token' => $token,
-            'tmp_verification_token_expire_at' => now()->addMinutes(5)
-        ]);
-
-        return response()->json(['status' => 'success', 'token' => $token, 'admin_id' => $userId]);
     }
 
 }
