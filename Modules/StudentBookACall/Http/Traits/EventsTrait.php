@@ -6,9 +6,11 @@ use Illuminate\Support\Facades\Http;
 
 use App\Models\User;
 use Carbon\Carbon;
+use Dotenv\Exception\ValidationException;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 
 trait EventsTrait
@@ -511,4 +513,28 @@ trait EventsTrait
     }
 
 
+    public function loginToBookACall(User $user)
+    {
+
+        if ($user->status != User::USER_APPROVED) {
+            throw ValidationException::withMessages([
+                'message' => ['This User is not Active for logging in!']
+            ]);
+        }
+
+        $user = auth()->user();
+
+        $token =
+            $user->id .
+            Str::random(40) .
+            Str::substr($user->full_name, 0, 2);
+        $userId = auth()->user()->id;
+        $user->update([
+            'tmp_verification_token' => $token,
+            'tmp_verification_token_expire_at' => now()->addMinutes(5)
+        ]);
+
+        return response()->json(['status' => 'success', 'token' => $token, 'admin_id' => $userId]);
+
+    }
 }

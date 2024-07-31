@@ -154,6 +154,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::delete('availability/delete/{scheduleId}', [AvailabilityController::class, 'deleteAvailability']);
 
         Route::post('availability/create/duplicate/{scheduleId}', [AvailabilityController::class, 'createDuplicateAvailability']);
+
+        Route::get('login-bookcall/{user}', [EventController::class,'loginToBookACall']);
+
+
     });
 
 
