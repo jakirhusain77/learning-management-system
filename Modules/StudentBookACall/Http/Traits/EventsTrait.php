@@ -8,6 +8,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Dotenv\Exception\ValidationException;
 use Exception;
+use Firebase\JWT\JWT;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -513,28 +514,74 @@ trait EventsTrait
     }
 
 
-    public function loginToBookACall(User $user)
+    public function loginToBookACall(Request $request)
     {
+        $request->validate(['token' => 'required|string']);
 
-        if ($user->status != User::USER_APPROVED) {
-            throw ValidationException::withMessages([
-                'message' => ['This User is not Active for logging in!']
+        // write the logic to validate the JWT token
+        try {
+            $token = JWT::decode($request->token, env('JWT_TOKEN_PUBLIC_KEY'), [
+                'RS256'
             ]);
+        } catch (Exception $e) {
+            return apiResponse('', 'Invalid Token', 'error', 401);
         }
 
-        $user = auth()->user();
+        // check that the token has email and full_name
+        if (
+            !isset($token->email) ||
+            !isset($token->iss) ||
+            !isset($token->exp) ||
+            !isset($token->iat)
+        ) {
+            return apiResponse('', 'Invalid Token', 'error', 401);
+        }
 
-        $token =
-            $user->id .
-            Str::random(40) .
-            Str::substr($user->full_name, 0, 2);
-        $userId = auth()->user()->id;
-        $user->update([
-            'tmp_verification_token' => $token,
-            'tmp_verification_token_expire_at' => now()->addMinutes(5)
+        // check that the token has not expired
+        if (time() > $token->exp) {
+            return apiResponse('', 'Invalid Token', 'error', 401);
+        }
+
+        // check that the iss matches our expected value
+        if ($token->iss !== env('JWT_TOKEN_EDMINGLE_ISSUER')) {
+            return apiResponse('', 'Invalid Token', 'error', 401);
+        }
+
+        $student = User::query()
+            ->where('email', $token->email)
+            ->first();
+
+        // check if student exists
+        if (is_null($student)) {
+            return apiResponse('', 'Invalid Token', 'error', 401);
+        }
+
+        // vanillaForumAuthentication($student, uniqid('oas', true));
+
+        $student->update(['last_login' => now()]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'edmingles SSO verified',
+            'data' => [
+                'token' => $student->createToken($student->full_name)
+                    ->plainTextToken,
+                'addressRequired' => is_null($student->address) ? 'Y' : 'N',
+                'lms' => $student?->lms_id ? 'Y' : 'N',
+                'enrollmentDataRequired' => $student->enrollment_form_filled_at
+                    ? 'N'
+                    : 'Y',
+                'profileImage' =>
+                $student?->image ??
+                    'https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/system/student/profile/profile.png',
+                'userInfo' => [
+                    'name' => $student->full_name,
+                    'email' => $student->email,
+                    'phone' => $student->phone
+                ]
+            ]
         ]);
 
-        return response()->json(['status' => 'success', 'token' => $token, 'admin_id' => $userId]);
 
     }
 }
