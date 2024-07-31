@@ -715,102 +715,88 @@ trait MeetingBookingTrait
             $response = Http::post($apiEndpoint, $payload);
 
             // Handle the response
-            if ($response->successful()) {
-                $responseData = $response->json();
-
-                Log::info('API response:', ['data' => $responseData]);
-
-                $booking = $responseData['data'];
-
-                // Update the booking in your local database
-                $bookingModel = BookACallMeeting::where('meeting_id', $booking['id'])->first();
-                if ($bookingModel) {
-                    // Check if start_time and end_time are available
-                    if (isset($request->startTime) && isset($request->endTime)) {
-                        if (isset($booking['adminTimeZone']) && isset($booking['attendeeTimeZone'])) {
-                            $instructor = User::where('meeting_id', $booking['userId'])->pluck('id')->first();
-                            $student = Student::find($bookingModel->student_id);
-
-                            if ($instructor && $student) {
-                                // Update booking details
-                                $bookingModel->update([
-                                    'start_time' => $request->startTime,
-                                    'end_time' => $request->endTime,
-                                    'meeting_date' => Carbon::parse($request->startTime)->toDateString(),
-                                    'instructor_id' => $instructor,
-                                    'attendeeTimeZone' => $booking['attendeeTimeZone'],
-                                    'adminTimeZone' => $booking['adminTimeZone'],
-
-                                    // Add other fields that need to be updated
-                                ]);
-
-                                // Log the updated booking details
-                                Log::info('Updated booking in local database:', ['booking' => $bookingModel]);
-                            } else {
-                                Log::warning('Instructor or Student not found for booking ID: ' . $request->bookingId);
-                            }
-                        } else {
-                            Log::warning('Time zones not available for booking ID: ' . $request->bookingId);
-                        }
-                    } else {
-                        Log::warning('Start time or End time not provided for booking ID: ' . $request->bookingId);
-                    }
-                } else {
-                    Log::warning('Booking not found in local database for booking ID: ' . $request->bookingId);
-                }
-
-
-                // Fetch the updated booking details from the local database
-                $updatedBookingModel = BookACallMeeting::with(['instructor', 'student'])->where('meeting_id', $booking['id'])->first();
-
-                $meeting_duration = Carbon::parse($updatedBookingModel->start_time)->diffInMinutes(Carbon::parse($updatedBookingModel->end_time));
-
-
+            if (!$response->successful()) {
+                Log::error('Error occurred while updating meeting. Response body: ' . $response->body());
                 return response()->json([
-                    'status' => 'success',
-                    'data' => [
-                        'meeting_id' => $updatedBookingModel->meeting_id,
-                        'instructor_name' => $updatedBookingModel->instructor->name,
-                        'instructor_email' => $updatedBookingModel->instructor->email,
-                        'instructor_phone' => $updatedBookingModel->instructor->phone,
-                        "meeting_title" => $updatedBookingModel->meeting_title,
-                        "meeting_link" => $updatedBookingModel->meeting_link,
-                        "meeting_description" => $updatedBookingModel->meeting_description,
-                        "meeting_start_time" => Carbon::parse($updatedBookingModel->start_time, 'UTC')->setTimezone($updatedBookingModel->attendeeTimeZone)->format('Y-m-d H:i:s'),
-                        "meeting_end_time" => Carbon::parse($updatedBookingModel->end_time, 'UTC')->setTimezone($updatedBookingModel->attendeeTimeZone)->format('Y-m-d H:i:s'),
-                        "meeting_date" => $updatedBookingModel->meeting_date,
-                        "meeting_duration" => $meeting_duration,
-                        "meeting_status" => $updatedBookingModel->meeting_status,
-                        "attendeeTimeZone" => $updatedBookingModel->attendeeTimeZone,
-                        "adminTimeZone" => $updatedBookingModel->adminTimeZone,
-                        "time_zone" =>  $updatedBookingModel->timezone,
-                        "id" => $updatedBookingModel->event_id,
-                        "start_time" => Carbon::parse($updatedBookingModel->start_time, 'UTC')->setTimezone($updatedBookingModel->attendeeTimeZone)->format('Y-m-d H:i:s'),
-                        "end_time" => Carbon::parse($updatedBookingModel->end_time, 'UTC')->setTimezone($updatedBookingModel->attendeeTimeZone)->format('Y-m-d H:i:s'),
-                        "student_feedback" => $updatedBookingModel->student_comment,
-                        'feedback_status' => $updatedBookingModel->student_comment ? "Yes" : "No",
-                        "team_id" => $updatedBookingModel->team_id,
-                        "team_title" => $updatedBookingModel->team?->title,
-                        "course_id" => $updatedBookingModel->course?->id,
-                        "course_name" => $updatedBookingModel->course?->course_name,
-                        "event_status" => $updatedBookingModel->event_status,
-                        "team_type" => 'Team Event',
-                        "event_id" => $updatedBookingModel->event_id,
-                    ],
-                    'message' => 'Meeting has been updated'
-                ], 200);
-            } else {
-                // Handle unsuccessful response
-                $errorCode = $response->status();
-                $errorBody = $response->body();
-                Log::error('Error occurred while updating meeting. Response body: ' . $errorBody);
-
-                // Return error response with appropriate status code
-                return response()->json([
-                    'message' => 'Failed to update data.',
-                    'error' => $errorBody  // You can adjust this to provide more specific error details if needed
-                ], $errorCode);
+                    'message' => 'This slots is not available for booking, please try for another time slot.',
+                    'status' => 'success'
+                ], $response->status());
             }
+
+            // Handle successful response
+            $booking = $response->json('data');
+            Log::info($booking['id']);
+            if (!$booking['id']) {
+                return response()->json([
+                    'message' => $response['message'],
+                    'status' => $response['status']
+                ], $response->status());
+            }
+
+            $newPayload = [
+                'start_time' => $request->startTime,
+                'end_time' => $request->endTime,
+                'attendeeTimeZone' => $booking['attendeeTimeZone'],
+                'adminTimeZone' => $booking['adminTimeZone']
+            ];
+
+            // Update booking in BookACall API
+            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'booking/edit/' . $booking['id'];
+            $bookACallResponse = Http::put($bookACallApiEndPoint, $newPayload);
+
+            if (!$bookACallResponse->successful()) {
+                Log::error('Failed to update booking in BookACall API: ' . $bookACallResponse->body());
+                return response()->json([
+                    'message' => 'This slots is not available for booking, please try for another time slot.',
+                    'status' => 'success'
+                ], $response->status());
+            }
+
+            // Prepare response data
+            $updatedBooking = $bookACallResponse->json('data');
+
+            if (!$updatedBooking['id']) {
+                return response()->json([
+                    'message' => $response['message'],
+                    'status' => $response['status']
+                ], $response->status());
+            }
+
+            $meetingDuration = Carbon::parse($updatedBooking['start_time'])->diffInMinutes(Carbon::parse($updatedBooking['end_time']));
+            $courseTitle = Course::where('id', $updatedBooking['course_id'])->value('course_name');
+            $user = User::find($updatedBooking['instructor_id']);
+
+            return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'meeting_id' => $updatedBooking['meeting_id'],
+                    'instructor_name' => $user->full_name,
+                    'instructor_email' => $user->email,
+                    'instructor_phone' => $user->phone,
+                    'meeting_title' => $updatedBooking['meeting_title'],
+                    'meeting_link' => $updatedBooking['meeting_link'],
+                    'meeting_description' => $updatedBooking['meeting_description'],
+                    'meeting_start_time' => Carbon::parse($updatedBooking['start_time'], 'UTC')->setTimezone($updatedBooking['attendeeTimeZone'])->format('Y-m-d H:i:s'),
+                    'meeting_end_time' => Carbon::parse($updatedBooking['end_time'], 'UTC')->setTimezone($updatedBooking['attendeeTimeZone'])->format('Y-m-d H:i:s'),
+                    'meeting_date' => $updatedBooking['meeting_date'],
+                    'meeting_duration' => $meetingDuration,
+                    'meeting_status' => $updatedBooking['meeting_status'],
+                    'attendeeTimeZone' => $updatedBooking['attendeeTimeZone'],
+                    'adminTimeZone' => $updatedBooking['adminTimeZone'],
+                    'time_zone' => $updatedBooking['attendeeTimeZone'],
+                    'id' => $updatedBooking['event_id'],
+                    'start_time' => Carbon::parse($updatedBooking['start_time'], 'UTC')->setTimezone($updatedBooking['attendeeTimeZone'])->format('Y-m-d H:i:s'),
+                    'end_time' => Carbon::parse($updatedBooking['end_time'], 'UTC')->setTimezone($updatedBooking['attendeeTimeZone'])->format('Y-m-d H:i:s'),
+                    'student_feedback' => $updatedBooking['student_comment'],
+                    'feedback_status' => !empty($updatedBooking['student_comment']) ? 'Yes' : 'No',
+                    'team_id' => $updatedBooking['team_id'],
+                    'team_title' => $updatedBooking['teamTitle'] ?? 'Class and Academic',
+                    'course_id' => $updatedBooking['course_id'],
+                    'course_name' => $courseTitle,
+                    'event_status' => $updatedBooking['event_status']
+                ],
+                'message' => 'Meeting has been rescheduled'
+            ], 200);
         } catch (\Exception $e) {
             // Handle exceptions
             Log::error('Exception occurred: ' . $e->getMessage());
