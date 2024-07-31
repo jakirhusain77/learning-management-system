@@ -521,59 +521,70 @@ trait EventsTrait
 
 
     protected function loginToBookACall(User $user)
-    {
-         $permissions = $user->getAllPermissions();
-           $responsePermissions = [];
+{
+    // Define specific permissions
+    $specifiedPermissions = [
+        "Schedule_My_Meeting_Managment" => [
+            "Meeting",
+            "my_events",
+            "my_availability",
+            "my_team",
+            "manage_calander"
+        ],
+        "Schedule_Meeting_Managment" => [
+            "user_list",
+            "manage_team"
+        ],
+    ];
 
-        $allPermissions = Permission::query()
-            ->whereNull('parent_id')
-            ->get();
+    $responsePermissions = [];
 
-        foreach ($allPermissions as $permission) {
-            $childPermissions = $permissions
-                ->where('parent_id', $permission->id)
-                ->pluck('name');
-            if ($childPermissions->count() > 0) {
-                $responsePermissions[$permission->name] = $childPermissions->toArray();
+    // Check user permissions
+    foreach ($specifiedPermissions as $key => $permissions) {
+        $userHasPermission = false;
+        foreach ($permissions as $permission) {
+            if ($user->can($permission)) {
+                $userHasPermission = true;
+                break;
             }
         }
-
-          // check for lms
-        if (!is_null(auth()->user()->edmingle_id)) {
-            $lms = 'lms';
-            $responsePermissions[$lms] = [$lms];
+        if ($userHasPermission) {
+            $responsePermissions[$key] = $permissions;
         }
-
-        // Check for Scheduling Application Meeting
-
-        if (
-            is_null(auth()->user()->meeting_id)  ||
-            auth()->user()->meeting_status != 'Completed'
-        ) {
-            unset($responsePermissions['Schedule_My_Meeting_Managment']);
-        }
-
-
-        $issuedAt = time();
-        $expire = $issuedAt + 36000; //Plus 2 minutes of issuing the token
-        //Generate key
-        $payload = [
-            'iss' => 'Online JWT Builder',
-            'iat' => $issuedAt,
-            'exp' => $expire,
-            'first_name' => auth()->user()->first_name,
-            'last_name' => auth()->user()->last_name,
-            'email' => auth()->user()->email,
-            'meeting_id' => auth()->user()->meeting_id,
-            'permission' => $responsePermissions,
-            'channel_id' => 1,
-        ];
-        $token = [
-            'key' => JWT::encode($payload, env('LMS_SECRET'))
-        ];
-        return $token;
-        // return JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");
-
     }
+
+    // Check for LMS
+    if (!is_null(auth()->user()->edmingle_id)) {
+        $lms = 'lms';
+        $responsePermissions[$lms] = [$lms];
+    }
+
+    // Check for Scheduling Application Meeting
+    if (is_null(auth()->user()->meeting_id) || auth()->user()->meeting_status != 'Completed') {
+        unset($responsePermissions['Schedule_My_Meeting_Managment']);
+    }
+
+    $issuedAt = time();
+    $expire = $issuedAt + 36000; // Plus 2 minutes of issuing the token
+
+    // Generate key
+    $payload = [
+        'iss' => 'Online JWT Builder',
+        'iat' => $issuedAt,
+        'exp' => $expire,
+        'first_name' => auth()->user()->first_name,
+        'last_name' => auth()->user()->last_name,
+        'email' => auth()->user()->email,
+        'meeting_id' => auth()->user()->meeting_id,
+        'permission' => $responsePermissions,
+        'channel_id' => 1,
+    ];
+
+    $token = [
+        'key' => JWT::encode($payload, env('LMS_SECRET'))
+    ];
+
+    return $token;
+}
 
 }
