@@ -31,8 +31,10 @@ trait MeetingBookingTrait
     public function createBooking(Request $request)
     {
         try {
+            $payload = $request->all();
             $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
             $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
+
             $request->merge([
                 'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
                 'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
@@ -45,7 +47,7 @@ trait MeetingBookingTrait
             $user = User::where('meeting_id', $request->userId)->select('id', 'full_name')->first();
 
             // Extract payload from the request and add student details
-            $payload = $request->all();
+
             $payload['responses']['name'] = $student->full_name;
             $payload['responses']['email'] = $student->email;
             $payload['student_name'] = $student->full_name;
