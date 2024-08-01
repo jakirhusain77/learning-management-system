@@ -379,7 +379,7 @@ trait TeamTrait
                         'adminTimeZone' => $responseData['data']['adminTimeZone'],
                         'studentResponses' => $responseData['data']['responses'],
                         'course_id' => $request->courseId,
-                        'instructor_id' => $user->id,
+                        'instructor_id' => $user->meeting_id,
                         'instructor_name' => $user->full_name,
                         'student_name' => $student->full_name,
                         'student_email' => $student->email,
