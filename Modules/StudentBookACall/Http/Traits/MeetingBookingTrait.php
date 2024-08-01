@@ -713,6 +713,8 @@ trait MeetingBookingTrait
             // Send the PUT request with headers
             $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
             $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
+
+
             $request->merge([
                 'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
                 'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
@@ -767,7 +769,7 @@ trait MeetingBookingTrait
                 ], $response->status());
             }
 
-            $meetingDuration = Carbon::parse($updatedBooking['start_time'])->diffInMinutes(Carbon::parse($updatedBooking['end_time']));
+            $meetingDuration = Carbon::parse($request->startTime)->diffInMinutes(Carbon::parse($request->endTime));
             $courseTitle = Course::where('id', $updatedBooking['course_id'])->value('course_name');
             $user = User::find($updatedBooking['instructor_id']);
 
@@ -783,7 +785,7 @@ trait MeetingBookingTrait
                     'meeting_description' => $updatedBooking['meeting_description'],
                     'meeting_start_time' => Carbon::parse($updatedBooking['start_time'], 'UTC')->setTimezone($updatedBooking['attendeeTimeZone'])->format('Y-m-d H:i:s'),
                     'meeting_end_time' => Carbon::parse($updatedBooking['end_time'], 'UTC')->setTimezone($updatedBooking['attendeeTimeZone'])->format('Y-m-d H:i:s'),
-                    'meeting_date' => $updatedBooking['meeting_date'],
+                    'meeting_date' => Carbon::parse($request->startTime)->format('Y-m-d'),
                     'meeting_duration' => $meetingDuration,
                     'meeting_status' => $updatedBooking['meeting_status'],
                     'attendeeTimeZone' => $updatedBooking['attendeeTimeZone'],
