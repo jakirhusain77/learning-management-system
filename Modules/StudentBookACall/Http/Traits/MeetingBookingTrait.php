@@ -44,7 +44,7 @@ trait MeetingBookingTrait
             $student = Auth::user();
 
             // Extract instructor ID
-            $user = User::where('meeting_id', $request->userId)->select('id', 'full_name')->first();
+            $user = User::where('meeting_id', $request->userId)->select('id', 'full_name','meeting_id')->first();
 
             // Extract payload from the request and add student details
 

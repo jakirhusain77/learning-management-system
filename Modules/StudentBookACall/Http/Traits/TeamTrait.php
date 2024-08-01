@@ -360,7 +360,7 @@ trait TeamTrait
                 // Check if the response contains the meeting ID in the data array
                 if (isset($responseData['data']['id'])) {
 
-                    $user = User::where('meeting_id', $request->userId)->select('id', 'full_name')->first();
+                    $user = User::where('meeting_id', $request->userId)->select('id', 'full_name','meeting_id')->first();
 
                     $newPayload = [
                         'meeting_id' => $responseData['data']['id'],
