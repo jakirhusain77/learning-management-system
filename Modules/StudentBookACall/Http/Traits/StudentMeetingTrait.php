@@ -13,31 +13,40 @@ use Modules\StudentBookACall\Transformers\StudentMeetingResource;
 trait StudentMeetingTrait
 {
 
-   public function studentMeetings(Request $request)
+    public function studentMeetings(Request $request)
     {
-        $timezone = TimezoneHelper::getUserTimezone(Auth::user()->id);
-
-        $rows = $request->has('rows') ? (int) $request->rows : 15;
-
         $studentId = Auth::user()->id;
 
         $request->merge(['studentId' => $studentId]);
 
-        if(!$request->has('meeting_status')){
-            $request->merge(['meeting_status' => "default"]);
+        if (!$request->has('meeting_status')) {
+            $request->merge(['meeting_status' => "upcoming_calls"]);
         }
 
-        return StudentMeetingResource::collection(
-            $this->studentMeetingRepository->allWithSearch(
-                ['*'],
-                ['instructor', 'course'],
-                $rows
-            )
-        )->additional([
-            'meta' => [
-                'range' => $this->calculateRangeForCursor($rows)
-            ],
-        ]);
+        $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'student/meetings/' . $studentId;
+        $bookACallResponse = Http::get($bookACallApiEndPoint);
+
+        if (!$bookACallResponse->successful()) {
+            Log::error('Failed to update booking in BookACall API: ' . $bookACallResponse->body());
+            return response()->json([
+                'message' => 'This slots is not available for booking, please try for another time slot.',
+                'status' => 'success'
+            ], $bookACallResponse->status());
+        }
+
+        if (isset($bookACallResponse->json('data')['meeting_id'])) {
+            return response()->json([
+                'status' => $bookACallResponse->json('status'),
+                'data' => $bookACallResponse->json('data'),
+                'message' => $bookACallResponse->json('message')
+            ]);
+        } else {
+            return response()->json([
+                'status' => 'error',
+                'data' => [],
+                'message' => 'Failed to fetch calls.'
+            ]);
+        }
     }
 
 
