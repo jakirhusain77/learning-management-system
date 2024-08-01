@@ -13,7 +13,7 @@ use Modules\StudentBookACall\Transformers\StudentMeetingResource;
 trait StudentMeetingTrait
 {
 
-    public function studentMeetings(Request $request)
+     public function studentMeetings(Request $request)
     {
         $studentId = Auth::user()->id;
 
@@ -23,30 +23,20 @@ trait StudentMeetingTrait
             $request->merge(['meeting_status' => "upcoming_calls"]);
         }
 
+        $payload = $request->all();
         $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'student/meetings/' . $studentId;
-        $bookACallResponse = Http::get($bookACallApiEndPoint);
+        $bookACallResponse = Http::get($bookACallApiEndPoint, $payload);
 
         if (!$bookACallResponse->successful()) {
-            Log::error('Failed to update booking in BookACall API: ' . $bookACallResponse->body());
+            \Log::error('Failed to update booking in BookACall API: ' . $bookACallResponse->body());
             return response()->json([
                 'message' => 'This slots is not available for booking, please try for another time slot.',
                 'status' => 'success'
             ], $bookACallResponse->status());
         }
 
-        if (isset($bookACallResponse->json('data')['meeting_id'])) {
-            return response()->json([
-                'status' => $bookACallResponse->json('status'),
-                'data' => $bookACallResponse->json('data'),
-                'message' => $bookACallResponse->json('message')
-            ]);
-        } else {
-            return response()->json([
-                'status' => 'error',
-                'data' => [],
-                'message' => 'Failed to fetch calls.'
-            ]);
-        }
+        return $bookACallResponse->json();
+
     }
 
 
