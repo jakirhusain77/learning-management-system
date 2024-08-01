@@ -13,7 +13,7 @@ use Modules\StudentBookACall\Transformers\StudentMeetingResource;
 trait StudentMeetingTrait
 {
 
-     public function studentMeetings(Request $request)
+   public function studentMeetings(Request $request)
     {
         $studentId = Auth::user()->id;
 
@@ -28,9 +28,9 @@ trait StudentMeetingTrait
         $bookACallResponse = Http::get($bookACallApiEndPoint, $payload);
 
         if (!$bookACallResponse->successful()) {
-            \Log::error('Failed to update booking in BookACall API: ' . $bookACallResponse->body());
+            Log::error('Failed to fetch bookings: ' . $bookACallResponse->body());
             return response()->json([
-                'message' => 'This slots is not available for booking, please try for another time slot.',
+                'message' => 'Something went wrong, try again later.',
                 'status' => 'success'
             ], $bookACallResponse->status());
         }
