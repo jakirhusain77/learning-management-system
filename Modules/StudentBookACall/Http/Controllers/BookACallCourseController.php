@@ -59,12 +59,12 @@ class BookACallCourseController extends Controller
                 $user_id = $instructor->id;
 
                 // Check if the specific user has events
-                $userHasEvent = User::where('id', $user_id)->where('has_event', User::HAS_EVENT)->exists();
+                // $userHasEvent = User::where('id', $user_id)->where('has_event', User::HAS_EVENT)->exists();
 
                 // If the user has events, add the instructor to the list
-                if ($userHasEvent) {
+                // if ($userHasEvent) {
                     $instructorList[] = $instructor;
-                }
+                // }
             }
             return response()->json([
                 'status' => 'success',
