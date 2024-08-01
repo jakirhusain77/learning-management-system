@@ -77,7 +77,7 @@ trait MeetingBookingTrait
                         'start_time' => $request->startTime,
                         'end_time' => $request->endTime,
                         'event_status' => "1",
-                        'meeting_date' => (new DateTime($request->startTime))->format('Y-m-d'),
+                        'meeting_date' => Carbon::parse($request->startTime)->format('Y-m-d'),
                         'meeting_status' => 'ACCEPTED',
                         'meeting_link' => $responseData['data']['meetingUrl'],
                         'metadata' => $responseData['data']['metadata'],
@@ -91,7 +91,7 @@ trait MeetingBookingTrait
                         'student_name' => $student->full_name,
                         'student_email' => $student->email,
                         'student_phone' => $student->phone,
-                        'channel_id' => 2
+                        'channel_id' => 1
                     ];
 
                     $bookACallAPI = env('BOOK_A_CALL_API');
@@ -109,6 +109,8 @@ trait MeetingBookingTrait
                         if (isset($booking['id'])) {
                             $booking['start_time'] = Carbon::parse($booking['start_time'], 'UTC')->setTimezone($booking['attendeeTimeZone'])->format('Y-m-d H:i:s');
                             $booking['end_time'] = Carbon::parse($request->endTime, 'UTC')->setTimezone($booking['attendeeTimeZone'])->format('Y-m-d H:i:s');
+                            $courseTitle = Course::where('id', $booking['course_id'])->value('course_name');
+                            $booking['course_name'] = $courseTitle;
                             return response()->json([
                                 'status' => 'success',
                                 'data' => $booking,
@@ -226,7 +228,7 @@ trait MeetingBookingTrait
                 ], $response->status());
             }
 
-            $meetingDuration = Carbon::parse($updatedBooking['start_time'])->diffInMinutes(Carbon::parse($updatedBooking['end_time']));
+            $meetingDuration = Carbon::parse($request->startTime)->diffInMinutes(Carbon::parse($request->endTime));
             $courseTitle = Course::where('id', $updatedBooking['course_id'])->value('course_name');
             $user = User::find($updatedBooking['instructor_id']);
 
@@ -257,6 +259,7 @@ trait MeetingBookingTrait
                     'team_title' => $updatedBooking['teamTitle'] ?? 'Class and Academic',
                     'course_id' => $updatedBooking['course_id'],
                     'course_name' => $courseTitle,
+
                     'event_status' => $updatedBooking['event_status']
                 ],
                 'message' => 'Meeting has been rescheduled'
@@ -557,9 +560,9 @@ trait MeetingBookingTrait
                 ], $response->status());
             }
 
-            $meetingDuration = Carbon::parse($updatedBooking['start_time'])->diffInMinutes(Carbon::parse($updatedBooking['end_time']));
-            $courseTitle = Course::where('id', $updatedBooking['course_id'])->value('course_name');
+            $meetingDuration = Carbon::parse($request->startTime)->diffInMinutes(Carbon::parse($request->endTime));
             $user = User::find($updatedBooking['instructor_id']);
+            $courseTitle = Course::where('id', $updatedBooking['course_id'])->value('course_name');
 
             return response()->json([
                 'status' => 'success',

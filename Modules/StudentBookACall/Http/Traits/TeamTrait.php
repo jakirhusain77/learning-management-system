@@ -384,7 +384,7 @@ trait TeamTrait
                         'student_name' => $student->full_name,
                         'student_email' => $student->email,
                         'student_phone' => $student->phone,
-                        'channel_id' => 2
+                        'channel_id' => 1
                     ];
 
                     $bookACallAPI = env('BOOK_A_CALL_API');
