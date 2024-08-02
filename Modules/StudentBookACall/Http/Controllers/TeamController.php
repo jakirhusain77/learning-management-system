@@ -36,48 +36,110 @@ class TeamController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    public function index(Request $request)
+    // public function index(Request $request)
+    // {
+    //     try {
+    //         $rows = $request->query('rows', 15);
+
+    //         // Fetch data from the local database
+    //         $localTeams = $this->studentTeamRepository->allWithSearch(['*'], [], $rows);
+
+    //         // Transform the local teams data
+    //         $transformedLocalTeams = $localTeams->map(function ($team) {
+    //             return [
+    //                 'id' => $team->id,
+    //                 'title' => $team->title,
+    //                 'type' => $team->type,
+    //                 'event_id' => $team->team_id,
+    //                 'subject_type' => 'BookCallUserEvent',
+    //                 'created_at' => $team->created_at,
+    //                 'updated_at' => $team->updated_at,
+    //             ];
+    //         });
+
+
+    //         // Combine local teams and third-party teams
+    //         $combinedTeams =  $transformedLocalTeams;
+
+    //         // Convert combined teams to a collection of TeamResource
+    //         $teamResourceCollection = TeamResource::collection($combinedTeams);
+
+    //         return $teamResourceCollection->additional([
+    //             'meta' => [
+    //                 'total' => $this->studentTeamRepository->totalTeams(),
+    //                 'range' => $this->calculateRangeForCursor($rows)
+    //             ]
+    //         ]);
+    //     } catch (\Exception $e) {
+    //         // Log the error
+    //         Log::error('Error fetching teams: ' . $e->getMessage());
+
+    //         // Return error response
+    //         return response()->json([
+    //             'status' => 'error',
+    //             'message' => 'Failed to fetch teams',
+    //         ], 500);
+    //     }
+    // }
+
+
+      public function index(Request $request)
     {
         try {
-            $rows = $request->query('rows', 15);
+            $baseApiUrl = env('BOOK_A_CALL_API');
 
-            // Fetch data from the local database
-            $localTeams = $this->studentTeamRepository->allWithSearch(['*'], [], $rows);
+            // Build the full API endpoint URL with the team ID
+            $apiEndpoint = "{$baseApiUrl}teams-list";
 
-            // Transform the local teams data
-            $transformedLocalTeams = $localTeams->map(function ($team) {
-                return [
-                    'id' => $team->id,
-                    'title' => $team->title,
-                    'type' => $team->type,
-                    'event_id' => $team->team_id,
-                    'subject_type' => 'BookCallUserEvent',
-                    'created_at' => $team->created_at,
-                    'updated_at' => $team->updated_at,
-                ];
-            });
+            $response = Http::get($apiEndpoint);
 
+            // Handle the response from the third-party API
+            if ($response->successful()) {
+                $responseData = $response->json(); // Extract the response data from the API response
 
-            // Combine local teams and third-party teams
-            $combinedTeams =  $transformedLocalTeams;
+                // Check if the response contains the expected data structure
+                if (isset($responseData['status']) && $responseData['status'] === 'success' && isset($responseData['teams'])) {
+                    $teams = $responseData['teams'];
+                    $meta = $responseData['meta'];
 
-            // Convert combined teams to a collection of TeamResource
-            $teamResourceCollection = TeamResource::collection($combinedTeams);
+                    // Transform the response data
+                    $transformedData = [
+                        'data' => $teams,
+                        'meta' => [
+                            'total' => $meta['total'],
+                            'range' => [
+                                'from' => $meta['from'],
+                                'to' => $meta['to'],
+                                'total' => count($teams)
+                            ]
+                        ]
+                    ];
 
-            return $teamResourceCollection->additional([
-                'meta' => [
-                    'total' => $this->studentTeamRepository->totalTeams(),
-                    'range' => $this->calculateRangeForCursor($rows)
-                ]
-            ]);
+                    return response()->json($transformedData, 200);
+                } else {
+                    // Return error response if the expected structure is not found
+                    return response()->json([
+                        'message' => 'Unexpected response structure from API.',
+                        'error' => $responseData
+                    ], 500);
+                }
+            } else {
+                // Log error if request was not successful
+                \Log::error("Failed to fetch team data: " . $response->body());
+
+                // Return error response
+                return response()->json([
+                    'message' => 'Failed to fetch team data.',
+                    'error' => $response->body()
+                ], $response->status());
+            }
         } catch (\Exception $e) {
-            // Log the error
-            Log::error('Error fetching teams: ' . $e->getMessage());
+            // Log any exceptions that occur during the request
+            \Log::error("Error fetching team data: " . $e->getMessage());
 
             // Return error response
             return response()->json([
-                'status' => 'error',
-                'message' => 'Failed to fetch teams',
+                'message' => 'Error: ' . $e->getMessage()
             ], 500);
         }
     }
