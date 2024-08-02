@@ -74,8 +74,8 @@ trait MeetingBookingTrait
                         'event_id' => $request->eventId,
                         'meeting_title' => $responseData['data']['title'],
                         'meeting_description' => $request->description,
-                        'start_time' => $request->startTime,
-                        'end_time' => $request->endTime,
+                        'start_time' => $startTime->format('Y-m-d H:i:s'),
+                        'end_time' => $endTime->format('Y-m-d H:i:s'),
                         'event_status' => "1",
                         'meeting_date' => Carbon::parse($request->startTime)->format('Y-m-d'),
                         'meeting_status' => 'ACCEPTED',
@@ -91,7 +91,8 @@ trait MeetingBookingTrait
                         'student_name' => $student->full_name,
                         'student_email' => $student->email,
                         'student_phone' => $student->phone,
-                        'channel_id' => 1
+                        'channel_id' => 1,
+                        'team_id' => $request->teamId,
                     ];
 
                     $bookACallAPI = env('BOOK_A_CALL_API');
