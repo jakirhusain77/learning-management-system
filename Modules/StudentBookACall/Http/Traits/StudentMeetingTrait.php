@@ -133,7 +133,7 @@ trait StudentMeetingTrait
 
             $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'student/review/' . $studentId;
 
-            $bookACallResponse = Http::get($bookACallApiEndPoint, $payload);
+            $bookACallResponse = Http::post($bookACallApiEndPoint, $payload);
 
             if (!$bookACallResponse->successful()) {
                 Log::error('Failed to fetch bookings: ' . $bookACallResponse->body());
