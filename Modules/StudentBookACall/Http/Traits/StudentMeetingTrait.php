@@ -124,25 +124,35 @@ trait StudentMeetingTrait
     }
 
 
-    public function storeStudentReview(Request $request)
+     public function storeStudentReview(Request $request)
     {
         try {
             $studentId = Auth::user()->id;
 
-            $meeting = BookACallMeeting::where('student_id', $studentId)->where('meeting_id', $request->meeting_id)->update([
-                'student_comment' => $request->review
-            ]);
+            $payload = $request->all();
 
-            if ($meeting) {
+            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'student/review/' . $studentId;
+
+            $bookACallResponse = Http::get($bookACallApiEndPoint, $payload);
+
+            if (!$bookACallResponse->successful()) {
+                Log::error('Failed to fetch bookings: ' . $bookACallResponse->body());
                 return response()->json([
-                    'status' => 'success',
-                    'message' => 'Feedback Submitted Successfully'
-                ], 200);
-            } else {
-                throw new \Exception('Failed to add review', 500);
+                    'status' => 'error',
+                    'message' => 'Failed to submit feedback.'
+                ], 500);
             }
+
+            if($bookACallResponse->json()['data']){
+                return $bookACallResponse->json();
+            }
+
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], $e->getCode());
+            Log::error(['error' => $e->getMessage(), 'code' => $e->getCode()]);
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to submit feedback.'
+            ], 500);
         }
     }
 

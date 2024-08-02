@@ -200,8 +200,8 @@ trait MeetingBookingTrait
             }
 
             $newPayload = [
-                'start_time' => $request->startTime,
-                'end_time' => $request->endTime,
+                'start_time' => $startTime->format('Y-m-d H:i:s'),
+                'end_time' => $endTime->format('Y-m-d H:i:s'),
                 'attendeeTimeZone' => $booking['attendeeTimeZone'],
                 'adminTimeZone' => $booking['adminTimeZone']
             ];
@@ -532,8 +532,8 @@ trait MeetingBookingTrait
             }
 
             $newPayload = [
-                'start_time' => $request->startTime,
-                'end_time' => $request->endTime,
+                'start_time' => $startTime->format('Y-m-d H:i:s'),
+                'end_time' => $endTime->format('Y-m-d H:i:s'),
                 'attendeeTimeZone' => $booking['attendeeTimeZone'],
                 'adminTimeZone' => $booking['adminTimeZone']
             ];
@@ -692,7 +692,7 @@ trait MeetingBookingTrait
      * function to reschedule team booking
      */
 
-    public function teamReschedule(Request $request)
+     public function teamReschedule(Request $request)
     {
         try {
             $student = Auth::user();
@@ -713,8 +713,6 @@ trait MeetingBookingTrait
             // Send the PUT request with headers
             $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
             $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
-
-
             $request->merge([
                 'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
                 'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
@@ -748,7 +746,7 @@ trait MeetingBookingTrait
             ];
 
             // Update booking in BookACall API
-            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'booking/edit/' . $booking['id'];
+            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'student/team/reschedule/' . $booking['id'];
             $bookACallResponse = Http::put($bookACallApiEndPoint, $newPayload);
 
             if (!$bookACallResponse->successful()) {
@@ -812,5 +810,6 @@ trait MeetingBookingTrait
             ], 500);
         }
     }
+
 
 }
