@@ -36,51 +36,6 @@ class TeamController extends Controller
      * Display a listing of the resource.
      * @return Renderable
      */
-    // public function index(Request $request)
-    // {
-    //     try {
-    //         $rows = $request->query('rows', 15);
-
-    //         // Fetch data from the local database
-    //         $localTeams = $this->studentTeamRepository->allWithSearch(['*'], [], $rows);
-
-    //         // Transform the local teams data
-    //         $transformedLocalTeams = $localTeams->map(function ($team) {
-    //             return [
-    //                 'id' => $team->id,
-    //                 'title' => $team->title,
-    //                 'type' => $team->type,
-    //                 'event_id' => $team->team_id,
-    //                 'subject_type' => 'BookCallUserEvent',
-    //                 'created_at' => $team->created_at,
-    //                 'updated_at' => $team->updated_at,
-    //             ];
-    //         });
-
-
-    //         // Combine local teams and third-party teams
-    //         $combinedTeams =  $transformedLocalTeams;
-
-    //         // Convert combined teams to a collection of TeamResource
-    //         $teamResourceCollection = TeamResource::collection($combinedTeams);
-
-    //         return $teamResourceCollection->additional([
-    //             'meta' => [
-    //                 'total' => $this->studentTeamRepository->totalTeams(),
-    //                 'range' => $this->calculateRangeForCursor($rows)
-    //             ]
-    //         ]);
-    //     } catch (\Exception $e) {
-    //         // Log the error
-    //         Log::error('Error fetching teams: ' . $e->getMessage());
-
-    //         // Return error response
-    //         return response()->json([
-    //             'status' => 'error',
-    //             'message' => 'Failed to fetch teams',
-    //         ], 500);
-    //     }
-    // }
 
 
       public function index(Request $request)
