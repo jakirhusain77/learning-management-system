@@ -441,55 +441,47 @@ trait MeetingBookingTrait
         ];
     }
 
+    /**
+     * function to cancel Booking
+     */
+
     public function cancelBooking($bookingId)
     {
         try {
-            // Build the API URL
-            $url = env('MEETING_API_BASE_URL') . "bookings/{$bookingId}/cancel";
 
-            // Send the DELETE request to the third-party API
-            $response = Http::post($url);
+            $bookACallAPI = env('BOOK_A_CALL_API');
 
-            // Check if the response is successful
-            if ($response->successful()) {
+            // Append the endpoint to the base URL for creating a booking
+            $bookACallApiEndPoint = $bookACallAPI . "booking/{$bookingId}/cancel";
 
-                // Find the booking in your local database
-                $booking = BookACallMeeting::where('meeting_id', $bookingId)->first();
+            // Send the POST request with the new payload
+            $bookACallResponse = Http::post($bookACallApiEndPoint);
 
-                if ($booking) {
-                    $booking->update(['meeting_status' => 'CANCELLED']);
-                } else {
-                    // If the booking is not found in your local database, return an error response
-                    return response()->json([
-                        'data' => [],
-                        'status' => 'error',
-                        'message' => 'Cannot Cancel the Booking'
-                    ], 200);
-                }
-
-                // Return a success response
+            if (!$bookACallResponse->successful()) {
+                // If the booking is not found in your local database, return an error response
+                $statusCode = $bookACallResponse->status();
                 return response()->json([
                     'data' => [],
-                    'status' => 'success',
-                    'message' => 'Booking has been cancelled'
-                ], 200);
-            } else {
-                // Handle unsuccessful responses
-                $statusCode = $response->status();
-                if ($statusCode === 404) {
-                    return response()->json(['error' => 'Booking not found'], $statusCode);
-                } else {
-                    return response()->json([
-                        'data' => [],
-                        'status' => 'error',
-                        'message' => 'Failed to cancel booking'
-                    ], $statusCode);
-                }
+                    'status' => 'error',
+                    'message' => 'Failed to cancel the booking'
+                ], $statusCode);
             }
+
+            // Return a success response
+            return response()->json([
+                'data' => [],
+                'status' => 'success',
+                'message' => 'Booking has been cancelled'
+            ], 200);
+
         } catch (\Exception $e) {
             // Log any exceptions that occur
-            \Log::error('Exception occurred: ' . $e->getMessage());
-            return response()->json(['error' => 'Something went wrong'], 500);
+            Log::error('Exception occurred: ' . $e->getMessage());
+            return response()->json([
+                'data' => [],
+                'status' => 'error',
+                'message' => 'Failed to cancel the booking'
+            ], 500);
         }
     }
 
