@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Helpers\TimezoneHelper;
 use Modules\StudentBookACall\Transformers\StudentMeetingResource;
@@ -143,7 +144,7 @@ trait StudentMeetingTrait
                 ], 500);
             }
 
-            if($bookACallResponse->json()['data']){
+            if($bookACallResponse->json()){
                 return $bookACallResponse->json();
             }
 
