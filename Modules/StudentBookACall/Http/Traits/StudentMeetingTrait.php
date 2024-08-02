@@ -149,7 +149,7 @@ trait StudentMeetingTrait
             }
 
         } catch (\Exception $e) {
-            Log::error(['error' => $e->getMessage(), 'code' => $e->getCode()]);
+            Log::error($e->getMessage());
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to submit feedback.'
