@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Modules\Course\Entities\Course;
 use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Entities\DefaultTeam;
@@ -325,7 +326,7 @@ trait TeamTrait
      * @param \Illuminate\Http\Request $request
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-      public function createTeamBooking(Request $request)
+    public function createTeamBooking(Request $request)
     {
         try {
             $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
@@ -361,6 +362,8 @@ trait TeamTrait
                 if (isset($responseData['data']['id'])) {
 
                     $user = User::where('meeting_id', $request->userId)->select('id', 'full_name','meeting_id')->first();
+                    $course_name = Course::where('id', $request->courseId)->pluck('course_name')->first();
+
 
                     $newPayload = [
                         'meeting_id' => $responseData['data']['id'],
@@ -385,6 +388,7 @@ trait TeamTrait
                         'student_email' => $student->email,
                         'student_phone' => $student->phone,
                         'channel_id' => 1,
+                        'course_name' => $course_name,
                         'team_id' => $request->teamId,
                     ];
 

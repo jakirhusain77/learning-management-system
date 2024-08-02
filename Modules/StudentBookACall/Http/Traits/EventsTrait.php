@@ -572,7 +572,6 @@ trait EventsTrait
         'iss' => 'Online JWT Builder',
         'iat' => $issuedAt,
         'exp' => $expire,
-        'userId' => auth()->user()->id,
         'first_name' => auth()->user()->first_name,
         'last_name' => auth()->user()->last_name,
         'email' => auth()->user()->email,

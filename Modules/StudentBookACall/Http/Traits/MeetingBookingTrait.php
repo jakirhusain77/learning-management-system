@@ -69,6 +69,7 @@ trait MeetingBookingTrait
 
                 // Check if the response contains the meeting ID in the data array
                 if (isset($responseData['data']['id'])) {
+                    $course_name = Course::where('id', $request->courseId)->pluck('course_name')->first();
                     $newPayload = [
                         'meeting_id' => $responseData['data']['id'],
                         'event_id' => $request->eventId,
@@ -92,6 +93,7 @@ trait MeetingBookingTrait
                         'student_email' => $student->email,
                         'student_phone' => $student->phone,
                         'channel_id' => 1,
+                        'course_name' =>$course_name ,
                         'team_id' => $request->teamId,
                     ];
 
