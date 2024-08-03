@@ -112,12 +112,6 @@ class TeamController extends Controller
     }
 
 
-
-
-
-
-
-
      public function newTeamindex(): AnonymousResourceCollection
     {
         $rows = 15;

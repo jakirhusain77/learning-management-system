@@ -361,7 +361,7 @@ trait TeamTrait
                 // Check if the response contains the meeting ID in the data array
                 if (isset($responseData['data']['id'])) {
 
-                    $user = User::where('meeting_id', $request->userId)->select('id', 'full_name','meeting_id')->first();
+                    // $user = User::where('meeting_id', $request->userId)->select('id', 'full_name','meeting_id')->first();
                     $course_name = Course::where('id', $request->courseId)->pluck('course_name')->first();
 
 
@@ -383,7 +383,7 @@ trait TeamTrait
                         'studentResponses' => $responseData['data']['responses'],
                         'course_id' => $request->courseId,
                         'instructor_id' => $responseData['data']['userId'],
-                        'instructor_name' => $user->full_name,
+                        // 'instructor_name' => $user->full_name,
                         'student_name' => $student->full_name,
                         'student_email' => $student->email,
                         'student_phone' => $student->phone,
