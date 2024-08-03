@@ -90,7 +90,7 @@ class TeamController extends Controller
                     // Return the transformed data
                     return response()->json([
                         'status' => 'success',
-                        'teams' => $transformedTeams,
+                        'data' => $transformedTeams,
                         'meta' => [
                             'total' => $meta['total'] ?? 0,
                             'per_page' => $rows,
