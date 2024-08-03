@@ -23,6 +23,7 @@ use Modules\StudentBookACall\Http\Controllers\TeamController;
 //Open URL
 Route::post('update-recording-url', [MeetingBookingController::class, 'updateRecordingUrl']);
 Route::get('member-list', [InstructorController::class, 'memberList']);
+Route::post('users/has-event-update', [EventController::class,'updateHasEvent']);
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
@@ -62,7 +63,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('timeZone', [EventController::class, 'getTimeZone']);
 
-        Route::post('users/has-event-update', [EventController::class,'updateHasEvent']);
+
 
 
         /**
