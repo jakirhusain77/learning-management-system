@@ -233,7 +233,7 @@ trait MeetingBookingTrait
 
             $meetingDuration = Carbon::parse($request->startTime)->diffInMinutes(Carbon::parse($request->endTime));
             $courseTitle = Course::where('id', $updatedBooking['course_id'])->value('course_name');
-            $user = User::find($updatedBooking['instructor_id']);
+            $user = User::where('meeting_id', $updatedBooking['instructor_id'])->first();
 
             return response()->json([
                 'status' => 'success',
@@ -556,7 +556,7 @@ trait MeetingBookingTrait
             }
 
             $meetingDuration = Carbon::parse($request->startTime)->diffInMinutes(Carbon::parse($request->endTime));
-            $user = User::find($updatedBooking['instructor_id']);
+            $user = User::where('meeting_id', $updatedBooking['instructor_id'])->first();
             $courseTitle = Course::where('id', $updatedBooking['course_id'])->value('course_name');
 
             return response()->json([
@@ -764,7 +764,7 @@ trait MeetingBookingTrait
 
             $meetingDuration = Carbon::parse($request->startTime)->diffInMinutes(Carbon::parse($request->endTime));
             $courseTitle = Course::where('id', $updatedBooking['course_id'])->value('course_name');
-            $user = User::find($updatedBooking['instructor_id']);
+            $user = User::where('meeting_id', $updatedBooking['instructor_id'])->first();
 
             return response()->json([
                 'status' => 'success',
