@@ -3,6 +3,8 @@
 namespace Modules\StudentBookACall\Http\Controllers;
 
 use App\Models\User;
+use AWS\CRT\Log;
+use Exception;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -230,5 +232,27 @@ class EventController extends Controller
 
     }
 
+    public function updateHasEvent(Request $request)
+    {
+        try{
+            User::where('meeting_id', $request->userId)->update([
+                'has_event' => $request->has_event
+            ]);
+
+            return response()->json([
+                'status' => 'success',
+                'data' => [],
+                'message' => 'Updated successfully'
+            ]);
+        } catch(Exception $e) {
+            \Log::error($e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'data' => [],
+                'message' => 'Failed to Update'
+            ]);
+        }
+
+    }
 
 }

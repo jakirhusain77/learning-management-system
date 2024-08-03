@@ -62,6 +62,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('timeZone', [EventController::class, 'getTimeZone']);
 
+        Route::get('users/has-event-update', [EventController::class,'updateHasEvent']);
+
 
         /**
          * Routes For Instructor
