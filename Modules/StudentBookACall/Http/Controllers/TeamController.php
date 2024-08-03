@@ -66,49 +66,29 @@ class TeamController extends Controller
             $response = Http::get($apiEndpoint, $queryParams);
 
             // Handle the response from the third-party API
-            if ($response->successful()) {
+             if ($response->successful()) {
                 $responseData = $response->json(); // Extract the response data from the API response
 
                 // Check if the response contains the expected data structure
                 if (isset($responseData['status']) && $responseData['status'] === 'success' && isset($responseData['teams'])) {
-                    $teams = $responseData['teams'] ?? []; // Default to empty array if 'teams' is not set
-                    $meta = $responseData['meta'] ?? []; // Default to empty array if 'meta' is not set
+                    $teams = $responseData['teams'];
+                    $meta = $responseData['meta'];
 
                     // Transform the response data
-                    $transformedTeams = array_map(function ($team) {
-                        return [
-                            'id' => $team['id'] ?? null,
-                            'title' => $team['title'] ?? '',
-                            'type' => $team['type'] ?? '',
-                            'event_id' => $team['team_id'] ?? null,
-                            'subject_type' => 'BookCallUserEvent',
-                            'created_at' => $team['created_at'] ?? null,
-                            'updated_at' => $team['updated_at'] ?? null,
-                        ];
-                    }, $teams);
-
-                    // Return the transformed data
-                    return response()->json([
-                        'status' => 'success',
-                        'data' => $transformedTeams,
+                    $transformedData = [
+                        'data' => $teams,
                         'meta' => [
-                            'total' => $meta['total'] ?? 0,
-                            'per_page' => $rows,
-                            'current_page' => $meta['current_page'] ?? 1,
-                            'last_page' => $meta['last_page'] ?? 1,
-                            'from' => $meta['from'] ?? 1,
-                            'to' => $meta['to'] ?? $rows,
-                        ],
-                        'message' => 'Teams fetched successfully'
-                    ]);
+                            'total' => $meta['total'],
+                            'range' => [
+                                'from' => $meta['from'],
+                                'to' => $meta['to'],
+                                'total' => count($teams)
+                            ]
+                        ]
+                    ];
+
+                    return response()->json($transformedData, 200);
                 } else {
-                    // Return error response if the expected structure is not found
-                    return response()->json([
-                        'message' => 'Unexpected response structure from API.',
-                        'error' => $responseData
-                    ], 500);
-                }
-            } else {
                 // Log error if request was not successful
                 \Log::error("Failed to fetch team data: " . $response->body());
 
@@ -118,6 +98,7 @@ class TeamController extends Controller
                     'error' => $response->body()
                 ], $response->status());
             }
+        }
         } catch (\Exception $e) {
             // Log any exceptions that occur during the request
             \Log::error("Error fetching team data: " . $e->getMessage());
