@@ -38,15 +38,32 @@ class TeamController extends Controller
      */
 
 
-      public function index(Request $request)
+    public function index(Request $request)
     {
         try {
-            $baseApiUrl = env('BOOK_A_CALL_API');
+            // Get the number of rows per page from the query parameter or default to 15
+            $rows = $request->query('rows', 15);
 
-            // Build the full API endpoint URL with the team ID
+            // Get the search term and channel_id from the query parameters
+            $searchTerm = $request->query('search');
+            $channelId = 1; // Get the channel_id from the request
+
+            // Base URL for the third-party API
+            $baseApiUrl = env('BOOK_A_CALL_API');
             $apiEndpoint = "{$baseApiUrl}teams-list";
 
-            $response = Http::get($apiEndpoint);
+            // Prepare query parameters for the API call
+            $queryParams = [
+                'rows' => $rows,
+                'search' => $searchTerm,
+            ];
+
+            if ($channelId) {
+                $queryParams['channel_id'] = $channelId;
+            }
+
+            // Make the API call with the query parameters
+            $response = Http::get($apiEndpoint, $queryParams);
 
             // Handle the response from the third-party API
             if ($response->successful()) {
@@ -54,23 +71,36 @@ class TeamController extends Controller
 
                 // Check if the response contains the expected data structure
                 if (isset($responseData['status']) && $responseData['status'] === 'success' && isset($responseData['teams'])) {
-                    $teams = $responseData['teams'];
-                    $meta = $responseData['meta'];
+                    $teams = $responseData['teams'] ?? []; // Default to empty array if 'teams' is not set
+                    $meta = $responseData['meta'] ?? []; // Default to empty array if 'meta' is not set
 
                     // Transform the response data
-                    $transformedData = [
-                        'data' => $teams,
-                        'meta' => [
-                            'total' => $meta['total'],
-                            'range' => [
-                                'from' => $meta['from'],
-                                'to' => $meta['to'],
-                                'total' => count($teams)
-                            ]
-                        ]
-                    ];
+                    $transformedTeams = array_map(function ($team) {
+                        return [
+                            'id' => $team['id'] ?? null,
+                            'title' => $team['title'] ?? '',
+                            'type' => $team['type'] ?? '',
+                            'event_id' => $team['team_id'] ?? null,
+                            'subject_type' => 'BookCallUserEvent',
+                            'created_at' => $team['created_at'] ?? null,
+                            'updated_at' => $team['updated_at'] ?? null,
+                        ];
+                    }, $teams);
 
-                    return response()->json($transformedData, 200);
+                    // Return the transformed data
+                    return response()->json([
+                        'status' => 'success',
+                        'teams' => $transformedTeams,
+                        'meta' => [
+                            'total' => $meta['total'] ?? 0,
+                            'per_page' => $rows,
+                            'current_page' => $meta['current_page'] ?? 1,
+                            'last_page' => $meta['last_page'] ?? 1,
+                            'from' => $meta['from'] ?? 1,
+                            'to' => $meta['to'] ?? $rows,
+                        ],
+                        'message' => 'Teams fetched successfully'
+                    ]);
                 } else {
                     // Return error response if the expected structure is not found
                     return response()->json([
@@ -94,10 +124,16 @@ class TeamController extends Controller
 
             // Return error response
             return response()->json([
+                'status' => 'error',
                 'message' => 'Error: ' . $e->getMessage()
             ], 500);
         }
     }
+
+
+
+
+
 
 
 
