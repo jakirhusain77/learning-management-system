@@ -562,6 +562,9 @@ trait EventsTrait
             $responsePermissions[$lms] = [$lms];
         }
 
+        if (is_null(auth()->user()->meeting_id) || auth()->user()->meeting_status != 'Completed') {
+            unset($responsePermissions['Schedule_My_Meeting_Managment']);
+        }
 
 
         $issuedAt = time();
