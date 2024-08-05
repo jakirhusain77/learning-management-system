@@ -562,10 +562,10 @@ trait EventsTrait
             $responsePermissions[$lms] = [$lms];
         }
 
-        // Check for Scheduling Application Meeting
+
 
         $issuedAt = time();
-        $expire = $issuedAt + 360000; // Plus 2 minutes of issuing the token
+        $expire = $issuedAt + 36000; // Plus 2 minutes of issuing the token
 
         // Generate key
         $payload = [
