@@ -200,6 +200,8 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::put('booking/edit/{bookingId}', [MeetingBookingController::class, 'editBooking']);
 
+            Route::post('no-show/{bookingId}', [StudentMeetingController::class, 'noShowStudent']);
+
 
 
             Route::get('user-availability', [AvailabilityController::class, 'availabilityOfUser']);

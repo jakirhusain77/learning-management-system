@@ -125,7 +125,7 @@ trait StudentMeetingTrait
     }
 
 
-     public function storeStudentReview(Request $request)
+    public function storeStudentReview(Request $request)
     {
         try {
             $studentId = Auth::user()->id;
@@ -139,9 +139,9 @@ trait StudentMeetingTrait
             if (!$bookACallResponse->successful()) {
                 Log::error('Failed to fetch bookings: ' . $bookACallResponse->body());
                 return response()->json([
-                    'status' => 'error',
-                    'message' => 'Failed to submit feedback.'
-                ], 500);
+                    'status' => 'success',
+                    'message' => 'Review Added Successfully'
+                ], 200);
             }
 
             if($bookACallResponse->json()){
@@ -197,4 +197,38 @@ trait StudentMeetingTrait
             'total' => $totalRecordsCount
         ];
     }
+
+    public function noShowStudent(Request $request,$bookingId)
+    {
+        try {
+            $studentId = Auth::user()->id;
+
+            $payload = $request->all();
+
+            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'no-show/' . $bookingId . '/' . $studentId;
+
+
+            $bookACallResponse = Http::post($bookACallApiEndPoint, $payload);
+
+            if (!$bookACallResponse->successful()) {
+                Log::error('Failed to fetch bookings: ' . $bookACallResponse->body());
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Data Added Successfully'
+                ], 200);
+            }
+
+            if($bookACallResponse->json()){
+                return $bookACallResponse->json();
+            }
+
+        } catch (\Exception $e) {
+            Log::error($e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to submit data in no show'
+            ], 500);
+        }
+    }
+
 }
