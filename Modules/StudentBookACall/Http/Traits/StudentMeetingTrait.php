@@ -205,7 +205,7 @@ trait StudentMeetingTrait
 
             $payload = $request->all();
 
-            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'no-show/' . $bookingId . '/' . $studentId;
+            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'no-show-student/' . $bookingId . '/' . $studentId;
 
 
             $bookACallResponse = Http::post($bookACallApiEndPoint, $payload);
@@ -215,7 +215,7 @@ trait StudentMeetingTrait
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Data Added Successfully'
-                ], 200);
+                ], 500);
             }
 
             if($bookACallResponse->json()){
