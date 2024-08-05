@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Modules\Permission\Entities\Permission;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Entities\Team;
 
 trait EventsTrait
 {
@@ -387,7 +388,9 @@ trait EventsTrait
             $response = Http::post($apiEndpoint, $payload);
 
             if ($response->successful()) {
-                // Extract response data
+                    Team::update([
+                        'status'=> Team::HASEVENT
+                    ]);
                 return $response->json();
             } else {
                 // Handle API error response
@@ -521,70 +524,67 @@ trait EventsTrait
 
 
     protected function loginToBookACall(User $user)
-{
-    // Define specific permissions
-    $specifiedPermissions = [
-        "Schedule_My_Meeting_Managment" => [
-            "Meeting",
-            "my_events",
-            "my_availability",
-            "my_team",
-            "manage_calander"
-        ],
-        "Schedule_Meeting_Managment" => [
-            "user_list",
-            "manage_team"
-        ],
-    ];
+    {
+        // Define specific permissions
+        $specifiedPermissions = [
+            "Schedule_My_Meeting_Managment" => [
+                "Meeting",
+                "my_events",
+                "my_availability",
+                "my_team",
+                "manage_calander"
+            ],
+            "Schedule_Meeting_Managment" => [
+                "user_list",
+                "manage_team"
+            ],
+        ];
 
-    $responsePermissions = [];
+        $responsePermissions = [];
 
-    // Check user permissions
-    foreach ($specifiedPermissions as $key => $permissions) {
-        $userHasPermission = false;
-        foreach ($permissions as $permission) {
-            if ($user->can($permission)) {
-                $userHasPermission = true;
-                break;
+        // Check user permissions
+        foreach ($specifiedPermissions as $key => $permissions) {
+            $userHasPermission = false;
+            foreach ($permissions as $permission) {
+                if ($user->can($permission)) {
+                    $userHasPermission = true;
+                    break;
+                }
+            }
+            if ($userHasPermission) {
+                $responsePermissions[$key] = $permissions;
             }
         }
-        if ($userHasPermission) {
-            $responsePermissions[$key] = $permissions;
+
+        // Check for LMS
+        if (!is_null(auth()->user()->edmingle_id)) {
+            $lms = 'lms';
+            $responsePermissions[$lms] = [$lms];
         }
+
+        // Check for Scheduling Application Meeting
+
+        $issuedAt = time();
+        $expire = $issuedAt + 360000; // Plus 2 minutes of issuing the token
+
+        // Generate key
+        $payload = [
+            'iss' => 'Online JWT Builder',
+            'iat' => $issuedAt,
+            'exp' => $expire,
+            'first_name' => auth()->user()->first_name,
+            'last_name' => auth()->user()->last_name,
+            'email' => auth()->user()->email,
+            'meeting_id' => auth()->user()->meeting_id,
+            'permission' => $responsePermissions,
+            'channel_id' => 1,
+        ];
+
+        $token = [
+            'key' => JWT::encode($payload, env('LMS_SECRET'))
+        ];
+
+        return $token;
     }
-
-    // Check for LMS
-    if (!is_null(auth()->user()->edmingle_id)) {
-        $lms = 'lms';
-        $responsePermissions[$lms] = [$lms];
-    }
-
-    // Check for Scheduling Application Meeting
-    if (is_null(auth()->user()->meeting_id) || auth()->user()->meeting_status != 'Completed') {
-        unset($responsePermissions['Schedule_My_Meeting_Managment']);
-    }
-
-    $issuedAt = time();
-    $expire = $issuedAt + 36000; // Plus 2 minutes of issuing the token
-
-    // Generate key
-    $payload = [
-        'iss' => 'Online JWT Builder',
-        'iat' => $issuedAt,
-        'exp' => $expire,
-        'first_name' => auth()->user()->first_name,
-        'last_name' => auth()->user()->last_name,
-        'email' => auth()->user()->email,
-        'meeting_id' => auth()->user()->meeting_id,
-        'permission' => $responsePermissions,
-        'channel_id' => 1,
-    ];
-
-    $token = [
-        'key' => JWT::encode($payload, env('LMS_SECRET'))
-    ];
-
-    return $token;
-}
 
 }
