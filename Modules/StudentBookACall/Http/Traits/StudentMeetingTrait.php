@@ -17,7 +17,6 @@ trait StudentMeetingTrait
    public function studentMeetings(Request $request)
     {
         $studentId = Auth::user()->id;
-
         $request->merge(['studentId' => $studentId]);
 
         if (!$request->has('meeting_status')) {
@@ -199,6 +198,39 @@ trait StudentMeetingTrait
     }
 
     public function noShowStudent(Request $request,$bookingId)
+    {
+        try {
+            $studentId = Auth::user()->id;
+
+            $payload = $request->all();
+
+            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'no-show-student/' . $bookingId . '/' . $studentId;
+
+
+            $bookACallResponse = Http::post($bookACallApiEndPoint, $payload);
+
+            if (!$bookACallResponse->successful()) {
+                Log::error('Failed to fetch bookings: ' . $bookACallResponse->body());
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Data Added Successfully'
+                ], 500);
+            }
+
+            if($bookACallResponse->json()){
+                return $bookACallResponse->json();
+            }
+
+        } catch (\Exception $e) {
+            Log::error($e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to submit data in no show'
+            ], 500);
+        }
+    }
+
+    public function noShowStudentDelete(Request $request,$bookingId)
     {
         try {
             $studentId = Auth::user()->id;
