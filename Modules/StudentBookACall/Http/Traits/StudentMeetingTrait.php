@@ -197,7 +197,7 @@ trait StudentMeetingTrait
         ];
     }
 
-    public function noShowStudent(Request $request,$bookingId)
+    public function noShowStudentStudent(Request $request,$bookingId)
     {
         try {
             $studentId = Auth::user()->id;
@@ -230,37 +230,49 @@ trait StudentMeetingTrait
         }
     }
 
-    public function noShowStudentDelete(Request $request,$bookingId)
+    public function noShowStudentDelete(Request $request, $bookingId)
     {
         try {
-            $studentId = Auth::user()->id;
+            $studentId = Auth::user()->id();  // Use the helper function for retrieving authenticated user ID
 
-            $payload = $request->all();
+            // Construct the API endpoint
+            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'no-show-student-delete/' . $bookingId . '/' . $studentId;
 
-            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'no-show-student/' . $bookingId . '/' . $studentId;
+            // Send the delete request to the external API
+            $bookACallResponse = Http::delete($bookACallApiEndPoint, $request->all());
 
-
-            $bookACallResponse = Http::post($bookACallApiEndPoint, $payload);
-
+            // Check if the response is not successful
             if (!$bookACallResponse->successful()) {
-                Log::error('Failed to fetch bookings: ' . $bookACallResponse->body());
+                Log::error('Failed to delete no-show record for student ID: ' . $studentId . ', Booking ID: ' . $bookingId . '. Response: ' . $bookACallResponse->body());
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Data Added Successfully'
+                    'message' => 'Failed to delete no-show record.'
                 ], 500);
             }
 
-            if($bookACallResponse->json()){
-                return $bookACallResponse->json();
+            // Return the JSON response if present
+            if ($bookACallResponse->json()) {
+                return response()->json([
+                    'status' => 'success',
+                    'data' => $bookACallResponse->json(),
+                    'message' => 'No-show record deleted successfully.'
+                ], 200);
+            } else {
+                // Handle case where response is empty
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'No response received from the API.'
+                ], 500);
             }
-
         } catch (\Exception $e) {
-            Log::error($e->getMessage());
+            // Log any exceptions and return a generic error message
+            Log::error('Exception in noShowStudentDelete: ' . $e->getMessage());
             return response()->json([
                 'status' => 'error',
-                'message' => 'Failed to submit data in no show'
+                'message' => 'An error occurred while deleting the no-show record.'
             ], 500);
         }
     }
+
 
 }
