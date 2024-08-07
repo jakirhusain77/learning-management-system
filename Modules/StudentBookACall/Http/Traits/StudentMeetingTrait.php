@@ -233,7 +233,7 @@ trait StudentMeetingTrait
     public function noShowStudentDelete(Request $request, $bookingId)
     {
         try {
-            $studentId = Auth::user()->id();  // Use the helper function for retrieving authenticated user ID
+            $studentId = Auth::user()->id;  // Use the helper function for retrieving authenticated user ID
 
             // Construct the API endpoint
             $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'no-show-student-delete/' . $bookingId . '/' . $studentId;

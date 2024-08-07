@@ -204,9 +204,6 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::delete('no-show-student-delete/{bookingId}', [StudentMeetingController::class, 'noShowStudentDelete']);
 
-
-
-
             Route::get('user-availability', [AvailabilityController::class, 'availabilityOfUser']);
 
             Route::get('booking/reschedule/{id}', [MeetingBookingController::class, 'rescheduleShow']);
