@@ -206,7 +206,6 @@ trait StudentMeetingTrait
 
             $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'no-show-student/' . $bookingId . '/' . $studentId;
 
-
             $bookACallResponse = Http::post($bookACallApiEndPoint, $payload);
 
             if (!$bookACallResponse->successful()) {
@@ -233,10 +232,10 @@ trait StudentMeetingTrait
     public function noShowStudentDelete(Request $request, $bookingId)
     {
         try {
-            $studentId = Auth::user()->id;  // Use the helper function for retrieving authenticated user ID
+            $studentId = Auth::user()->id;
 
             // Construct the API endpoint
-            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'no-show-student-delete/' . $bookingId . '/' . $studentId;
+            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'no-show-student-delete/' . $bookingId;
 
             // Send the delete request to the external API
             $bookACallResponse = Http::delete($bookACallApiEndPoint, $request->all());
