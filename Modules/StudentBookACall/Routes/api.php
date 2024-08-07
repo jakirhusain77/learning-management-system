@@ -200,7 +200,10 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::put('booking/edit/{bookingId}', [MeetingBookingController::class, 'editBooking']);
 
-            Route::post('no-show-student/{bookingId}', [StudentMeetingController::class, 'noShowStudent']);
+            Route::post('no-show-student/{bookingId}', [StudentMeetingController::class, 'noShowStudentStudent']);
+
+            Route::delete('no-show-student-delete/{bookingId}', [StudentMeetingController::class, 'noShowStudentDelete']);
+
 
 
 
