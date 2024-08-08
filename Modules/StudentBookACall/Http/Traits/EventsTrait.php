@@ -578,6 +578,7 @@ trait EventsTrait
             'first_name' => auth()->user()->first_name,
             'last_name' => auth()->user()->last_name,
             'email' => auth()->user()->email,
+            'super_admin_id' => auth()->user()->id,
             'meeting_id' => auth()->user()->meeting_id,
             'permission' => $responsePermissions,
             'channel_id' => 1,
