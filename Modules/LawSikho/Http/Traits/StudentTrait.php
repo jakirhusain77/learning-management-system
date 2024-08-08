@@ -825,6 +825,7 @@ trait StudentTrait
             ->whereNull('bootcamp_id')
             ->whereNull('bootcamp_name')
             ->whereNull('batch_id')
+            ->with(['package'])
             ->get(['package_id'])
             ->map(function ($enrollment) {
                 return [
