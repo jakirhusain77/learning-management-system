@@ -458,8 +458,7 @@ trait CourseCompletionMasterTrait
         // return $enrollment->student;
         $grade = '';
         if (
-            $enrollment->current_percent >= 80 &&
-            $enrollment->current_percent <= 100
+            $enrollment->current_percent >= 80
         ) {
             $grade = 'A+';
         }
