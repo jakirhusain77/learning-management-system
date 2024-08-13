@@ -185,7 +185,8 @@ class Result extends Model implements HasMedia
             ->when(
                 !is_null($filters['submitted_date_from'] ?? null) &&
                     self::checkSubmittedDatesForIndex([
-                        'submitted_date_from' => $filters['submitted_date_from']
+                        'submitted_date_from' => $filters['submitted_date_from'],
+                        'submitted_date_to' => $filters['submitted_date_to']
                     ]),
                 function (Builder $builder) use ($filters) {
                     $submittedDateFrom = Carbon::make(
