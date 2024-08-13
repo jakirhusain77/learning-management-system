@@ -136,10 +136,9 @@ trait StudentMeetingTrait
             $bookACallResponse = Http::post($bookACallApiEndPoint, $payload);
 
             if (!$bookACallResponse->successful()) {
-                Log::error('Failed to fetch bookings: ' . $bookACallResponse->body());
                 return response()->json([
                     'status' => 'success',
-                    'message' => 'Review Added Successfully'
+                    'message' => 'Your Feedback has been Registered'
                 ], 200);
             }
 
