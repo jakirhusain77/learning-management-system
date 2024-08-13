@@ -170,7 +170,8 @@ class ResultView extends Model
             ->when(
                 !is_null($filters['submitted_date_from'] ?? null) &&
                     self::checkSubmittedDatesForIndex([
-                        'submitted_date_from' => $filters['submitted_date_from']
+                        'submitted_date_from' => $filters['submitted_date_from'],
+                        // 'submitted_date_to' => $filters['submitted_date_to']
                     ]),
                 function (Builder $builder) use ($filters) {
                     $submittedDateFrom = Carbon::make(
@@ -393,7 +394,23 @@ class ResultView extends Model
     private function checkSubmittedDatesForIndex($data): bool
     {
         Validator::make($data, [
-            'submitted_date_from' => ['required', 'date_format:Y-m-d'],
+            'submitted_date_from' => ['required',
+            function ($attribute, $value, $fail) {
+                $formats = ['Y-m-d', 'd-m-Y'];
+                $valid = false;
+        
+                foreach ($formats as $format) {
+                    $parsed = \DateTime::createFromFormat($format, $value);
+                    if ($parsed && $parsed->format($format) === $value) {
+                        $valid = true;
+                        break;
+                    }
+                }
+        
+                if (!$valid) {
+                    $fail($attribute.' is not a valid date.');
+                }
+            }],
             'submitted_date_to' => [
                 'nullable',
                 'date_format:Y-m-d',

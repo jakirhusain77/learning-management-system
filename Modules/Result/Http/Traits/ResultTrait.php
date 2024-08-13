@@ -106,6 +106,16 @@ trait ResultTrait
             );
         }
 
+        if ($fileMetaData === false || !is_array($fileMetaData)) {
+            // Handle the error, e.g., log it, throw an exception, etc.
+            return response()->json(
+                [
+                    'message' => 'Failed to retrieve metadata for the file.'
+                ],
+                404
+            );
+        }
+
         $headers = [
             'Content-Type' => $fileMetaData['mimetype'],
 

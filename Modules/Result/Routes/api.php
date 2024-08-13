@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\Result\Http\Controllers\ResultController;
 
 Route::prefix('v1')->group(function () {
