@@ -43,6 +43,7 @@ class InstructorRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('status', User::USER_APPROVED)
+            ->where('meeting_status', 'Completed')
             ->when(
                 !is_null(request('search')),
                 fn (Builder $builder) => $builder->where(function ($query) {
