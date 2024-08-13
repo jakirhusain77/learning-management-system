@@ -457,7 +457,7 @@ trait EventsTrait
             $searchQuery = $request->query('search');
 
             // Append the endpoint to the base URL for event types
-            $apiEndpoint = "{$baseApiUrl}team-event/{$teamId}";
+            $apiEndpoint = "{$baseApiUrl}team-student-event/{$teamId}";
 
             // Add search query parameter if provided
             if ($searchQuery) {
