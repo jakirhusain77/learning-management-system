@@ -207,7 +207,7 @@ trait UserTrait
 
 
     /**
-     * 
+     *
      */
     public function export(Request $request): JsonResponse
     {
@@ -225,7 +225,7 @@ trait UserTrait
     }
 
     /**
-     * 
+     *
      */
     public function sqlQuery(Request $request)
     {
@@ -271,6 +271,7 @@ trait UserTrait
             'meeting_status' => ['nullable']
         ])->validate();
 
+
         $getUser = User::query()
             ->where('email', $request->user_email)
             ->pluck('id');
@@ -295,6 +296,7 @@ trait UserTrait
                 $userUpdate->meeting_id = $request->meeting_id;
                 $userUpdate->meeting_status = $request->meeting_status;
                 $userUpdate->meeting_link_status = 'secondary';
+                $userUpdate->has_event = $request->has_event;
 
                 $userUpdate->save();
             }
@@ -338,7 +340,7 @@ trait UserTrait
 
 
     /**
-     * 
+     *
      */
     public function meetingStatusUpdate(Request $request): JsonResponse
     {
@@ -368,7 +370,7 @@ trait UserTrait
     }
 
     /**
-     * 
+     *
      */
     public function meetingStatusUpdateFromOtherApp(Request $request): JsonResponse
     {
@@ -392,7 +394,7 @@ trait UserTrait
     }
 
     /**
-     * 
+     *
      */
     public function meetingIdUpdateFromOtherApp(Request $request)
     {
@@ -437,7 +439,7 @@ trait UserTrait
     }
 
     /**
-     * 
+     *
      */
     public function getUserMeetingDetails(Request $request): JsonResponse
     {
