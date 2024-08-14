@@ -41,7 +41,13 @@ class BookACallCourseController extends Controller
             }else{
             $course = Course::findOrFail($courseId);
 
-            $course_instructors = $course->instructors()->with('user')->get();
+            $course_instructors = $course->instructors()
+            ->whereHas('user', function ($query) {
+                $query->where('status', User::USER_APPROVED); // Check if the user is active
+            })
+            ->with('user')
+            ->get();
+
 
             $instructors = collect();
             if (!$course_instructors) {
