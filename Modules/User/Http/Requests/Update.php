@@ -3,7 +3,9 @@
 namespace Modules\User\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Request;
 use Illuminate\Validation\Rule;
+use Modules\User\Rules\PrimaryEmailCheck;
 
 class Update extends FormRequest
 {
@@ -52,6 +54,14 @@ class Update extends FormRequest
                 Rule::unique('user_emails', 'email')->ignore($this->input('user_id'),'user_id')
             ],
 
+            'meeting_email' => [
+                'nullable',
+                'email',
+                Rule::unique('user_emails', 'email')->ignore($this->input('user_id'),'user_id'),
+                new PrimaryEmailCheck(Request::input('email'),Request::input('is_instructor'))
+
+            ],
+
             'calendly_link' => [
                 'nullable',
                 'url'
@@ -80,6 +90,7 @@ class Update extends FormRequest
     {
         return [
             'alternativeEmail.unique' => 'The Alternative Email is already in use with another Account use different one.',
+            'meeting_email.unique' => 'The Connect Email is already mapped with another Account, use different one.'
         ];
     }
 }

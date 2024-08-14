@@ -58,3 +58,40 @@ Route::middleware(['auth:sanctum', 'json.response'])
         ])->name('users.export');
         Route::apiResource('users', 'UserController');
     });
+    
+    Route::middleware(['json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        
+        Route::post('/users/update/alternate-email', [
+            UserController::class,
+            'updateWithAlternateEmail'
+        ])->name('user.update.alternate-email');
+
+
+        Route::post('/users/meeting-status-update', [
+            UserController::class,
+            'meetingStatusUpdate'
+        ])->name('user.meeting-status-update');
+
+        Route::post('/users/remove-link', [
+            UserController::class,
+            'removeLinkWithAlternateEmail'
+        ])->name('user.remove-link');
+
+        Route::post('/users/meeting-status-update-from-other-app', [
+            UserController::class,
+            'meetingStatusUpdateFromOtherApp'
+        ])->name('user.meeting-status-update-from-other-app');
+
+        Route::post('/users/meeting-id-update-from-other-app', [
+            UserController::class,
+            'meetingIdUpdateFromOtherApp'
+        ])->name('user.meeting-id-update-from-other-app');
+
+        Route::post('/users/meeting-details', [
+            UserController::class,
+            'getUserMeetingDetails'
+        ])->name('user.meeting-details');
+
+    });

@@ -44,7 +44,7 @@ trait MeetingBookingTrait
             $student = Auth::user();
 
             // Extract instructor ID
-            $user = User::where('meeting_id', $request->userId)->select('id', 'full_name','meeting_id')->first();
+            $user = User::where('meeting_id', $request->userId)->select('id', 'full_name', 'meeting_id')->first();
 
             // Extract payload from the request and add student details
 
@@ -93,7 +93,7 @@ trait MeetingBookingTrait
                         'student_email' => $student->email,
                         'student_phone' => $student->phone,
                         'channel_id' => 1,
-                        'course_name' =>$course_name ,
+                        'course_name' => $course_name,
                         'team_id' => $request->teamId,
                     ];
 
@@ -267,7 +267,6 @@ trait MeetingBookingTrait
                 ],
                 'message' => 'Meeting has been rescheduled'
             ], 200);
-
         } catch (\Exception $e) {
             Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json([
@@ -473,7 +472,6 @@ trait MeetingBookingTrait
                 'status' => 'success',
                 'message' => 'Booking has been cancelled'
             ], 200);
-
         } catch (\Exception $e) {
             // Log any exceptions that occur
             Log::error('Exception occurred: ' . $e->getMessage());
@@ -590,7 +588,6 @@ trait MeetingBookingTrait
                 ],
                 'message' => 'Meeting has been rescheduled'
             ], 200);
-
         } catch (\Exception $e) {
             Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json([
@@ -687,7 +684,7 @@ trait MeetingBookingTrait
      * function to reschedule team booking
      */
 
-     public function teamReschedule(Request $request)
+    public function teamReschedule(Request $request)
     {
         try {
             $student = Auth::user();
@@ -806,6 +803,4 @@ trait MeetingBookingTrait
             ], 500);
         }
     }
-
-
 }

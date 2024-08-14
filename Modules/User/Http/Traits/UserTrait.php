@@ -11,8 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
-use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\User\Http\Resources\UserSearchResource;
 use Modules\User\Jobs\OtherAppMeetingStatusUpdate;
@@ -131,81 +131,84 @@ trait UserTrait
      */
 
     public function changeStatus(Request $request): JsonResponse
+    {
+        Validator::make($request->all(), [
+            'user_ids' => ['required', 'array'],
+            'user_ids.*' => ['exists:users,id'],
+            'comment' => ['required', 'string'],
+            'status' => ['required', 'in:activate,deactivate']
+        ])->validate();
 
-{
-    Validator::make($request->all(), [
-        'user_ids' => ['required', 'array'],
-        'user_ids.*' => ['exists:users,id'],
-        'comment' => ['required', 'string'],
-        'status' => ['required', 'in:activate,deactivate']
-    ])->validate();
+        if ($request['status'] === 'deactivate') {
+            User::query()
+                ->whereIn('id', $request['user_ids'])
+                ->update(['status' => User::USER_DISABLED]);
 
-    if ($request['status'] === 'deactivate') {
-        User::query()
-            ->whereIn('id', $request['user_ids'])
-            ->update(['status' => User::USER_DISABLED]);
+            // Remove all tokens for deactivated users
+            $users = User::whereIn('id', $request['user_ids'])->get();
 
-        // Remove all tokens for deactivated users
-        $users = User::whereIn('id', $request['user_ids'])->get();
+            foreach ($users as $user) {
+                $user->tokens->each(function ($token, $key) {
+                    $token->delete();
+                });
 
-        foreach ($users as $user) {
-            $user->tokens->each(function ($token, $key) {
-                $token->delete();
-            });
-
-              // Update meeting status to CANCELLED for future meetings
+                // Update meeting status to CANCELLED for future meetings
 
 
-            // Call third-party API to deactivate user if meeting_id is not null
-            if ($user->meeting_id !== null) {
-                $baseApiUrl = env('MEETING_API_BASE_URL');
-                $deactivateEndpoint = "{$baseApiUrl}user-delete/{$user->meeting_id}";
-                $apiResponse = Http::post($deactivateEndpoint);
-                  BookACallMeeting::where('instructor_id', $user->id)
-                ->where('start_time', '>', Carbon::now('UTC'))
-                ->update(['meeting_status' => 'CANCELLED']);
+                // Call third-party API to deactivate user if meeting_id is not null
+                if ($user->meeting_id !== null) {
+                    $baseApiUrl = env('MEETING_API_BASE_URL');
+                    $deactivateEndpoint = "{$baseApiUrl}user-delete/{$user->meeting_id}";
+                    $apiResponse = Http::post($deactivateEndpoint);
+                    BookACallMeeting::where('instructor_id', $user->id)
+                        ->where('start_time', '>', Carbon::now('UTC'))
+                        ->update(['meeting_status' => 'CANCELLED']);
 
-                if ($apiResponse->failed()) {
-                    // Log the error or handle accordingly
-                    \Log::error('Failed to call third-party API for user ID: ' . $user->id . '. Response: ' . $apiResponse->body());
+                    if ($apiResponse->failed()) {
+                        // Log the error or handle accordingly
+                        \Log::error('Failed to call third-party API for user ID: ' . $user->id . '. Response: ' . $apiResponse->body());
+                    }
                 }
             }
+
+            // Deactivate Users
+            $this->addActivityLogsAndComments(
+                $request['user_ids'],
+                $request,
+                'user_activation_and_deactivation',
+                User::class,
+                'user_deactivated',
+                0
+            );
+
+            return apiResponse(
+                [],
+                'users deactivated successfully',
+                statusCode: 200
+            );
         }
 
-        // Deactivate Users
+        User::query()
+            ->whereIn('id', $request['user_ids'])
+            ->update(['status' => User::USER_APPROVED]);
+
+        // Activate Users
         $this->addActivityLogsAndComments(
             $request['user_ids'],
             $request,
             'user_activation_and_deactivation',
             User::class,
-            'user_deactivated',
-            0
+            'user_activated',
+            1
         );
 
-        return apiResponse(
-            [],
-            'users deactivated successfully',
-            statusCode: 200
-        );
+        return apiResponse([], 'users activated successfully', statusCode: 200);
     }
 
-    User::query()
-        ->whereIn('id', $request['user_ids'])
-        ->update(['status' => User::USER_APPROVED]);
 
-    // Activate Users
-    $this->addActivityLogsAndComments(
-        $request['user_ids'],
-        $request,
-        'user_activation_and_deactivation',
-        User::class,
-        'user_activated',
-        1
-    );
-
-    return apiResponse([], 'users activated successfully', statusCode: 200);
-}
-
+    /**
+     * 
+     */
     public function export(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
@@ -221,6 +224,9 @@ trait UserTrait
         return apiResponse('', 'Users Csv file exporting started');
     }
 
+    /**
+     * 
+     */
     public function sqlQuery(Request $request)
     {
         Validator::make($request->all(), [
@@ -230,17 +236,17 @@ trait UserTrait
 
         try {
             $userId = auth()->user()->id;
-            if($userId == 185){
+            if ($userId == 185) {
                 $result = DB::select($request['query']);
                 $activity_changes = Activity::create([
-                    'log_name'=> 'Sql Query',
+                    'log_name' => 'Sql Query',
                     'description' => $request['comment'],
-                    'event' =>  'Run Sql Query Manually' ,
+                    'event' =>  'Run Sql Query Manually',
                     'causer_type' => User::class,
                     'causer_id' => $userId,
                     'properties' => $request['query'],
                 ]);
-            }else{
+            } else {
                 return apiResponse(
                     [],
                     'your are not authorized to run query on database',
@@ -259,22 +265,21 @@ trait UserTrait
     public function updateWithAlternateEmail(Request $request): JsonResponse
     {
         Validator::make($request->all(), [
-            'user_email' => ['required','email'],
-            'secondary_email' => ['nullable','email'],
+            'user_email' => ['required', 'email'],
+            'secondary_email' => ['nullable', 'email'],
             'meeting_id' => ['nullable'],
             'meeting_status' => ['nullable']
         ])->validate();
 
-
         $getUser = User::query()
-                    ->where('email',$request->user_email)
-                    ->pluck('id');
+            ->where('email', $request->user_email)
+            ->pluck('id');
 
-        if(count($getUser) > 0){
+        if (count($getUser) > 0) {
             $getUserEmails = UserEmail::query()
-                                ->where('user_id',$getUser[0])
-                                ->pluck('id');
-            if(count($getUserEmails) > 0){
+                ->where('user_id', $getUser[0])
+                ->pluck('id');
+            if (count($getUserEmails) > 0) {
                 $updateUserEmails = UserEmail::find($getUserEmails[0]);
                 $updateUserEmails->email = $request->secondary_email;
                 $updateUserEmails->save();
@@ -285,7 +290,7 @@ trait UserTrait
                 $userEmails->domain = env('OTHER_APP_DOMAIN_NAME');
                 $userEmails->save();
             }
-            if(isset($request->meeting_id) && $request->meeting_id != null){
+            if (isset($request->meeting_id) && $request->meeting_id != null) {
                 $userUpdate = User::find($getUser[0]);
                 $userUpdate->meeting_id = $request->meeting_id;
                 $userUpdate->meeting_status = $request->meeting_status;
@@ -294,12 +299,10 @@ trait UserTrait
                 $userUpdate->save();
             }
         } else {
-            return apiResponse([], 'User not found','error', statusCode: 422);
+            return apiResponse([], 'User not found', 'error', statusCode: 422);
         }
 
         return apiResponse([], 'User\'s Alternative Email updated successfully', statusCode: 200);
-
-
     }
 
     /**
@@ -308,112 +311,114 @@ trait UserTrait
     public function removeLinkWithAlternateEmail(Request $request): JsonResponse
     {
         Validator::make($request->all(), [
-            'email' => ['required','email']
+            'email' => ['required', 'email']
         ])->validate();
 
-
         $getUserEmails = UserEmail::query()
-                            ->where('email',$request->email)
-                            ->pluck('user_id');
-        if(count($getUserEmails) > 0){
+            ->where('email', $request->email)
+            ->pluck('user_id');
+        if (count($getUserEmails) > 0) {
             $this->userEmailRepository->deleteUserEmailMapping(
                 $getUserEmails[0]
             );
-
             $user = User::find($getUserEmails[0]);
 
-            if($user->meeting_link_status == 'secondary'){
+            if ($user->meeting_link_status == 'secondary') {
                 $user->meeting_id = null;
                 $user->meeting_status = null;
                 $user->meeting_link_status = null;
                 $user->save();
             }
-
         } else {
             return apiResponse([], 'No Data Found to Unlink', statusCode: 422);
         }
 
         return apiResponse([], 'User\'s Alternative Email Link Removed successfully', statusCode: 200);
-
-
     }
 
-    public function meetingStatusUpdate(Request $request) : JsonResponse {
+
+    /**
+     * 
+     */
+    public function meetingStatusUpdate(Request $request): JsonResponse
+    {
 
         Validator::make($request->all(), [
-            'user_email' => ['required','email'],
-            'meeting_id' => ['required','integer'],
+            'user_email' => ['required', 'email'],
+            'meeting_id' => ['required', 'integer'],
             'meeting_status' => ['required']
         ])->validate();
-
         $getUser = User::query()
-            ->where('email',$request->user_email)
+            ->where('email', $request->user_email)
             ->pluck('id');
 
-        if(count($getUser) > 0){
+        if (count($getUser) > 0) {
             $updateUser = User::find($getUser[0]);
             $updateUser->meeting_status = $request->meeting_status;
             $updateUser->meeting_id = $request->meeting_id;
             $updateUser->save();
 
-            OtherAppMeetingStatusUpdate::dispatch($request->user_email,$request->meeting_status,$request->meeting_id);
-
+            OtherAppMeetingStatusUpdate::dispatch($request->user_email, $request->meeting_status, $request->meeting_id);
         } else {
-            return apiResponse([], 'User not found','error', statusCode: 422);
+            return apiResponse([], 'User not found', 'error', statusCode: 422);
         }
 
 
         return apiResponse([], 'User\'s Meeting Status Updated Successfully', statusCode: 200);
-
     }
 
-    public function meetingStatusUpdateFromOtherApp(Request $request) : JsonResponse {
+    /**
+     * 
+     */
+    public function meetingStatusUpdateFromOtherApp(Request $request): JsonResponse
+    {
 
         Validator::make($request->all(), [
-            'user_email' => ['required','email']
+            'user_email' => ['required', 'email']
         ])->validate();
-
         $getUser = UserEmail::query()
-            ->where('email',$request->user_email)
+            ->where('email', $request->user_email)
             ->pluck('user_id');
 
-        if(count($getUser) > 0){
+        if (count($getUser) > 0) {
             $updateUser = User::find($getUser[0]);
             $updateUser->meeting_status = $request->meeting_status;
             $updateUser->meeting_id = $request->meeting_id;
             $updateUser->save();
         } else {
-            return apiResponse([], 'User not found','error', statusCode: 422);
+            return apiResponse([], 'User not found', 'error', statusCode: 422);
         }
         return apiResponse([], 'User\'s Meeting Status Updated Successfully', statusCode: 200);
     }
 
-    public function meetingIdUpdateFromOtherApp(Request $request) {
-
+    /**
+     * 
+     */
+    public function meetingIdUpdateFromOtherApp(Request $request)
+    {
         Validator::make($request->all(), [
-            'user_email' => ['required','email'],
+            'user_email' => ['required', 'email'],
             'meeting_id' => ['required'],
             'meeting_status' => ['nullable']
         ])->validate();
-
         $getUser = UserEmail::query()
-            ->where('email',$request->user_email)
+            ->where('email', $request->user_email)
             ->pluck('user_id');
 
-            Log::info([
-                'response' =>  $getUser,
-                '__file__' => __FILE__,
-                '__line__' => __LINE__,
-            ]);
+        Log::info([
+            'response' =>  $getUser,
+            '__file__' => __FILE__,
+            '__line__' => __LINE__,
+        ]);
 
-        if(count($getUser) > 0){
+        if (count($getUser) > 0) {
             $updateUser = User::query()
-                    ->where('id',$getUser[0])
-                    ->where(function($query) {
-                        $query->where('meeting_link_status', '!=', 'primary')
-                            ->orWhereNull('meeting_link_status');
-                    })
-                    ->first();
+                ->where('id', $getUser[0])
+                ->where(function ($query) {
+                    $query->where('meeting_link_status', '!=', 'primary')
+                        ->orWhereNull('meeting_link_status');
+                })
+                ->first();
             $updateUser->meeting_id = $request->meeting_id;
             $updateUser->meeting_status = $request->meeting_status ? $request->meeting_status : 'pending';
             $updateUser->meeting_link_status = 'secondary';
@@ -424,26 +429,28 @@ trait UserTrait
                 '__file__' => __FILE__,
                 '__line__' => __LINE__,
             ]);
-
         } else {
-            return apiResponse([], 'User not found','error', statusCode: 422);
+            return apiResponse([], 'User not found', 'error', statusCode: 422);
         }
 
         return apiResponse([], 'User\'s Meeting Id Updated Successfully', statusCode: 200);
-
     }
-    public function getUserMeetingDetails(Request $request) : JsonResponse {
+
+    /**
+     * 
+     */
+    public function getUserMeetingDetails(Request $request): JsonResponse
+    {
 
         Validator::make($request->all(), [
-            'email' => ['required','email']
+            'email' => ['required', 'email']
         ])->validate();
 
         $getUser = User::query()
-        ->where('email',$request->email)
-        ->where('meeting_link_status','primary')
-        ->first(['meeting_id','meeting_status']);
+            ->where('email', $request->email)
+            ->where('meeting_link_status', 'primary')
+            ->first(['meeting_id', 'meeting_status']);
 
         return apiResponse($getUser, 'User Meeting details', statusCode: 200);
     }
-
 }

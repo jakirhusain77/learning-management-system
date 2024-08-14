@@ -26,7 +26,7 @@ class UserResource extends JsonResource
         $isAccepted = null;
 
 
-         if ($this->meeting_id != null) {
+        if ($this->meeting_id != null) {
             $isAccepted = $this->meeting_status == 'pending' ? "no" : "yes";
         }
         return [
@@ -39,7 +39,10 @@ class UserResource extends JsonResource
                     'email',
                     'phone',
                     'status',
-                    'calendly_link'
+                    'calendly_link',
+                    'meeting_id',
+                    'meeting_status',
+                    'meeting_link_status'
                 ])
             ),
             'role' => $this->getRoleNames()[0],
@@ -48,10 +51,8 @@ class UserResource extends JsonResource
             'is_instructor' => $this->meeting_id ? true : false,
             'alternativeEmail' => $this->emails?->pluck('email')->first(),
             'isAccepted' => $isAccepted,
-            'meeting_email' => $this->meeting_email,
+            'meeting_email' => $this->emails?->pluck('email')->first(),
             'scheduling_app_slug' => null
         ];
     }
-
-
 }
