@@ -18,8 +18,7 @@ class UpdateUserInOtherApp implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(protected $email, protected $secondary_email, protected $meetingId = null, protected $meetingStatus = null,protected $has_event = null
-)
+    public function __construct(protected $email, protected $secondary_email, protected $meetingId = null, protected $meetingStatus = null)
     {
         //
     }
@@ -38,8 +37,7 @@ class UpdateUserInOtherApp implements ShouldQueue
                 'user_email' => $this->secondary_email,
                 'secondary_email' => $this->email,
                 'meeting_id' => $this->meetingId,
-                'meeting_status' => $this->meetingStatus,
-                'has_event' => $this->has_event
+                'meeting_status' => $this->meetingStatus
             ];
         } else {
             $dataForPush = [

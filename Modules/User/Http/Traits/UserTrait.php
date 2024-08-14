@@ -296,7 +296,6 @@ trait UserTrait
                 $userUpdate->meeting_id = $request->meeting_id;
                 $userUpdate->meeting_status = $request->meeting_status;
                 $userUpdate->meeting_link_status = 'secondary';
-                $userUpdate->has_event = $request->has_event;
 
                 $userUpdate->save();
             }

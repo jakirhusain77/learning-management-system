@@ -258,7 +258,7 @@ class UserController extends Controller
                     'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
                 if ($user->meeting_id != null) {
-                    UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email, $user->meeting_id, $user->meeting_status, $user->has_event);
+                    UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email, $user->meeting_id, $user->meeting_status);
                 } else {
                     UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email);
                 }
