@@ -123,7 +123,8 @@ class UserController extends Controller
                     'forum_token_time',
                     'status',
                     'meeting_email',
-                    'created_by'
+                    'created_by',
+                    'has_event'
                 ])
             );
 
@@ -243,7 +244,8 @@ class UserController extends Controller
                     'forum_token_time',
                     'status',
                     'meeting_email',
-                    'updated_by'
+                    'updated_by',
+                    'has_event'
                 ])
             );
 
@@ -258,7 +260,7 @@ class UserController extends Controller
                     'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
                 if ($user->meeting_id != null) {
-                    UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email, $user->meeting_id, $user->meeting_status);
+                    UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email, $user->meeting_id, $user->meeting_status,$user->has_event);
                 } else {
                     UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email);
                 }

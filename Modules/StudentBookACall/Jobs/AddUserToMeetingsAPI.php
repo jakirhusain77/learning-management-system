@@ -114,7 +114,6 @@ class AddUserToMeetingsAPI implements ShouldQueue
 
             OtherAppMeetingIdUpdate::dispatch($user->email, $responseData['users'][0]['id'], $user->meeting_status);
 
-            Log::info("User already exists. Meeting ID updated for user {$user->id}");
         } else {
             Log::error("Failed to get user ID from the fetched data for user {$user->id}");
         }
@@ -130,7 +129,8 @@ class AddUserToMeetingsAPI implements ShouldQueue
      */
     private function insertUser($user, $apiUrl, $apiKey)
     {
-        \Log::info("Insert User for {$user->id}");
+        // Retrieve the base URL from the .env file
+        $baseUrl = env('REDIRECT_URL');
 
         // Generate the timezone for the user
         $timezone = TimezoneHelper::getUserTimezone($user->id);
@@ -138,8 +138,6 @@ class AddUserToMeetingsAPI implements ShouldQueue
         // Generate a random token
         $token = Str::random(60);
 
-        // Log the generated token
-        \Log::info("Generated Token: {$token}");
 
         // Prepare the payload for the API request
         $payload = [
@@ -153,16 +151,15 @@ class AddUserToMeetingsAPI implements ShouldQueue
         ];
 
         // Log the payload
-        \Log::info("Payload: ", $payload);
+        Log::info("Payload: ", $payload);
 
         // Send the POST request to the API
         $response = Http::post("{$apiUrl}?apiKey={$apiKey}", $payload);
 
         // Log the response
-        \Log::info("API Response: ", $response->json());
+        Log::info("API Response: ", $response->json());
 
         if ($response->successful()) {
-            \Log::info("User inserted successfully for {$user->id}");
 
             // $url = 'https://scheduling-app-development.lawsikho.dev/create-account?token=' . $token;
 
@@ -170,15 +167,15 @@ class AddUserToMeetingsAPI implements ShouldQueue
 
             $this->updateInsertedUserMeetingId($user, $response->json());
         } else {
-            \Log::error("Failed to insert user data for user {$user->id}", [
+            Log::error("Failed to insert user data for user {$user->id}", [
                 'status' => $response->status(),
                 'body' => $response->body()
             ]);
 
             if ($response->successful()) {
 
-                Log::info($response->json());
-                $url = 'https://scheduling-app-development.lawsikho.dev/create-account?token=' . $token;
+
+                $url = $baseUrl . 'create-account?token=' . $token;
 
                 Mail::to($user->email)->send(new UserRegisteredInSchedulingApp($user, $url));
 
@@ -221,7 +218,6 @@ class AddUserToMeetingsAPI implements ShouldQueue
 
             OtherAppMeetingIdUpdate::dispatch($user->email, $insertedUserData['user']['id']);
 
-            Log::info("User inserted successfully. Meeting ID updated for user {$user->id}");
         } else {
 
             Log::error("Failed to get user ID from the inserted data for user {$user->id}");

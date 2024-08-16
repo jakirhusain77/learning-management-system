@@ -283,7 +283,7 @@ trait UserTrait
             if (count($getUserEmails) > 0) {
                 $updateUserEmails = UserEmail::find($getUserEmails[0]);
                 $updateUserEmails->email = $request->secondary_email;
-                $updateUserEmails->save();
+                                $updateUserEmails->save();
             } else {
                 $userEmails = new UserEmail;
                 $userEmails->user_id = $getUser[0];
@@ -296,6 +296,7 @@ trait UserTrait
                 $userUpdate->meeting_id = $request->meeting_id;
                 $userUpdate->meeting_status = $request->meeting_status;
                 $userUpdate->meeting_link_status = 'secondary';
+                $userUpdate->has_event = ($request->has_event == 1) ? $request->has_event : $userUpdate->has_event;
 
                 $userUpdate->save();
             }

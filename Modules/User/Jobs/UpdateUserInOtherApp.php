@@ -18,7 +18,7 @@ class UpdateUserInOtherApp implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(protected $email, protected $secondary_email, protected $meetingId = null, protected $meetingStatus = null)
+    public function __construct(protected $email, protected $secondary_email, protected $meetingId = null, protected $meetingStatus = null,protected $hasEvent = null)
     {
         //
     }
@@ -33,12 +33,24 @@ class UpdateUserInOtherApp implements ShouldQueue
         $httpUrl = env('OTHER_APP_URL','https://skillarbitra-portal-api-development.lawsikho.dev').'/api/v1/users/update/alternate-email';
 
         if($this->meetingId !== null){
-            $dataForPush = [
-                'user_email' => $this->secondary_email,
-                'secondary_email' => $this->email,
-                'meeting_id' => $this->meetingId,
-                'meeting_status' => $this->meetingStatus
-            ];
+
+            if($this->hasEvent == 1){
+                $dataForPush = [
+                    'user_email' => $this->secondary_email,
+                    'secondary_email' => $this->email,
+                    'meeting_id' => $this->meetingId,
+                    'meeting_status' => $this->meetingStatus,
+                    'has_event' => $this->hasEvent,
+                ];
+            } else{
+                $dataForPush = [
+                    'user_email' => $this->secondary_email,
+                    'secondary_email' => $this->email,
+                    'meeting_id' => $this->meetingId,
+                    'meeting_status' => $this->meetingStatus,
+                ];
+            }
+
         } else {
             $dataForPush = [
                 'user_email' => $this->secondary_email,
