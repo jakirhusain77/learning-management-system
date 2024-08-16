@@ -451,7 +451,7 @@ trait UserTrait
         $getUser = User::query()
             ->where('email', $request->email)
             ->where('meeting_link_status', 'primary')
-            ->first(['meeting_id', 'meeting_status']);
+            ->first(['meeting_id', 'meeting_status','has_event']);
 
         return apiResponse($getUser, 'User Meeting details', statusCode: 200);
     }

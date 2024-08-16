@@ -174,6 +174,7 @@ class UserController extends Controller
                 $userMeetingUpdate->meeting_id = $data['data']['meeting_id'];
                 $userMeetingUpdate->meeting_status = $data['data']['meeting_status'];
                 $userMeetingUpdate->meeting_link_status = 'secondary';
+                $userMeetingUpdate->has_event = ($data['data']['has_event'] == 1) ? $data['data']['has_event'] : 0;
 
                 $userMeetingUpdate->save();
             }
@@ -283,6 +284,7 @@ class UserController extends Controller
                     $userMeetingUpdate->meeting_id = $data['data']['meeting_id'];
                     $userMeetingUpdate->meeting_status = $data['data']['meeting_status'];
                     $userMeetingUpdate->meeting_link_status = 'secondary';
+                    $userMeetingUpdate->has_event = ($data['data']['has_event'] == 1) ? $data['data']['has_event'] : 0;
 
                     $userMeetingUpdate->save();
                 }
