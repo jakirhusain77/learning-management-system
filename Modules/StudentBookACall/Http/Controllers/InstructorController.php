@@ -25,8 +25,7 @@ class InstructorController extends Controller
         protected TeamInstructorRepositoryInterface $teamInstructorRepository,
 
         protected Excel $excel
-    ) {
-    }
+    ) {}
     /**
      * Display a listing of the resource.
      * @return Renderable
@@ -37,29 +36,28 @@ class InstructorController extends Controller
 
         $instructors = $this->instructorRepository->allWithSearch(
             ['*'],
-            ['meetings'],
+            [],
             $rows
         );
 
         return InstructorResource::collection($instructors)->additional([
             'meta' => [
-                'todaysCalls' => $this->instructorRepository->todayCalls(),
-                'upcomingCalls' => $this->instructorRepository->upcomingMeetingsCallsCount(),
-                'passedCalls' => $this->instructorRepository->passedCallsCount(),
-                'totalCalls' => $this->instructorRepository->totalCallsCount(),
-                'missedCalls' => $this->instructorRepository->missedCallsCount(),
-                'cancelledCalls' =>  $this->instructorRepository->cancelledCallsCount(),
-                'total_instructor' => $this->instructorRepository->totalInstructors(),
-                'total_active_instructor' => $this->instructorRepository->totalActiveInstructors(),
-                'total_deactive_instructor' => $this->instructorRepository->totalDeactiveInstructors(),
-                'range' => $this->calculateRangeForCursor($rows)
+                // 'todaysCalls' => $this->instructorRepository->todayCalls(),
+                // 'upcomingCalls' => $this->instructorRepository->upcomingMeetingsCallsCount(),
+                // 'passedCalls' => $this->instructorRepository->passedCallsCount(),
+                // 'totalCalls' => $this->instructorRepository->totalCallsCount(),
+                // 'missedCalls' => $this->instructorRepository->missedCallsCount(),
+                // 'cancelledCalls' =>  $this->instructorRepository->cancelledCallsCount(),
+                // 'total_instructor' => $this->instructorRepository->totalInstructors(),
+                // 'total_active_instructor' => $this->instructorRepository->totalActiveInstructors(),
+                // 'total_deactive_instructor' => $this->instructorRepository->totalDeactiveInstructors(),
+                // 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
-
     }
 
 
-      /**
+    /**
      * Display a listing of the team members according to the team.
      * @return Renderable
      */
@@ -71,26 +69,25 @@ class InstructorController extends Controller
         // Eager load instructors with their relationships
         $instructors = $this->teamInstructorRepository->allWithSearch(
             ['*'],
-            ['meetings'],
+            [],
             $rows
         );
         \Log::info($instructors);
 
         return InstructorResource::collection($instructors)->additional([
             'meta' => [
-                'todaysCalls' => $this->teamInstructorRepository->todayCalls(),
-                'upcomingCalls' => $this->teamInstructorRepository->upcomingMeetingsCallsCount(),
-                'passedCalls' => $this->teamInstructorRepository->passedCallsCount(),
-                'totalCalls' => $this->teamInstructorRepository->totalCallsCount(),
-                'missedCalls' => $this->teamInstructorRepository->missedCallsCount(),
-                'cancelledCalls' =>  $this->teamInstructorRepository->cancelledCallsCount(),
-                'total_instructor' => $this->teamInstructorRepository->totalInstructors(),
-                'total_active_instructor' => $this->teamInstructorRepository->totalActiveInstructors(),
-                'total_deactive_instructor' => $this->teamInstructorRepository->totalDeactiveInstructors(),
-                'range' => $this->calculateRangeForCursorTeamInstructor($rows)
+                // 'todaysCalls' => $this->teamInstructorRepository->todayCalls(),
+                // 'upcomingCalls' => $this->teamInstructorRepository->upcomingMeetingsCallsCount(),
+                // 'passedCalls' => $this->teamInstructorRepository->passedCallsCount(),
+                // 'totalCalls' => $this->teamInstructorRepository->totalCallsCount(),
+                // 'missedCalls' => $this->teamInstructorRepository->missedCallsCount(),
+                // 'cancelledCalls' =>  $this->teamInstructorRepository->cancelledCallsCount(),
+                // 'total_instructor' => $this->teamInstructorRepository->totalInstructors(),
+                // 'total_active_instructor' => $this->teamInstructorRepository->totalActiveInstructors(),
+                // 'total_deactive_instructor' => $this->teamInstructorRepository->totalDeactiveInstructors(),
+                // 'range' => $this->calculateRangeForCursorTeamInstructor($rows)
             ]
         ]);
-
     }
 
 
@@ -100,42 +97,41 @@ class InstructorController extends Controller
 
         $instructors = $this->instructorRepository->allWithSearch(
             ['*'],
-            ['meetings'],
+            [],
             $rows
         );
 
         $data = MemberListResource::collection($instructors);
         return response()->json([
-            'status'=>'success',
-            'data'=>$data,
-            'memeber'=>"Member Fetched Successfully"
-        ],201);
-
+            'status' => 'success',
+            'data' => $data,
+            'memeber' => "Member Fetched Successfully"
+        ], 201);
     }
 
     /**
      * function to store Instructor Review
      */
 
-    public function storeInstructorReview(Request $request, $instructorId)
-    {
-        try {
-            $instructor_id = $instructorId;
-            $meeting = BookACallMeeting::where('instructor_id', $instructor_id)->where('meeting_id', $request->meeting_id)->update([
-                'instructor_comment' => $request->review
-            ]);
-            if ($meeting) {
-                return response()->json([
-                    'status' => 'success',
-                    'message' => 'Feedback Submitted Successfully'
-                ], 200);
-            } else {
-                throw new \Exception('Failed to add review', 500);
-            }
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], $e->getCode());
-        }
-    }
+    // public function storeInstructorReview(Request $request, $instructorId)
+    // {
+    //     try {
+    //         $instructor_id = $instructorId;
+    //         $meeting = BookACallMeeting::where('instructor_id', $instructor_id)->where('meeting_id', $request->meeting_id)->update([
+    //             'instructor_comment' => $request->review
+    //         ]);
+    //         if ($meeting) {
+    //             return response()->json([
+    //                 'status' => 'success',
+    //                 'message' => 'Feedback Submitted Successfully'
+    //             ], 200);
+    //         } else {
+    //             throw new \Exception('Failed to add review', 500);
+    //         }
+    //     } catch (\Exception $e) {
+    //         return response()->json(['error' => $e->getMessage()], $e->getCode());
+    //     }
+    // }
 
     public function resendRegisterEmail($userId)
     {
@@ -174,7 +170,6 @@ class InstructorController extends Controller
                 "status" => "Success",
                 "message" => "Email sent successfully to the user's email address."
             ]);
-
         } catch (\Exception $e) {
             // Handle any exceptions that occur
             return response()->json([
@@ -183,5 +178,4 @@ class InstructorController extends Controller
             ], 500);
         }
     }
-
 }

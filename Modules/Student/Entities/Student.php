@@ -88,10 +88,10 @@ class Student extends Authenticatable
     /**
      * @return HasMany
      */
-    public function meetings(): HasMany
-    {
-        return $this->hasMany(BookACallMeeting::class, 'student_id');
-    }
+    // public function meetings(): HasMany
+    // {
+    //     return $this->hasMany(BookACallMeeting::class, 'student_id');
+    // }
 
 
     public function courses()
@@ -114,7 +114,7 @@ class Student extends Authenticatable
         return $query
             ->when(
                 !is_null($filters['student_id'] ?? null),
-                fn (Builder $builder) => $builder->where(function ($query) use (
+                fn(Builder $builder) => $builder->where(function ($query) use (
                     $filters
                 ) {
                     $query->where('id', $filters['student_id']);
@@ -122,7 +122,7 @@ class Student extends Authenticatable
             )
             ->when(
                 !is_null($filters['residence'] ?? null),
-                fn (Builder $builder) => $builder->where(function ($query) use (
+                fn(Builder $builder) => $builder->where(function ($query) use (
                     $filters
                 ) {
                     if ($filters['residence'] == 'international') {
@@ -139,7 +139,7 @@ class Student extends Authenticatable
             ->courseBatchAndPackageFilter($filters)
             ->when(
                 !is_null($filters['bootcamp_name'] ?? null),
-                fn (Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
                         $builder->whereIn(
@@ -152,7 +152,7 @@ class Student extends Authenticatable
             ->when(
                 !is_null($filters['is_batch_associated'] ?? null) &&
                     $filters['is_batch_associated'] == 'Y',
-                fn (Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
                         $builder->whereNotNull('batch_id');
@@ -162,7 +162,7 @@ class Student extends Authenticatable
             ->when(
                 !is_null($filters['is_batch_associated'] ?? null) &&
                     $filters['is_batch_associated'] == 'N',
-                fn (Builder $builder) => $builder
+                fn(Builder $builder) => $builder
                     ->whereHas('enrollments')
                     ->whereNotIn(
                         'students.id',
@@ -191,7 +191,7 @@ class Student extends Authenticatable
                         'enrollment_created_date_from' =>
                         $filters['enrollment_created_date_from']
                     ]),
-                fn (Builder $builder) => $builder->whereRelation(
+                fn(Builder $builder) => $builder->whereRelation(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
                         $builder->whereBetween('created_at', [
@@ -214,7 +214,7 @@ class Student extends Authenticatable
                         'student_created_date_from' =>
                         $filters['student_created_date_from']
                     ]),
-                fn (Builder $builder) => $builder->whereBetween('created_at', [
+                fn(Builder $builder) => $builder->whereBetween('created_at', [
                     Carbon::make($filters['student_created_date_from']),
                     Carbon::make($filters['student_created_date_to'])?->addDay()
                 ])
@@ -232,7 +232,7 @@ class Student extends Authenticatable
                         'enrollment_form_filled_date_from' =>
                         $filters['enrollment_form_filled_date_from']
                     ]),
-                fn (Builder $builder) => $builder->whereBetween(
+                fn(Builder $builder) => $builder->whereBetween(
                     'enrollment_form_filled_at',
                     [
                         Carbon::make(
@@ -484,7 +484,7 @@ class Student extends Authenticatable
             })
             ->when(
                 !is_null($filters['country'] ?? null),
-                fn (Builder $builder) => $builder->where(function ($query) use (
+                fn(Builder $builder) => $builder->where(function ($query) use (
                     $filters
                 ) {
                     $query->whereIn('country', $filters['country']);
@@ -492,7 +492,7 @@ class Student extends Authenticatable
             )
             ->when(
                 !is_null($filters['state'] ?? null),
-                fn (Builder $builder) => $builder->where(function ($query) use (
+                fn(Builder $builder) => $builder->where(function ($query) use (
                     $filters
                 ) {
                     $query->whereIn('state', $filters['state']);
@@ -501,12 +501,12 @@ class Student extends Authenticatable
             ->when(
                 !is_null($filters['is_active'] ?? null) &&
                     $filters['is_active'] == 1,
-                fn (Builder $builder) => $builder->where('status', 1)
+                fn(Builder $builder) => $builder->where('status', 1)
             )
             ->when(
                 !is_null($filters['enrollment_status'] ?? null) &&
                     $filters['enrollment_status'] == 1,
-                fn (Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function ($query) {
                         $query->where('status', Enrollment::ACTIVE);
@@ -803,7 +803,7 @@ class Student extends Authenticatable
                 !is_null($filters['course_id'] ?? null) &&
                     is_null($filters['batch_id'] ?? null) &&
                     $this->checkCourseIds($filters['course_id']),
-                fn (Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
                         $builder
@@ -815,12 +815,12 @@ class Student extends Authenticatable
 
             ->when(
                 !is_null($filters['city'] ?? null),
-                fn (Builder $builder) => $builder->whereIn('city', $filters['city'])
+                fn(Builder $builder) => $builder->whereIn('city', $filters['city'])
             )
             ->when(
                 !is_null($filters['package_id'] ?? null) &&
                     $this->checkPackageIds($filters['package_id']),
-                fn (Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function ($query) use ($filters) {
                         $query->whereIn('package_id', $filters['package_id']);
@@ -831,7 +831,7 @@ class Student extends Authenticatable
                 !is_null($filters['course_id'] ?? null) &&
                     !is_null($filters['batch_id'] ?? null) &&
                     $this->checkCourseIds($filters['course_id']),
-                fn (Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
                         $builder
@@ -844,7 +844,7 @@ class Student extends Authenticatable
             ->when(
                 !is_null($filters['batch_id'] ?? null) &&
                     is_null($filters['course_id'] ?? null),
-                fn (Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
                         $builder
@@ -858,7 +858,7 @@ class Student extends Authenticatable
                     !is_null($filters['batch_id'] ?? null) &&
                     !is_null($filters['enrollment_status'] ?? null) &&
                     $this->checkCourseIds($filters['course_id']),
-                fn (Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
                         $builder
@@ -880,11 +880,11 @@ class Student extends Authenticatable
                 !is_null($filters['course_id'] ?? null) &&
                     is_null($filters['batch_id'] ?? null) &&
                     $this->checkCourseIds($filters['course_id']),
-                fn (Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
                         $builder->where(
-                            fn (Builder $query) => $query
+                            fn(Builder $query) => $query
                                 ->where('status', Enrollment::ACTIVE)
                                 ->whereNull('package_id')
                                 ->whereIn('course_id', $filters['course_id'])
@@ -895,7 +895,7 @@ class Student extends Authenticatable
             ->when(
                 !is_null($filters['package_id'] ?? null) &&
                     $this->checkPackageIds($filters['package_id']),
-                fn (Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function ($query) use ($filters) {
                         $query
@@ -908,11 +908,11 @@ class Student extends Authenticatable
                 !is_null($filters['course_id'] ?? null) &&
                     !is_null($filters['batch_id'] ?? null) &&
                     $this->checkCourseIds($filters['course_id']),
-                fn (Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
                         $builder->where(
-                            fn (Builder $query) => $query
+                            fn(Builder $query) => $query
                                 ->where('status', Enrollment::ACTIVE)
                                 ->whereNull('package_id')
                                 ->whereIn('course_id', $filters['course_id'])
@@ -924,11 +924,11 @@ class Student extends Authenticatable
             ->when(
                 !is_null($filters['batch_id'] ?? null) &&
                     is_null($filters['course_id'] ?? null),
-                fn (Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
                         $builder->where(
-                            fn (Builder $query) => $query
+                            fn(Builder $query) => $query
                                 ->where('status', Enrollment::ACTIVE)
                                 ->whereNull('package_id')
                                 ->whereIn('batch_id', $filters['batch_id'])
@@ -944,7 +944,7 @@ class Student extends Authenticatable
     ): Builder {
         return $query->when(
             !is_null($filters['search'] ?? null),
-            fn (Builder $builder) => $builder->where(function ($query) use (
+            fn(Builder $builder) => $builder->where(function ($query) use (
                 $filters
             ) {
                 $query
@@ -966,7 +966,7 @@ class Student extends Authenticatable
     ): Builder {
         return $query->when(
             !is_null($filters['search'] ?? null),
-            fn (Builder $builder) => $builder->where(function ($query) use (
+            fn(Builder $builder) => $builder->where(function ($query) use (
                 $filters
             ) {
                 $query
@@ -987,7 +987,7 @@ class Student extends Authenticatable
             $query
             ->when(
                 !is_null($filterData['name'] ?? null),
-                fn (Builder $builder) => $builder->where(function ($query) use (
+                fn(Builder $builder) => $builder->where(function ($query) use (
                     $filterData
                 ) {
                     $query->where('full_name', $filterData['name']);

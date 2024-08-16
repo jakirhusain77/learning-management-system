@@ -19,26 +19,26 @@ class InstructorResource extends JsonResource
      */
     private function fetchTeamNames($meetingId)
     {
-        $teamMembers = [];
+        // $teamMembers = [];
 
-        $teams = Team::where('type', 'Team Event')->get();
-        foreach ($teams as $team) {
-            $teamMemberIds = explode(',', $team->team_members);
+        // $teams = Team::where('type', 'Team Event')->get();
+        // foreach ($teams as $team) {
+        //     $teamMemberIds = explode(',', $team->team_members);
 
-            foreach ($teamMemberIds as $teammbr) {
-                $teamMembers[][$team->title] = $teammbr;
-            }
-        }
-        $matchingTeams = [];
-        foreach ($teamMembers as $members) {
-            foreach ($members as $teamName => $teamMeetingId) {
-                if ($teamMeetingId == $meetingId) {
-                    $matchingTeams[] = $teamName;
-                }
-            }
-        }
+        //     foreach ($teamMemberIds as $teammbr) {
+        //         $teamMembers[][$team->title] = $teammbr;
+        //     }
+        // }
+        // $matchingTeams = [];
+        // foreach ($teamMembers as $members) {
+        //     foreach ($members as $teamName => $teamMeetingId) {
+        //         if ($teamMeetingId == $meetingId) {
+        //             $matchingTeams[] = $teamName;
+        //         }
+        //     }
+        // }
 
-        return !empty($matchingTeams) ? $matchingTeams : [];
+        // return !empty($matchingTeams) ? $matchingTeams : [];
     }
 
     public function toArray($request)
@@ -56,50 +56,50 @@ class InstructorResource extends JsonResource
         $instructorTodayCount = 0;
         $passedCalls = 0;
 
-        $activeMeetings = $this->meetings;
-        foreach ($activeMeetings as $meeting) {
-            $meetingDate = Carbon::parse($meeting->meeting_date)->setTimezone($timezone);
+        // $activeMeetings = $this->meetings;
+        // foreach ($activeMeetings as $meeting) {
+        //     $meetingDate = Carbon::parse($meeting->meeting_date)->setTimezone($timezone);
 
-            if ($meeting->meeting_status === 'CANCELLED') {
-                $cancelledCalls++;
-                continue;
-            }
+        //     if ($meeting->meeting_status === 'CANCELLED') {
+        //         $cancelledCalls++;
+        //         continue;
+        //     }
 
-            if ($meeting->meeting_status === 'MISSED') {
-                $instructorMissedCount++;
-                continue;
-            }
+        //     if ($meeting->meeting_status === 'MISSED') {
+        //         $instructorMissedCount++;
+        //         continue;
+        //     }
 
-            if ($meeting->meeting_date == $today && $meeting->meeting_status != 'MISSED' && $meeting->meeting_status != 'CANCELLED') {
-                $instructorTodayCount++;
-            }
+        //     if ($meeting->meeting_date == $today && $meeting->meeting_status != 'MISSED' && $meeting->meeting_status != 'CANCELLED') {
+        //         $instructorTodayCount++;
+        //     }
 
-            if ($meeting->meeting_date < $today && $meeting->meeting_status != 'MISSED' && $meeting->meeting_status != 'CANCELLED') {
-                $passedCalls++;
-            }
+        //     if ($meeting->meeting_date < $today && $meeting->meeting_status != 'MISSED' && $meeting->meeting_status != 'CANCELLED') {
+        //         $passedCalls++;
+        //     }
 
-            if ($meeting->meeting_date > $today && $meeting->meeting_status != 'MISSED' && $meeting->meeting_status != 'CANCELLED') {
-                $upcomingCalls++;
-            }
-        }
+        //     if ($meeting->meeting_date > $today && $meeting->meeting_status != 'MISSED' && $meeting->meeting_status != 'CANCELLED') {
+        //         $upcomingCalls++;
+        //     }
+        // }
 
-        // Fetch the meeting_id from the User table
-        $user = User::find($instructorId);
-        $meetingId = $user->meeting_id;
+        // // Fetch the meeting_id from the User table
+        // $user = User::find($instructorId);
+        // $meetingId = $user->meeting_id;
 
-        // Fetch the team names for the instructor using the meeting_id
-        $teamNames = $this->fetchTeamNames($meetingId);
+        // // Fetch the team names for the instructor using the meeting_id
+        // $teamNames = $this->fetchTeamNames($meetingId);
 
         return [
             'id' => $this->id,
             'full_name' => $this->full_name,
             'status' => $this->status,
-            'missed_calls' => $instructorMissedCount,
-            'upcoming_calls' => $upcomingCalls,
-            'cancelled_calls' => $cancelledCalls,
-            'today_calls' => $instructorTodayCount,
-            'passed_calls' => $passedCalls,
-            'teams' => $teamNames, // Add team names to the response
+            // 'missed_calls' => $instructorMissedCount,
+            // 'upcoming_calls' => $upcomingCalls,
+            // 'cancelled_calls' => $cancelledCalls,
+            // 'today_calls' => $instructorTodayCount,
+            // 'passed_calls' => $passedCalls,
+            // 'teams' => $teamNames, // Add team names to the response
             'meeting_connection' => "https://meeting-api.lawsikho.in/" . $this->first_name . "-" . $this->last_name . "-" . $this->id
         ];
     }

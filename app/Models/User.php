@@ -297,10 +297,10 @@ class User extends Authenticatable
     /**
      * @return HasMany
      */
-    public function meetings(): HasMany
-    {
-        return $this->hasMany(BookACallMeeting::class, 'instructor_id');
-    }
+    // public function meetings(): HasMany
+    // {
+    //     return $this->hasMany(BookACallMeeting::class, 'instructor_id');
+    // }
     // customizing the log name
 
     public function getActivitylogOptions(): LogOptions
@@ -400,14 +400,14 @@ class User extends Authenticatable
         return $query
             ->when(
                 !is_null($filters['search'] ?? null),
-                fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
+                fn(Builder $builder) => $builder->where(function ($query) use ($filters) {
                     $query->where('full_name', 'like', '%' . $filters['search'] . '%')
                         ->orWhere('email', 'like', '%' . $filters['search'] . '%');
                 })
             )
             ->when(
                 !is_null($filters['status'] ?? null),
-                fn (Builder $builder) => $builder->where('status', $filters['status'])
+                fn(Builder $builder) => $builder->where('status', $filters['status'])
             )
             ->when(
                 isset($filters['system_role']),
