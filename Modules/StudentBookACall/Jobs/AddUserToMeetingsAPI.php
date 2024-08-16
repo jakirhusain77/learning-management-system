@@ -144,6 +144,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
             'email' => $user->email,
             'name' => $user->full_name,
             'email_token' => $token,
+            'brandId' => 1,
             'email_token_expires_at' => Carbon::now()->addHours(8),
             'username' => $user->id . $user->first_name,
             'timeZone' => $timezone,
