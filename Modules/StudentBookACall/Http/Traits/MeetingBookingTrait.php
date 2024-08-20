@@ -48,8 +48,8 @@ trait MeetingBookingTrait
 
             // Extract payload from the request and add student details
 
-            $payload['responses']['name'] = $student->full_name;
-            $payload['responses']['email'] = $student->email;
+            // $payload['responses']['name'] = $student->full_name;
+            // $payload['responses']['email'] = $student->email;
             $payload['student_name'] = $student->full_name;
             $payload['student_email'] = $student->email;
             $payload['student_phone'] = $student->phone;
