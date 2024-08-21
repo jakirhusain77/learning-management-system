@@ -79,16 +79,6 @@ class CourseResource extends JsonResource
                 'first_name',
                 'last_name'
             ),
-            // 'created_by' => $this->creator?->only(
-            //     'id',
-            //     'first_name',
-            //     'last_name'
-            // ),
-            // 'updated_by' => $this->updater?->only(
-            //     'id',
-            //     'first_name',
-            //     'last_name'
-            // ),
             'freelancer' => $this->freelancer?->only(
                 'id',
                 'first_name',

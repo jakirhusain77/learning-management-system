@@ -79,8 +79,14 @@ class ClassCSVDownloadExport implements ShouldQueue
             $topics = [];
             $types = [];
             $class_starts = [];
-            $course = $occurrence->classes->classCourse->map(fn($classCourse) => $classCourse->course->course_name)->toArray();
-            $batch = $occurrence->classes->classCourse->map(fn($classCourse) => $classCourse->classCourseBatch->map(fn($classCourseBatch) => $classCourseBatch->batch->batch_date))->toArray();
+            $course = $occurrence->classes->classCourse->map(
+                fn($classCourse) => $classCourse->course->course_name
+            )->toArray();
+            $batch = $occurrence->classes->classCourse->map(
+                fn($classCourse) => $classCourse->classCourseBatch->map(
+                    fn($classCourseBatch) => $classCourseBatch->batch->batch_date
+                )
+            )->toArray();
 
             foreach ($course as $key => $val) {
                 $courseBatch .= $val;
@@ -93,19 +99,25 @@ class ClassCSVDownloadExport implements ShouldQueue
             }
             $courseBatch = substr($courseBatch, 0, -2);
 
-            $expert = $occurrence->classes->classExpert->map(fn($classExpert) => $classExpert->only('expert_name'))->toArray();
+            $expert = $occurrence->classes->classExpert->map(
+                fn($classExpert) => $classExpert->only('expert_name')
+            )->toArray();
             foreach ($expert as $val) {
                 $experts[] = $val['expert_name'];
             }
             $experts = implode(',', $experts);
 
-            $host = $occurrence->classes->classHost->map(fn($classHost) => $classHost->only('host_name'))->toArray();
+            $host = $occurrence->classes->classHost->map(
+                fn($classHost) => $classHost->only('host_name')
+            )->toArray();
             foreach ($host as $val) {
                 $hosts[] = $val['host_name'];
             }
             $hosts = implode(',', $hosts);
 
-            $topicType = $occurrence->classes->classTopicAndType->map(fn($classTopicAndType) => $classTopicAndType->only('type', 'topic'))->toArray();
+            $topicType = $occurrence->classes->classTopicAndType->map(
+                fn($classTopicAndType) => $classTopicAndType->only('type', 'topic')
+            )->toArray();
             foreach ($topicType as $val) {
                 $topics[] = $val['topic'];
                 $types[] = $val['type'];
@@ -113,7 +125,9 @@ class ClassCSVDownloadExport implements ShouldQueue
             $topics = implode(',', $topics);
             $types = implode(',', $types);
 
-            $class_start = $occurrence->classes->classOccurranceDate->map(fn($classOccurranceDate) => $classOccurranceDate->only('class_start'))->toArray();
+            $class_start = $occurrence->classes->classOccurranceDate->map(
+                fn($classOccurranceDate) => $classOccurranceDate->only('class_start')
+            )->toArray();
             foreach ($class_start as $val) {
                 $class_starts[] = $val['class_start'];
             }
@@ -144,7 +158,7 @@ class ClassCSVDownloadExport implements ShouldQueue
         $this->user->notifyNow(
             new ClassCSVCompletedNotification($s3FileUrl, $this->user)
         );
-        
+
         Mail::to($this->user->email)->send(
             new ClassCSVCompletedMail(data: $data)
         );
@@ -212,7 +226,8 @@ class ClassCSVDownloadExport implements ShouldQueue
                 fn(Builder $builder) => $builder->whereHas(
                     'classes',
                     fn(Builder $builder) => $builder->whereBetween(
-                        'created_at', [
+                        'created_at',
+                        [
                             date('Y-m-d', strtotime($this->request['min_date'])) . ' 00:00:00',
                             date('Y-m-d', strtotime($this->request['max_date'])) . ' 23:59:59'
                         ]

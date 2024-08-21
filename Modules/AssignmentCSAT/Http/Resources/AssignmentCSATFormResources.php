@@ -38,16 +38,12 @@ class AssignmentCSATFormResources extends JsonResource
                 'phone' => $this->student->phone,
                 'email' => $this->student->email
             ],
-            // 'student'       => $this->student?->only('full_name'),
-            // 'enrollment'    => $this->enrollment ? $this->enrollment->only('id', 'enrollment_code') : null,
             'course'        => $this->course->only('course_name'),
             'batch'         => $this->batch?->only('batch_date'),
             'package'       => $this->package ? $this->package->only('name') : null,
             'question'      => app(AssignmentCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
-            // 'reasons'       => AssignmentCSATFormReasonsMappingResources::collection($this->assignmentCSATFormReasonsMapping),
             'reasons' => $this->getReason($this->assignmentCSATFormReasonsMapping),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
-            // 'submitted_date' => $this->getDate($this->student_assignment),
             'assignment_topic' => $this->getAssignment($this->student_assignment),
             'bootcamp' => $this->getBootcamp($this->enrollment),
             'edmingle_batch_name' => $this->enrollment?->edmingleBatch?->edmingle_batch_name

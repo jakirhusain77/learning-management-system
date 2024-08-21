@@ -34,7 +34,6 @@ class BookMasterResource extends JsonResource
                 ])
             ),
             'book_courses' => $this->getBookCourse($this->course_book),
-            // 'book_courses' => $this->getCourse($this->courses)
         ];
     }
 

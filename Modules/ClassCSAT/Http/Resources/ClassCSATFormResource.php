@@ -31,21 +31,13 @@ class ClassCSATFormResource extends JsonResource
 
                 ])
             ),
-            // 'course'            => ClassCSATCourseResource::collection($this->class_occurance_date->classes->classCourse),
-            'course'            => app(ClassCSATController::class)->getCourseBatch($this->class_occurance_date->classes->classCourse),
-            // 'course'        => $this->class_occurance_date->classes->classCourse->map(function($cc){
-            //     return $cc->course->only('id', 'course_name');
-            // }),
-            // 'batch'         => $this->class_occurance_date->classes->classCourse->map(function($cc){
-            //     return $cc->classCourseBatch->map(function($ccb){
-            //         return $ccb->batch->only('id', 'batch_date');
-            //     });
-            // }),
-            'package'       => $this->class_occurance_date->classes->classPackage->map(function($cp){
+            'course' => app(ClassCSATController::class)->getCourseBatch(
+                $this->class_occurance_date->classes->classCourse
+            ),
+            'package' => $this->class_occurance_date->classes->classPackage->map(function ($cp) {
                 return $cp->package->only('id', 'name');
             }),
             'class'         => $this->class_occurance_date->classes->only('class_name'),
-            // 'student'       => $this->student->only('full_name'),
             'student' => [
                 'full_name' => $this->student->full_name,
                 'email' => $this->student->email,
@@ -53,16 +45,17 @@ class ClassCSATFormResource extends JsonResource
                 'phone' => $this->student->phone,
             ],
             'question'      => app(ClassCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
-            // 'reasons'       => ClassCSATFormReasonMapingReasource::collection($this->classCSATFormReasonMaping),
             'reasons'       => $this->getReason($this->classCSATFormReasonMaping),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
-            'edmingle_batch_name' => $this->student->enrollments->isEmpty() ? [] : $this->student?->enrollments?->pluck('edmingleBatch.edmingle_batch_name')->filter()->toArray(),
+            'edmingle_batch_name' => $this->student->enrollments->isEmpty() ? [] :
+                $this->student?->enrollments?->pluck('edmingleBatch.edmingle_batch_name')->filter()->toArray(),
         ];
     }
 
-    private function getReason($classCSATFormReasonMaping){
+    private function getReason($classCSATFormReasonMaping)
+    {
         $final_result = [];
-        foreach($classCSATFormReasonMaping as $value){
+        foreach ($classCSATFormReasonMaping as $value) {
             $reasons = ClassCSATFormReason::where('id', $value->reason_id)->first();
             array_push($final_result, [
                 'id' => $reasons->id,

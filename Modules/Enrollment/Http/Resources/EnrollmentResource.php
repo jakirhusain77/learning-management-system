@@ -49,7 +49,8 @@ class EnrollmentResource extends JsonResource
                 'first_name',
                 'last_name'
             ]),
-            'is_written' => $this->course->category?->id == 8 ? 'Y' : 'N', // CHECK IF ENROLLMENT COURSE CATEGORY IS WRITTEN, WRITTEN CATEGORY ID WILL ALWAYS BE 8
+            // CHECK IF ENROLLMENT COURSE CATEGORY IS WRITTEN, WRITTEN CATEGORY ID WILL ALWAYS BE 8
+            'is_written' => $this->course->category?->id == 8 ? 'Y' : 'N',
             'package' => $this->package?->only('name'),
             'enrollment_at' => $this->enrollment_code_created_at,
             'type' => $this->checkType(

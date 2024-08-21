@@ -43,8 +43,7 @@ class EnrollmentController extends Controller
         private Excel $excel,
         private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo,
         private TagRepositoryInterface $tagRepo
-    ) {
-    }
+    ) {}
 
     /**
      * @return mixed
@@ -57,41 +56,41 @@ class EnrollmentController extends Controller
             $this->enrollmentRepo->allWithSearch(
                 ['*'],
                 [
-                    'course' => fn ($query) => $query->select([
+                    'course' => fn($query) => $query->select([
                         'course_name',
                         'id',
                         'course_type'
                     ]),
-                    'referencePackage' => fn ($query) => $query->select([
+                    'referencePackage' => fn($query) => $query->select([
                         'name',
                         'id'
                     ]),
-                    'package' => fn ($query) => $query->select(['name', 'id']),
-                    'batch' => fn ($query) => $query->select([
+                    'package' => fn($query) => $query->select(['name', 'id']),
+                    'batch' => fn($query) => $query->select([
                         'batch_date',
                         'id'
                     ]),
-                    'student' => fn ($query) => $query->select([
+                    'student' => fn($query) => $query->select([
                         'full_name',
                         'email',
                         'phone',
                         'id',
                         'country_id'
                     ]),
-                    'creator' => fn ($query) => $query->select([
+                    'creator' => fn($query) => $query->select([
                         'id',
                         'first_name',
                         'last_name'
                     ]),
-                    'batchAssigner' => fn ($query) => $query->select([
+                    'batchAssigner' => fn($query) => $query->select([
                         'id',
                         'first_name',
                         'last_name'
                     ]),
-                    'tags' => fn ($query) => $query->select(['id', 'name']),
-                    'comments' => fn ($query) => $query
+                    'tags' => fn($query) => $query->select(['id', 'name']),
+                    'comments' => fn($query) => $query
                         ->with([
-                            'creator' => fn ($query) => $query->select([
+                            'creator' => fn($query) => $query->select([
                                 'id',
                                 'full_name'
                             ])
@@ -119,7 +118,7 @@ class EnrollmentController extends Controller
                             'number_of_exercises'
                         );
                     },
-                    'edmingleBatch' => fn ($query) => $query->select(['id', 'edmingle_batch_name']),
+                    'edmingleBatch' => fn($query) => $query->select(['id', 'edmingle_batch_name']),
                 ],
                 $rows
             )
@@ -213,7 +212,8 @@ class EnrollmentController extends Controller
             if ($check) {
                 return apiResponse(
                     '',
-                    'This Student Is Already Enrolled with same batch for this course with active enrollment, Please try with another batch',
+                    'This Student Is Already Enrolled with same batch for this course with active enrollment,
+                    Please try with another batch',
                     'error',
                     422
                 );
@@ -515,18 +515,6 @@ class EnrollmentController extends Controller
                 $request['email']
             )
         ) {
-            // check if same course, batch exist for same student
-            // batch will come from lawsikho after 2/3 months. Don't Delete! 30.10.22
-            // $check = Enrollment::where('course_id', $request->course_id)
-            //     ->where('batch_id', $request->batch_id)
-            //     ->where('student_id', $student->id)
-            //     ->first();
-            // if ($check) {
-            //     return apiResponse(
-            //         '',
-            //         'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
-            //     );
-            // }
 
             if (is_array($request->course_id)) {
                 // bootcamp course enrollment
@@ -566,7 +554,6 @@ class EnrollmentController extends Controller
                             $newRequest->request->add(['course_id' => $value]);
                             $newRequest->request->remove('batch_id');
 
-                            // $request->request->add(['course_id' => $value]);
                             $enrollment = DB::transaction(function () use (
                                 $student,
                                 $newRequest,
@@ -641,7 +628,6 @@ class EnrollmentController extends Controller
                         $newRequest = $request;
                         $newRequest->request->add(['course_id' => $value]);
                         $newRequest->request->remove('batch_id');
-                        // $request->request->add(['course_id' => $value]);
                         $enrollment = DB::transaction(function () use (
                             $student,
                             $newRequest,
@@ -844,7 +830,6 @@ class EnrollmentController extends Controller
                             $newRequest = $request;
                             $newRequest->request->add(['course_id' => $value]);
                             $newRequest->request->remove('batch_id');
-                            // $request->request->add(['course_id' => $value]);
                             $enrollment = DB::transaction(function () use (
                                 $student,
                                 $newRequest,
@@ -1056,7 +1041,6 @@ class EnrollmentController extends Controller
                             $newRequest['course_id'] = (string) $value;
                             $newRequest['created_by'] = null;
 
-                            // $request->request->add(['course_id' => $value]);
                             $enrollment = DB::transaction(function () use (
                                 $student,
                                 $newRequest,
@@ -1135,8 +1119,6 @@ class EnrollmentController extends Controller
                         ]);
                         $newRequest['course_id'] = (string) $value;
                         $newRequest['created_by'] = null;
-                        // $newRequest->request->remove('batch_id');
-                        // $request->request->add(['course_id' => $value]);
                         $enrollment = DB::transaction(function () use (
                             $student,
                             $newRequest,
@@ -1144,8 +1126,6 @@ class EnrollmentController extends Controller
                         ) {
                             $newRequest = collect($newRequest);
                             // Attach Tags to Student model
-                            // $this->attachTags($newRequest, $student);
-                            // return 1;
 
                             // CHECK FOR DEFAULT COURSE
                             // CHECK FOR DEFAULT COURSE
@@ -1332,7 +1312,6 @@ class EnrollmentController extends Controller
                             $newRequest = $request;
                             $newRequest->request->add(['course_id' => $value]);
                             $newRequest->request->remove('batch_id');
-                            // $request->request->add(['course_id' => $value]);
                             $enrollment = DB::transaction(function () use (
                                 $student,
                                 $newRequest,
@@ -1516,7 +1495,8 @@ class EnrollmentController extends Controller
             if ($existEnrollment) {
                 return $this->apiResponse(
                     [],
-                    'You cannot activate this enrollment as this student is already Enrolled with same batch for this course with active enrollment',
+                    'You cannot activate this enrollment as this student is already 
+                    Enrolled with same batch for this course with active enrollment',
                     'error',
                     422
                 );
@@ -1540,7 +1520,8 @@ class EnrollmentController extends Controller
             $event = 'Enrollment Activated';
         }
         if ($request->status == Enrollment::PENDING) {
-            $apiUrl = config('app.REVENUE_API_GATEWAY') . '/student/batch/assign';     // Retrieve API URL from .env or use a direct value
+            // Retrieve API URL from .env or use a direct value
+            $apiUrl = config('app.REVENUE_API_GATEWAY') . '/student/batch/assign';
             $params = [
                 'order_id' => $enrollment->ls_order_id,
                 'batch_id' => null,
@@ -1567,18 +1548,25 @@ class EnrollmentController extends Controller
             new EnrollmentUpdated($request->get('status'))
         );
 
-        // if enrollnment has student and batch then check if batch exsit at edmingle then add student to batch at edmingle on activationa and remove student on deactivation
+        /** if enrollnment has student and batch then check if batch exsit at edmingle then
+         * add student to batch at edmingle on activationa and remove student on deactivation */
         if ($enrollment->student_id && $enrollment->batch_id) {
             $student = Student::find($enrollment->student_id);
             $studentLmsId = $student->lms_id;
             if ($studentLmsId) {
                 $edmingleBatchId = EdmingleBatch::where('batch_id', $enrollment->batch_id)
-                ->where('course_id', $enrollment->course_id)
-                ->first();
+                    ->where('course_id', $enrollment->course_id)
+                    ->first();
                 if ($edmingleBatchId) {
                     // if doing enrollment active then addStuden else remove student
-                    $response =  ($request->status == Enrollment::ACTIVE && $student->status == Student::ACTIVE) ? $this->assignStudentToEdmingleBatch($request, $edmingleBatchId->edmingle_batch_id, $enrollment, studentId: $studentLmsId) : $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
-                    //return $response;
+                    $response =  ($request->status == Enrollment::ACTIVE && $student->status == Student::ACTIVE) ?
+                        $this->assignStudentToEdmingleBatch(
+                            $request,
+                            $edmingleBatchId->edmingle_batch_id,
+                            $enrollment,
+                            studentId: $studentLmsId
+                        ) :
+                        $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
                     if ($response && $response['status'] === 'error') {
                         return $this->apiResponse(
                             ['error' => 'studnet is not added or removed at edmingle'],
