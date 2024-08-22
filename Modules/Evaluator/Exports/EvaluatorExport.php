@@ -137,13 +137,6 @@ class EvaluatorExport implements
 
     public function map($evaluator): array
     {
-        // $data = [];
-        // $reasons =$evaluatorCSAT->evaluatorCSATFormReasonMaping->map(fn($evaluatorCSATFormReasonMaping) => $evaluatorCSATFormReasonMaping->evaluatorCSATFormReason->question);
-        // foreach($reasons as $reason){
-        //     $data[] = $reason;
-        // }
-        // $data1 = implode(',', $data);
-
         return [
             $evaluator->full_name,
             count($evaluator->evaluator_results),
@@ -164,16 +157,6 @@ class EvaluatorExport implements
                     )
                     ->where('is_email_sent', '=', 0)
             )
-            // $evaluatorCSAT->student->full_name,
-            // $evaluatorCSAT->evaluator->full_name,
-            // $evaluatorCSAT->rating,
-            // $evaluatorCSAT->result->student_assignment->assignment->assignment_code,
-            // $evaluatorCSAT->result->student_assignment->enrollment->course->course_name,
-            // $evaluatorCSAT->result->student_assignment->enrollment->batch->batch_date,
-            // $evaluatorCSAT->result->student_assignment->enrollment->package->name,
-            // $evaluatorCSAT->comment,
-            // $evaluatorCSAT->other_option,
-            // $data1
         ];
     }
 }

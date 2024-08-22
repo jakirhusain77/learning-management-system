@@ -154,12 +154,6 @@ trait ForumTrait
                     'title' => $title
                 ]);
             }
-            // $response = Arr::only($response, [
-            //     'draftID',
-            //     'recordType',
-            //     'dateInserted',
-            //     'dateUpdated'
-            // ]);
         }
         return [
             'status' => 'success',
@@ -177,7 +171,6 @@ trait ForumTrait
         } catch (RequestException $e) {
             return $e->getMessage();
         }
-        // return $response;
         if (isset($response['status']) && $response['status'] == 404) {
             return $response;
         }
@@ -322,8 +315,7 @@ trait ForumTrait
      */
     public function updateDiscussion(UpdateDiscussionRequest $request): mixed
     {
-        //    return $removeTag = $this->ResetDiscussionTag(auth()->user()->forum_access_token,$request->get('discussionID'));
-        try {
+       try {
             $response = $this->editDiscussion(
                 $request->get('title'),
                 $request->get('desc'),
@@ -367,8 +359,7 @@ trait ForumTrait
         NewUpdateDiscussionRequest $request,
         $discussion_id
     ): mixed {
-        //    return $removeTag = $this->ResetDiscussionTag(auth()->user()->forum_access_token,$request->get('discussionID'));
-        try {
+       try {
             $response = $this->editNewDiscussion(
                 $request->get('title'),
                 $request->get('description'),
@@ -491,7 +482,6 @@ trait ForumTrait
      */
     public function indexDiscussions($pageNum = null): mixed
     {
-        // $rows = !is_null(request('rows')) ? request('rows') : 9;
         $url = '/discussions?sort=-dateInserted&limit=500&';
         if ($pageNum) {
             $url =
@@ -1244,8 +1234,6 @@ trait ForumTrait
             return $e->getMessage();
         }
 
-        // return $categoryResponse['breadcrumbs'];
-
         return studentApiResponse($categoryResponse['breadcrumbs'], null, 1);
     }
 
@@ -1309,8 +1297,6 @@ trait ForumTrait
             'status' => 1,
             'data' => $this->testArr
         ];
-
-        // return studentApiResponse($childCategoryResponse, null, 1);
     }
 
     function buildMenu($array, $lavel = 0)

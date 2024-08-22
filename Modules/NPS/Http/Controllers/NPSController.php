@@ -175,13 +175,5 @@ class NPSController extends Controller
         return $this->apiResponse($npsData,'NPS Submitted successfully',statusCode: 201 );
     }
 
-    // /**
-    //  * @return AnonymousResourceCollection
-    //  */
-    // public function search(): AnonymousResourceCollection
-    // {
-    //     return NPSFormResource::collection(
-    //         $this->NPSFormRepository->NPSFormSearch()
-    //     );
-    // }
+
 }

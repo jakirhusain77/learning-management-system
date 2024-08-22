@@ -293,18 +293,6 @@ class NPSFormRepository extends BaseRepository implements
                             'LIKE',
                             '%' . request('search') . '%'
                         );
-                        // ->orWhereRelation(
-                        //     'course',
-                        //     'course_name',
-                        //     'LIKE',
-                        //     '%' . request('search') . '%'
-                        // )
-                        // ->orWhereRelation(
-                        //     'batch',
-                        //     'batch_date',
-                        //     'LIKE',
-                        //     '%' . request('search') . '%'
-                        // );
                 })
             )
             ->when(

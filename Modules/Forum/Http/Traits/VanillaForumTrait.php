@@ -547,7 +547,6 @@ trait VanillaForumTrait
      */
     public function getDiscussionByCategory($categoryId, $token): mixed
     {
-        // /discussions?categoryID=
         return $this->request(
             "/discussions?categoryID={$categoryId}",
             'get',
