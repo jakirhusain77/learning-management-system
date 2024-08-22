@@ -115,7 +115,7 @@ class BookACallCourseController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'instructors' => $instructors,
+            'instrucors' => $instructors,
             'message' => 'Instructors fetched successfully'
         ], 200);
     }
