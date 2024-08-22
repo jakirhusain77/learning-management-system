@@ -36,7 +36,7 @@ class CommentResource extends JsonResource
             'student_id' => $this->student?->id,
             // 'student_name' => $this->student?->full_name,
             'student_name' => $this->get_name($this->user_type),
-            'sub_comments' => app(NotificationController::class)->getSubComments($this->notification_id, $this->id),            
+            'sub_comments' => app(NotificationController::class)->getSubComments($this->notification_id, $this->id),
             'updated_at' => null,
             // 'user_type' => "admin",
         ];

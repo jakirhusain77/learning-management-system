@@ -36,6 +36,8 @@ class EnrollmentController extends Controller
     use EnrollmentTrait;
     use ActivityLog;
 
+    private const ENROLLMENT_CREATED = 'Enrollment created successfully';
+
     public function __construct(
         private EnrollmentRepositoryInterface $enrollmentRepo,
         private StudentController $studentController,
@@ -336,7 +338,7 @@ class EnrollmentController extends Controller
                         $enrollment->fresh()
                     )
                 ],
-                'Enrollment created successfully',
+                self::ENROLLMENT_CREATED,
                 statusCode: 201
             );
         }
@@ -490,7 +492,7 @@ class EnrollmentController extends Controller
             [
                 'enrollment' => EnrollmentResource::make($enrollment->fresh())
             ],
-            'Enrollment created successfully',
+            self::ENROLLMENT_CREATED,
             statusCode: 201
         );
     }
@@ -775,7 +777,7 @@ class EnrollmentController extends Controller
                         $enrollment->fresh()
                     )
                 ],
-                'Enrollment created successfully',
+                self::ENROLLMENT_CREATED,
                 statusCode: 201
             );
         }
@@ -995,7 +997,7 @@ class EnrollmentController extends Controller
             [
                 'enrollment' => EnrollmentResource::make($enrollment->fresh())
             ],
-            'Enrollment created successfully',
+            self::ENROLLMENT_CREATED,
             statusCode: 201
         );
     }
@@ -1271,7 +1273,7 @@ class EnrollmentController extends Controller
                         $enrollment->fresh()
                     )
                 ],
-                'Enrollment created successfully',
+                self::ENROLLMENT_CREATED,
                 statusCode: 201
             );
         }
@@ -1482,7 +1484,7 @@ class EnrollmentController extends Controller
             [
                 'enrollment' => EnrollmentResource::make($enrollment->fresh())
             ],
-            'Enrollment created successfully',
+            self::ENROLLMENT_CREATED,
             statusCode: 201
         );
     }

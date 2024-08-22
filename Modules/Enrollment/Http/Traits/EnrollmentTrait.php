@@ -63,6 +63,14 @@ trait EnrollmentTrait
 {
     use kanboardTrait;
 
+    private const ENROLLMENTS_CREATED = 'Enrollments created successfully';
+    private const EXISTS_ENROLLMENT = 'exists:enrollments,id';
+    private const MIGRATED_TO = 'Migrated to ';
+    private const CONTENT_TYPE = 'Content-Type: application/x-www-form-urlencoded';
+    private const API_KEY = '3852d91791d0dddbd1f963b8581c9d19';
+    private const MAX_LENGTH = 'max:100';
+    private const NO_COURSE_IN_BOOTCAMP = ' bootcamp does not have any courses associated with it';
+
     /**
      * @param $rows
      * @return array
@@ -650,8 +658,8 @@ trait EnrollmentTrait
     {
         $data = Validator::make($request->all(), [
             'ids' => ['required', 'array'],
-            'ids.*' => ['required', 'exists:enrollments,id'],
-            'comment' => ['required', 'max:100']
+            'ids.*' => ['required', self::EXISTS_ENROLLMENT],
+            'comment' => ['required', self::MAX_LENGTH]
         ])->validate();
         $this->enrollmentRepo->activate($data['ids']);
 
@@ -693,8 +701,8 @@ trait EnrollmentTrait
     {
         $data = Validator::make($request->all(), [
             'ids' => ['required', 'array'],
-            'ids.*' => ['required', 'exists:enrollments,id'],
-            'comment' => ['required', 'max:100']
+            'ids.*' => ['required', self::EXISTS_ENROLLMENT],
+            'comment' => ['required', self::MAX_LENGTH]
         ])->validate();
 
         $this->enrollmentRepo->enrolldeactivate($data['ids']);
@@ -750,7 +758,7 @@ trait EnrollmentTrait
     {
         $data = Validator::make($request->all(), [
             'enrollment_ids' => ['required', 'array'],
-            'enrollment_ids.*' => ['required', 'exists:enrollments,id']
+            'enrollment_ids.*' => ['required', self::EXISTS_ENROLLMENT]
         ])->validate();
 
         $this->enrollmentRepo->updateCertifiedStatus(
@@ -768,7 +776,7 @@ trait EnrollmentTrait
     public function updateCertifiedStatus(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
-            'enrollment_id' => ['required', 'exists:enrollments,id'],
+            'enrollment_id' => ['required', self::EXISTS_ENROLLMENT],
             'status' => [
                 'required',
                 Rule::in([Enrollment::CERTIFIED, Enrollment::NOT_CERTIFIED])
@@ -798,7 +806,7 @@ trait EnrollmentTrait
             'enrollment_ids' => ['required', 'array'],
             'enrollment_ids.*' => [
                 'required_with:enrollment_ids',
-                'exists:enrollments,id'
+                self::EXISTS_ENROLLMENT
             ]
         ])->validate();
 
@@ -958,9 +966,9 @@ trait EnrollmentTrait
             
                 // Assign all the assignment of this batch to this student
                 if ($request->shift_batch == 'true') {
-                    $dbEnrollment->package_id ? 
+                    $dbEnrollment->package_id ?
                     $this->oldBatchAssignemnts($dbEnrollment, $request, $newEnrollment->id)
-                    : $this->oldBatchAssignemnts($dbEnrollment, $request);  
+                    : $this->oldBatchAssignemnts($dbEnrollment, $request);
                 } else{
                     $this->addActivityLog($dbEnrollment);
                 }
@@ -1155,7 +1163,7 @@ trait EnrollmentTrait
 
         return $this->apiResponse(
             [],
-            'Enrollments created successfully',
+            self::ENROLLMENTS_CREATED,
             statusCode: 201
         );
     }
@@ -1207,7 +1215,7 @@ trait EnrollmentTrait
                     return $this->apiResponse(
                         [],
                         $bootcamp->name .
-                            ' bootcamp does not have any courses associated with it',
+                            self::NO_COURSE_IN_BOOTCAMP,
                         'error',
                         422
                     );
@@ -1245,14 +1253,14 @@ trait EnrollmentTrait
 
                 return $this->apiResponse(
                     [],
-                    'Enrollments created successfully',
+                    self::ENROLLMENTS_CREATED,
                     statusCode: 201
                 );
             }
             return $this->apiResponse(
                 [],
                 $bootcamp->name .
-                    ' bootcamp does not have any courses associated with it',
+                    self::NO_COURSE_IN_BOOTCAMP,
                 'error',
                 422
             );
@@ -1294,7 +1302,7 @@ trait EnrollmentTrait
                     return $this->apiResponse(
                         [],
                         $bootcamp->name .
-                            ' bootcamp does not have any courses associated with it',
+                            self::NO_COURSE_IN_BOOTCAMP,
                         'error',
                         422
                     );
@@ -1320,7 +1328,7 @@ trait EnrollmentTrait
 
                 return $this->apiResponse(
                     [],
-                    'Enrollments created successfully',
+                    self::ENROLLMENTS_CREATED,
                     statusCode: 201
                 );
             } else {
@@ -1335,7 +1343,7 @@ trait EnrollmentTrait
             return $this->apiResponse(
                 [],
                 $bootcamp->name .
-                    ' bootcamp does not have any courses associated with it',
+                    self::NO_COURSE_IN_BOOTCAMP,
                 'error',
                 422
             );
@@ -1343,7 +1351,7 @@ trait EnrollmentTrait
 
         return $this->apiResponse(
             [],
-            'Enrollments created successfully',
+            self::ENROLLMENTS_CREATED,
             statusCode: 201
         );
     }
@@ -1476,7 +1484,7 @@ trait EnrollmentTrait
         Enrollment $enrollment
     ): JsonResponse {
         $data = Validator::make($request->all(), [
-            'mcq_score' => ['required', 'numeric', 'min:1', 'max:100'],
+            'mcq_score' => ['required', 'numeric', 'min:1', self::MAX_LENGTH],
             'mcq_completed' => [
                 'required',
                 Rule::in([
@@ -1692,7 +1700,7 @@ trait EnrollmentTrait
                 $enrollment->comments()->save(
                     DeactivatingComment::query()->create([
                         'comment' =>
-                        'Migrated to ' .
+                        self::MIGRATED_TO .
                             $newEnrollment->batch->batch_date .
                             ' batch with enrollment code of ' .
                             $enrollmentCode,
@@ -1904,7 +1912,7 @@ trait EnrollmentTrait
             $enrollment->comments()->save(
                 DeactivatingComment::query()->create([
                     'comment' =>
-                    'Migrated to ' .
+                    self::MIGRATED_TO .
                         $newEnrollment->course->course_name .
                         ' course.',
                     'status' => DeactivatingComment::DEACTIVE,
@@ -2020,7 +2028,7 @@ trait EnrollmentTrait
                 $item->comments()->save(
                     DeactivatingComment::query()->create([
                         'comment' =>
-                        'Migrated to ' . $bootcampName . ' bootcamp.',
+                        self::MIGRATED_TO . $bootcampName . ' bootcamp.',
                         'status' => DeactivatingComment::DEACTIVE,
                         'created_by' => auth()->user()->id
                     ])
@@ -2223,9 +2231,9 @@ trait EnrollmentTrait
             ];
 
             $headers = [
-                'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
+                'apikey' => config('app.EDMINGLE_APIKEY') ?? self::API_KEY,
                 'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
-                'Content-Type: application/x-www-form-urlencoded',
+                self::CONTENT_TYPE,
             ];
             // add withOptions method to disable SSL certificate verification
             $response = Http::withOptions([
@@ -2390,9 +2398,9 @@ trait EnrollmentTrait
             "force_add" => true,
         ];
         $headers = [
-            'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
+            'apikey' => config('app.EDMINGLE_APIKEY') ?? self::API_KEY,
             'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
-            'Content-Type: application/x-www-form-urlencoded',
+            self::CONTENT_TYPE,
         ];
 
         // add withOptions method to disable SSL certificate verification
@@ -2468,9 +2476,9 @@ trait EnrollmentTrait
             "force_add" => true,
         ];
         $headers = [
-            'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
+            'apikey' => config('app.EDMINGLE_APIKEY') ?? self::API_KEY,
             'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
-            'Content-Type: application/x-www-form-urlencoded',
+            self::CONTENT_TYPE,
         ];
         // Convert the data array to a JSON string
         // return $data;
@@ -2535,7 +2543,7 @@ trait EnrollmentTrait
     {
 
         $url = env('EDMINGLE_API_ENDPOINT') . 'masterbatch/classstudents/' . $studentId . '/remove';
-        $apiKey = config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19';
+        $apiKey = config('app.EDMINGLE_APIKEY') ?? self::API_KEY;
         $orgId = config('app.EDMINGLE_ORGID') ?? 792;
         $classId = $edmingleBatchId;
 
@@ -2615,7 +2623,7 @@ trait EnrollmentTrait
                     'allow_redirects' => true
                 ])
                     ->withHeaders([
-                        'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
+                        'apikey' => config('app.EDMINGLE_APIKEY') ?? self::API_KEY,
                         'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
                     ])->get(env('EDMINGLE_API_ENDPOINT') . 'organization/tutors', [
                         'organization_id' => config('app.EDMINGLE_ORGID') ?? 792,
@@ -2629,7 +2637,7 @@ trait EnrollmentTrait
                     'allow_redirects' => true
                 ])
                     ->withHeaders([
-                        'apikey' => config('app.EDMINGLE_APIKEY') ?? '3852d91791d0dddbd1f963b8581c9d19',
+                        'apikey' => config('app.EDMINGLE_APIKEY') ?? self::API_KEY,
                         'ORGID' => config('app.EDMINGLE_ORGID') ?? 792,
                     ])->get(env('EDMINGLE_API_ENDPOINT') . 'organization/tutors', [
                         'organization_id' => config('app.EDMINGLE_ORGID') ?? 792,

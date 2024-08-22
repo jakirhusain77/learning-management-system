@@ -23,6 +23,8 @@ trait ForumTrait
 {
     use VanillaForumTrait;
 
+    private const DEPRICATED_FUNC = 'This function has been deprecated';
+
     public $testArr = [];
 
     /**
@@ -419,7 +421,7 @@ trait ForumTrait
         return response()->json(
             [
                 'status' => 'error',
-                'message' => 'This function has been deprecated'
+                'message' => self::DEPRICATED_FUNC
             ],
             422
         );
@@ -453,7 +455,7 @@ trait ForumTrait
             return response()->json(
                 [
                     'status' => 'error',
-                    'message' => 'This function has been deprecated'
+                    'message' => self::DEPRICATED_FUNC
                 ],
                 422
             );
@@ -1152,7 +1154,7 @@ trait ForumTrait
                     [
                         'status' => 'error',
                         'message' =>
-                            'This function has been deprecated'
+                            self::DEPRICATED_FUNC
                     ],
                     422
                 );

@@ -36,19 +36,20 @@ Route::middleware(['json.response'])->prefix('v1')->group(function () {
             ->name('password.update');
     });
     Route::middleware(['auth:sanctum'])->group(function () {
+        $throttleText = 'throttle:6,1';
         Route::post('/logout', [AuthController::class, 'destroy'])
             ->name('logout');
 
         Route::post('/email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
-            ->middleware(['throttle:6,1'])
+            ->middleware([$throttleText])
             ->name('verification.send');
 
         Route::get('/verify-email/{id}/{hash}', [VerifyEmailController::class, '__invoke'])
-            ->middleware(['signed', 'throttle:6,1'])
+            ->middleware(['signed', $throttleText])
             ->name('verification.verify');
 
         Route::post('/update-password', [NewPasswordController::class, 'update_password'])
-            ->middleware(['throttle:6,1'])
+            ->middleware([$throttleText])
             ->name('update-password');
     });
 });

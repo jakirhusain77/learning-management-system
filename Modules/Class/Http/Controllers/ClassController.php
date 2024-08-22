@@ -33,6 +33,11 @@ class ClassController extends Controller
 {
     use ClassTrait;
 
+    private const MINUTES = ' minutes';
+    private const DATE_FORMAT = 'd-m-Y, H:i:s';
+    private const NO_RECORD_FOUND = 'No Record Found';
+    
+
     public function index(): AnonymousResourceCollection
     {
         $rows = (int) request('rows', 15);
@@ -288,7 +293,7 @@ class ClassController extends Controller
                             $this->__toISTFormat($val['start_time']) .
                                 ' +' .
                                 $val['duration'] .
-                                ' minutes'
+                                self::MINUTES
                         )
                     );
 
@@ -381,7 +386,7 @@ class ClassController extends Controller
                         $this->__toISTFormat($zoom_meet_det['start_time']) .
                             ' +' .
                             $zoom_meet_det['duration'] .
-                            ' minutes'
+                            self::MINUTES
                     )
                 );
 
@@ -574,7 +579,7 @@ class ClassController extends Controller
                 implode(',', $host_data['name']) .
                 " <br>
                     Start Time: " .
-                date('d-m-Y, H:i:s', strtotime($request->class_start)) .
+                date(self::DATE_FORMAT, strtotime($request->class_start)) .
                 " <br>
                     Topic & Type: " .
                 implode(',', $typeTopic_data) .
@@ -603,7 +608,7 @@ class ClassController extends Controller
                     auth()->user()
                 );
             } else {
-                return apiResponse([], 'No Record Found');
+                return apiResponse([], self::NO_RECORD_FOUND);
             }
         }
 
@@ -773,7 +778,7 @@ class ClassController extends Controller
                             $this->__toISTFormat($val['start_time']) .
                                 ' +' .
                                 $val['duration'] .
-                                ' minutes'
+                                self::MINUTES
                         )
                     );
 
@@ -876,7 +881,7 @@ class ClassController extends Controller
                         $this->__toISTFormat($update_class['start_time']) .
                             ' +' .
                             $update_class['duration'] .
-                            ' minutes'
+                            self::MINUTES
                     )
                 );
 
@@ -1046,7 +1051,7 @@ class ClassController extends Controller
                 implode(',', $host_data['name']) .
                 " <br>
                     Start Time: " .
-                date('d-m-Y, H:i:s', strtotime($startDate['class_start'])) .
+                date(self::DATE_FORMAT, strtotime($startDate['class_start'])) .
                 " <br>
                     Topic & Type: " .
                 implode(',', $typeTopic_data) .
@@ -1075,7 +1080,7 @@ class ClassController extends Controller
                     auth()->user()
                 );
             } else {
-                return apiResponse([], 'No Record Found');
+                return apiResponse([], self::NO_RECORD_FOUND);
             }
         }
 
@@ -1257,7 +1262,7 @@ class ClassController extends Controller
                 implode(',', $host_data['name']) .
                 " <br>
                             Time of Session: " .
-                date('d-m-Y, H:i:s', strtotime($startDate['class_start'])) .
+                date(self::DATE_FORMAT, strtotime($startDate['class_start'])) .
                 " <br>
                             Topic & Type: " .
                 implode(',', $typeTopic_data) .
@@ -1278,7 +1283,7 @@ class ClassController extends Controller
                     auth()->user()
                 );
             } else {
-                return apiResponse([], 'No Record Found');
+                return apiResponse([], self::NO_RECORD_FOUND);
             }
             // keeping log
             $user = auth()->user();
