@@ -39,7 +39,7 @@ class NPSFormResource extends JsonResource
             if($i == 1) {
                 $key = 'reason';
             } else {
-                $key = 'reason' . $i;        
+                $key = 'reason' . $i;
             }
             $reasonData[$key] = [
                 'question' => $question,
