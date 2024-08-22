@@ -7,6 +7,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseBatch\Repositories\Interfaces\CourseBatchesRepositoryInterface;
 
@@ -115,33 +116,34 @@ class CourseBatchesRepository extends BaseRepository implements
     public function searchBatches(
         array $columns = ['id', 'batch_date']
     ): Collection {
-        $offset = request('offset') ?? 0;
-        $limit = request('limit') ?? 10;
-        return $this->model
-            ::query()
+        $cacheKey = 'all_batches';
+
+        // Retrieve from cache or fetch from database if not cached
+        $allBatches = Cache::rememberForever($cacheKey, function () use ($columns) {
+            return $this->model
+                ::query()
+                ->get($columns);
+            
+        });
+
+        // Filter the results based on search query
+        $filteredBatches = $allBatches
             ->when(
-                !is_null(request('except')) && request()?->input('except') > 0,
-                fn(Builder $builder) => $builder->where(
-                    'id',
-                    '!=',
-                    request()?->input('except')
-                )
+                !is_null(request('except')) && request()->input('except') > 0,
+                fn($collection) => $collection->filter(function ($course) {
+                    return $course->id != request()->input('except');
+                })
             )
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'batch_date',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                fn($collection) => $collection->filter(function ($batch) {
+                    $search = request('search');
+                    return stripos($batch->id, $search) !== false ||
+                        stripos($batch->batch_date, $search) !== false;
                 })
-            )
-            ->offset($offset)
-            ->limit($limit)
-            ->get($columns);
+            );
+
+        return $filteredBatches;
     }
 
     /**
