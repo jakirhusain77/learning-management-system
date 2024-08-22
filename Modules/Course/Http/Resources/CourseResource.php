@@ -20,7 +20,7 @@ class CourseResource extends JsonResource
      * @return array|Arrayable|JsonSerializable
      */
     public function toArray($request)
-    {    
+    {
          
         
         return [
@@ -57,7 +57,7 @@ class CourseResource extends JsonResource
                 ])
             ),
             'created_at' => date(
-                'Y-m-d h:i:s', 
+                'Y-m-d h:i:s',
                 strtotime($this->created_at)
             ),
             'no_of_assignments' => $this->assignments_count,

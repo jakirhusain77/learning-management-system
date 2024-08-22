@@ -17,6 +17,8 @@ use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 class NPSFormRepository extends BaseRepository implements
     NPSFormRepositoryInterface
 {
+
+    private const END_TIME = ' 23:59:59';
     /**
      * UserRepository constructor.
      *
@@ -330,7 +332,7 @@ class NPSFormRepository extends BaseRepository implements
                         strtotime(
                             '-' . request('historical_date_range') . ' day'
                         )
-                    ) . ' 23:59:59'
+                    ) . self::END_TIME
                 )
             )
             ->when(
@@ -340,7 +342,7 @@ class NPSFormRepository extends BaseRepository implements
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
                     ),
-                    date('Y-m-d') . " 23:59:59"
+                    date('Y-m-d') . self::END_TIME
                 ])
             )
             ->when(
@@ -520,7 +522,7 @@ class NPSFormRepository extends BaseRepository implements
                         strtotime(
                             '-' . request('historical_date_range') . ' day'
                         )
-                    ) . ' 23:59:59'
+                    ) . self::END_TIME
                 )
             )
             ->when(
@@ -530,7 +532,7 @@ class NPSFormRepository extends BaseRepository implements
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
                     ),
-                    date('Y-m-d') . " 23:59:59"
+                    date('Y-m-d') . self::END_TIME
                 ])
             )
             ->when(

@@ -24,6 +24,9 @@ class Store extends FormRequest
      */
     public function rules()
     {
+        $minValue = 'min:0';
+        $nullableMinZero = 'nullable|integer|min:0';
+
         return [
             'parent_id' => ['nullable', 'integer'],
             'category_name' => [
@@ -41,7 +44,7 @@ class Store extends FormRequest
                 pass_marks_needed,
                 total_marks,',
                 'integer',
-                'min:0'
+                $minValue
             ],
             'each_exercises_marks' => [
                 'required_with:minimum_exercises,
@@ -49,11 +52,11 @@ class Store extends FormRequest
                 pass_marks_needed,
                 total_marks,',
                 'integer',
-                'min:0'
+                $minValue
             ],
-            'min_attempt_exercises_percent' => 'nullable|integer|min:0',
-            'no_writing_assignments' => 'nullable|integer|min:0',
-            'writing_assignments_marks' => 'nullable|integer|min:0',
+            'min_attempt_exercises_percent' => $nullableMinZero,
+            'no_writing_assignments' => $nullableMinZero,
+            'writing_assignments_marks' => $nullableMinZero,
             'lms_mcq' => 'nullable|boolean',
             'pass_marks_needed_percent' => [
                 'required_with:minimum_exercises,
@@ -61,7 +64,7 @@ class Store extends FormRequest
                 pass_marks_needed,
                 total_marks',
                 'integer',
-                'min:0'
+                $minValue
             ],
             'pass_marks_needed' => [
                 'required_with:minimum_exercises,
@@ -69,7 +72,7 @@ class Store extends FormRequest
                 pass_marks_needed_percent,
                 total_marks,',
                 'integer',
-                'min:0'
+                $minValue
             ],
             'total_marks' => [
                 'required_with:minimum_exercises,
@@ -77,7 +80,7 @@ class Store extends FormRequest
                 pass_marks_needed_percent,
                 pass_marks_needed,',
                 'integer',
-                'min:0'
+                $minValue
             ]
         ];
     }

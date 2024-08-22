@@ -26,6 +26,11 @@ use Throwable;
 
 trait StudentTrait
 {
+
+    private const REVOKE_MSG = 'Revoked From Revenue System';
+    private const REVOKE_MSG_LAWSIKHO = 'Revoked From Lawsikho';
+    private const NO_DATA_FOUND = 'No Record Found';
+
     /**
      * @param StoreStudentRequest $request
      * @return JsonResponse
@@ -288,7 +293,7 @@ trait StudentTrait
                 [
                     'status' => 'error',
                     'error' => null,
-                    'data' => 'No Record Found'
+                    'data' => self::NO_DATA_FOUND
                 ],
                 422
             );
@@ -329,7 +334,7 @@ trait StudentTrait
                 [
                     'status' => 'error',
                     'error' => null,
-                    'data' => 'No Record Found'
+                    'data' => self::NO_DATA_FOUND
                 ],
                 422
             );
@@ -441,7 +446,7 @@ trait StudentTrait
                 [
                     'status' => 'error',
                     'error' => null,
-                    'message' => 'No Record Found'
+                    'message' => self::NO_DATA_FOUND
                 ],
                 422
             );
@@ -593,7 +598,7 @@ trait StudentTrait
                                 'email' => $request->email,
                                 'name' => $request->name
                             ])
-                            ->event('Revoked From Revenue System')
+                            ->event(self::REVOKE_MSG)
                             ->log('enrollment revoked from revenue system');
                     }
                 } else {
@@ -604,7 +609,7 @@ trait StudentTrait
                             ->withProperties([
                                 'ls_order_id' => $request->ls_order_id
                             ])
-                            ->event('Revoked From Lawsikho')
+                            ->event(self::REVOKE_MSG_LAWSIKHO)
                             ->log('enrollment revoked from lawsikho');
                     }
                 }
@@ -645,7 +650,7 @@ trait StudentTrait
                         ->withProperties([
                             'ls_order_id' => $request->ls_order_id
                         ])
-                        ->event('Revoked From Revenue System')
+                        ->event(self::REVOKE_MSG)
                         ->log('student revoked from revenue system');
 
                     // LOG ENROLLMENT
@@ -656,7 +661,7 @@ trait StudentTrait
                             ->withProperties([
                                 'ls_order_id' => $request->ls_order_id
                             ])
-                            ->event('Revoked From Revenue System')
+                            ->event(self::REVOKE_MSG)
                             ->log('enrollment revoked from revenue system');
                     }
                 } else {
@@ -667,7 +672,7 @@ trait StudentTrait
                         ->withProperties([
                             'ls_order_id' => $request->ls_order_id
                         ])
-                        ->event('Revoked From Lawsikho')
+                        ->event(self::REVOKE_MSG_LAWSIKHO)
                         ->log('student revoked from lawsikho');
 
                     // LOG ENROLLMENT
@@ -678,7 +683,7 @@ trait StudentTrait
                             ->withProperties([
                                 'ls_order_id' => $request->ls_order_id
                             ])
-                            ->event('Revoked From Lawsikho')
+                            ->event(self::REVOKE_MSG_LAWSIKHO)
                             ->log('enrollment revoked from lawsikho');
                     }
                 }

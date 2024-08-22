@@ -24,7 +24,7 @@ class StoreNPSRequest extends FormRequest
             'batch_id' => ['required',"exists:course_batches,id"],
             'reasons'=> ['required','array'],
             'reasons.*' => ['exists:nps_form_reason,id'],
-            'survey_type' => ['required',Rule::in([NPSForm::SURVEY_TYPE_1, NPSForm::SURVEY_TYPE_2])]       
+            'survey_type' => ['required',Rule::in([NPSForm::SURVEY_TYPE_1, NPSForm::SURVEY_TYPE_2])]
         ];
     }
 

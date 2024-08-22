@@ -65,7 +65,7 @@ interface AssignmentLogMappingRepositoryInterface
      */
     public function getStudentListTotal($assignment_log_id, array $relations = []): mixed;
 
-     /** 
+     /**
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
@@ -78,7 +78,7 @@ interface AssignmentLogMappingRepositoryInterface
         array $relations = []
     ): mixed;
 
-    /** 
+    /**
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
