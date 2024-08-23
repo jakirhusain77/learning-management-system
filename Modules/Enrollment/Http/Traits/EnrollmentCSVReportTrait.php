@@ -116,10 +116,6 @@ trait EnrollmentCSVReportTrait
                 'file_name' => $full_path,
                 'IP' => $_SERVER['REMOTE_ADDR']
             ]);
-
-            // $file_import = $import->addMediaFromRequest('file')
-            //         ->usingFileName($import['file_name'])
-            //         ->toMediaCollection('enrollment_csv_report');
         } catch (ValidationException $e) {
             return $e->failures();
         }
@@ -130,9 +126,6 @@ trait EnrollmentCSVReportTrait
     public function enrollment_csv_report_export(
         EnrollmentCSVReport $enrollment_csv_report
     ) {
-        // return $enrollment_csv_report;
-        // return $request->all();
-        // $m = EnrollmentCSVReport::find(10);
         return $enrollment_csv_report->getFirstMedia('enrollment_csv_report');
     }
 

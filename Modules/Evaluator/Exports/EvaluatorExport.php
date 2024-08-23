@@ -21,6 +21,8 @@ class EvaluatorExport implements
 {
     use Exportable;
 
+    private const END_TIME = ' 23:59:59';
+
     public function __construct()
     {
     }
@@ -80,7 +82,7 @@ class EvaluatorExport implements
                                     '-' . request('current_date_range') . ' day'
                                 )
                             ),
-                            date('Y-m-d') . ' 23:59:59'
+                            date('Y-m-d') . self::END_TIME
                         ]);
                     }
                 )
@@ -137,13 +139,6 @@ class EvaluatorExport implements
 
     public function map($evaluator): array
     {
-        // $data = [];
-        // $reasons =$evaluatorCSAT->evaluatorCSATFormReasonMaping->map(fn($evaluatorCSATFormReasonMaping) => $evaluatorCSATFormReasonMaping->evaluatorCSATFormReason->question);
-        // foreach($reasons as $reason){
-        //     $data[] = $reason;
-        // }
-        // $data1 = implode(',', $data);
-
         return [
             $evaluator->full_name,
             count($evaluator->evaluator_results),
@@ -152,7 +147,7 @@ class EvaluatorExport implements
                     ->where('is_email_sent', '=', 0)
                     ->whereBetween('submitted_date', [
                         date('Y-m-d', strtotime('-' . 7 . ' day')),
-                        date('Y-m-d') . ' 23:59:59'
+                        date('Y-m-d') . self::END_TIME
                     ])
             ),
             count(
@@ -160,20 +155,10 @@ class EvaluatorExport implements
                     ->where(
                         'submitted_date',
                         '<=',
-                        date('Y-m-d', strtotime('-' . 7 . ' day')) . ' 23:59:59'
+                        date('Y-m-d', strtotime('-' . 7 . ' day')) . self::END_TIME
                     )
                     ->where('is_email_sent', '=', 0)
             )
-            // $evaluatorCSAT->student->full_name,
-            // $evaluatorCSAT->evaluator->full_name,
-            // $evaluatorCSAT->rating,
-            // $evaluatorCSAT->result->student_assignment->assignment->assignment_code,
-            // $evaluatorCSAT->result->student_assignment->enrollment->course->course_name,
-            // $evaluatorCSAT->result->student_assignment->enrollment->batch->batch_date,
-            // $evaluatorCSAT->result->student_assignment->enrollment->package->name,
-            // $evaluatorCSAT->comment,
-            // $evaluatorCSAT->other_option,
-            // $data1
         ];
     }
 }

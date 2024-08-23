@@ -22,6 +22,8 @@ class EvaluatorCSVDownloadExport implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    private const END_TIME = ' 23:59:59';
+
     /**
      * Create a new job instance.
      *
@@ -77,7 +79,7 @@ class EvaluatorCSVDownloadExport implements ShouldQueue
                         ->where('is_email_sent', '=', 0)
                         ->whereBetween('submitted_date', [
                             date('Y-m-d', strtotime('-' . 7 . ' day')),
-                            date('Y-m-d') . ' 23:59:59'
+                            date('Y-m-d') . self::END_TIME
                         ])
                 ),
                 count(
@@ -85,7 +87,7 @@ class EvaluatorCSVDownloadExport implements ShouldQueue
                         ->where(
                             'submitted_date',
                             '<=',
-                            date('Y-m-d', strtotime('-' . 7 . ' day')) . ' 23:59:59'
+                            date('Y-m-d', strtotime('-' . 7 . ' day')) . self::END_TIME
                         )
                         ->where('is_email_sent', '=', 0)
                 )
@@ -167,7 +169,7 @@ class EvaluatorCSVDownloadExport implements ShouldQueue
                                     '-' . $this->request['current_date_range'] . ' day'
                                 )
                             ),
-                            date('Y-m-d') . ' 23:59:59'
+                            date('Y-m-d') . self::END_TIME
                         ]);
                     }
                 )

@@ -25,7 +25,6 @@ class InternationalEnrollmentBooksExport implements
     use Exportable;
 
     public function __construct(
-        // private EnrollmentRepositoryInterface $enrollmentRepo
     )
     {
     }
@@ -173,9 +172,6 @@ class InternationalEnrollmentBooksExport implements
             ->whereRelation('student', 'country', '!=', 'india')
             ->latest()
             ->get();
-        // $enrollments = $this->enrollmentRepo->internationalEnrollmentsSearchWithOutPagination(
-        //     relations: ['student', 'course.books', 'batch']
-        // );
 
         $data = [];
         foreach ($enrollments as $enrollment) {

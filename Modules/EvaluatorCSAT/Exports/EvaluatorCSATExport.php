@@ -22,7 +22,6 @@ class EvaluatorCSATExport implements
 
     public function __construct()
     {
-
     }
 
     /**
@@ -33,7 +32,7 @@ class EvaluatorCSATExport implements
         return EvaluatorCSATForm::query()
             ->when(
                 !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function ($query) {
+                fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->WhereRelation(
                             'student',
@@ -57,86 +56,71 @@ class EvaluatorCSATExport implements
             )
             ->when(
                 !is_null(request('evaluator_id')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->WhereRelation(
-                            'evaluator',
-                            'id',
-                            'LIKE',
-                            request('evaluator_id') . '%'
-                        );
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query->WhereRelation(
+                        'evaluator',
+                        'id',
+                        'LIKE',
+                        request('evaluator_id') . '%'
+                    );
                 })
             )
             ->when(
                 !is_null(request('batch_id')),
-                fn (Builder $builder) => $builder->whereHas(
-                    'result',
-                    function ($query) {
-                        $query->whereHas(
-                            'student_assignment',
-                            function ($query) {
-                                $query->whereHas('enrollment', function ($query) {
-                                    $query->whereHas('batch', function ($query) {
-                                        $query->whereIn('id', request('batch_id'));
-                                    });
-                                });
-                            }
-                        );
-                    }
-                )
+                fn(Builder $builder) => $builder->whereHas('result', function (
+                    $query
+                ) {
+                    $query->whereHas('student_assignment', function ($query) {
+                        $query->whereHas('enrollment', function ($query) {
+                            $query->whereHas('batch', function ($query) {
+                                $query->whereIn('id', request('batch_id'));
+                            });
+                        });
+                    });
+                })
             )
             ->when(
                 !is_null(request('package_id')),
-                fn (Builder $builder) => $builder->whereHas(
-                    'result',
-                    function ($query) {
-                        $query->whereHas(
-                            'student_assignment',
-                            function ($query) {
-                                $query->whereHas('enrollment', function ($query) {
-                                    $query->whereRelation(
-                                        'package',
-                                        'id',
-                                        '=',
-                                        request('package_id')
-                                    );
-                                });
-                            }
-                        );
-                    }
-                )
+                fn(Builder $builder) => $builder->whereHas('result', function (
+                    $query
+                ) {
+                    $query->whereHas('student_assignment', function ($query) {
+                        $query->whereHas('enrollment', function ($query) {
+                            $query->whereRelation(
+                                'package',
+                                'id',
+                                '=',
+                                request('package_id')
+                            );
+                        });
+                    });
+                })
             )
             ->when(
                 !is_null(request('course_id')),
-                fn (Builder $builder) => $builder->whereHas(
-                    'result',
-                    function ($query) {
-                        $query->whereHas(
-                            'student_assignment',
-                            function ($query) {
-                                $query->whereHas('enrollment', function ($query) {
-                                    $query->whereHas('course', function ($query) {
-                                        $query->whereIn('id', request('course_id'));
-                                    });
-                                });
-                            }
-                        );
-                    }
-                )
+                fn(Builder $builder) => $builder->whereHas('result', function (
+                    $query
+                ) {
+                    $query->whereHas('student_assignment', function ($query) {
+                        $query->whereHas('enrollment', function ($query) {
+                            $query->whereHas('course', function ($query) {
+                                $query->whereIn('id', request('course_id'));
+                            });
+                        });
+                    });
+                })
             )
             ->when(
-                !is_null(request('up_rating')) && !is_null(request('down_rating')),
-                fn (Builder $builder) => $builder->whereBetween(
-                    'rating',
-                    [
-                        request('down_rating'),
-                        request('up_rating')
-                    ]
-                )
+                !is_null(request('up_rating')) &&
+                    !is_null(request('down_rating')),
+                fn(Builder $builder) => $builder->whereBetween('rating', [
+                    request('down_rating'),
+                    request('up_rating')
+                ])
             )
             ->when(
                 !is_null(request('historical_date_range')),
-                fn (Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<=',
                     date(
@@ -149,12 +133,12 @@ class EvaluatorCSATExport implements
             )
             ->when(
                 !is_null(request('current_date_range')),
-                fn (Builder $builder) => $builder->whereBetween('created_at', [
+                fn(Builder $builder) => $builder->whereBetween('created_at', [
                     date(
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
                     ),
-                    date('Y-m-d') . " 23:59:59"
+                    date('Y-m-d') . ' 23:59:59'
                 ])
             )
             ->with(['student'])
@@ -185,7 +169,10 @@ class EvaluatorCSATExport implements
     public function map($evaluatorCSAT): array
     {
         $data = [];
-        $reasons = $evaluatorCSAT->evaluatorCSATFormReasonMaping->map(fn ($evaluatorCSATFormReasonMaping) => $evaluatorCSATFormReasonMaping->evaluatorCSATFormReason->question);
+        $reasons = $evaluatorCSAT->evaluatorCSATFormReasonMaping->map(
+            fn($evaluatorCSATFormReasonMaping) => $evaluatorCSATFormReasonMaping
+                ->evaluatorCSATFormReason->question
+        );
         foreach ($reasons as $reason) {
             $data[] = $reason;
         }
@@ -198,14 +185,20 @@ class EvaluatorCSATExport implements
             $evaluatorCSAT->student->phone,
             $evaluatorCSAT->evaluator->full_name,
             $evaluatorCSAT->rating,
-            $evaluatorCSAT->result->student_assignment->assignment->assignment_code,
-            $evaluatorCSAT->result->student_assignment->enrollment->course->course_name,
-            $evaluatorCSAT->result->student_assignment->enrollment->batch?->batch_date,
-            $evaluatorCSAT->result->student_assignment->enrollment->package?->name,
+            $evaluatorCSAT->result->student_assignment->assignment
+                ->assignment_code,
+            $evaluatorCSAT->result->student_assignment->enrollment->course
+                ->course_name,
+            $evaluatorCSAT->result->student_assignment->enrollment->batch
+                ?->batch_date,
+            $evaluatorCSAT->result->student_assignment->enrollment->package
+                ?->name,
             $evaluatorCSAT->comment,
             $evaluatorCSAT->other_option,
             $data1,
-            getStudentWeeklyAvailability($evaluatorCSAT->student->weekdayAvailability)
+            getStudentWeeklyAvailability(
+                $evaluatorCSAT->student->weekdayAvailability
+            )
         ];
     }
 }

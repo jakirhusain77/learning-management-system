@@ -43,6 +43,8 @@ trait NPSTrait
     private NPSPackageRepositoryInterface $NPSPackageRepository;
     private NPSCourseRepositoryInterface  $NPSCourseRepository;
     private Excel $excel;
+    
+    private const COURSOR_TEMPERED = 'Cursor value tempered';
 
     public function __construct(
         NPSFormRepositoryInterface $NPSFormRepository,
@@ -75,7 +77,7 @@ trait NPSTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500,self::COURSOR_TEMPERED);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->NPSFormRepository->allWithSearchCountWithNextPageCursor(
@@ -116,7 +118,7 @@ trait NPSTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500,self::COURSOR_TEMPERED);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->NPSFormRepository->allWithSearchCountWithNextPageCursor1(
@@ -207,7 +209,7 @@ trait NPSTrait
             return response()->json([
                 'status' => 'success',
                 'data' => $data
-            ]);           
+            ]);
     }
 
     /**
@@ -237,13 +239,13 @@ trait NPSTrait
                         $data [] = [
                             'survey_type' => $day,
                         ];
-                    }              
+                    }
                    }
 
             return response()->json([
                 'status' => 'success',
                 'data' => $data
-            ]);           
+            ]);
     }
      
 
@@ -466,11 +468,6 @@ trait NPSTrait
 
         $con2 = $this->NPSFormRepository->historical_date_range();
 
-        // $course = $this->NPSFormRepository->course_data();
-        // return $course;
-
-        // $batch = $this->NPSFormRepository->batch_data();
-
         $totalEnrolledStudents = $this->totalEnrolledStudents();
 
         $totalStudents = $data->groupBy('student_id')->count();
@@ -479,8 +476,6 @@ trait NPSTrait
 
         $submittedPer =
             $totalEligible != 0 ? ($no_of_response / $totalEligible) * 100 : 0; // Submitted NPS percentage
-
-        // ($totalSubmitted > 0) ? $totalSubmitted . " (".(number_format(($totalSubmitted * 100)/$totalEligible , 2))."%)" : 0;
 
         return $this->apiResponse([
             'allData' => $allData,
@@ -494,11 +489,8 @@ trait NPSTrait
             'promoterPercentage' => number_format($promoterPer, 2) . '%',
             'nps' => floor($nps),
             'responseCode' => 1,
-            // 'totalEligible' => $totalEligible ? $totalEligible : 0,
             'totalEnrolledStudents' => $totalEnrolledStudents,
             'totalStudents' => $totalStudents,
-            // 'totalSubmitted' =>
-            //     $no_of_response . '(' . number_format($submittedPer, 2) . '%)'
             'totalNpsSubmitted' => $no_of_response,
         ]);
     }
@@ -596,17 +588,11 @@ trait NPSTrait
 
         $con2 = $this->NPSFormRepository->historical_date_range();
 
-        // $course = $this->NPSFormRepository->course_data();
-        // return $course;
-
-        // $batch = $this->NPSFormRepository->batch_data();
 
         $totalEligible = $con1 + $con2;
 
         $submittedPer =
             $totalEligible != 0 ? ($no_of_response / $totalEligible) * 100 : 0; // Submitted NPS percentage
-
-        // ($totalSubmitted > 0) ? $totalSubmitted . " (".(number_format(($totalSubmitted * 100)/$totalEligible , 2))."%)" : 0;
 
         return $this->apiResponse([
             'allData' => $allData,
@@ -793,7 +779,7 @@ trait NPSTrait
         $coursesQuery =  $this->NPSCourseRepository->allWithSearch(
             ['*'],
             [],
-            $rows, 
+            $rows,
         );
 
         $data = NPSCourseResource::collection($coursesQuery);
@@ -830,7 +816,7 @@ trait NPSTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500,self::COURSOR_TEMPERED);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $repo->allWithSearchCountWithNextPageCursor(

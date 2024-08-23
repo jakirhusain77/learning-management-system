@@ -25,6 +25,7 @@ use Throwable;
 
 trait CourseTrait
 {
+    private const CURSOR_VALUE_TEMPERED = 'Cursor value tempered';
     /**
      * @return AnonymousResourceCollection
      */
@@ -47,7 +48,7 @@ trait CourseTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500, self::CURSOR_VALUE_TEMPERED);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->courseRepo->allWithSearchCountWithNextPageCursor(
@@ -121,7 +122,7 @@ trait CourseTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500, self::CURSOR_VALUE_TEMPERED);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $course
@@ -221,7 +222,7 @@ trait CourseTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500, self::CURSOR_VALUE_TEMPERED);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->courseRepo->allWithSearchCountWithNextPageCursorForCourseIndexForAssignmentLibrary(
@@ -571,7 +572,7 @@ trait CourseTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500, self::CURSOR_VALUE_TEMPERED);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorBatchesPerformance(

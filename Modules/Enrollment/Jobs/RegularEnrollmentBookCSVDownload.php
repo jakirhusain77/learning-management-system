@@ -107,40 +107,6 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
             new EnrollmentBookCsvExportingCompleted($this->user, $s3FileUrl)
         );
 
-        // $storageInstance->put($filePath, '');
-
-        // $fileContent = $storageInstance->get($filePath);
-
-        // $enrollments = $this->getEnrollments();
-        // try {
-        //     $writer = Writer::createFromString($fileContent);
-        //     $writer->insertOne([
-        //         'Order Date',
-        //         'Order No',
-        //         'Student ID',
-        //         'Student Name',
-        //         'Email ID',
-        //         'Contact',
-        //         'Course Type',
-        //         'Batch',
-        //         'Course/Bootcamp',
-        //         'SKU',
-        //         'Book Name',
-        //         'Address',
-        //         'City',
-        //         'State',
-        //         'Country',
-        //         'Pin Code'
-        //     ]);
-        //     $writer->insertAll($enrollments);
-        // } catch (CannotInsertRecord $e) {
-        //     echo 'exception writer';
-        // }
-
-        // $storageInstance->put($filePath, $writer->getContent());
-
-        // $data['path'] = $storageInstance->url($filePath);
-
         Mail::to($this->user->email)->send(
             new EnrollmentCSVCompletedMail(data: $data)
         );
@@ -316,9 +282,7 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
             )
             ->latest('id')
             ->lazy();
-        // $enrollments = $this->enrollmentRepo->allWithSearchWithOutPagination(
-        //     relations: ['student', 'course.books', 'batch']
-        // );
+        
         $data = [];
         foreach ($enrollments as $enrollment) {
             if (

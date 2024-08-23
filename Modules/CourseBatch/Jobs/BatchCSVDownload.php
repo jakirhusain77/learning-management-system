@@ -79,9 +79,6 @@ class BatchCSVDownload implements ShouldQueue
         $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
         $data['path'] = $s3FileUrl;
         File::delete($localFileName);
-        // $this->user->notifyNow(
-        //     new PackageCSVComplitedNotification($this->user, $s3FileUrl)
-        // );
         Mail::to($this->user->email)->send(
             new BatchCSVCompletedMail(data: $data)
         );

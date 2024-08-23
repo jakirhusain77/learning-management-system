@@ -14,6 +14,9 @@ use Modules\Enrollment\Entities\Enrollment;
 
 trait BootcampBooksTrait
 {
+
+    private const REQUIRED_WITH_BOOKS = 'required_with:books';
+
     /**
      * @param Request $request
      * @return JsonResponse
@@ -24,12 +27,12 @@ trait BootcampBooksTrait
             'bootcamp_id' => ['required', 'exists:bootcamps,id', 'integer'],
             'books' => ['required', 'array'],
             'books.*.id' => [
-                'required_with:books',
+                self::REQUIRED_WITH_BOOKS,
                 'integer',
                 'exists:books,id'
             ],
             'books.*.delivery_start_date' => [
-                'required_with:books',
+                self::REQUIRED_WITH_BOOKS,
                 'date',
                 'date_format:Y-m-d'
             ]
@@ -60,12 +63,12 @@ trait BootcampBooksTrait
         $validated = $request->validate([
             'books' => ['required', 'array'],
             'books.*.id' => [
-                'required_with:books',
+                self::REQUIRED_WITH_BOOKS,
                 'integer',
                 'exists:books,id'
             ],
             'books.*.delivery_start_date' => [
-                'required_with:books',
+                self::REQUIRED_WITH_BOOKS,
                 'date',
                 'date_format:Y-m-d'
             ]

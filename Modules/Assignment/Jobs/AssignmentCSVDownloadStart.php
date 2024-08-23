@@ -115,7 +115,6 @@ class AssignmentCSVDownloadStart implements ShouldQueue
     public function getAssignment()
     {
         $data = collect($this->data);
-        // dd($this->request);
         return Assignment::query()
             ->where('course_id', $this->course_id)
             ->groupBy('topic_id')

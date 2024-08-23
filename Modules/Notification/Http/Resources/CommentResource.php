@@ -23,29 +23,26 @@ class CommentResource extends JsonResource
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'created_at',
-                    'updated_at',
+                    'updated_at'
                 ])
             ),
-            'created_at' => date(
-                'Y-m-d h:i:s', 
-                strtotime($this->created_at)
-            ),
-            // 'comments' => UserResource::collection($this->comment),
+            'created_at' => date('Y-m-d h:i:s', strtotime($this->created_at)),
             'admin_id' => $this->user?->id,
             'admin_name' => $this->user?->full_name,
             'student_id' => $this->student?->id,
-            // 'student_name' => $this->student?->full_name,
             'student_name' => $this->get_name($this->user_type),
-            'sub_comments' => app(NotificationController::class)->getSubComments($this->notification_id, $this->id),            
-            'updated_at' => null,
-            // 'user_type' => "admin",
+            'sub_comments' => app(
+                NotificationController::class
+            )->getSubComments($this->notification_id, $this->id),
+            'updated_at' => null
         ];
     }
 
-    private function get_name($user_type){
-        if($user_type == "student"){
+    private function get_name($user_type)
+    {
+        if ($user_type == 'student') {
             return $this->student?->full_name;
-        } else{
+        } else {
             return $this->user?->full_name;
         }
     }

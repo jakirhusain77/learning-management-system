@@ -52,16 +52,8 @@ class CreateNotificationCommentStudent implements ShouldQueue
         Redis::throttle('any_key')->allow(2)->every(1)->then(function () {
 
             DB::transaction(function () {
-                // $notification_comment = new NotificationComment();
-                // $notification_comment->notification_id = $this->result;
-                // $notification_comment->parent_id = $this->data['parent_id'] ? $this->data['parent_id'] : null;
-                // $notification_comment->comment = $this->data['comment'];
-                // $notification_comment->created_by = $this->user->id;
-                // $notification_comment->user_type = NotificationComment::USER_TYPE_2;
-                // $notification_comment->save();
 
                 // send mail to the correspond users
-                // $users = NotificationComment::where('notification_id', $this->result)->where('user_type', NotificationComment::USER_TYPE_2)->groupBy('created_by')->get();
                 $users = NotificationUser::where('notification_id', $this->result)->whereNotIn('user_id', [$this->user->id])->get();
                 
                 if(count($users)>0){
@@ -74,12 +66,6 @@ class CreateNotificationCommentStudent implements ShouldQueue
                     }
                 }
             });
-            
-                
-
-                // $recipient = 'fahimsultan4@gmail.com';
-                // Mail::to($recipient)->send(new CreateNotificationMail());
-                // Log::info('Emailed order ');
 
         }, function () {
             // Could not obtain lock; this job will be re-queued

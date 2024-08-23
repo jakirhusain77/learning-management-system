@@ -23,16 +23,17 @@ class Update extends FormRequest
      */
     public function rules()
     {
+        $nullInt = 'nullable|integer|min:0';
         return [
-            'minimum_exercises' => 'nullable|integer|min:0',
-            'each_exercises_marks' => 'nullable|integer|min:0',
-            'min_attempt_exercises_percent' => 'nullable|integer|min:0',
-            'no_writing_assignments' => 'nullable|integer|min:0',
-            'writing_assignments_marks' => 'nullable|integer|min:0',
+            'minimum_exercises' => $nullInt,
+            'each_exercises_marks' => $nullInt,
+            'min_attempt_exercises_percent' => $nullInt,
+            'no_writing_assignments' => $nullInt,
+            'writing_assignments_marks' => $nullInt,
             'lms_mcq' => 'nullable|boolean',
-            'pass_marks_needed_percent' => 'nullable|integer|min:0',
-            'pass_marks_needed' => 'nullable|integer|min:0',
-            'total_marks' => 'nullable|integer|min:0'
+            'pass_marks_needed_percent' => $nullInt,
+            'pass_marks_needed' => $nullInt,
+            'total_marks' => $nullInt
         ];
     }
 }

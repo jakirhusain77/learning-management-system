@@ -24,8 +24,7 @@ class SyncClassParticipants implements ShouldQueue
      */
     public function __construct(
         protected ClassOccurranceDate $classOccurrenceDate
-    ) {
-    }
+    ) {}
 
     /**
      * Execute the job.
@@ -136,7 +135,9 @@ class SyncClassParticipants implements ShouldQueue
         $participantsRequest = Http::withToken(
             $this->createZoomAuthToken()
         )->get(
-            "https://api.zoom.us/v2/report/meetings/{$meetingId}/participants?page_size=300&next_page_token={$nextPageToken}"
+            "https://api.zoom.us/v2/report/meetings/{$meetingId}/participants?
+            page_size=300&
+            next_page_token={$nextPageToken}"
         );
 
         $zoomMeetingParticipants = collect($participantsRequest->json());

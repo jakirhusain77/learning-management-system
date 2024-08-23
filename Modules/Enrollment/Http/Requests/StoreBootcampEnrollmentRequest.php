@@ -8,11 +8,12 @@ class StoreBootcampEnrollmentRequest extends FormRequest
 {
     public function rules(): array
     {
+        $maxLength = 'max:255';
         return [
             'bootcamp_id' => ['required', 'exists:bootcamps,id'],
-            'student_name' => ['required', 'string', 'max:255'],
-            'student_email' => ['required', 'email', 'max:255'],
-            'student_phone' => ['required', 'string', 'max:255'],
+            'student_name' => ['required', 'string', $maxLength],
+            'student_email' => ['required', 'email', $maxLength],
+            'student_phone' => ['required', 'string', $maxLength],
             'country_id'=>['required', "exists:countries,id"]
         ];
     }
