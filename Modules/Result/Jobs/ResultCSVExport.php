@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\LazyCollection;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Emails\EnrollmentCSVCompletedMail;
 use Modules\Enrollment\Entities\Enrollment;
@@ -220,11 +221,23 @@ class ResultCSVExport implements ShouldQueue
             new EnrollmentCSVCompletedMail(data: $data)
         );
 
-        } catch (\Exception $e) {
+        } catch (ValidationException $e) {
+            \Log::error('Validation error in Result CSV export job: ' . $e->getMessage(), [
+                'errors' => $e->errors(),
+                'data' => $this->request, // Log the invalid data from the request
+            ]);
+    
             if (app()->bound('sentry')) {
                 app('sentry')->captureException($e);
             }
-            \Log::error('Error in CSV export job: ' . $e->getMessage());  
+        } catch (\Exception $e) {
+            \Log::error('Validation error in  ResultCSV export job: ' . $e->getMessage(), [
+                'data' => $this->request, // Log the invalid data from the request
+            ]);
+    
+            if (app()->bound('sentry')) {
+                app('sentry')->captureException($e);
+            }
         }
     }
 
