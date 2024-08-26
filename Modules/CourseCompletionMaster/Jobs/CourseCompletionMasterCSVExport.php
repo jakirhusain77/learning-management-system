@@ -197,7 +197,16 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
         return Enrollment::query()
             ->select(['id', 'enrollment_code', 'student_id', 'batch_id', 'course_id', 'current_percent', 'created_at'])
             ->with([
-                'student:id,full_name,email,phone,countryRelation.phone_code, weekdayAvailability.week_day, weekdayAvailability.range',
+                'student' => function ($query) {
+                    $query->with([
+                        'countryRelation' => fn ($query) => $query->select(['phone_code', 'id']),
+                        'weekdayAvailability' => fn ($query) => $query->with([
+                            'weekDay',
+                            'range'
+                        ]),
+                    ])
+                    ->select(['id', 'full_name', 'email', 'phone']);
+                },
                 'course:id,course_name',
                 'batch:id,batch_date',
             ])
