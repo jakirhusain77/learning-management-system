@@ -444,7 +444,7 @@ trait MeetingBookingTrait
      * function to cancel Booking
      */
 
-    public function cancelBooking($bookingId)
+    public function cancelBooking(Request $request, $bookingId)
     {
         try {
 
@@ -454,7 +454,7 @@ trait MeetingBookingTrait
             $bookACallApiEndPoint = $bookACallAPI . "booking/{$bookingId}/cancel";
 
             // Send the POST request with the new payload
-            $bookACallResponse = Http::post($bookACallApiEndPoint);
+            $bookACallResponse = Http::post($bookACallApiEndPoint, $request->all());
 
             if (!$bookACallResponse->successful()) {
                 // If the booking is not found in your local database, return an error response
