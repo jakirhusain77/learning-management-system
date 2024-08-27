@@ -92,6 +92,7 @@ class BookACallCourseController extends Controller
         // Get the instructor details from the user table
         $instructors = User::whereIn('id', $instructorIds)
             ->where('status', User::USER_APPROVED)
+            ->where('has_event', User::HAS_EVENT)
             ->get();
 
         return response()->json([
