@@ -106,12 +106,12 @@ class ResultCSVExport implements ShouldQueue
             $this->getResults()->chunk(1000, function ($results) use ($handle) {
                 foreach ($results as $result) {
                     $output = [
-                        $result->student_assignment->enrollment->enrollment_code,
-                        $result->student->full_name,
-                        $result->student->phone,
-                        $result->student->countryRelation?->phone_code,
-                        $result->student_assignment->enrollment->course->course_name,
-                        $result->student_assignment->enrollment->batch->batch_date ?? null,
+                        $result?->student_assignment?->enrollment->enrollment_code,
+                        $result?->student->full_name,
+                        $result?->student->phone,
+                        $result?->student->countryRelation?->phone_code,
+                        $result?->student_assignment?->enrollment?->course->course_name,
+                        $result?->student_assignment?->enrollment?->batch->batch_date ?? null,
                         $result->student_assignment->id,
                         $result->student_assignment->assignment->assignment_type === 0 ? 'Subjective' : 'Written',
                         $result->student_assignment->assignment->topic->title ?? null,
