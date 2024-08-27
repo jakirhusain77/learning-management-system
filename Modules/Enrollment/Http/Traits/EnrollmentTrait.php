@@ -1763,6 +1763,13 @@ trait EnrollmentTrait
                     400
                 );
             }
+            \Log::error($e->getMessage());
+            return apiResponse(
+                [], 
+                'An unexpected error occurred', 
+                'error', 
+                500
+            );
         }
     }
     /**

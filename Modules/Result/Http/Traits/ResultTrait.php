@@ -7,6 +7,7 @@ use DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -71,9 +72,10 @@ trait ResultTrait
     public function export()
     {
         $request = request();
+        $user = Auth::user();
 
-        ResultCSVExport::dispatch($request?->user(), $request?->all())->onQueue(
-            'default_medium'
+        ResultCSVExport::dispatch($user, $request?->all())->onQueue(
+            'default_high'
         );
         return apiResponse('', 'Result Csv file exporting started', 'success');
     }
@@ -101,6 +103,16 @@ trait ResultTrait
             return response()->json(
                 [
                     'message' => 'File not found.'
+                ],
+                404
+            );
+        }
+
+        if ($fileMetaData === false || !is_array($fileMetaData)) {
+            // Handle the error, e.g., log it, throw an exception, etc.
+            return response()->json(
+                [
+                    'message' => 'Failed to retrieve metadata for the file.'
                 ],
                 404
             );

@@ -8,6 +8,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 
@@ -143,6 +144,20 @@ class EnrollmentRepository extends BaseRepository implements
                 !is_null(request('batch_migrate')),
                 function (Builder $builder) {
                     return $builder->where('is_batch_migrated', request('batch_migrate'));
+                }
+            )
+            ->when(
+                !is_null(request('is_batch_assigned')) &&
+                    request('is_batch_assigned') == Enrollment::BATCH_ASSIGNED,
+                function (Builder $builder) {
+                    return $builder->whereNotNull('batch_id');
+                }
+            )
+            ->when(
+                !is_null(request('is_batch_assigned')) &&
+                request('is_batch_assigned') == Enrollment::BATCH_NOT_ASSIGNED,
+                function (Builder $builder) {
+                    return $builder->whereNull('batch_id');
                 }
             )
             ->when(
@@ -519,32 +534,33 @@ class EnrollmentRepository extends BaseRepository implements
      * @return Collection
      */
     public function searchBootcamp(
-        array $columns = ['id', 'bootcamp_id', 'bootcamp_name']
-    ): Collection {
-        $offset = request('offset') ?? 0;
-        $limit = request('limit') ?? 10;
-        return $this->model
-            ::query()
-            ->when(
-                !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'bootcamp_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
+    array $columns = ['id', 'bootcamp_id', 'bootcamp_name']
+): Collection {
+    $cacheKey = 'all_bootcamps';
+
+    // Retrieve from cache or fetch from database if not cached
+    $allBootcamps = Cache::rememberForever($cacheKey, function() use ($columns) {
+        return $this->model::query()
             ->where('bootcamp_id', '!=', null)
             ->where('bootcamp_name', '!=', null)
             ->where('bootcamp_id', '!=', 0)
             ->groupBy('bootcamp_id')
-            ->offset($offset)
-            ->limit($limit)
             ->get($columns);
-    }
+    });
+
+    // Filter the results based on search query
+    $filteredBootcamp = $allBootcamps
+        ->when(
+            !is_null(request('search')),
+            fn($collection) => $collection->filter(function ($bootcamp) {
+                $search = request('search');
+                return stripos($bootcamp->id, $search) !== false ||
+                    stripos($bootcamp->bootcamp_name, $search) !== false;
+            })
+        );
+
+    return new Collection($filteredBootcamp->all());
+}
 
     /**
      * @param array $relations

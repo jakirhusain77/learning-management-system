@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Collection;
 use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Illuminate\Support\Facades\Cache;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 
@@ -49,6 +50,31 @@ class Course extends Model
     {
         return CourseFactory::new();
     }
+
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::saved(function () {
+            Cache::forget('all_courses');
+
+            // Re-cache the data
+            Cache::rememberForever('all_courses', function () {
+                return self::where('status', Course::STATUS_ACTIVE)->get();
+            });
+        });
+
+        static::deleted(function () {
+            Cache::forget('all_courses');
+
+            // Re-cache the data
+            Cache::rememberForever('all_courses', function () {
+                return self::where('status', Course::STATUS_ACTIVE)->get();
+            });
+        });
+    }
+
 
     /**
      * @return HasMany

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Request as FacadesRequest;
 use Modules\Course\Entities\Course;
 use Modules\Course\Entities\MockQuestion;
 use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
@@ -27,7 +28,7 @@ trait CourseTrait
     /**
      * @return AnonymousResourceCollection
      */
-    public function search(): AnonymousResourceCollection
+    public function search() : AnonymousResourceCollection
     {
         return SearchCourseResource::collection(
             $this->courseRepo->searchCourses()

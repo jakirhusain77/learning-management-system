@@ -7,6 +7,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Modules\Package\Entities\Package;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 
@@ -113,21 +114,28 @@ class PackageRepository extends BaseRepository implements
      */
     public function searchPackages(array $columns = ['id', 'name']): Collection
     {
-        $offset = request('offset') ?? 0;
-        $limit = request('limit') ?? 10;
-        return $this->model
-            ::query()
+       $cacheKey = 'all_packages';
+
+        // Retrieve from cache or fetch from database if not cached
+
+        $allPackages = Cache::rememberForever($cacheKey, function () use ($columns) {
+            return $this->model
+                ::query()
+                ->get($columns);
+            
+        });
+        // Filter the results based on search query
+        $filteredPackages = $allPackages
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere('name', 'LIKE', '%' . '%' . request('search') . '%');
+                fn($collection) => $collection->filter(function ($package) {
+                    $search = request('search');
+                    return stripos($package->id, $search) !== false ||
+                        stripos($package->name, $search) !== false;
                 })
-            )
-            ->offset($offset)
-            ->limit($limit)
-            ->get($columns);
+            );
+
+        return $filteredPackages;
     }
 
     /**

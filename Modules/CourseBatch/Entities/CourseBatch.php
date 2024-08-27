@@ -17,6 +17,7 @@ use Modules\Notification\Entities\BatchNotification;
 use Modules\NPS\Entities\NPSForm;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\CourseBatch\Entities\EdmingleBatch;
 
@@ -32,6 +33,30 @@ class CourseBatch extends Model
     protected static function newFactory()
     {
         return CourseBatchFactory::new();
+    }
+
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::saved(function () {
+            Cache::forget('all_batches');
+
+            // Re-cache the data
+            Cache::rememberForever('all_batches', function () {
+                return self::select('id', 'batch_date')->get();
+            });
+        });
+
+        static::deleted(function () {
+            Cache::forget('all_batches');
+
+            // Re-cache the data
+            Cache::rememberForever('all_batches', function () {
+                return self::select('id', 'batch_date')->get();
+            });
+        });
     }
 
     /**

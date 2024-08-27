@@ -110,7 +110,7 @@ trait CourseCompletionMasterTrait
         CourseCompletionMasterCSVExport::dispatch(
             $request?->user(),
             $request?->all()
-        )->onQueue('default_medium');
+        )->onQueue('default_high');
         return apiResponse(
             '',
             'Course Completion Master Csv file exporting started',
@@ -458,8 +458,7 @@ trait CourseCompletionMasterTrait
         // return $enrollment->student;
         $grade = '';
         if (
-            $enrollment->current_percent >= 80 &&
-            $enrollment->current_percent <= 100
+            $enrollment->current_percent >= 80
         ) {
             $grade = 'A+';
         }

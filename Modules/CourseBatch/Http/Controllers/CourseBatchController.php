@@ -154,7 +154,7 @@ class CourseBatchController extends Controller
             $this->courseBatchesRepo->searchBatches()
         )->additional([
             'meta' => [
-                'total' => $this->courseBatchesRepo->searchCourseBatchCount()
+                'total' => count($this->courseBatchesRepo->searchBatches())
             ]
         ]);
     }

@@ -53,7 +53,7 @@ class StudentAssignmentController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        $rows = 15;
+        $rows = request('rows') ?? 15;
 
         // $total = $this->studentAssignmentRepo->allWithSearchTotalCount();
         $allParams = request()->all();
