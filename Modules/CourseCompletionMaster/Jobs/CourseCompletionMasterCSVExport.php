@@ -357,8 +357,8 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                         );
                 })
             )
-            ->latest()
-            ->lazy();
+            ->latest();
+            // ->lazy();
     }
 
     private function get_submission_subjective_exercise(
