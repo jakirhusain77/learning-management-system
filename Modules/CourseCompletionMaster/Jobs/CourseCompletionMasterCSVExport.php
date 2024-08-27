@@ -155,6 +155,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
 
             ]);
           }
+          unset($ccmChunk);
         });
 
         $storageInstance->putFileAs(
