@@ -44,6 +44,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
      */
     public function handle(): void
     {
+        try{     
         $filename =
             'course-completion-master-' . time() . $this->user->id . '.csv';
 
@@ -88,7 +89,8 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             'Student’s availability for taking calls'
         ]);
 
-        $this->getCourseCompletionMaster()->each(function ($ccm) use ($handle) {
+        $this->getCourseCompletionMaster()->chunk(1000, function ($ccmChunk) use ($handle) {
+            foreach ($ccmChunk as $ccm) {
             fputcsv($handle, [
                 $ccm->enrollment_code,
 
@@ -152,6 +154,9 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                 getStudentWeeklyAvailability($ccm->student->weekdayAvailability),
 
             ]);
+          }
+          unset($ccmChunk);
+          gc_collect_cycles();
         });
 
         $storageInstance->putFileAs(
@@ -165,16 +170,19 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
 
         File::delete($localFileName);
 
-        $this->user->notifyNow(
+        $this->user->notify(
             new CourseCompletionMasterCsvExportingCompletedNotification(
                 $s3FileUrl,
                 $this->user
             )
         );
 
-        Mail::to($this->user->email)->send(
+        Mail::to($this->user->email)->queue(
             new CourseCompletionMasterCSVCompletedMail(data: $data)
         );
+        } catch (\Exception $e) {
+            \Log::error('error in courseComplitionMasterCsvExport: ' .$e->getMessage());
+        }
     }
 
     private function getCourseCompletionMaster()
@@ -189,6 +197,21 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
         }
 
         return Enrollment::query()
+            ->select(['id', 'enrollment_code', 'student_id', 'batch_id', 'course_id', 'current_percent', 'created_at'])
+            ->with([
+                'student' => function ($query) {
+                    $query->with([
+                        'countryRelation' => fn ($query) => $query->select(['phone_code', 'id']),
+                        'weekdayAvailability' => fn ($query) => $query->with([
+                            'weekDay',
+                            'range'
+                        ]),
+                    ])
+                    ->select(['id', 'full_name', 'email', 'phone']);
+                },
+                'course:id,course_name',
+                'batch:id,batch_date',
+            ])
             // ->where('status', Enrollment::ACTIVE)
             ->whereNotNull('batch_id')
             ->when(
@@ -336,12 +359,8 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                         );
                 })
             )
-            ->with([
-                'student.weekdayAvailability.weekDay',
-                'student.weekdayAvailability.range'
-            ])
-            ->latest()
-            ->lazy();
+            ->latest();
+            // ->lazy();
     }
 
     private function get_submission_subjective_exercise(
