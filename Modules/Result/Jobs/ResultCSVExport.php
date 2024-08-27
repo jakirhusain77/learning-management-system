@@ -106,22 +106,22 @@ class ResultCSVExport implements ShouldQueue
             $this->getResults()->chunk(1000, function ($results) use ($handle) {
                 foreach ($results as $result) {
                     $output = [
-                        $result?->student_assignment?->enrollment->enrollment_code,
-                        $result?->student->full_name,
-                        $result?->student->phone,
-                        $result?->student->countryRelation?->phone_code,
-                        $result?->student_assignment?->enrollment?->course->course_name,
-                        $result?->student_assignment?->enrollment?->batch->batch_date ?? null,
-                        $result?->student_assignment?->id,
-                        $result->student_assignment?->assignment->assignment_type === 0 ? 'Subjective' : 'Written',
-                        $result->student_assignment?->assignment->topic->title ?? null,
-                        $result->plagiarism_result,
-                        $result->submitted_date,
-                        $result->evaluator?->full_name,
-                        $result->evaluation_date,
-                        $result->waive_marks,
-                        getStudentWeeklyAvailability($result->student->weekdayAvailability),
-                        $result->student_assignment->enrollment->status == Enrollment::ACTIVE ? 'Enrollment Active' : 'Enrollment Deactivated',
+                        $result?->student_assignment?->enrollment?->enrollment_code ?? 'N/A', // Fallback to 'N/A' if null
+                        $result?->student?->full_name ?? 'N/A',
+                        $result?->student?->phone ?? 'N/A',
+                        $result?->student?->countryRelation?->phone_code ?? 'N/A',
+                        $result?->student_assignment?->enrollment?->course?->course_name ?? 'N/A',
+                        $result?->student_assignment?->enrollment?->batch?->batch_date ?? 'N/A',
+                        $result?->student_assignment?->id ?? 'N/A',
+                        $result?->student_assignment?->assignment?->assignment_type === 0 ? 'Subjective' : 'Written',
+                        $result?->student_assignment?->assignment?->topic?->title ?? 'N/A',
+                        $result?->plagiarism_result ?? 'N/A',
+                        $result?->submitted_date ?? 'N/A',
+                        $result?->evaluator?->full_name ?? 'N/A',
+                        $result?->evaluation_date ?? 'N/A',
+                        $result?->waive_marks ?? 'N/A',
+                        getStudentWeeklyAvailability($result?->student?->weekdayAvailability) ?? 'N/A',
+                        $result?->student_assignment?->enrollment?->status == Enrollment::ACTIVE ? 'Enrollment Active' : 'Enrollment Deactivated',
                     ];
 
                     // Add exercise scores
