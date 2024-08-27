@@ -23,21 +23,18 @@ class Store extends FormRequest
      */
     public function rules()
     {
-        $reqInt = 'required|integer|min:0';
-        $nullInt = 'nullable|integer|min:0';
-
         return [
             'category_id' =>
                 'required|exists:course_categories,id|unique:course_category_criterias,category_id',
-            'minimum_exercises' => $reqInt,
-            'each_exercises_marks' => $reqInt,
-            'min_attempt_exercises_percent' => $nullInt,
-            'no_writing_assignments' => $nullInt,
-            'writing_assignments_marks' => $nullInt,
+            'minimum_exercises' => 'required|integer|min:0',
+            'each_exercises_marks' => 'required|integer|min:0',
+            'min_attempt_exercises_percent' => 'nullable|integer|min:0',
+            'no_writing_assignments' => 'nullable|integer|min:0',
+            'writing_assignments_marks' => 'nullable|integer|min:0',
             'lms_mcq' => 'nullable|boolean',
-            'pass_marks_needed_percent' => $reqInt,
-            'pass_marks_needed' => $reqInt,
-            'total_marks' => $reqInt
+            'pass_marks_needed_percent' => 'required|integer|min:0',
+            'pass_marks_needed' => 'required|integer|min:0',
+            'total_marks' => 'required|integer|min:0'
         ];
     }
 }

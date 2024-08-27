@@ -67,6 +67,9 @@ class CreateNotificationComment implements ShouldQueue
                         }
                     });
 
+                    // $recipient = 'fahimsultan4@gmail.com';
+                    // Mail::to($recipient)->send(new CreateNotificationMail());
+                    // Log::info('Emailed order ');
                 },
                 function () {
                     // Could not obtain lock; this job will be re-queued

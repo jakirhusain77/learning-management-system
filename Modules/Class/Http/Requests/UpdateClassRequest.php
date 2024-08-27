@@ -9,33 +9,30 @@ class UpdateClassRequest extends FormRequest
 {
     public function rules(): array
     {
-        $requiredArray = 'required|array';
-        $nullableInt = 'nullable|integer';
-
         return [
-            'type' => $requiredArray,
-            'topic' => $requiredArray,
+            'type' => 'required|array',
+            'topic' => 'required|array',
             'class_name' => 'required| max:150',
             'class_start' => 'required',
-            'expert_name' =>$requiredArray,
-            'expert_email' =>$requiredArray,
+            'expert_name' =>'required|array',
+            'expert_email' =>'required|array',
             'expert_linkedin' =>'array',
-            'host_name' =>$requiredArray,
-            'host_email' =>$requiredArray,
+            'host_name' =>'required|array',
+            'host_email' =>'required|array',
             'host_linkedin' =>'array',
             'reading' => 'required',
             'duration' =>'required',
             'password' => 'required',
 
-            'host_video' => $nullableInt,
-            'mute_upon_entry' => $nullableInt,
+            'host_video' => 'nullable|integer',
+            'mute_upon_entry' => 'nullable|integer',
             'auto_recording' => 'nullable|in:local,cloud,none',
             'class_type' => 'required|in:8,2',
 
             'reccurence_type' => 'nullable|in:1,2,3',
-            'repeat_interval' =>$nullableInt,
+            'repeat_interval' =>'nullable|integer',
             'weekly_days' => 'nullable',
-            'monthly_day' => $nullableInt,
+            'monthly_day' => 'nullable|integer',
             'monthly_week' => 'nullable|in:1,2,3,4,-1',
             'monthly_week_day' => 'nullable',
 

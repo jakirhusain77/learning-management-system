@@ -576,7 +576,6 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             }
         }
         $data = '';
-        $passingCritText = '% where as the passing criteria is ';
 
         if ($subjectiveOutOf > 0) {
             $data .=
@@ -588,7 +587,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             $data .=
                 'Current percentage of total score is ' .
                 $subjectivePassingPercent .
-                $passingCritText .
+                '% where as the passing criteria is ' .
                 $subjectivePassingCriteria .
                 '%.<br>';
         }
@@ -603,7 +602,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             $data .=
                 'Current percentage of written score is ' .
                 $writtenPassingPercent .
-                $passingCritText .
+                '% where as the passing criteria is ' .
                 $writtenePassingCriteria .
                 '%.<br>';
         }
@@ -612,7 +611,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             $data .=
                 'Current percentage of total score is ' .
                 $totalGotPercent .
-                $passingCritText .
+                '% where as the passing criteria is ' .
                 $totalPassPercent .
                 '%';
         }

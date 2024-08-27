@@ -15,6 +15,6 @@ class NPSCourseData extends Model
     
     protected static function newFactory()
     {
-       
+        // return \Modules\NPS\Database\factories\NPSCourseDataFactory::new();
     }
 }

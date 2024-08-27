@@ -15,14 +15,15 @@ class UpdateStudentAddressRequest extends FormRequest
      */
     public function rules(): array
     {
-        $maxLength = 'max:255';
         return [
-            'address' => ['required', $maxLength],
-            'city' => ['required', $maxLength],
-            'country' => ['required', $maxLength],
-            'zip_code' => ['required', $maxLength],
+            'address' => ['required', 'max:255'],
+            'city' => ['required', 'max:255'],
+            'country' => ['required', 'max:255'],
+            'zip_code' => ['required', 'max:255'],
             'batch_id' => ['nullable', 'integer', 'exists:course_batches,id'],
-            'ap_course_id' => ['nullable', 'integer', 'exists:courses,id']
+            'ap_course_id' => ['nullable', 'integer', 'exists:courses,id'],
+           // 'countryCode' => ['required'],
+           // 'phone' => ['required'],
         ];
     }
 

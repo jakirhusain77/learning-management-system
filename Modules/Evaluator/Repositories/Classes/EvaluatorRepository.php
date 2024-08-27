@@ -14,9 +14,6 @@ use Modules\Result\Entities\Result;
 class EvaluatorRepository extends BaseRepository implements
     EvaluatorRepositoryInterface
 {
-
-    private const END_TIME = ' 23:59:59';
-
     /**
      * UserRepository constructor.
      *
@@ -84,7 +81,7 @@ class EvaluatorRepository extends BaseRepository implements
                                     '-' . request('current_date_range') . ' day'
                                 )
                             ),
-                            date('Y-m-d') . self::END_TIME
+                            date('Y-m-d') . ' 23:59:59'
                         ]);
                     }
                 )
@@ -301,7 +298,7 @@ class EvaluatorRepository extends BaseRepository implements
                         ->where('is_email_sent', '=', 0)
                         ->whereBetween('submitted_date', [
                             date('Y-m-d', strtotime('-' . 7 . ' day')),
-                            date('Y-m-d') . self::END_TIME
+                            date('Y-m-d') . ' 23:59:59'
                         ]);
                 }
             ])
@@ -322,7 +319,7 @@ class EvaluatorRepository extends BaseRepository implements
                             'submitted_date',
                             '<=',
                             date('Y-m-d', strtotime('-' . 7 . ' day')) .
-                                self::END_TIME
+                                ' 23:59:59'
                         )
                         ->where('is_email_sent', '=', 0);
                 }

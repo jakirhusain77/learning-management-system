@@ -25,7 +25,6 @@ class Store extends FormRequest
      */
     public function rules()
     {
-        $nullableCheck = 'nullable|exists:users,id';
         return [
             'course_name' =>
                 'required|string|max:255|unique:courses,course_name',
@@ -35,12 +34,12 @@ class Store extends FormRequest
             ],
             'duration_days' => 'required|integer',
             'course_category_id' => 'nullable|exists:course_categories,id',
-            'default_evaluator_id' => $nullableCheck,
-            'default_written_evaluator_id' => $nullableCheck,
-            'student_coach_id' => $nullableCheck,
-            'student_writing_coach_id' => $nullableCheck,
-            'freelance_id' => $nullableCheck,
-            'placement_id' => $nullableCheck,
+            'default_evaluator_id' => 'nullable|exists:users,id',
+            'default_written_evaluator_id' => 'nullable|exists:users,id',
+            'student_coach_id' => 'nullable|exists:users,id',
+            'student_writing_coach_id' => 'nullable|exists:users,id',
+            'freelance_id' => 'nullable|exists:users,id',
+            'placement_id' => 'nullable|exists:users,id',
             'evaluators' => 'nullable|array',
             'evaluators.*' => 'integer|exists:users,id',
             'mentors' => 'nullable|array',

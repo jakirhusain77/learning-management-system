@@ -9,10 +9,6 @@ class UpdateRequest extends FormRequest
 {
     public function rules(): array
     {
-
-        $reqIf = 'required_if:add_or_not,1|integer|min:0';
-        $nullInt = 'nullable|integer|min:0';
-
         return [
             'parent_id' => ['nullable', 'integer'],
             'course_category_id' => ['required', 'exists:course_categories,id'],
@@ -25,16 +21,16 @@ class UpdateRequest extends FormRequest
                 'max:255'
             ],
             'add_or_not' => ['required', 'boolean'],
-            'minimum_exercises' => $reqIf,
-            'each_exercises_marks' => $reqIf,
-            'min_attempt_exercises_percent' => $nullInt,
-            'no_writing_assignments' => $nullInt,
-            'writing_assignments_marks' => $nullInt,
-            'lms_mcq' => $nullInt,
+            'minimum_exercises' => 'required_if:add_or_not,1|integer|min:0',
+            'each_exercises_marks' => 'required_if:add_or_not,1|integer|min:0',
+            'min_attempt_exercises_percent' => 'nullable|integer|min:0',
+            'no_writing_assignments' => 'nullable|integer|min:0',
+            'writing_assignments_marks' => 'nullable|integer|min:0',
+            'lms_mcq' => 'nullable|integer|min:0',
             'pass_marks_needed_percent' =>
-                $reqIf,
-            'pass_marks_needed' => $reqIf,
-            'total_marks' => $reqIf
+                'required_if:add_or_not,1|integer|min:0',
+            'pass_marks_needed' => 'required_if:add_or_not,1|integer|min:0',
+            'total_marks' => 'required_if:add_or_not,1|integer|min:0'
         ];
     }
 

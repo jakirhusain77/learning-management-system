@@ -12,6 +12,8 @@ class JobRole extends Model
 {
     use HasFactory;
 
+    // protected $fillable = [];
+
     protected static function newFactory()
     {
         return JobRoleFactory::new();
@@ -32,4 +34,9 @@ class JobRole extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
+
+    // public function users(): HasMany
+    // {
+    //     return $this->HasMany(UserJobRoleMapping::class, 'job_role_id');
+    // }
 }

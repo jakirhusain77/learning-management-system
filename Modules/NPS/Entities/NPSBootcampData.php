@@ -15,6 +15,6 @@ class NPSBootcampData extends Model
     
     protected static function newFactory()
     {
-        
+        //return \Modules\NPS\Database\factories\NPSBootcampDataFactory::new();
     }
 }

@@ -15,42 +15,40 @@ class NPSFormResource extends JsonResource
      */
     public function toArray($request)
     {
-        $reasonGroups = collect($this->NPSFormReasonsMappingV2)->groupBy(
-            'reason_parent_id'
-        );
+        $reasonGroups = collect($this->NPSFormReasonsMappingV2)->groupBy('reason_parent_id');
 
+        
+    
         $reasonData = [];
         $i = 1;
         foreach ($reasonGroups as $reasonGroup) {
-            $question = NPSFormReason::where(
-                'id',
-                $reasonGroup->first()->reason_parent_id
-            )
-                ->pluck('question')
-                ->first();
-
+            $question = NPSFormReason::where('id', $reasonGroup->first()->reason_parent_id)->pluck('question')->first();
+    
             $options = [];
             foreach ($reasonGroup as $reason) {
-                $option = NPSFormReason::where('id', $reason->reason_id)
-                    ->pluck('question')
-                    ->first();
+                $option = NPSFormReason::where('id', $reason->reason_id)->pluck('question')->first();
 
-                $options[] = $option;
+                // $options[] = [
+                //     'id' => $reason->reason_id,
+                //     'name' => $option,
+                // ];
+
+                 $options[]  = $option;
             }
-
-            if ($i == 1) {
+            
+            if($i == 1) {
                 $key = 'reason';
             } else {
-                $key = 'reason' . $i;
+                $key = 'reason' . $i;        
             }
             $reasonData[$key] = [
                 'question' => $question,
-                'options' => $options
+                'options' => $options,
             ];
-
+    
             $i++;
         }
-
+    
         return [
             'id' => $this->id,
             'rating' => $this->rating,
@@ -62,14 +60,13 @@ class NPSFormResource extends JsonResource
                 'id' => $this->student->id,
                 'full_name' => $this->student->full_name,
                 'email' => $this->student->email,
-                'country_code' => optional($this->student->countryRelation)
-                    ->phone_code,
-                'phone' => $this->student->phone
+                'country_code' => optional($this->student->countryRelation)->phone_code,
+                'phone' => $this->student->phone,
             ],
             'submitted_date' => $this->created_at->format('Y-m-d H:i:s'),
             'courses' => $this->courses($this->student?->enrollments),
             'bootcamp' => $this->bootcamp($this->student?->enrollments),
-            'packages' => $this->getPackages($this->student?->enrollments)
+            'packages' => $this->getPackages($this->student?->enrollments),
         ] + $reasonData;
     }
 
@@ -78,15 +75,13 @@ class NPSFormResource extends JsonResource
         $courses = [];
 
         foreach ($enrollments as $enrollment) {
-            if (
-                $enrollment->bootcamp_name === null &&
-                $enrollment->package_id === null
-            ) {
+            if ($enrollment->bootcamp_name === null && $enrollment->package_id === null) {
                 $courses[] = $enrollment->course->course_name;
             }
         }
 
         $uniqueCourses = array_unique($courses);
+
 
         return $uniqueCourses;
     }
@@ -96,14 +91,12 @@ class NPSFormResource extends JsonResource
         $bootcamps = [];
 
         foreach ($enrollments as $enrollment) {
-            if (
-                $enrollment->bootcamp_id !== null &&
-                $enrollment->package_id === null
-            ) {
+            if ($enrollment->bootcamp_id !== null && $enrollment->package_id === null) {
                 $bootcamps[] = $enrollment->bootcamp->name;
             }
         }
         $uniquePackages = array_unique($bootcamps);
+
 
         return $uniquePackages;
     }
@@ -122,4 +115,9 @@ class NPSFormResource extends JsonResource
 
         return $uniquePackages;
     }
+
+
+
+    
+
 }

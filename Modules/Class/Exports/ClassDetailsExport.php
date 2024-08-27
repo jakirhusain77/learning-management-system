@@ -78,6 +78,7 @@ class ClassDetailsExport implements
             )
             ->latest()
             ->get();
+        // return $this->classRepo->allClassDetailsWithSearchWithOutPgination($this->class_id,$this->date);
     }
 
     public function headings(): array
@@ -99,6 +100,7 @@ class ClassDetailsExport implements
 
     public function map($class): array
     {
+        // dd($class);
         return [
             $class->id,
             $class->student->full_name,

@@ -30,8 +30,6 @@ class PackageController extends Controller
     private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo;
     protected EnrollmentRepositoryInterface $enrollmentRepo;
 
-    private const PROJECT_NOT_FOUND = 'Package Not Found';
-
     public function __construct(
         PackageRepositoryInterface $packageRepo,
         PackageCourseMappingRepositoryInterface $packageCourseMappingRepo,
@@ -83,7 +81,7 @@ class PackageController extends Controller
     public function show($id): JsonResponse
     {
         if (!($package = $this->packageRepo->findById($id))) {
-            return $this->apiResponse([], self::PROJECT_NOT_FOUND, 'error', 404);
+            return $this->apiResponse([], 'Package Not Found', 'error', 404);
         }
         return $this->apiResponse([
             'package' => PackageShowResource::make($package)
@@ -128,7 +126,7 @@ class PackageController extends Controller
     public function update(Update $request, $id): JsonResponse
     {
         if (!$this->packageRepo->findById($id)) {
-            return $this->apiResponse([], self::PROJECT_NOT_FOUND, 'error', 404);
+            return $this->apiResponse([], 'Package Not Found', 'error', 404);
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
         $course = DB::transaction(function () use ($id, $request) {
@@ -168,7 +166,7 @@ class PackageController extends Controller
     public function destroy($id): JsonResponse
     {
         if (!$this->packageRepo->findById($id)) {
-            return $this->apiResponse([], self::PROJECT_NOT_FOUND, 'error', 404);
+            return $this->apiResponse([], 'Package Not Found', 'error', 404);
         }
         DB::transaction(function () use ($id) {
             $this->packageCourseMappingRepo->deleteAllRecordsWithId($id);
