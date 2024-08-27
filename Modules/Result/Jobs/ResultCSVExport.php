@@ -158,7 +158,7 @@ class ResultCSVExport implements ShouldQueue
             $this->user->notifyNow(
                 new ResultsCsvCompletedNotification($s3FileUrl, $this->user)
             );
-            \Log::info('result user ' . $this->user->email);
+           
             Mail::to($this->user->email)->send(
                 new EnrollmentCSVCompletedMail(data: $data)
             );
