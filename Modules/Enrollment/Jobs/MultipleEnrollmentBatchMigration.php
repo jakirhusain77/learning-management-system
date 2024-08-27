@@ -62,8 +62,6 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
         foreach ($this->enrollmentIds as $enrollments) {
             $dbEnrollment = Enrollment::where('id', $enrollments)->first();
 
-            //$dbEnrollment->load('student');
-
             // check if same course, batch exist for same student
             $check = Enrollment::query()
                 ->where('course_id', $dbEnrollment->course_id)
@@ -217,7 +215,6 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                     $studentEmail = $student ? $student->email : null;
                     BatchsAssignmentsJob::dispatch($this->request, $newEnrollment->id, $userId, $studentEmail);
                 }
-                // \Log::info('course'.$this->request['course_id']);
                 
                 // assign old assignments to new enrollment or assign new assignments
                 
@@ -233,7 +230,6 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                         ->update($updateData);
 
                     //this function will add new entry in first assignment log if type is subjective
-                    // $this->firstAssignmentLogForBatchMigration($enrollment->id, $bootcampEnrollmentId);
                 }
                
                 // if batch is exist at edmingle then remove student from old batch

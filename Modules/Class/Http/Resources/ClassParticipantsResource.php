@@ -5,6 +5,7 @@ namespace Modules\Class\Http\Resources;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+
 class ClassParticipantsResource extends JsonResource
 {
     /**
@@ -23,19 +24,22 @@ class ClassParticipantsResource extends JsonResource
                     'classDate'
                 ])
             ),
-            'student' => $this->getStudentDetails($this->student) ,
-            'class_status' => $this->classes->status == 0 ? 'Cancelled' : (($this->ClassOccurrenceDate?->class_end) < date('Y-m-d H:i:s') ? 'Completed' : 'Active'),
+            'student' => $this->getStudentDetails($this->student),
+            'class_status' =>
+            $this->classes->status == 0 ? 'Cancelled' : (
+                ($this->ClassOccurrenceDate?->class_end) < date('Y-m-d H:i:s') ? 'Completed' : 'Active'
+            ),
         ];
     }
-    public function getStudentDetails($student){
+    public function getStudentDetails($student)
+    {
 
-        
+
         return [
-            'name'=> $student->full_name,
-            'email'=> $student->email,
-            'phone'=> $student->phone,
-            'country_code'=>$student->countryRelation?->phone_code
+            'name' => $student->full_name,
+            'email' => $student->email,
+            'phone' => $student->phone,
+            'country_code' => $student->countryRelation?->phone_code
         ];
-
     }
 }

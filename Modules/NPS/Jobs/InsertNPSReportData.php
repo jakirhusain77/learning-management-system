@@ -22,6 +22,8 @@ class InsertNPSReportData implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    private const ENROLLMENT_AS = 'enrollments as e';
+    private const NPS_V2_AS = 'nps_form_v2 as n';
     /**
      * Create a new job instance.
      *
@@ -92,12 +94,11 @@ class InsertNPSReportData implements ShouldQueue
 
                 $nps = $promoterPer - $detractorPer;
 
-                Log::info("nps: " . $nps);
 
                 // Calculate total unique students
                 $totalStudents = DB::table('bootcamps as b')
-                    ->leftJoin('enrollments as e', 'e.bootcamp_id', '=', 'b.id')
-                    ->leftJoin('nps_form_v2 as n', 'n.student_id', '=', 'e.student_id')
+                    ->leftJoin(self::ENROLLMENT_AS, 'e.bootcamp_id', '=', 'b.id')
+                    ->leftJoin(self::NPS_V2_AS, 'n.student_id', '=', 'e.student_id')
                     ->where('b.id', $bootcampId)
                     ->distinct('n.student_id')
                     ->count('n.student_id');
@@ -208,8 +209,8 @@ class InsertNPSReportData implements ShouldQueue
 
                 // Calculate total unique students
                 $totalStudents = DB::table('packages as p')
-                    ->leftJoin('enrollments as e', 'e.package_id', '=', 'p.id')
-                    ->leftJoin('nps_form_v2 as n', 'n.student_id', '=', 'e.student_id')
+                    ->leftJoin(self::ENROLLMENT_AS, 'e.package_id', '=', 'p.id')
+                    ->leftJoin(self::NPS_V2_AS, 'n.student_id', '=', 'e.student_id')
                     ->where('p.id', $packageId)
                     ->distinct('n.student_id')
                     ->count('n.student_id');
@@ -319,8 +320,8 @@ class InsertNPSReportData implements ShouldQueue
 
                 // Calculate total unique students
                 $totalStudents = DB::table('courses as b')
-                    ->leftJoin('enrollments as e', 'e.course_id', '=', 'b.id')
-                    ->leftJoin('nps_form_v2 as n', 'n.student_id', '=', 'e.student_id')
+                    ->leftJoin(self::ENROLLMENT_AS, 'e.course_id', '=', 'b.id')
+                    ->leftJoin(self::NPS_V2_AS, 'n.student_id', '=', 'e.student_id')
                     ->where('b.id', $courseId)
                     ->where('e.type', Enrollment::NORMAL_ENROLLMENT)
                     ->distinct('n.student_id')

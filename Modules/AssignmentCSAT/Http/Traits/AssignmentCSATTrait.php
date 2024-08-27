@@ -24,6 +24,8 @@ trait AssignmentCSATTrait
     private AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo;
     private Excel $excel;
 
+    private const QUESTION_AS_NAME = 'question as name';
+
     public function __construct(
         AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo,
         AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo,
@@ -35,6 +37,8 @@ trait AssignmentCSATTrait
         $this->assignmentCSATFormReasonsMappingRepo = $assignmentCSATFormReasonsMappingRepo;
         $this->excel = $excel;
     }
+
+
 
     /**
      * @param $rows
@@ -126,7 +130,7 @@ trait AssignmentCSATTrait
                     )
                     ->first()
                     ?->children()
-                    ->get(['id', 'question as name'])
+                    ->get(['id', self::QUESTION_AS_NAME])
             ],
             'midRateOptions' => [
                 'question' =>
@@ -139,7 +143,7 @@ trait AssignmentCSATTrait
                     )
                     ->first()
                     ?->children()
-                    ->get(['id', 'question as name'])
+                    ->get(['id', self::QUESTION_AS_NAME])
             ],
             'highRateOptions' => [
                 'question' =>
@@ -152,7 +156,7 @@ trait AssignmentCSATTrait
                     )
                     ->first()
                     ?->children()
-                    ->get(['id', 'question as name'])
+                    ->get(['id', self::QUESTION_AS_NAME])
             ]
         ]);
     }

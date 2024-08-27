@@ -8,14 +8,17 @@ class StoreBootcampCourseCriteriaRequest extends FormRequest
 {
     public function rules(): array
     {
+
+        $reqInt = 'required|integer|min:0';
+
         return [
             'course_id' =>
                 'required|exists:courses,id|unique:course_criterias,course_id',
-            'no_writing_assignments' => 'required|integer|min:0',
-            'writing_assignments_marks' => 'required|integer|min:0',
-            'pass_marks_needed_percent' => 'required|integer|min:0',
-            'pass_marks_needed' => 'required|integer|min:0',
-            'total_marks' => 'required|integer|min:0'
+            'no_writing_assignments' => $reqInt,
+            'writing_assignments_marks' => $reqInt,
+            'pass_marks_needed_percent' => $reqInt,
+            'pass_marks_needed' => $reqInt,
+            'total_marks' => $reqInt
         ];
     }
 

@@ -13,6 +13,8 @@ trait VanillaForumTrait
      * Vanilla Forums User Methods
      */
 
+     private const DRAFTS_URL = '/drafts';
+
     /**
      * @param $token
      * @return array|mixed
@@ -311,7 +313,7 @@ trait VanillaForumTrait
         $body,
         $token
     ): mixed {
-        return $this->request('/drafts', 'post', $token, [
+        return $this->request(self::DRAFTS_URL, 'post', $token, [
             'attributes' => [
                 'body' => $body,
                 'categoryID' => $categoryId,
@@ -367,7 +369,7 @@ trait VanillaForumTrait
         $tags,
         $token
     ): PromiseInterface|Response {
-        return $this->request('/drafts', 'post', $token, [
+        return $this->request(self::DRAFTS_URL, 'post', $token, [
             'attributes' => [
                 'body' => $body,
                 'categoryID' => $categoryId,
@@ -547,7 +549,6 @@ trait VanillaForumTrait
      */
     public function getDiscussionByCategory($categoryId, $token): mixed
     {
-        // /discussions?categoryID=
         return $this->request(
             "/discussions?categoryID={$categoryId}",
             'get',
@@ -620,7 +621,7 @@ trait VanillaForumTrait
      */
     public function postDraftForComment($body, $discussionId, $token): mixed
     {
-        return $this->request('/drafts', 'post', $token, [
+        return $this->request(self::DRAFTS_URL, 'post', $token, [
             'attributes' => [
                 'body' => $body,
                 'format' => 'markdown'
@@ -707,7 +708,7 @@ trait VanillaForumTrait
      */
     public function getAllDrafts($token): mixed
     {
-        return $this->request('/drafts', 'get', $token)->json();
+        return $this->request(self::DRAFTS_URL, 'get', $token)->json();
     }
 
     /**

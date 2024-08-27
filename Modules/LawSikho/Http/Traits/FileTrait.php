@@ -106,7 +106,6 @@ trait FileTrait
                 $data['raw_name'] = $fileName;
             }
         }
-        // Log::info('from sultanul: ' . $data['full_path']);
         return $data;
     }
 }

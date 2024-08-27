@@ -25,7 +25,6 @@ class EnrollmentBooksExport implements
     use Exportable;
 
     public function __construct(
-        // private EnrollmentRepositoryInterface $enrollmentRepo
     )
     {
     }
@@ -172,9 +171,7 @@ class EnrollmentBooksExport implements
             )
             ->latest()
             ->get();
-        // $enrollments = $this->enrollmentRepo->allWithSearchWithOutPagination(
-        //     relations: ['student', 'course.books', 'batch']
-        // );
+       
         $data = [];
         foreach ($enrollments as $enrollment) {
             if (

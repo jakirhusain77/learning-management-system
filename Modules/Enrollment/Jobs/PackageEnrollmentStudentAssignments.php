@@ -82,7 +82,6 @@ class PackageEnrollmentStudentAssignments implements ShouldQueue
                 'sent_status' => AssignmentLog::SENT
             ]);
         }
-        // event(new PackageEnrollmentStudentAssignmentsCompleted());
 
     }
 }

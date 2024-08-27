@@ -22,7 +22,6 @@ class EnrollmentQuestionFactory extends Factory
     public function definition()
     {
         return [
-            // 'category_type' => ENrollmentQuestion::ENROLLMENT_TYPE,
             'question' => $this->faker->unique()->sentence()
         ];
     }
