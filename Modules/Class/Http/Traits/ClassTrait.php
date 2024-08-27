@@ -28,7 +28,8 @@ trait ClassTrait
     public function __construct(
         ClassRepositoryInterface $classRepo,
         Excel                    $excel
-    ) {
+    )
+    {
         $this->classRepo = $classRepo;
         $this->excel = $excel;
     }
@@ -91,8 +92,7 @@ trait ClassTrait
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->classRepo->classDetailsCountWithNextPageCursor(
                     $cursor->id,
-                    $class_id,
-                    $date
+                    $class_id, $date
                 );
                 return [
                     'from' => $totalBeforeCursor + 1,
@@ -103,8 +103,7 @@ trait ClassTrait
 
             $totalAfterCursor = $this->classRepo->classDetailsCountWithPreviousPageCursor(
                 $cursor->id,
-                $class_id,
-                $date
+                $class_id, $date
             );
             return [
                 'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
@@ -126,8 +125,7 @@ trait ClassTrait
         foreach ($zoom_users as $value) {
             array_push($response_array, [
                 'id' => $value->id,
-                // email had to concate with the first_name key due to reduce complexity for the frontend team
-                'first_name' => $value->first_name . " (" . $value->email . ")",
+                'first_name' => $value->first_name . " (" . $value->email . ")", // email had to concate with the first_name key due to reduce complexity for the frontend team
                 'last_name' => $value->last_name,
                 'email' => $value->email
             ]);
@@ -221,7 +219,7 @@ trait ClassTrait
      */
     public function exportDetails(Classes $class)
     {
-
+        
         $filename = 'class_details-' . time() . request()?->user()->id . '.csv';
 
         $data['user_name'] = auth()->user()->full_name;
@@ -237,14 +235,19 @@ trait ClassTrait
 
 
         if (request('date')) {
-
+            // $occurrenceData = ClassOccurranceDate::query()
+            //                     ->where('class_id',$class->id)
+            //                     ->where('class_start',date('Y-m-d H:i:s',strtotime(request('date'))))
+            //                     ->first('id')
+            //                     ->toArray();
+            // return $this->excel->download(
+            //     new ClassDetailsExport($this->classRepo, $class->id, date('Y-m-d H:i:s', strtotime(request('date')))),
+            //     'Class_details.csv',
+            //     Excel::CSV
+            // );
             $this->excel
                 ->queue(
-                    new ClassDetailsExport(
-                        $this->classRepo,
-                        $class->id,
-                        date('Y-m-d H:i:s', strtotime(request('date')))
-                    ),
+                    new ClassDetailsExport($this->classRepo, $class->id, date('Y-m-d H:i:s', strtotime(request('date')))),
                     "exports/tmp/classes/class_details/{$filename}",
                     's3'
                 )
@@ -258,6 +261,11 @@ trait ClassTrait
 
         $occurrenceData = $class->classOccurranceDate()->get()->toArray();
 
+        // return $this->excel->download(
+        //     new ClassDetailsExport($this->classRepo, $class->id, $occurrenceData[0]['class_start']),
+        //     'Class_details.csv',
+        //     Excel::CSV
+        // );
         $this->excel
             ->queue(
                 new ClassDetailsExport($this->classRepo, $class->id, $occurrenceData[0]['class_start']),

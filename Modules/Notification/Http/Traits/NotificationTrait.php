@@ -161,6 +161,7 @@ public function create_notification_for_specific_range(
         StoreNotificationRequest $request,
         Notification $notification
     ): JsonResponse {
+        // return $notification;
         DB::transaction(function () use ($request, $notification) {
             $notification->title = $request->title;
             $notification->content = $request->content;
@@ -178,6 +179,7 @@ public function create_notification_for_specific_range(
                 'notification_id',
                 $notification->id
             )->first('id');
+            // table => 'notification_tag'
             $notification_tag = NotificationTag::find($nt_id->id);
             $notification_tag->notification_id = $notification->id;
             $notification_tag->tag_id = $request->tag_id;
@@ -187,6 +189,7 @@ public function create_notification_for_specific_range(
                 'notification_id',
                 $notification->id
             )->first('id');
+            // table => 'channel_notification'
             $notification_channel = ChannelNotification::find($cn_id->id);
             $notification_channel->notification_id = $notification->id;
             $notification_channel->channel_id = $request->channel_id;

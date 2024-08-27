@@ -48,7 +48,7 @@ class InternationalEnrollmentBookCSVDownload implements ShouldQueue
     {
         $filename = 'enrollments-book-' . time() . $this->user->id . '.csv';
 
-    
+        // $filePath = "exports/tmp/enrollments-book/{$filename}";
 
         $fileS3Path = 'exports/tmp/enrollments-book';
 
@@ -93,6 +93,11 @@ class InternationalEnrollmentBookCSVDownload implements ShouldQueue
             fputcsv($handle, $value);
         }
 
+        // $this->getEnrollments()->each(function($enrollment) use ($handle){
+        //     fputcsv($handle, [
+        //         $data
+        //     ]);
+        // });
 
         $storageInstance->putFileAs(
             $fileS3Path,
@@ -109,7 +114,39 @@ class InternationalEnrollmentBookCSVDownload implements ShouldQueue
             new EnrollmentBookCsvExportingCompleted($this->user, $s3FileUrl)
         );
 
-        
+        // $storageInstance->put($filePath, '');
+
+        // $fileContent = $storageInstance->get($filePath);
+
+        // $enrollments = $this->getEnrollments();
+        // try {
+        //     $writer = Writer::createFromString($fileContent);
+        //     $writer->insertOne([
+        //         'Order Date',
+        //         'Order No',
+        //         'Student ID',
+        //         'Student Name',
+        //         'Email ID',
+        //         'Contact',
+        //         'Course Type',
+        //         'Batch',
+        //         'Course/Bootcamp',
+        //         'SKU',
+        //         'Book Name',
+        //         'Address',
+        //         'City',
+        //         'State',
+        //         'Country',
+        //         'Pin Code'
+        //     ]);
+        //     $writer->insertAll($enrollments);
+        // } catch (CannotInsertRecord $e) {
+        //     echo 'exception writer';
+        // }
+
+        // $storageInstance->put($filePath, $writer->getContent());
+
+        // $data['path'] = $storageInstance->url($filePath);
 
         Mail::to($this->user->email)->send(
             new EnrollmentBookCSVCompletedMail(data: $data)

@@ -102,7 +102,7 @@ class InternalNotesController extends Controller
                         ? $internalNotes->id
                         : $internalNotes->history_tab_id,
                 'notes' => $request->notes,
-                'is_edited' => '1',
+                'is_edited' => '1',                
                 'updated_by' => $request->updated_by,
             ]);
             return $updated_note;

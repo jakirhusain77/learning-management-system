@@ -82,6 +82,9 @@ class CourseCategoryCSVDownloadStart implements ShouldQueue
         $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
         $data['path'] = $s3FileUrl;
         File::delete($localFileName);
+        // $this->user->notifyNow(
+        //     new RolesCSVCompletedNotification($this->user, $s3FileUrl)
+        // );
         Mail::to($this->user->email)->send(
             new CourseCategoryCSVCompletedMail(data: $data)
         );
@@ -91,9 +94,12 @@ class CourseCategoryCSVDownloadStart implements ShouldQueue
      */
     private function getCourses()
     {
+        // $courseCategoryRepo = app()->make(CourseCategoryRepository::class);
+        // return  $courseCategoryRepo->allWithSearch(['*'], ['courses']);
         $data = collect($this->data);
         return CourseCategory::query()
             ->withSearchAndFilters($this->request, $data)
+            // ->with(['weekdayAvailability.weekDay', 'weekdayAvailability.range'])
             ->latest('id')
             ->lazy();
     }

@@ -10,7 +10,6 @@ class StoreEnrollmentRequest extends FormRequest
 {
     public function rules(): array
     {
-        $maxLength = 'max:255';
         return [
             'course_id' => ['required', 'exists:courses,id'],
             'reference_package' => ['nullable', 'exists:packages,id'],
@@ -20,15 +19,15 @@ class StoreEnrollmentRequest extends FormRequest
             ],
             'email' => ['required', 'email'],
             'phone' => ['required', 'string'],
-            'name' => ['required', 'string', $maxLength],
+            'name' => ['required', 'string', 'max:255'],
             'batch_id' => ['nullable', 'exists:course_batches,id'],
-            'bootcamp_name' => ['nullable', 'string', $maxLength],
+            'bootcamp_name' => ['nullable', 'string', 'max:255'],
             'tags' => 'nullable|array',
             'tags.*.key' => [Rule::requiredIf($this->has('tags')), 'integer'],
             'tags.*.value' => [
                 Rule::requiredIf($this->has('tags')),
                 'string',
-                $maxLength
+                'max:255'
             ]
         ];
     }

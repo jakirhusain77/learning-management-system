@@ -76,7 +76,9 @@ class BookMasterCSVDownloadStart implements ShouldQueue
         $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
         $data['path'] = $s3FileUrl;
         File::delete($localFileName);
-        
+        // $this->user->notifyNow(
+        //     new RolesCSVCompletedNotification($this->user, $s3FileUrl)
+        // );
         Mail::to($this->user->email)->send(
             new BookMasterCSVCompleteMail(data: $data)
         );
@@ -89,6 +91,7 @@ class BookMasterCSVDownloadStart implements ShouldQueue
         $data = collect($this->data);
         return Book::query()
             ->withSearchAndFilters($this->request, $data)
+            // ->with(['weekdayAvailability.weekDay', 'weekdayAvailability.range'])
             ->latest('id')
             ->lazy();
     }

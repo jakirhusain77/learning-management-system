@@ -34,6 +34,7 @@ class BookMasterResource extends JsonResource
                 ])
             ),
             'book_courses' => $this->getBookCourse($this->course_book),
+            // 'book_courses' => $this->getCourse($this->courses)
         ];
     }
 
@@ -50,4 +51,14 @@ class BookMasterResource extends JsonResource
         return $result;
     }
 
+    private function getCourse($book_courses){
+        $courses = [];
+        foreach($book_courses as $course){
+            array_push($courses, [
+                'id'            => $course->id,
+                'course_name'   => $course->course_name
+            ]);
+        }
+        return $courses;
+    }
 }

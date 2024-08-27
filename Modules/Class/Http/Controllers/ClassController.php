@@ -33,11 +33,6 @@ class ClassController extends Controller
 {
     use ClassTrait;
 
-    private const MINUTES = ' minutes';
-    private const DATE_FORMAT = 'd-m-Y, H:i:s';
-    private const NO_RECORD_FOUND = 'No Record Found';
-    
-
     public function index(): AnonymousResourceCollection
     {
         $rows = (int) request('rows', 15);
@@ -144,6 +139,10 @@ class ClassController extends Controller
             $data = $class_val;
         }
         return apiResponse($data);
+        // return ClassOccurranceDateResource::collection(
+        //     $this->classRepo->searchClassesWithArray()
+        // );
+        // return apiResponse($this->classRepo->searchClassesWithArray());
     }
 
     /**
@@ -289,7 +288,7 @@ class ClassController extends Controller
                             $this->__toISTFormat($val['start_time']) .
                                 ' +' .
                                 $val['duration'] .
-                                self::MINUTES
+                                ' minutes'
                         )
                     );
 
@@ -301,6 +300,7 @@ class ClassController extends Controller
                     );
                     $occurrence->class_end = $class_end;
                     $occurrence->uuid = $zoom_meet_det['uuid'];
+                    // $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
                     $occurrence->zoom_sync = 'pending';
                     $occurrence->save();
 
@@ -359,6 +359,8 @@ class ClassController extends Controller
                         foreach ($students->toArray() as $student) {
                             $participants = new ClassParticipants();
                             $participants->student_id = $student['student_id'];
+                            // $participants->name = $student['full_name'];
+                            // $participants->email = $student['email'];
                             $participants->class_id = $class->id;
                             $participants->timeMappingId = $occurrence->id;
                             $participants->zoom_meetng_id =
@@ -379,7 +381,7 @@ class ClassController extends Controller
                         $this->__toISTFormat($zoom_meet_det['start_time']) .
                             ' +' .
                             $zoom_meet_det['duration'] .
-                            self::MINUTES
+                            ' minutes'
                     )
                 );
 
@@ -390,6 +392,7 @@ class ClassController extends Controller
                 );
                 $occurrence->class_end = $class_end;
                 $occurrence->uuid = $zoom_meet_det['uuid'];
+                // $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
                 $occurrence->zoom_sync = 'pending';
                 $occurrence->save();
 
@@ -423,6 +426,8 @@ class ClassController extends Controller
                                 $participants = new ClassParticipants();
                                 $participants->student_id =
                                     $student['student_id'];
+                                // $participants->name = $student['full_name'];
+                                // $participants->email = $student['email'];
                                 $participants->class_id = $class->id;
                                 $participants->timeMappingId = $occurrence->id;
                                 $participants->zoom_meetng_id =
@@ -569,7 +574,7 @@ class ClassController extends Controller
                 implode(',', $host_data['name']) .
                 " <br>
                     Start Time: " .
-                date(self::DATE_FORMAT, strtotime($request->class_start)) .
+                date('d-m-Y, H:i:s', strtotime($request->class_start)) .
                 " <br>
                     Topic & Type: " .
                 implode(',', $typeTopic_data) .
@@ -598,10 +603,11 @@ class ClassController extends Controller
                     auth()->user()
                 );
             } else {
-                return apiResponse([], self::NO_RECORD_FOUND);
+                return apiResponse([], 'No Record Found');
             }
         }
 
+        // $result->student->notify(new ClassCreated()); // this notification will be for the students.
         auth()
             ->user()
             ?->notify(new ClassCreated($class->class_name, auth()->user()));
@@ -767,7 +773,7 @@ class ClassController extends Controller
                             $this->__toISTFormat($val['start_time']) .
                                 ' +' .
                                 $val['duration'] .
-                                self::MINUTES
+                                ' minutes'
                         )
                     );
 
@@ -779,6 +785,7 @@ class ClassController extends Controller
                     );
                     $occurrence->class_end = $class_end;
                     $occurrence->uuid = $update_class['uuid'];
+                    //   $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
                     $occurrence->zoom_sync = 'pending';
                     $occurrence->save();
 
@@ -812,6 +819,8 @@ class ClassController extends Controller
                                     $participants = new ClassParticipants();
                                     $participants->student_id =
                                         $student['student_id'];
+                                    // $participants->name = $student['full_name'];
+                                    // $participants->email = $student['email'];
                                     $participants->zoom_user_id =
                                         $class->zoom_account;
                                     $participants->class_id = $class->id;
@@ -842,6 +851,8 @@ class ClassController extends Controller
                                 $participants = new ClassParticipants();
                                 $participants->student_id =
                                     $student['student_id'];
+                                // $participants->name = $student['full_name'];
+                                // $participants->email = $student['email'];
                                 $participants->zoom_user_id =
                                     $class->zoom_account;
                                 $participants->class_id = $class->id;
@@ -865,7 +876,7 @@ class ClassController extends Controller
                         $this->__toISTFormat($update_class['start_time']) .
                             ' +' .
                             $update_class['duration'] .
-                            self::MINUTES
+                            ' minutes'
                     )
                 );
 
@@ -876,6 +887,7 @@ class ClassController extends Controller
                 );
                 $occurrence->class_end = $class_end;
                 $occurrence->uuid = $update_class['uuid'];
+                //   $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
                 $occurrence->zoom_sync = 'pending';
                 $occurrence->save();
 
@@ -908,6 +920,8 @@ class ClassController extends Controller
                                 $participants = new ClassParticipants();
                                 $participants->student_id =
                                     $student['student_id'];
+                                // $participants->name = $student['full_name'];
+                                // $participants->email = $student['email'];
                                 $participants->zoom_user_id =
                                     $class->zoom_account;
                                 $participants->class_id = $class->id;
@@ -933,6 +947,8 @@ class ClassController extends Controller
                         foreach ($students->toArray() as $student) {
                             $participants = new ClassParticipants();
                             $participants->student_id = $student['student_id'];
+                            // $participants->name = $student['full_name'];
+                            // $participants->email = $student['email'];
                             $participants->zoom_user_id = $class->zoom_account;
                             $participants->class_id = $class->id;
                             $participants->timeMappingId = $occurrence->id;
@@ -1030,7 +1046,7 @@ class ClassController extends Controller
                 implode(',', $host_data['name']) .
                 " <br>
                     Start Time: " .
-                date(self::DATE_FORMAT, strtotime($startDate['class_start'])) .
+                date('d-m-Y, H:i:s', strtotime($startDate['class_start'])) .
                 " <br>
                     Topic & Type: " .
                 implode(',', $typeTopic_data) .
@@ -1059,7 +1075,7 @@ class ClassController extends Controller
                     auth()->user()
                 );
             } else {
-                return apiResponse([], self::NO_RECORD_FOUND);
+                return apiResponse([], 'No Record Found');
             }
         }
 
@@ -1229,7 +1245,7 @@ class ClassController extends Controller
             $title = 'Class Has Been Cancelled:' . $class->class_name;
             $mail_content =
                 "Dear Student ,<br><br>
-                  We regret to inform you that your class has been cancelled due to unforeseen circumstances.<br><br>
+                        We regret to inform you that your class has been cancelled due to unforeseen circumstances.<br><br>
                         <p>
                         Details of the cancelled session:  <br>
                         <br><br>
@@ -1241,15 +1257,14 @@ class ClassController extends Controller
                 implode(',', $host_data['name']) .
                 " <br>
                             Time of Session: " .
-                date(self::DATE_FORMAT, strtotime($startDate['class_start'])) .
+                date('d-m-Y, H:i:s', strtotime($startDate['class_start'])) .
                 " <br>
                             Topic & Type: " .
                 implode(',', $typeTopic_data) .
                 " <br>
                         </p><br><br>
                         <p>
-                        Please see the class schedule for the date of your next class. 
-                        A notification with details will be sent before the scheduled day of the class.
+                        Please see the class schedule for the date of your next class. A notification with details will be sent before the scheduled day of the class.
                         </p>
                     ";
 
@@ -1263,7 +1278,7 @@ class ClassController extends Controller
                     auth()->user()
                 );
             } else {
-                return apiResponse([], self::NO_RECORD_FOUND);
+                return apiResponse([], 'No Record Found');
             }
             // keeping log
             $user = auth()->user();

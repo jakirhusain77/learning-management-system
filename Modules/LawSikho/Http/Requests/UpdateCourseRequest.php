@@ -24,7 +24,6 @@ class UpdateCourseRequest extends FormRequest
      */
     public function rules()
     {
-        $nullExists = 'nullable|exists:users,id';
         return [
             'course_id' => ['required', 'exists:courses,id'],
             'course_name' => [
@@ -38,10 +37,10 @@ class UpdateCourseRequest extends FormRequest
             'course_category_id' => 'nullable|exists:course_categories,id',
             'default_evaluator_id' => 'exists:users,id',
             'default_written_evaluator_id' => 'exists:users,id',
-            'student_coach_id' => $nullExists,
-            'student_writing_coach_id' => $nullExists,
-            'freelance_id' => $nullExists,
-            'placement_id' => $nullExists,
+            'student_coach_id' => 'nullable|exists:users,id',
+            'student_writing_coach_id' => 'nullable|exists:users,id',
+            'freelance_id' => 'nullable|exists:users,id',
+            'placement_id' => 'nullable|exists:users,id',
             'evaluators' => 'nullable|array',
             'evaluators.*' => 'integer|exists:users,id',
             'mentors' => 'nullable|array',

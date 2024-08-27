@@ -36,7 +36,8 @@ class CourseCategoryController extends Controller
         private CourseCategoryRepositoryInterface $courseCategoryRepo,
         private CourseCategoryCriteriaRepositoryInterface $courseCategoryCriteriaRepo,
         private CourseRepositoryInterface $courseRepo
-    ) {}
+    ) {
+    }
 
     /**
      * @return AnonymousResourceCollection
@@ -319,8 +320,7 @@ class CourseCategoryController extends Controller
                 $courses->sum('enrollments_count'),
                 $courses->sum('number_of_students_submitted_assignments')
             ),
-            'total_number_of_students_where_submitted_assignments_is_40_or_above' =>
-            $this->calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
+            'total_number_of_students_where_submitted_assignments_is_40_or_above' => $this->calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
                 $courses
             ),
             'total_percentage_of_students_where_submitted_assignments_is_40_or_above' => calculateThePercentage(
@@ -329,8 +329,7 @@ class CourseCategoryController extends Controller
                     $courses
                 )
             ),
-            'total_number_of_students_submitted_assignments_is_zero' =>
-            $this->calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
+            'total_number_of_students_submitted_assignments_is_zero' => $this->calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
                 $courses
             ),
             'total_percentage_of_students_submitted_assignments_is_zero' => calculateThePercentage(
@@ -339,8 +338,7 @@ class CourseCategoryController extends Controller
                     $courses
                 )
             ),
-            'total_percentage_of_students_submitted_assignments_excluding_package_is_zero' =>
-            $this->calculateThePercentageOfStudentsWhereStudentAssignmentsIsZeroExculdingPackage(
+            'total_percentage_of_students_submitted_assignments_excluding_package_is_zero' => $this->calculateThePercentageOfStudentsWhereStudentAssignmentsIsZeroExculdingPackage(
                 $courses
             )
         ]);

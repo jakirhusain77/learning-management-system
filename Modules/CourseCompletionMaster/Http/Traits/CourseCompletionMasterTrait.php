@@ -80,7 +80,7 @@ trait CourseCompletionMasterTrait
         ];
     }
 
-    public function getWrittenDoneByStudent($student_id, $enrollment_id = null, $bootcamp_id = null)
+   public function getWrittenDoneByStudent($student_id, $enrollment_id = null, $bootcamp_id = null)
     {
         return $bootcamp_id
             ? $this->courseCompletionMasterRepo->getBootcampWrittenCount($bootcamp_id, $enrollment_id, $student_id)
@@ -127,6 +127,11 @@ trait CourseCompletionMasterTrait
         $assignment_ids = [];
         $obtained_marks_Subjective = [];
         $obtained_marks_written = [];
+        //        $bootcampCriteria = new stdClass();
+        //
+        //        $bootcampCriteria->no_writing_assignments = 10;
+
+        //        return $bootcampCriteria->no_writing_assignments;
 
         $criteria = json_decode($enrollment->passing_criteria);
 
@@ -199,10 +204,10 @@ trait CourseCompletionMasterTrait
                         $countWris >= $minWri &&
                         $countSubs >= $minSub &&
                         ($totalWriScore * 100) / $writtenTotalMarks >=
-                        $bootcampCriteria->pass_marks_needed_percent &&
+                            $bootcampCriteria->pass_marks_needed_percent &&
                         ($totalSubScore * 100) /
-                        $criteria[0]->subjectiveTotalMark >=
-                        $criteria[0]->subjectivePassPercent
+                            $criteria[0]->subjectiveTotalMark >=
+                            $criteria[0]->subjectivePassPercent
                     ) {
                         $complete = 1;
                     } else {
@@ -232,17 +237,17 @@ trait CourseCompletionMasterTrait
 
                     $update = $this->enrollmentRepo->update($enrollment->id, [
                         'current_percent' =>
-                        is_numeric($percent) && $percent >= 0
-                            ? $percent
-                            : 0,
+                            is_numeric($percent) && $percent >= 0
+                                ? $percent
+                                : 0,
                         'subjective_passing_percent' =>
-                        is_numeric($subPassPercent) && $subPassPercent >= 0
-                            ? $subPassPercent
-                            : 0,
+                            is_numeric($subPassPercent) && $subPassPercent >= 0
+                                ? $subPassPercent
+                                : 0,
                         'written_passing_percent' =>
-                        is_numeric($wriPassPercent) && $wriPassPercent >= 0
-                            ? $wriPassPercent
-                            : 0,
+                            is_numeric($wriPassPercent) && $wriPassPercent >= 0
+                                ? $wriPassPercent
+                                : 0,
                         'completed' => $complete,
                         'is_passing_condition_added' => 1
                     ]);
@@ -263,19 +268,17 @@ trait CourseCompletionMasterTrait
                 $countSubs >= $minSub &&
                 ($criteria[0]->subjectiveTotalMark != 0 &&
                     ($totalSubScore * 100) /
-                    $criteria[0]->subjectiveTotalMark >=
-                    $criteria[0]->subjectivePassPercent)
+                        $criteria[0]->subjectiveTotalMark >=
+                        $criteria[0]->subjectivePassPercent)
             ) {
                 $complete = 1;
             } else {
                 $complete = 0;
             }
 
-            $percent = $criteria[0]->subjectiveTotalMark != 0 ?
-                (($totalScore * 100) / $criteria[0]->subjectiveTotalMark) : null;
+            $percent = $criteria[0]->subjectiveTotalMark != 0 ? (($totalScore * 100) / $criteria[0]->subjectiveTotalMark) : null;
 
-            $subPassPercent = $criteria[0]->subjectiveTotalMark != 0 ?
-                (($totalScore * 100) / $criteria[0]->subjectiveTotalMark) : null;
+            $subPassPercent = $criteria[0]->subjectiveTotalMark != 0 ? (($totalScore * 100) / $criteria[0]->subjectiveTotalMark) : null;
 
             if ($complete == 1) {
                 if (is_null($enrollment->completed_at)) {
@@ -287,11 +290,11 @@ trait CourseCompletionMasterTrait
 
             $update = $this->enrollmentRepo->update($enrollment->id, [
                 'current_percent' =>
-                is_numeric($percent) && $percent >= 0 ? $percent : 0,
+                    is_numeric($percent) && $percent >= 0 ? $percent : 0,
                 'subjective_passing_percent' =>
-                is_numeric($subPassPercent) && $subPassPercent >= 0
-                    ? $subPassPercent
-                    : 0,
+                    is_numeric($subPassPercent) && $subPassPercent >= 0
+                        ? $subPassPercent
+                        : 0,
                 'written_passing_percent' => 0,
                 'completed' => $complete,
                 'is_passing_condition_added' => 1
@@ -349,12 +352,12 @@ trait CourseCompletionMasterTrait
                     $countSubs >= $minSub &&
                     ($criteria[0]->writtenTotalMarks != 0 &&
                         ($totalWriScore * 100) /
-                        $criteria[0]->writtenTotalMarks >=
-                        $criteria[0]->wittenPassPercent) &&
+                            $criteria[0]->writtenTotalMarks >=
+                            $criteria[0]->wittenPassPercent) &&
                     ($criteria[0]->subjectiveTotalMark != 0 &&
                         ($totalSubScore * 100) /
-                        $criteria[0]->subjectiveTotalMark >=
-                        $criteria[0]->subjectivePassPercent)
+                            $criteria[0]->subjectiveTotalMark >=
+                            $criteria[0]->subjectivePassPercent)
                 ) {
                     if (
                         ($totalScore * 100) / $criteria[0]->totalMarks >=
@@ -375,8 +378,8 @@ trait CourseCompletionMasterTrait
                     $countSubs >= $minSub &&
                     ($criteria[0]->subjectiveTotalMark != 0 &&
                         ($totalSubScore * 100) /
-                        $criteria[0]->subjectiveTotalMark >=
-                        $criteria[0]->subjectivePassPercent)
+                            $criteria[0]->subjectiveTotalMark >=
+                            $criteria[0]->subjectivePassPercent)
                 ) {
                     if (
                         ($totalScore * 100) / $criteria[0]->totalMarks >=
@@ -393,13 +396,13 @@ trait CourseCompletionMasterTrait
             }
             $percent =
                 $criteria[0]->totalMarks != 0
-                ? ($totalScore * 100) / $criteria[0]->totalMarks
-                : 0;
+                    ? ($totalScore * 100) / $criteria[0]->totalMarks
+                    : 0;
 
             $subPassPercent =
                 $criteria[0]->subjectiveTotalMark != 0
-                ? ($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark
-                : 0;
+                    ? ($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark
+                    : 0;
 
             if ($complete == 1) {
                 if (is_null($enrollment->completed_at)) {
@@ -411,15 +414,15 @@ trait CourseCompletionMasterTrait
 
             $update = $this->enrollmentRepo->update($enrollment->id, [
                 'current_percent' =>
-                is_numeric($percent) && $percent >= 0 ? $percent : 0,
+                    is_numeric($percent) && $percent >= 0 ? $percent : 0,
                 'subjective_passing_percent' =>
-                is_numeric($subPassPercent) && $subPassPercent >= 0
-                    ? $subPassPercent
-                    : 0,
+                    is_numeric($subPassPercent) && $subPassPercent >= 0
+                        ? $subPassPercent
+                        : 0,
                 'written_passing_percent' =>
-                is_numeric($writotalPercent) && $writotalPercent >= 0
-                    ? $writotalPercent
-                    : 0,
+                    is_numeric($writotalPercent) && $writotalPercent >= 0
+                        ? $writotalPercent
+                        : 0,
                 'completed' => $complete,
                 'is_passing_condition_added' => 1
             ]);
@@ -452,6 +455,7 @@ trait CourseCompletionMasterTrait
      */
     public function generateCertificate(Enrollment $enrollment): mixed
     {
+        // return $enrollment->student;
         $grade = '';
         if (
             $enrollment->current_percent >= 80
@@ -512,6 +516,9 @@ trait CourseCompletionMasterTrait
             'message' => 'Certificate Generated Successfully',
             'status' => 'success'
         ];
+        // return apiResponse([], $uploaded_file);
+
+        // return $pdf->stream($fileName);
     }
 
     public function getClassDetailsForListing(
@@ -519,13 +526,17 @@ trait CourseCompletionMasterTrait
         $course_id,
         $batch_id
     ) {
-        $data['total'] = $this->courseCompletionMasterRepo->getTotalClassDetails(
+        $data[
+            'total'
+        ] = $this->courseCompletionMasterRepo->getTotalClassDetails(
             $student_id,
             $course_id,
             $batch_id
         );
         if ($data['total']) {
-            $data['attended'] = $this->courseCompletionMasterRepo->getAttendedClassDetails(
+            $data[
+                'attended'
+            ] = $this->courseCompletionMasterRepo->getAttendedClassDetails(
                 $student_id,
                 $course_id,
                 $batch_id
@@ -539,7 +550,9 @@ trait CourseCompletionMasterTrait
                 $data['attendence_persent'] = '0.00';
             }
 
-            $data['absent'] = $this->courseCompletionMasterRepo->getAbsentClassDetails(
+            $data[
+                'absent'
+            ] = $this->courseCompletionMasterRepo->getAbsentClassDetails(
                 $student_id,
                 $course_id,
                 $batch_id

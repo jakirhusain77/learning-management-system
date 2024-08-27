@@ -20,7 +20,10 @@ class ClassCSATExport implements
 {
     use Exportable;
 
-    public function __construct() {}
+    public function __construct()
+    {
+
+    }
 
     /**
      *
@@ -31,7 +34,7 @@ class ClassCSATExport implements
         return ClassCSATForm::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->WhereRelation(
                             'student',
@@ -41,13 +44,13 @@ class ClassCSATExport implements
                         )
                         ->orWhereHas(
                             'class_occurance_date',
-                            fn(Builder $query) => $query->whereHas(
+                            fn (Builder $query) => $query->whereHas(
                                 'classes',
-                                fn(Builder $query) => $query->whereHas(
+                                fn (Builder $query) => $query->whereHas(
                                     'classCourse',
-                                    fn(Builder $query) => $query->whereHas(
+                                    fn (Builder $query) => $query->whereHas(
                                         'course',
-                                        fn(Builder $query) => $query->where(
+                                        fn (Builder $query) => $query->where(
                                             'course_name',
                                             'LIKE',
                                             '%' . request('search') . '%'
@@ -58,13 +61,13 @@ class ClassCSATExport implements
                         )
                         ->orWhereHas(
                             'class_occurance_date',
-                            fn(Builder $query) => $query->whereHas(
+                            fn (Builder $query) => $query->whereHas(
                                 'classes',
-                                fn(Builder $query) => $query->whereHas(
+                                fn (Builder $query) => $query->whereHas(
                                     'classPackage',
-                                    fn(Builder $query) => $query->whereHas(
+                                    fn (Builder $query) => $query->whereHas(
                                         'package',
-                                        fn(Builder $query) => $query->where(
+                                        fn (Builder $query) => $query->where(
                                             'name',
                                             'LIKE',
                                             '%' . request('search') . '%'
@@ -75,15 +78,15 @@ class ClassCSATExport implements
                         )
                         ->orWhereHas(
                             'class_occurance_date',
-                            fn(Builder $query) => $query->whereHas(
+                            fn (Builder $query) => $query->whereHas(
                                 'classes',
-                                fn(Builder $query) => $query->whereHas(
+                                fn (Builder $query) => $query->whereHas(
                                     'classCourse',
-                                    fn(Builder $query) => $query->whereHas(
+                                    fn (Builder $query) => $query->whereHas(
                                         'classCourseBatch',
-                                        fn(Builder $query) => $query->whereHas(
+                                        fn (Builder $query) => $query->whereHas(
                                             'batch',
-                                            fn(Builder $query) => $query->where(
+                                            fn (Builder $query) => $query->where(
                                                 'batch_date',
                                                 'LIKE',
                                                 '%' . request('search') . '%'
@@ -95,7 +98,7 @@ class ClassCSATExport implements
                         )
                         ->orWhereHas(
                             'class_occurance_date',
-                            fn(Builder $query) => $query->whereRelation(
+                            fn (Builder $query) => $query->whereRelation(
                                 'classes',
                                 'id',
                                 request('search')
@@ -105,15 +108,15 @@ class ClassCSATExport implements
             )
             ->when(
                 !is_null(request('course_id')),
-                fn(Builder $query) => $query->whereHas(
+                fn (Builder $query) => $query->whereHas(
                     'class_occurance_date',
-                    fn(Builder $query) => $query->whereHas(
+                    fn (Builder $query) => $query->whereHas(
                         'classes',
-                        fn(Builder $query) => $query->whereHas(
+                        fn (Builder $query) => $query->whereHas(
                             'classCourse',
-                            fn(Builder $query) => $query->whereHas(
+                            fn (Builder $query) => $query->whereHas(
                                 'course',
-                                fn(Builder $query) => $query->whereIn(
+                                fn (Builder $query) => $query->whereIn(
                                     'id',
                                     request('course_id')
                                 )
@@ -124,17 +127,17 @@ class ClassCSATExport implements
             )
             ->when(
                 !is_null(request('batch_id')),
-                fn(Builder $query) => $query->whereHas(
+                fn (Builder $query) => $query->whereHas(
                     'class_occurance_date',
-                    fn(Builder $query) => $query->whereHas(
+                    fn (Builder $query) => $query->whereHas(
                         'classes',
-                        fn(Builder $query) => $query->whereHas(
+                        fn (Builder $query) => $query->whereHas(
                             'classCourse',
-                            fn(Builder $query) => $query->whereHas(
+                            fn (Builder $query) => $query->whereHas(
                                 'classCourseBatch',
-                                fn(Builder $query) => $query->whereHas(
+                                fn (Builder $query) => $query->whereHas(
                                     'batch',
-                                    fn(Builder $query) => $query->whereIn(
+                                    fn (Builder $query) => $query->whereIn(
                                         'id',
                                         request('batch_id')
                                     )
@@ -146,15 +149,15 @@ class ClassCSATExport implements
             )
             ->when(
                 !is_null(request('package_id')),
-                fn(Builder $query) => $query->whereHas(
+                fn (Builder $query) => $query->whereHas(
                     'class_occurance_date',
-                    fn(Builder $query) => $query->whereHas(
+                    fn (Builder $query) => $query->whereHas(
                         'classes',
-                        fn(Builder $query) => $query->whereHas(
+                        fn (Builder $query) => $query->whereHas(
                             'classPackage',
-                            fn(Builder $query) => $query->whereHas(
+                            fn (Builder $query) => $query->whereHas(
                                 'package',
-                                fn(Builder $query) => $query->whereIn(
+                                fn (Builder $query) => $query->whereIn(
                                     'id',
                                     request('package_id')
                                 )
@@ -165,9 +168,9 @@ class ClassCSATExport implements
             )
             ->when(
                 !is_null(request('class_id')),
-                fn(Builder $query) => $query->whereHas(
+                fn (Builder $query) => $query->whereHas(
                     'class_occurance_date',
-                    fn(Builder $query) => $query->whereRelation(
+                    fn (Builder $query) => $query->whereRelation(
                         'classes',
                         'id',
                         request('class_id')
@@ -176,7 +179,7 @@ class ClassCSATExport implements
             )
             ->when(
                 !is_null(request('up_rating')) && !is_null(request('down_rating')),
-                fn(Builder $builder) => $builder->whereBetween(
+                fn (Builder $builder) => $builder->whereBetween(
                     'rating',
                     [
                         request('down_rating'),
@@ -186,7 +189,7 @@ class ClassCSATExport implements
             )
             ->when(
                 !is_null(request('historical_date_range')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'created_at',
                     '<=',
                     date(
@@ -199,7 +202,7 @@ class ClassCSATExport implements
             )
             ->when(
                 !is_null(request('current_date_range')),
-                fn(Builder $builder) => $builder->whereBetween('created_at', [
+                fn (Builder $builder) => $builder->whereBetween('created_at', [
                     date(
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
@@ -219,6 +222,9 @@ class ClassCSATExport implements
             'Country Code',
             'Phone Number',
             'Rating',
+            // 'Course',
+            // 'Batch',
+            // 'Package',
             'Other',
             'Comment',
             'Reasons',
@@ -231,9 +237,7 @@ class ClassCSATExport implements
     public function map($csat): array
     {
         $data = [];
-        $reasons = $csat->classCSATFormReasonMaping->map(
-            fn($classCSATFormReasonMaping) => $classCSATFormReasonMaping->classCSATFormReason->question
-        );
+        $reasons = $csat->classCSATFormReasonMaping->map(fn ($classCSATFormReasonMaping) => $classCSATFormReasonMaping->classCSATFormReason->question);
         foreach ($reasons as $reason) {
             $data[] = $reason;
         }
@@ -245,6 +249,19 @@ class ClassCSATExport implements
             $csat->student?->countryRelation?->phone_code,
             $csat->student->phone,
             $csat->rating,
+            // $csat->class_occurance_date->classes->classCourse->map(function($cc){
+            //     return $cc->course->only('id', 'course_name');
+            // }),
+            // $csat->class_occurance_date->classes->classCourse->map(function($cc){
+            //     return $cc->classCourseBatch->map(function($ccb){
+            //         return $ccb->batch->only('id', 'batch_date');
+            //     });
+            // }),
+            // $csat->class_occurance_date->classes->classPackage->map(function($cp){
+            //     return $cp->package->only('name');
+            // }),
+            // $csat->batch->batch_date,
+            // $csat->package->name,
             $csat->other_opinion,
             $csat->comment,
             $data1,

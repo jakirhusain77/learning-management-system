@@ -31,8 +31,6 @@ class ClassCSVStartedMail extends Mailable
      */
     public function build()
     {
-        return $this->subject($this->data['subject1'])
-            ->view('emails.csv.export.csv_export_started')
-            ->with('data', $this->data);
+        return $this->subject($this->data['subject1'])->view('emails.csv.export.csv_export_started')->with('data', $this->data);
     }
 }
