@@ -206,7 +206,9 @@ trait MeetingBookingTrait
                 'start_time' => $startTime->format('Y-m-d H:i:s'),
                 'end_time' => $endTime->format('Y-m-d H:i:s'),
                 'attendeeTimeZone' => $booking['attendeeTimeZone'],
-                'adminTimeZone' => $booking['adminTimeZone']
+                'adminTimeZone' => $booking['adminTimeZone'],
+                'student_comment' => $request->student_comment
+
             ];
 
             // Update booking in BookACall API
@@ -528,7 +530,8 @@ trait MeetingBookingTrait
                 'start_time' => $startTime->format('Y-m-d H:i:s'),
                 'end_time' => $endTime->format('Y-m-d H:i:s'),
                 'attendeeTimeZone' => $booking['attendeeTimeZone'],
-                'adminTimeZone' => $booking['adminTimeZone']
+                'adminTimeZone' => $booking['adminTimeZone'],
+                'instructor_comment' => $request->instructor_comment
             ];
 
             // Update booking in BookACall API
