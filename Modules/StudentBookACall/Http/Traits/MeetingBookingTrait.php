@@ -738,7 +738,8 @@ trait MeetingBookingTrait
                 'end_time' => $request->endTime,
                 'attendeeTimeZone' => $booking['attendeeTimeZone'],
                 'adminTimeZone' => $booking['adminTimeZone'],
-                'instructor_id' => $booking['userId']
+                'instructor_id' => $booking['userId'],
+                'student_comment' => $request->student_comment
             ];
 
             // Update booking in BookACall API
