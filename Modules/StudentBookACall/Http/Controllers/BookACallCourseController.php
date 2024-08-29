@@ -196,5 +196,4 @@ class BookACallCourseController extends Controller
     }
 
 
-
 }

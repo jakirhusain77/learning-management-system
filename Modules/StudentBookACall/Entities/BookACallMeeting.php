@@ -27,7 +27,8 @@ class BookACallMeeting extends Model
         'student_option',
         'instructor_comment',
         'instructor_option',
-        'studentResponses'
+        'studentResponses',
+        'type'
     ];
 
     protected $casts = [

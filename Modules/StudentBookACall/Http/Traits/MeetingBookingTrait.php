@@ -16,6 +16,7 @@ use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\Course\Entities\Course;
+use Modules\Package\Entities\Package;
 use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Emails\RescheduleBookingEmail;
 use Modules\StudentBookACall\Transformers\MeetingResource;
@@ -47,9 +48,6 @@ trait MeetingBookingTrait
             $user = User::where('meeting_id', $request->userId)->select('id', 'full_name', 'meeting_id')->first();
 
             // Extract payload from the request and add student details
-
-            // $payload['responses']['name'] = $student->full_name;
-            // $payload['responses']['email'] = $student->email;
             $payload['student_name'] = $student->full_name;
             $payload['student_email'] = $student->email;
             $payload['student_phone'] = $student->phone;
@@ -69,7 +67,12 @@ trait MeetingBookingTrait
 
                 // Check if the response contains the meeting ID in the data array
                 if (isset($responseData['data']['id'])) {
-                    $course_name = Course::where('id', $request->courseId)->pluck('course_name')->first();
+                    if($request->type == 'package'){
+                        $course_name = Package::where('id', $request->courseId)->pluck('name')->first();
+                    }else{
+                         $course_name = Course::where('id', $request->courseId)->pluck('course_name')->first();
+                    }
+
                     $newPayload = [
                         'meeting_id' => $responseData['data']['id'],
                         'event_id' => $request->eventId,
@@ -95,6 +98,7 @@ trait MeetingBookingTrait
                         'channel_id' => 1,
                         'course_name' => $course_name,
                         'team_id' => $request->teamId,
+                        'type' => $request->type
                     ];
 
                     $bookACallAPI = env('BOOK_A_CALL_API');
