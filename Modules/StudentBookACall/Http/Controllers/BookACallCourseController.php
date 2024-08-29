@@ -169,13 +169,21 @@ class BookACallCourseController extends Controller
         $responseCourses = Course::whereIn('id', $courses)
             ->select('id', 'course_name')
             ->get()
+            ->map(function ($course) {
+                return array_merge($course->toArray(), ['type' => 'course']);
+            })
             ->toArray();
 
+
         // Fetch unique packages and append them as courses
-        $responsePackages = Package::whereIn('id', $packages)
-            ->select('id', 'name as course_name')
-            ->get()
-            ->toArray();
+      $responsePackages = Package::whereIn('id', $packages)
+        ->select('id', 'name as course_name')
+        ->get()
+        ->map(function ($package) {
+            return array_merge($package->toArray(), ['type' => 'package']);
+        })
+        ->toArray();
+
 
         // Merge courses and packages arrays
         $responseCourses = array_merge($responseCourses, $responsePackages);
