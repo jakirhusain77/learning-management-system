@@ -13,7 +13,8 @@ trait VanillaForumTrait
      * Vanilla Forums User Methods
      */
 
-     private const DRAFTS_URL = '/drafts';
+
+     private string $draftsUrl = '/drafts';
 
     /**
      * @param $token
@@ -313,7 +314,7 @@ trait VanillaForumTrait
         $body,
         $token
     ): mixed {
-        return $this->request(self::DRAFTS_URL, 'post', $token, [
+        return $this->request($this->draftsUrl, 'post', $token, [
             'attributes' => [
                 'body' => $body,
                 'categoryID' => $categoryId,
@@ -369,7 +370,7 @@ trait VanillaForumTrait
         $tags,
         $token
     ): PromiseInterface|Response {
-        return $this->request(self::DRAFTS_URL, 'post', $token, [
+        return $this->request($this->draftsUrl, 'post', $token, [
             'attributes' => [
                 'body' => $body,
                 'categoryID' => $categoryId,
@@ -621,7 +622,7 @@ trait VanillaForumTrait
      */
     public function postDraftForComment($body, $discussionId, $token): mixed
     {
-        return $this->request(self::DRAFTS_URL, 'post', $token, [
+        return $this->request($this->draftsUrl, 'post', $token, [
             'attributes' => [
                 'body' => $body,
                 'format' => 'markdown'
@@ -708,7 +709,7 @@ trait VanillaForumTrait
      */
     public function getAllDrafts($token): mixed
     {
-        return $this->request(self::DRAFTS_URL, 'get', $token)->json();
+        return $this->request($this->draftsUrl, 'get', $token)->json();
     }
 
     /**

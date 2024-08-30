@@ -23,7 +23,7 @@ trait ForumTrait
 {
     use VanillaForumTrait;
 
-    private const DEPRICATED_FUNC = 'This function has been deprecated';
+    private string $depricatedFunc = 'This function has been deprecated';
 
     public $testArr = [];
 
@@ -412,7 +412,7 @@ trait ForumTrait
         return response()->json(
             [
                 'status' => 'error',
-                'message' => self::DEPRICATED_FUNC
+                'message' => $this->depricatedFunc
             ],
             422
         );
@@ -446,7 +446,7 @@ trait ForumTrait
             return response()->json(
                 [
                     'status' => 'error',
-                    'message' => self::DEPRICATED_FUNC
+                    'message' => $this->depricatedFunc
                 ],
                 422
             );
@@ -1144,7 +1144,7 @@ trait ForumTrait
                     [
                         'status' => 'error',
                         'message' =>
-                            self::DEPRICATED_FUNC
+                            $this->depricatedFunc
                     ],
                     422
                 );
@@ -1157,7 +1157,7 @@ trait ForumTrait
     public function indexCategories(): mixed
     {
         try {
-            $categoryResponse = $this->allCategories(
+            $categoryResponse = $this->allategories(
                 auth()->user()->forum_access_token
             );
         } catch (RequestException $e) {
