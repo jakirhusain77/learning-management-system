@@ -50,38 +50,43 @@ trait AssignmentTrait
     public function calculateRangeForCursor($rows): array
     {
         $totalRecordsCount = $this->assignmentRepo->allWithSearchWithOutPaginationCount();
+
+        $response = [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
                 return abort(500, 'Cursor value tempered');
             }
+           
+            $totalAfterCursor = $this->assignmentRepo->allWithSearchCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            $response = [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->assignmentRepo->allWithSearchCountWithNextPageCursor(
                     $cursor->id,
                     ['*']
                 );
-                return [
+                $response = [
                     'from' => $totalBeforeCursor + 1,
                     'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
                     'total' => $totalRecordsCount
                 ];
             }
-
-            $totalAfterCursor = $this->assignmentRepo->allWithSearchCountWithPreviousPageCursor(
-                $cursor->id,
-                ['*']
-            );
-            return [
-                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
-                'to' => $totalRecordsCount - $totalAfterCursor,
-                'total' => $totalRecordsCount
-            ];
         }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
+        
+        return $response;
     }
 
     /**
