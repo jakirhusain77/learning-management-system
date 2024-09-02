@@ -14,7 +14,7 @@ use Modules\AssignmentSendingLog\Http\Traits\AssignmentSendingLogTrait;
 
 class AssignmentSendingLogController extends Controller
 {
-   use AssignmentSendingLogTrait;
+    use AssignmentSendingLogTrait;
 
     /**
      * Display a listing of the resource.
@@ -34,8 +34,8 @@ class AssignmentSendingLogController extends Controller
             )
         )->additional([
             'meta' => [
-                'total'         => $this->assignmentLogRepo->total_record(),
-                'total_record'  => $this->assignmentLogRepo->total_record(),
+                'total'         => $this->assignmentLogRepo->totalRecord(),
+                'total_record'  => $this->assignmentLogRepo->totalRecord(),
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
@@ -50,10 +50,11 @@ class AssignmentSendingLogController extends Controller
         return apiResponse([
             'general' => AssignmentLogDetailsResources::make($assignmentLog),
             'total' => [
-                'successfull' => $this->assignmentLogMappingRepo->getSuccessfulStudentCount($assignmentLog->id),
-                'unsuccessfull' => $this->assignmentLogMappingRepo->getUnsuccessfulStudentCount($assignmentLog->id)
+                'successfull' => $this->assignmentLogMappingRepo
+                    ->getSuccessfulStudentCount($assignmentLog->id),
+                'unsuccessfull' => $this->assignmentLogMappingRepo
+                    ->getUnsuccessfulStudentCount($assignmentLog->id)
             ]
         ]);
     }
-
 }
