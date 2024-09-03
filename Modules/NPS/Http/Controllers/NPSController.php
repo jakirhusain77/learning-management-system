@@ -68,7 +68,7 @@ class NPSController extends Controller
     }
 
     /**
-     * @return AnonymousResourceCollection
+     * @return AnonymousResourceCollection  
      * This mehtod is used to get NPS Old data
      * */
     public function index1(): AnonymousResourceCollection
@@ -109,7 +109,7 @@ class NPSController extends Controller
             $request->student_id,
             $request->surveyType,
             $request->courseId,
-            $request->batchId
+            $request->batchId 
         );
 
         if($count > 0){
@@ -133,7 +133,7 @@ class NPSController extends Controller
                     'survey_type' => $request->survey_type,
                     'rating' => $request->rating,
                     'suggestions' => $request->answer,
-                    'reason' => 'N'
+                    'reason' => 'N'         
                     
                 ]);
             } elseif($request->rating > 6) {
@@ -145,7 +145,7 @@ class NPSController extends Controller
                     'survey_type' => $request->survey_type,
                     'rating' => $request->rating,
                     'experience' => $request->answer,
-                    'reason' => 'N'
+                    'reason' => 'N'         
                     
                 ]);
             } else {
@@ -157,7 +157,7 @@ class NPSController extends Controller
                     'survey_type' => $request->survey_type,
                     'rating' => $request->rating,
                     'experience' => $request->answer,
-                    'reason' => 'Y'
+                    'reason' => 'Y'         
                     
                 ]);
             }
@@ -175,5 +175,13 @@ class NPSController extends Controller
         return $this->apiResponse($npsData,'NPS Submitted successfully',statusCode: 201 );
     }
 
-
+    // /**
+    //  * @return AnonymousResourceCollection
+    //  */
+    // public function search(): AnonymousResourceCollection
+    // {
+    //     return NPSFormResource::collection(
+    //         $this->NPSFormRepository->NPSFormSearch()
+    //     );
+    // }
 }

@@ -38,6 +38,7 @@ trait StudentTrait
      */
     public function add_student(StoreStudentRequest $request): mixed
     {
+
         if (auth()->user()) {
             $request->request->add(['created_by' => auth()->user()->id]);
         } else {
@@ -46,11 +47,9 @@ trait StudentTrait
         $email = Student::where('email', $request->email)->first();
         if ($email) {
             if ($request->address != null) {
+
                 // Get Country Code
-                $country = Country::where(
-                    'phone_code',
-                    $request->countryCode
-                )->first();
+                $country = Country::where('phone_code', $request->countryCode)->first();
                 if (!$country) {
                     $country = Country::where('phone_code', 91)->first();
                 }
@@ -63,7 +62,7 @@ trait StudentTrait
                     'country' => $request->country ?? $email->country,
                     'phone' => $request->phone ?? $email->phone,
                     'country_id' => $country->id,
-                    'lms_id' => $request->lms_id ?? $email->lms_id
+                    'lms_id' => $request->lms_id ?? $email->lms_id,
                 ]);
             }
             return apiResponse(
@@ -117,7 +116,7 @@ trait StudentTrait
                 'forum_access_token' => $request->forum_access_token ?? null,
                 'forum_token_time' => $request->forum_token_time ?? null,
                 'created_by' => $request->created_by,
-                'country_id' => $country->id
+                'country_id' => $country->id,
             ]);
             $student->update([
                 'reg_code' => $this->generateRegistrationCode($student->id)
@@ -225,7 +224,7 @@ trait StudentTrait
                             'status' => 'error',
                             'error' => null,
                             'data' =>
-                                'This Course, & Batch is already associated with this student'
+                            'This Course, & Batch is already associated with this student'
                         ],
                         422
                     );
@@ -266,8 +265,8 @@ trait StudentTrait
                             [
                                 'status' => 'error',
                                 'error' => null,
-                                'data' => 'This LS Order ID not exist at all,
-                                or not associated with this student, & course'
+                                'data' =>
+                                'This LS Order ID not exist at all, or not associated with this student, & course'
                             ],
                             422
                         );
@@ -480,7 +479,7 @@ trait StudentTrait
             ]);
 
             // ACTIVATE THE ENROLLMENT
-            Enrollment::where('student_id', $getStudent->id)
+           Enrollment::where('student_id', $getStudent->id)
                 ->where('ls_order_id', $request->ls_order_id)
                 ->where('is_batch_migrated', Enrollment::BATCH_NOT_MIGRATED)
                 ->update([
@@ -618,7 +617,7 @@ trait StudentTrait
                         'status' => 'success',
                         'error' => null,
                         'message' =>
-                            'Enrollment Deactivated since student is old'
+                        'Enrollment Deactivated since student is old'
                     ],
                     200
                 );
@@ -787,7 +786,7 @@ trait StudentTrait
             ->all();
     }
 
-    // function to get all courses,bootcamps,packages names by email id
+     // function to get all courses,bootcamps,packages names by email id
     public function getAllEnrollmentNames()
     {
         $student = Student::where('email', request('email'))->first();
@@ -804,10 +803,9 @@ trait StudentTrait
         }
 
         $packages = $this->studentAllPackageEnrollmentPackageNames($student);
-        $bootcamps = $this->studentAllBootcampsEnrollmentBootcampNames(
-            $student
-        );
+        $bootcamps = $this->studentAllBootcampsEnrollmentBootcampNames($student);
         $enrollments = $this->studentAllSimpleEnrollment($student);
+        // $allEnrollments = array_merge($enrollments, $bootcamps, $packages);
         $data = [
             'courses' => $enrollments,
             'bootcamps' => $bootcamps,
@@ -817,7 +815,7 @@ trait StudentTrait
             [
                 'status' => 'success',
                 'message' => 'Successful',
-                'data' => $data
+                'data' => $data,
             ],
             200
         );
@@ -837,8 +835,8 @@ trait StudentTrait
             ->map(function ($enrollment) {
                 return [
                     'package_name' => $enrollment->package->name,
-                    'image_path' => $enrollment->package->image_path
-                ];
+                    'image_path' => $enrollment->package->image_path,
+                    ];
             })
             ->unique()
             ->values()
@@ -856,8 +854,8 @@ trait StudentTrait
             ->map(function ($enrollment) {
                 return [
                     'bootcamp_name' => $enrollment->bootcamp_name,
-                    'image_path' => null
-                ];
+                    'image_path' => null,
+                    ];
             })
             ->unique()
             ->values()
@@ -867,30 +865,35 @@ trait StudentTrait
     protected function studentAllSimpleEnrollment(Student $student): array
     {
         return $student
-            ->enrollments()
-            ->whereNull('package_id')
-            ->whereNull('bootcamp_id')
-            ->whereNull('bootcamp_name')
-            ->where('status', Enrollment::ACTIVE)
-            ->with(['course'])
-            ->get()
-            ->map(function ($enrollment) {
-                return [
-                    'course_name' => $enrollment->course->course_name,
-                    'image_path' => $enrollment->course->image_path
-                ];
-            })
-            ->unique()
-            ->values()
-            ->all();
+        ->enrollments()
+        ->whereNull('package_id')
+        ->whereNull('bootcamp_id')
+        ->whereNull('bootcamp_name')
+        ->where('status', Enrollment::ACTIVE)
+        ->with(['course'])
+        ->get()
+        ->map(function ($enrollment) {
+            return [
+                'course_name' => $enrollment->course->course_name,
+                'image_path' => $enrollment->course->image_path,
+            ];
+        })
+        ->unique()
+        ->values()
+        ->all();
     }
     public function studentDetails($id)
     {
-        $data = Student::where('id', $id)->get();
-        $response = StudentResourceIdWise::collection($data);
+      $data = Student::where('id',$id)->get();
+        $response= StudentResourceIdWise::collection($data
+        );
         return response()->json(
-            ['data' => $response, 'status' => 'success'],
+            [    'data' => $response,
+                'status' => 'success',
+                
+            ],
             200
         );
     }
+    
 }

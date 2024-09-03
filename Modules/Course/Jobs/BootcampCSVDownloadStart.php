@@ -62,7 +62,7 @@ class BootcampCSVDownloadStart implements ShouldQueue
         $this->getCourses()->each(function ($course) use ($handle) {
             fputcsv($handle, [
                 $course->course_name,
-                $course->created_at->format('j M, Y h:i A'),
+                $course->created_at->format('j M, Y h:i A'), 
                 count($course->assignments),
                 ($course->status == 1) ? 'Active' : 'Inactive',
             ]);

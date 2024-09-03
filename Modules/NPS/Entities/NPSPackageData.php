@@ -15,6 +15,6 @@ class NPSPackageData extends Model
     
     protected static function newFactory()
     {
-        
+        // return \Modules\NPS\Database\factories\NPSPackageDataFactory::new();
     }
 }

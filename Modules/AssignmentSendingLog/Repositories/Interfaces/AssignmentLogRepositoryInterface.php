@@ -57,7 +57,7 @@ interface AssignmentLogRepositoryInterface
         int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int;
+    ): int;  
 
     
 

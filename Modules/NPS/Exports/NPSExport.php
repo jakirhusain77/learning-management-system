@@ -64,6 +64,18 @@ class NPSExport implements
                             'LIKE',
                             '%' . request('search') . '%'
                         );
+                        // ->orWhereRelation(
+                        //     'course',
+                        //     'course_name',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // )
+                        // ->orWhereRelation(
+                        //     'batch',
+                        //     'batch_date',
+                        //     'LIKE',
+                        //     '%' . request('search') . '%'
+                        // );
                 })
             )
             ->when(
@@ -79,6 +91,7 @@ class NPSExport implements
                     'reason',
                     '=',
                     'Y'
+                    // request('reasons')
                 )
             )
             ->when(
@@ -114,6 +127,20 @@ class NPSExport implements
                     date('Y-m-d') . " 23:59:59"
                 ])
             )
+            // ->when(
+            //     !is_null(request('course_batch_id')),
+            //     fn (Builder $builder) => $builder->whereIn(
+            //         'batch_id',
+            //         request('course_batch_id')
+            //     )
+            // )
+            // ->when(
+            //     !is_null(request('course_id')),
+            //     fn (Builder $builder) => $builder->whereIn(
+            //         'course_id',
+            //         request('course_id')
+            //     )
+            // )
             ->when(
                 !is_null(request('reason_id')),
                 fn (Builder $builder) => $builder->whereRelation(
@@ -133,7 +160,7 @@ class NPSExport implements
                                 ->whereIn('question', request('liked'))
                                 ->pluck('id');
                             $query->whereIn('reason_id', $likedIds);
-                        }
+                        }                
                     });
                 }
             )  
@@ -146,7 +173,7 @@ class NPSExport implements
                                 ->whereIn('question', request('disliked'))
                                 ->pluck('id');
                             $query->whereIn('reason_id', $dislikedIds);
-                        }
+                        }                
                     });
                 }
             )
@@ -212,7 +239,7 @@ class NPSExport implements
             return $groupedReasons->map(function ($reason) {
                 return $reason->NPSFormReason->question;
             });
-        });
+        });   
         
 
         $groupData = [
@@ -221,7 +248,7 @@ class NPSExport implements
         ];
 
         foreach ($reasons as $parentReasonId => $groupedReasons) {
-            $groupData[$parentReasonId === NPSFormReason::LikeQuestionId
+            $groupData[$parentReasonId === NPSFormReason::LikeQuestionId 
             ? 'like' : 'dislike'] = implode(',', $groupedReasons->toArray());
         }
         

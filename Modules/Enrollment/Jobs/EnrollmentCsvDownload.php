@@ -32,14 +32,16 @@ class EnrollmentCsvDownload implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(protected User $user, protected array $request) {}
+    public function __construct(protected User $user, protected array $request)
+    {
+    }
 
     /**
      * Execute the job.
      *
      * @return void
      */
-    public function handle(): void
+   public function handle(): void
     {
         $filename = 'enrollments-' . time() . $this->user->id . '.csv';
 
@@ -55,7 +57,7 @@ class EnrollmentCsvDownload implements ShouldQueue
 
         $storageInstance = Storage::disk('s3');
 
-
+        
         if (!File::exists(storage_path() . '/tmp')) {
             File::makeDirectory(storage_path() . '/tmp', force: true);
         }
@@ -78,13 +80,13 @@ class EnrollmentCsvDownload implements ShouldQueue
             'Bootcamp Name',
             'Is Batch Migrated'
         ]);
+                
 
-
-
+                
 
         $this->getEnrollments()->each(function ($enrollment) use ($handle) {
-            $questionAnswer = $enrollment->courseOptionalQuestionAnswers->pluck('answer', 'question');
-
+            $questionAnswer=$enrollment->courseOptionalQuestionAnswers->pluck('answer','question');
+            
             fputcsv($handle, [
                 $enrollment->enrollment_code,
                 $enrollment->student->full_name,
@@ -99,11 +101,11 @@ class EnrollmentCsvDownload implements ShouldQueue
                     : 'DEACTIVE',
                 getStudentWeeklyAvailability($enrollment->student->weekdayAvailability),
                 $this->getBootcampName($enrollment),
-                $enrollment->is_batch_migrated == Enrollment::BATCH_MIGRATED ? 'Yes' : 'No',
+                $enrollment->is_batch_migrated == Enrollment::BATCH_MIGRATED ? 'Yes':'No',
             ]);
         });
 
-
+      
 
         try {
             // Ensure that the local file exists
@@ -116,8 +118,10 @@ class EnrollmentCsvDownload implements ShouldQueue
                 new \Illuminate\Http\File($localFileName),
                 $filename
             );
+
         } catch (\Exception $e) {
             \Log::error($e->getMessage());
+           
         }
 
         $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
@@ -134,7 +138,7 @@ class EnrollmentCsvDownload implements ShouldQueue
         );
     }
 
-
+ 
 
     /**
      * @return LazyCollection
@@ -144,7 +148,7 @@ class EnrollmentCsvDownload implements ShouldQueue
         return Enrollment::query()
             ->when(
                 Arr::has($this->request, 'course_batch_id'),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'batch_id',
                     $this->request['course_batch_id']
                 )
@@ -172,7 +176,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                 Arr::has($this->request, 'date_to') &&
                     $this->request['date_to'] !== '' &&
                     !Arr::has($this->request, 'date_from'),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'created_at',
                     '<',
                     Carbon::make($this->request['date_to'])?->addDays()
@@ -180,35 +184,35 @@ class EnrollmentCsvDownload implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'course_id'),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'course_id',
                     $this->request['course_id']
                 )
             )
             ->when(
                 Arr::has($this->request, 'package_id'),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'package_id',
                     $this->request['package_id']
                 )
             )
             ->when(
                 Arr::has($this->request, 'status'),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'status',
                     $this->request['status']
                 )
             )
             ->when(
                 Arr::has($this->request, 'bootcamp_name'),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'bootcamp_id',
                     $this->request['bootcamp_name']
                 )
             )
-            ->when(
+              ->when(
                 Arr::has($this->request, 'batch_migrate'),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'is_batch_migrated',
                     $this->request['batch_migrate']
                 )
@@ -217,7 +221,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                 Arr::has($this->request, 'enrollment_type') &&
                     $this->request['enrollment_type'] ==
                     Enrollment::NORMAL_ENROLLMENT,
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNull('bootcamp_id')
                     ->whereNull('bootcamp_name')
@@ -226,7 +230,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                 Arr::has($this->request, 'enrollment_type') &&
                     $this->request['enrollment_type'] ==
                     Enrollment::PACKAGE_ENROLLMENT,
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNull('batch_id')
                     ->whereNull('bootcamp_id')
@@ -236,7 +240,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                 Arr::has($this->request, 'enrollment_type') &&
                     $this->request['enrollment_type'] ==
                     Enrollment::PACKAGE_BATCH_ENROLLMENT,
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNotNull('batch_id')
                     ->whereNull('bootcamp_id')
@@ -246,28 +250,28 @@ class EnrollmentCsvDownload implements ShouldQueue
                 Arr::has($this->request, 'enrollment_type') &&
                     $this->request['enrollment_type'] ==
                     Enrollment::BOOTCAMP_ENROLLMENT,
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNotNull('bootcamp_id')
                     ->whereNotNull('bootcamp_name')
             )
             ->when(
                 Arr::has($this->request, 'is_batch_assigned') &&
-                    $this->request['is_batch_assigned'] == Enrollment::BATCH_ASSIGNED,
+                $this->request['is_batch_assigned'] == Enrollment::BATCH_ASSIGNED,
                 function (Builder $builder) {
                     return $builder->whereNotNull('batch_id');
                 }
             )
             ->when(
                 Arr::has($this->request, 'is_batch_assigned') &&
-                    $this->request['is_batch_assigned'] == Enrollment::BATCH_NOT_ASSIGNED,
+                $this->request['is_batch_assigned'] == Enrollment::BATCH_NOT_ASSIGNED,
                 function (Builder $builder) {
                     return $builder->whereNull('batch_id');
                 }
             )
             ->when(
                 Arr::has($this->request, 'search'),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where(
                             'enrollment_code',
@@ -300,13 +304,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                         );
                 })
             )
-            ->with([
-                'student',
-                'course',
-                'batch',
-                'student.weekdayAvailability.range',
-                'student.weekdayAvailability.weekDay'
-            ])
+            ->with(['student', 'course', 'batch', 'student.weekdayAvailability.range', 'student.weekdayAvailability.weekDay'])
             ->withSum(
                 'studentAssignments as total_exercises',
                 'number_of_exercises'

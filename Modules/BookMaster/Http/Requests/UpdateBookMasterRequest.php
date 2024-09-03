@@ -15,6 +15,10 @@ class UpdateBookMasterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'sku' => ['required', 'string', 'max:255'],
+            // 'is_send_able' => [
+            //     'required',
+            //     Rule::in([Book::SEND_ABLE, Book::NOT_SEND_ABLE])
+            // ],
             'course_id' => 'required|array',
             'course_id.*.key' => [Rule::requiredIf($this->has('course_id')), 'integer'],
             'course_id.*.value' => [

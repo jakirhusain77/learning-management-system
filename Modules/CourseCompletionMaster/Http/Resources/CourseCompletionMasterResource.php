@@ -346,8 +346,6 @@ class CourseCompletionMasterResource extends JsonResource
         }
         $data = '';
 
-        $passingCritText = '% where as the passing criteria is ';
-
         if ($subjectiveOutOf > 0) {
             $data .=
                 'Subjective exercises completed ' .
@@ -358,7 +356,7 @@ class CourseCompletionMasterResource extends JsonResource
             $data .=
                 'Current percentage of total score is ' .
                 $subjectivePassingPercent .
-                $passingCritText .
+                '% where as the passing criteria is ' .
                 $subjectivePassingCriteria .
                 '%.<br>';
         }
@@ -373,7 +371,7 @@ class CourseCompletionMasterResource extends JsonResource
             $data .=
                 'Current percentage of written score is ' .
                 $writtenPassingPercent .
-                $passingCritText .
+                '% where as the passing criteria is ' .
                 $writtenePassingCriteria .
                 '%.<br>';
         }
@@ -382,7 +380,7 @@ class CourseCompletionMasterResource extends JsonResource
             $data .=
                 'Current percentage of total score is ' .
                 $totalGotPercent .
-                $passingCritText .
+                '% where as the passing criteria is ' .
                 $totalPassPercent .
                 '%';
         }

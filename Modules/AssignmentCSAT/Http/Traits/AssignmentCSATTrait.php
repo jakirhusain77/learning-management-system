@@ -38,8 +38,6 @@ trait AssignmentCSATTrait
         $this->excel = $excel;
     }
 
-
-
     /**
      * @param $rows
      * @return array

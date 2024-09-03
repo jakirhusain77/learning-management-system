@@ -31,6 +31,7 @@ class NPSFormResource1 extends JsonResource
                 ])
             ),
             'survey_type'   => $this->survey_type == 'one_month' ? 'one month' : $this->survey_type,
+            // 'student'       => $this->student->only('id', 'full_name', 'email', 'phone'),
             'student' => [
                 'id' => $this->student->id,
                 'full_name' => $this->student->full_name,
@@ -44,6 +45,7 @@ class NPSFormResource1 extends JsonResource
             'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonsMapping),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
             'bootcamp'      => $this->getBootcamp($this->enrollment),
+            // 'submitted_date' => $this->getDate($this->enrollment)
         ];
     }
 

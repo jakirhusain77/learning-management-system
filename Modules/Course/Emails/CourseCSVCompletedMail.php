@@ -28,9 +28,31 @@ class CourseCSVCompletedMail extends Mailable
      */
     public function build()
     {
-        return $this->subject($this->data['subject2'])
-            ->view('emails.csv.export.csv_export_completed')
-            ->with('data', $this->data);
+        return $this->subject($this->data['subject2'])->view('emails.csv.export.csv_export_completed')->with('data', $this->data);
     }
 }
+    // public function export(Request $request)
+    // {
+    //     UserCSVDownloadStart::dispatch(
+    //         $request?->user(),
+    //         $request?->all(),
+    //         $data['data'] ?? []
+    //     )->onQueue('default_medium');
 
+    //     return apiResponse('', 'Users Csv file exporting started');
+        // return Excel::download(new User,'user.xlsx');
+    // use Queueable, SerializesModels;
+
+    // public $data;
+
+    // public function __construct($data)
+    // {
+    //     $this->data = $data;
+    // }
+
+    // public function build()
+    // {
+    //     return $this->subject('Your Course CSV Export is Ready')
+    //         ->view('emails.course_csv_completed')
+    //         ->with('data', $this->data);
+    // }

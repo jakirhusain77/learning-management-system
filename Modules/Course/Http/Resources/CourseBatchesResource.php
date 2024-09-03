@@ -109,4 +109,31 @@ class CourseBatchesResource extends JsonResource
         return $studentCountWith40PercentOrMoreSubmissions;
     }
 
+    /**
+     * @param $enrollments
+     * @return int
+     */
+    private function calculateTheNumberOfStudentsWithZeroSubmission(
+        $enrollments
+    ): int {
+        $studentCountWithZeroSubmission = 0;
+        foreach ($enrollments as $enrollment) {
+            if ($enrollment->student_assignments_count = 0) {
+                continue;
+            }
+
+            $studentActiveAssignmentsCount = $enrollment
+                ->studentAssignments()
+                ->select('id')
+                ->where('status', '=', StudentAssignment::STATUS_ACTIVE)
+                ->count();
+            if (
+                $enrollment->student_assignments_count = $studentActiveAssignmentsCount
+            ) {
+                $studentCountWithZeroSubmission++;
+            }
+        }
+
+        return $studentCountWithZeroSubmission;
+    }
 }
