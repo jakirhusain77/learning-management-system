@@ -196,7 +196,13 @@ trait StudentMeetingTrait
         ];
     }
 
-    public function noShowStudentStudent(Request $request,$bookingId)
+    /**
+     * Function For NoShow Store
+     * @param \Illuminate\Http\Request $request
+     * @param mixed $bookingId
+     * @return mixed
+     */
+    public function noShowStudent(Request $request,$bookingId)
     {
         try {
             $studentId = Auth::user()->id;
@@ -228,6 +234,12 @@ trait StudentMeetingTrait
         }
     }
 
+    /**
+     * Function For NoShow Delete
+     * @param \Illuminate\Http\Request $request
+     * @param mixed $bookingId
+     * @return mixed|\Illuminate\Http\JsonResponse
+     */
     public function noShowStudentDelete(Request $request, $bookingId)
     {
         try {
@@ -244,6 +256,7 @@ trait StudentMeetingTrait
                 Log::error('Failed to delete no-show record for student ID: ' . $studentId . ', Booking ID: ' . $bookingId . '. Response: ' . $bookACallResponse->body());
                 return response()->json([
                     'status' => 'error',
+                    'data' => [],
                     'message' => 'Failed to delete no-show record.'
                 ], 500);
             }
@@ -259,6 +272,7 @@ trait StudentMeetingTrait
                 // Handle case where response is empty
                 return response()->json([
                     'status' => 'error',
+                    'data' => [],
                     'message' => 'No response received from the API.'
                 ], 500);
             }
@@ -271,6 +285,49 @@ trait StudentMeetingTrait
             ], 500);
         }
     }
+
+
+    /**
+     * function for Mark As Complete By Student Side
+     * @param \Illuminate\Http\Request $request
+     * @param mixed $bookingId
+     * @return mixed
+     */
+    public function markAsComplete(Request $request,$bookingId)
+    {
+        try {
+            $studentId = Auth::user()->id;
+
+            $payload = $request->all();
+
+            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'mark-complete-student/' . $bookingId . '/' . $studentId;
+
+            $bookACallResponse = Http::post($bookACallApiEndPoint, $payload);
+            return $bookACallResponse;
+
+            if (!$bookACallResponse->successful()) {
+                Log::error('Failed to fetch bookings: ' . $bookACallResponse->body());
+                return response()->json([
+                    'status' => 'error',
+                    'data' => [],
+                    'message' => 'Booking Mark As Completed Successfully'
+                ], 500);
+            }
+
+            if($bookACallResponse->json()){
+                return $bookACallResponse->json();
+            }
+
+        } catch (\Exception $e) {
+            Log::error($e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'data' => [],
+                'message' => 'Failed to make Booking Mark As Completed'
+            ], 500);
+        }
+    }
+
 
 
 }

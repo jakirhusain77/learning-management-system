@@ -200,7 +200,7 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::put('booking/edit/{bookingId}', [MeetingBookingController::class, 'editBooking']);
 
-            Route::post('no-show-student/{bookingId}', [StudentMeetingController::class, 'noShowStudentStudent']);
+            Route::post('no-show-student/{bookingId}', [StudentMeetingController::class, 'noShowStudent']);
 
             Route::delete('no-show-student-delete/{bookingId}', [StudentMeetingController::class, 'noShowStudentDelete']);
 
@@ -214,8 +214,14 @@ Route::middleware(['auth:student', 'json.response'])
 
             /*** Team */
             Route::get('teams', [TeamController::class, 'index']);
+
             Route::post('team-booking', [TeamController::class, 'createTeamBooking']);
+
             Route::get('team-slots', [StudentMeetingController::class, 'getTeamSlots']);
+
             Route::get('team-event/{teamId}', [EventController::class, 'teamEvents']);
+
+            Route::post('mark-as-complete/{bookingId}', [StudentMeetingController::class, 'markAsComplete']);
+
         }
     );
