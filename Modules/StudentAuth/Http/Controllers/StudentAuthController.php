@@ -64,20 +64,20 @@ class StudentAuthController extends Controller
             return apiResponse('', 'Token invalid.', 'error', 400);
         }
 
-        // if (
-        //     !$student ||
-        //     !Hash::check(
-        //         app(AuthController::class)->decrypt(
-        //             $request->input('password'),
-        //             env('APP_PASS_PHRASE')
-        //         ),
-        //         $student->password
-        //     )
-        // ) {
-        //     throw ValidationException::withMessages([
-        //         'password' => ['Password is incorrect.']
-        //     ]);
-        // }
+        if (
+            !$student ||
+            !Hash::check(
+                app(AuthController::class)->decrypt(
+                    $request->input('password'),
+                    env('APP_PASS_PHRASE')
+                ),
+                $student->password
+            )
+        ) {
+            throw ValidationException::withMessages([
+                'password' => ['Password is incorrect.']
+            ]);
+        }
 
         $addressRequired = (empty($student->country) ||
             empty($student->country_id) ||
