@@ -67,27 +67,6 @@ trait PackageTrait
             'total' => $totalRecordsCount
         ];
     }
-            // /**
-            //  * @return JsonResponse
-            //  */
-            // public function export(): JsonResponse
-            // {
-            //     $filename = 'package-' . time() . request()?->user()->id . '.csv';
-
-            //     $data['user_name'] = auth()->user()->full_name;
-            //     $data['subject2'] = 'Package CSV Export file Download';
-            //     $data['file_name'] = $filename;
-            //     $data['path'] = Storage::disk('s3')->url("exports/tmp/nps/{$filename}");
-
-            //     $this->excel
-            //         ->queue(new PackageExport(), "exports/tmp/nps/{$filename}", 's3')
-            //         ->chain([new PackageCSVDownload(request()?->user(), $data)]);
-
-            //     return apiResponse('', 'Package Csv file exporting started');
-            // }
-    // public function export() 
-    // {
-    //     return Excel::download(new PackageExport, 'users.csv');
-    // }
+           
     
 }
