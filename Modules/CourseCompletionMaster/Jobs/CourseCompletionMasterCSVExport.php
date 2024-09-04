@@ -93,7 +93,6 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             foreach ($ccmChunk as $ccm) {
             fputcsv($handle, [
                 $ccm->enrollment_code,
-
                 $ccm->student->full_name,
                 $ccm->student->email,
                 $ccm->student->phone,
@@ -200,14 +199,14 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             ->select(['id', 'enrollment_code', 'student_id', 'batch_id', 'course_id', 'bootcamp_id', 'current_percent', 'created_at', 'status', 'enrollment_code_created_at', 'course_expiry_date','subjective_passing_percent', 'written_passing_percent'])
             ->with([
                 'student' => function ($query) {
+                    $query->select(['id', 'full_name', 'email', 'phone', 'country_id']);
                     $query->with([
                         'countryRelation' => fn ($query) => $query->select(['id', 'phone_code']),
                         'weekdayAvailability' => fn ($query) => $query->with([
                             'weekDay',
                             'range'
                         ]),
-                    ])
-                    ->select(['id', 'full_name', 'email', 'phone', 'country_id']);
+                    ]);  
                 },
                 'course:id,course_name',
                 'batch:id,batch_date',
