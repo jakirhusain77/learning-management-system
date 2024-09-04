@@ -110,8 +110,7 @@ trait CourseCompletionMasterTrait
         CourseCompletionMasterCSVExport::dispatch(
             $request?->user(),
             $request?->all()
-        );
-        // ->onQueue('default_high');
+        )->onQueue('default_high');
         return apiResponse(
             '',
             'Course Completion Master Csv file exporting started',
