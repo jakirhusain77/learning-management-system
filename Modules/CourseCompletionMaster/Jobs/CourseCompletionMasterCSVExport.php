@@ -197,8 +197,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
         }
 
         return Enrollment::query()
-            ->select('*')
-                // ['id', 'enrollment_code', 'student_id', 'batch_id', 'course_id', 'current_percent', 'created_at', 'status', 'enrollment_code_created_at', 'course_expiry_date'])
+            ->select(['id', 'enrollment_code', 'student_id', 'batch_id', 'course_id', 'bootcamp_id', 'current_percent', 'created_at', 'status', 'enrollment_code_created_at', 'course_expiry_date','subjective_passing_percent', 'written_passing_percent'])
             ->with([
                 'student' => function ($query) {
                     $query->with([
