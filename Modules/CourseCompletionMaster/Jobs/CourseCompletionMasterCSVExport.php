@@ -97,7 +97,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                 $ccm->student->full_name,
                 $ccm->student->email,
                 $ccm->student->phone,
-                $ccm->student->countryRelation?->phone_code,
+                $ccm->student?->countryRelation?->phone_code,
                 $ccm->course->course_name,
                 $ccm->batch->batch_date,
                 $ccm->current_percent,
@@ -201,13 +201,13 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             ->with([
                 'student' => function ($query) {
                     $query->with([
-                        'countryRelation' => fn ($query) => $query->select(['phone_code', 'id']),
+                        'countryRelation' => fn ($query) => $query->select(['id', 'phone_code']),
                         'weekdayAvailability' => fn ($query) => $query->with([
                             'weekDay',
                             'range'
                         ]),
                     ])
-                    ->select(['id', 'full_name', 'email', 'phone']);
+                    ->select(['id', 'full_name', 'email', 'phone', 'country_id']);
                 },
                 'course:id,course_name',
                 'batch:id,batch_date',
