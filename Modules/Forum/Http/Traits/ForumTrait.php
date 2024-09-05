@@ -1167,7 +1167,7 @@ trait ForumTrait
     public function indexCategories(): mixed
     {
         try {
-            $categoryResponse = $this->allategories(
+            $categoryResponse = $this->allCategories(
                 auth()->user()->forum_access_token
             );
         } catch (RequestException $e) {
