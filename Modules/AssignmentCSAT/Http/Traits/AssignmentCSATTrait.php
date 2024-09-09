@@ -24,6 +24,8 @@ trait AssignmentCSATTrait
     private AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo;
     private Excel $excel;
 
+
+
     public function __construct(
         AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo,
         AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo,
@@ -112,6 +114,7 @@ trait AssignmentCSATTrait
     public function getAssignmentCSATFormReason(
         StudentAssignment $studentAssignment
     ): JsonResponse {
+        $questionAsName = 'question as name';
         return response()->json([
             'status' => 'success',
             'topic' => $studentAssignment->load(['assignment.topic'])
@@ -126,7 +129,7 @@ trait AssignmentCSATTrait
                     )
                     ->first()
                     ?->children()
-                    ->get(['id', 'question as name'])
+                    ->get(['id', $questionAsName])
             ],
             'midRateOptions' => [
                 'question' =>
@@ -139,7 +142,7 @@ trait AssignmentCSATTrait
                     )
                     ->first()
                     ?->children()
-                    ->get(['id', 'question as name'])
+                    ->get(['id', $questionAsName])
             ],
             'highRateOptions' => [
                 'question' =>
@@ -152,7 +155,7 @@ trait AssignmentCSATTrait
                     )
                     ->first()
                     ?->children()
-                    ->get(['id', 'question as name'])
+                    ->get(['id', $questionAsName])
             ]
         ]);
     }

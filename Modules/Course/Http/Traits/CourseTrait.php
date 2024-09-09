@@ -25,6 +25,7 @@ use Throwable;
 
 trait CourseTrait
 {
+    private string $cursorValueTempered = 'Cursor value tempered';
     /**
      * @return AnonymousResourceCollection
      */
@@ -47,7 +48,7 @@ trait CourseTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500, $this->cursorValueTempered);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->courseRepo->allWithSearchCountWithNextPageCursor(
@@ -121,7 +122,7 @@ trait CourseTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500, $this->cursorValueTempered);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $course
@@ -129,10 +130,7 @@ trait CourseTrait
                     ->latest('id')
                     ->where('id', '>=', $cursor->id)
                     ->count();
-                // $totalBeforeCursor = $this->courseRepo->allWithSearchCountWithNextPageCursor(
-                //     $cursor->id,
-                //     ['*']
-                // );
+                
                 return [
                     'from' => $totalBeforeCursor + 1,
                     'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
@@ -144,10 +142,7 @@ trait CourseTrait
                 ->faqs()
                 ->where('id', '<=', $cursor->id)
                 ->count();
-            // $totalAfterCursor = $this->courseRepo->allWithSearchCountWithPreviousPageCursor(
-            //     $cursor->id,
-            //     ['*']
-            // );
+           
             return [
                 'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
                 'to' => $totalRecordsCount - $totalAfterCursor,
@@ -221,7 +216,7 @@ trait CourseTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500, $this->cursorValueTempered);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->courseRepo->allWithSearchCountWithNextPageCursorForCourseIndexForAssignmentLibrary(
@@ -571,7 +566,7 @@ trait CourseTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500, $this->cursorValueTempered);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorBatchesPerformance(

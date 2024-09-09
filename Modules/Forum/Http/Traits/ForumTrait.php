@@ -23,6 +23,8 @@ trait ForumTrait
 {
     use VanillaForumTrait;
 
+    private string $depricatedFunc = 'This function has been deprecated';
+
     public $testArr = [];
 
     /**
@@ -419,7 +421,7 @@ trait ForumTrait
         return response()->json(
             [
                 'status' => 'error',
-                'message' => 'This function has been deprecated'
+                'message' => $this->depricatedFunc
             ],
             422
         );
@@ -453,7 +455,7 @@ trait ForumTrait
             return response()->json(
                 [
                     'status' => 'error',
-                    'message' => 'This function has been deprecated'
+                    'message' => $this->depricatedFunc
                 ],
                 422
             );
@@ -1152,7 +1154,7 @@ trait ForumTrait
                     [
                         'status' => 'error',
                         'message' =>
-                            'This function has been deprecated'
+                            $this->depricatedFunc
                     ],
                     422
                 );
