@@ -133,7 +133,8 @@ class EnrollmentsBooksDispatch extends Command
             'operations@omnivio.io',
             'bipul@lawsikho.in',
             'lawsikho14@gmail.com',
-            'nancy.mehta@omnivio.io'
+            'nancy.mehta@omnivio.io',
+            'kishor.jha@omnivio.io'
         ])->send(
             new EnrollmentNationalBooksDispatchAtNightEmail(
                 $fileS3Path . '/' . $filename
