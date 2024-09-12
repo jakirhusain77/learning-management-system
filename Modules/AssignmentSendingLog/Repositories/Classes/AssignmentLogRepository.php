@@ -115,7 +115,7 @@ class AssignmentLogRepository extends BaseRepository implements
      * @param array $relations
      * @return mixed
      */
-    public function total_record(array $relations = []): mixed
+    public function totalRecord(array $relations = []): mixed
     {
         return $this->searchQuery($relations)->count();
     }
