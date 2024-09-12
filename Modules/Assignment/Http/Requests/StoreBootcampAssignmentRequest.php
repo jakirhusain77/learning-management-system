@@ -9,6 +9,8 @@ class StoreBootcampAssignmentRequest extends FormRequest
 {
     public function rules(): array
     {
+        $maxLength = 'max:255';
+
         return [
             'course_id' => 'required|exists:courses,id',
             'assignment_download_file' => 'nullable|url',
@@ -23,12 +25,12 @@ class StoreBootcampAssignmentRequest extends FormRequest
             'topic_content.*.title' => [
                 Rule::requiredIf($this->has('topic_content')),
                 'string',
-                'max:255'
+                $maxLength
             ],
             'topic_content.*.link' => [
                 Rule::requiredIf($this->has('topic_content')),
                 'url',
-                'max:255'
+                $maxLength
             ],
             'topic_content.*.note' => [
                 Rule::requiredIf($this->has('topic_content')),
@@ -39,7 +41,7 @@ class StoreBootcampAssignmentRequest extends FormRequest
             'tags.*.value' => [
                 Rule::requiredIf($this->has('tags')),
                 'string',
-                'max:255'
+                $maxLength
             ]
         ];
     }
