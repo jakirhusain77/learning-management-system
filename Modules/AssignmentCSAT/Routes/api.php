@@ -8,7 +8,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->group(function () {
         Route::get('/assignment-csat/graph-index', [
             AssignmentCSATController::class,
-            'graph_index'
+            'graphIndex'
         ])->name('assignment-csat.graph_index');
         Route::get('/assignment-csat/reasons', [
             AssignmentCSATController::class,
