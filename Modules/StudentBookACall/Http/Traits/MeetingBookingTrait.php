@@ -83,9 +83,11 @@ trait MeetingBookingTrait
                             ->toArray();
 
                         if ($batchIds) {
-                            $batchDates = CourseBatch::whereIn('id', $batchIds)
-                                ->pluck('batch_date')
-                                ->toArray();
+                            $batches = CourseBatch::whereIn('id', $batchIds)
+                                ->get(['id', 'batch_date']);
+
+                            $batchIdString = $batches->pluck('id')->implode(',');
+                            $batchNameString = $batches->pluck('batch_date')->implode(',');
                         }
                     }
                     $newPayload = [
@@ -114,13 +116,12 @@ trait MeetingBookingTrait
                         'course_name' => $course_name,
                         'team_id' => $request->teamId,
                         'type' => $request->type,
-                        'batch_id' => $batchIds ?? null,
-                        'batch_name' => $batchDates ?? null
+                        'batch_id' => $batchIdString ?? null,
+                        'batch_name' => $batchNameString ?? null
                     ];
 
                     $bookACallAPI = env('BOOK_A_CALL_API');
 
-                    // Append the endpoint to the base URL for creating a booking
                     $bookACallApiEndPoint = $bookACallAPI . 'booking/create';
 
                     // Send the POST request with the new payload
