@@ -33,147 +33,147 @@ trait MeetingBookingTrait
 
     public function createBooking(Request $request)
     {
-        // try {
-        $payload = $request->all();
-        $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
-        $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
+        try {
+            $payload = $request->all();
+            $startTime = Carbon::parse($request->startTime, $request->timeZone)->setTimezone('UTC');
+            $endTime = Carbon::parse($request->endTime, $request->timeZone)->setTimezone('UTC');
 
-        $request->merge([
-            'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
-            'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
-        ]);
+            $request->merge([
+                'startTime' => $startTime->format('Y-m-d\TH:i:s\Z'),
+                'endTime' => $endTime->format('Y-m-d\TH:i:s\Z')
+            ]);
 
-        // Get the logged-in student
-        $student = Auth::user();
+            // Get the logged-in student
+            $student = Auth::user();
 
-        // Extract instructor ID
-        $user = User::where('meeting_id', $request->userId)->select('id', 'full_name', 'meeting_id')->first();
+            // Extract instructor ID
+            $user = User::where('meeting_id', $request->userId)->select('id', 'full_name', 'meeting_id')->first();
 
-        // Extract payload from the request and add student details
-        $payload['student_name'] = $student->full_name;
-        $payload['student_email'] = $student->email;
-        $payload['student_phone'] = $student->phone;
+            // Extract payload from the request and add student details
+            $payload['student_name'] = $student->full_name;
+            $payload['student_email'] = $student->email;
+            $payload['student_phone'] = $student->phone;
 
-        // Get the base URL from .env file
-        $baseApiUrl = env('MEETING_API_BASE_URL');
-        $apiEndpoint = $baseApiUrl . 'bookings';
+            // Get the base URL from .env file
+            $baseApiUrl = env('MEETING_API_BASE_URL');
+            $apiEndpoint = $baseApiUrl . 'bookings';
 
-        // Send the POST request with headers
-        $response = Http::post($apiEndpoint, $payload);
+            // Send the POST request with headers
+            $response = Http::post($apiEndpoint, $payload);
 
-        // Handle the response
-        if ($response->successful()) {
-            $responseData = $response->json();
+            // Handle the response
+            if ($response->successful()) {
+                $responseData = $response->json();
 
-            if (isset($responseData['data']['id'])) {
-                // Retrieve course name based on type
-                $course_name = $request->type == 'package'
-                    ? Package::where('id', $request->courseId)->pluck('name')->first()
-                    : Course::where('id', $request->courseId)->pluck('course_name')->first();
+                if (isset($responseData['data']['id'])) {
+                    // Retrieve course name based on type
+                    $course_name = $request->type == 'package'
+                        ? Package::where('id', $request->courseId)->pluck('name')->first()
+                        : Course::where('id', $request->courseId)->pluck('course_name')->first();
 
-                // Check if request has 'courseId' and process batch IDs
-                if ($request->has('courseId')) {
+                    // Check if request has 'courseId' and process batch IDs
+                    if ($request->has('courseId')) {
 
-                    $batchIds = Enrollment::where('student_id', $student->id)
-                        ->where('course_id', $request->courseId)
-                        ->pluck('batch_id')
-                        ->unique()
-                        ->toArray();
-                    if (!empty($batchIds)) {
-                        // Fetch batch names corresponding to the batch IDs
-                        $batches = CourseBatch::whereIn('id', $batchIds)
-                            ->get(['id', 'batch_date']);
+                        $batchIds = Enrollment::where('student_id', $student->id)
+                            ->where('course_id', $request->courseId)
+                            ->pluck('batch_id')
+                            ->unique()
+                            ->toArray();
+                        if (!empty($batchIds)) {
+                            // Fetch batch names corresponding to the batch IDs
+                            $batches = CourseBatch::whereIn('id', $batchIds)
+                                ->get(['id', 'batch_date']);
 
-                        // Prepare batch ID and batch name as comma-separated strings
-                        $batchIdString = $batches->pluck('id')->implode(',');
-                        $batchNameString = $batches->pluck('batch_date')->implode(',');
+                            // Prepare batch ID and batch name as comma-separated strings
+                            $batchIdString = $batches->pluck('id')->implode(',');
+                            $batchNameString = $batches->pluck('batch_date')->implode(',');
+                        }
                     }
-                }
 
-                // Create new payload to be sent
-                $newPayload = [
-                    'meeting_id' => $responseData['data']['id'],
-                    'event_id' => $request->eventId,
-                    'meeting_title' => $responseData['data']['title'],
-                    'meeting_description' => $request->description,
-                    'start_time' => $startTime->format('Y-m-d H:i:s'),
-                    'end_time' => $endTime->format('Y-m-d H:i:s'),
-                    'event_status' => "1",
-                    'meeting_date' => Carbon::parse($request->startTime)->format('Y-m-d'),
-                    'meeting_status' => 'ACCEPTED',
-                    'meeting_link' => $responseData['data']['meetingUrl'],
-                    'metadata' => $responseData['data']['metadata'],
-                    'student_id' => $student->id,
-                    'attendeeTimeZone' => $responseData['data']['attendeeTimeZone'],
-                    'adminTimeZone' => $responseData['data']['adminTimeZone'],
-                    'studentResponses' => $responseData['data']['responses'],
-                    'course_id' => $request->courseId,
-                    'instructor_id' => $user->meeting_id,
-                    'instructor_name' => $user->full_name,
-                    'student_name' => $student->full_name,
-                    'student_email' => $student->email,
-                    'student_phone' => $student->phone,
-                    'channel_id' => 1,
-                    'course_name' => $course_name,
-                    'team_id' => $request->teamId,
-                    'type' => $request->type,
-                    'batch_id' => $batchIdString ?? null,
-                    'batch_name' => $batchNameString ?? null
-                ];
+                    // Create new payload to be sent
+                    $newPayload = [
+                        'meeting_id' => $responseData['data']['id'],
+                        'event_id' => $request->eventId,
+                        'meeting_title' => $responseData['data']['title'],
+                        'meeting_description' => $request->description,
+                        'start_time' => $startTime->format('Y-m-d H:i:s'),
+                        'end_time' => $endTime->format('Y-m-d H:i:s'),
+                        'event_status' => "1",
+                        'meeting_date' => Carbon::parse($request->startTime)->format('Y-m-d'),
+                        'meeting_status' => 'ACCEPTED',
+                        'meeting_link' => $responseData['data']['meetingUrl'],
+                        'metadata' => $responseData['data']['metadata'],
+                        'student_id' => $student->id,
+                        'attendeeTimeZone' => $responseData['data']['attendeeTimeZone'],
+                        'adminTimeZone' => $responseData['data']['adminTimeZone'],
+                        'studentResponses' => $responseData['data']['responses'],
+                        'course_id' => $request->courseId,
+                        'instructor_id' => $user->meeting_id,
+                        'instructor_name' => $user->full_name,
+                        'student_name' => $student->full_name,
+                        'student_email' => $student->email,
+                        'student_phone' => $student->phone,
+                        'channel_id' => 1,
+                        'course_name' => $course_name,
+                        'team_id' => $request->teamId,
+                        'type' => $request->type,
+                        'batch_id' => $batchIdString ?? null,
+                        'batch_name' => $batchNameString ?? null
+                    ];
 
-                $bookACallAPI = env('BOOK_A_CALL_API');
-                $bookACallApiEndPoint = $bookACallAPI . 'booking/create';
+                    $bookACallAPI = env('BOOK_A_CALL_API');
+                    $bookACallApiEndPoint = $bookACallAPI . 'booking/create';
 
-                // Send the POST request with the new payload
-                $bookACallResponse = Http::post($bookACallApiEndPoint, $newPayload);
+                    // Send the POST request with the new payload
+                    $bookACallResponse = Http::post($bookACallApiEndPoint, $newPayload);
 
-                if ($bookACallResponse->successful()) {
-                    $booking = $bookACallResponse->json()['data'];
+                    if ($bookACallResponse->successful()) {
+                        $booking = $bookACallResponse->json()['data'];
 
-                    if (isset($booking['id'])) {
-                        $booking['start_time'] = Carbon::parse($booking['start_time'], 'UTC')->setTimezone($booking['attendeeTimeZone'])->format('Y-m-d H:i:s');
-                        $booking['end_time'] = Carbon::parse($request->endTime, 'UTC')->setTimezone($booking['attendeeTimeZone'])->format('Y-m-d H:i:s');
-                        $courseTitle = Course::where('id', $booking['course_id'])->value('course_name');
-                        $booking['course_name'] = $courseTitle;
-                        return response()->json([
-                            'status' => 'success',
-                            'data' => $booking,
-                            'message' => 'Booking created successfully'
-                        ], 201);
+                        if (isset($booking['id'])) {
+                            $booking['start_time'] = Carbon::parse($booking['start_time'], 'UTC')->setTimezone($booking['attendeeTimeZone'])->format('Y-m-d H:i:s');
+                            $booking['end_time'] = Carbon::parse($request->endTime, 'UTC')->setTimezone($booking['attendeeTimeZone'])->format('Y-m-d H:i:s');
+                            $courseTitle = Course::where('id', $booking['course_id'])->value('course_name');
+                            $booking['course_name'] = $courseTitle;
+                            return response()->json([
+                                'status' => 'success',
+                                'data' => $booking,
+                                'message' => 'Booking created successfully'
+                            ], 201);
+                        } else {
+                            return response()->json([
+                                'message' => 'Failed to create booking.',
+                                'status' => 'error'
+                            ], $bookACallResponse->status());
+                        }
                     } else {
+                        Log::error('Failed to create booking in BookACall API: ' . $bookACallResponse->body());
                         return response()->json([
                             'message' => 'Failed to create booking.',
                             'status' => 'error'
                         ], $bookACallResponse->status());
                     }
                 } else {
-                    Log::error('Failed to create booking in BookACall API: ' . $bookACallResponse->body());
                     return response()->json([
-                        'message' => 'Failed to create booking.',
-                        'status' => 'error'
-                    ], $bookACallResponse->status());
+                        'status' => 'success',
+                        'data' => [],
+                        'message' => 'No slots found.'
+                    ], 200);
                 }
             } else {
+                Log::error('Failed to create booking in initial API: ' . $response->body());
                 return response()->json([
-                    'status' => 'success',
-                    'data' => [],
-                    'message' => 'No slots found.'
-                ], 200);
+                    'error' => 'Failed to create booking.',
+                    'status' => 'error'
+                ], $response->status());
             }
-        } else {
-            Log::error('Failed to create booking in initial API: ' . $response->body());
+        } catch (\Exception $e) {
+            Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json([
-                'error' => 'Failed to create booking.',
-                'status' => 'error'
-            ], $response->status());
+                'status' => 'error',
+                'message' => 'Please try again later.'
+            ], 500);
         }
-        // } catch (\Exception $e) {
-        //     Log::error('Exception occurred: ' . $e->getMessage());
-        //     return response()->json([
-        //         'status' => 'error',
-        //         'message' => 'Please try again later.'
-        //     ], 500);
-        // }
     }
 
 
