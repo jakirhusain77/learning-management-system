@@ -16,6 +16,8 @@ use Modules\StudentBookACall\Jobs\MeetingsCsvExportJob;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
 use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Emails\RescheduleBookingEmail;
@@ -67,12 +69,25 @@ trait MeetingBookingTrait
 
                 // Check if the response contains the meeting ID in the data array
                 if (isset($responseData['data']['id'])) {
-                    if($request->type == 'package'){
+                    if ($request->type == 'package') {
                         $course_name = Package::where('id', $request->courseId)->pluck('name')->first();
-                    }else{
-                         $course_name = Course::where('id', $request->courseId)->pluck('course_name')->first();
+                    } else {
+                        $course_name = Course::where('id', $request->courseId)->pluck('course_name')->first();
                     }
 
+                    if ($request->has('courseId')) {
+                        $batchIds = Enrollment::where('student_id', $student->id)
+                            ->where('course_id', $request->courseId)
+                            ->pluck('batch_id')
+                            ->unique()
+                            ->toArray();
+
+                        if ($batchIds) {
+                            $batchDates = CourseBatch::whereIn('id', $batchIds)
+                                ->pluck('batch_date')
+                                ->toArray();
+                        }
+                    }
                     $newPayload = [
                         'meeting_id' => $responseData['data']['id'],
                         'event_id' => $request->eventId,
@@ -98,7 +113,9 @@ trait MeetingBookingTrait
                         'channel_id' => 1,
                         'course_name' => $course_name,
                         'team_id' => $request->teamId,
-                        'type' => $request->type
+                        'type' => $request->type,
+                        'batch_id' => $batchIds ?? null,
+                        'batch_name' => $batchDates ?? null
                     ];
 
                     $bookACallAPI = env('BOOK_A_CALL_API');
