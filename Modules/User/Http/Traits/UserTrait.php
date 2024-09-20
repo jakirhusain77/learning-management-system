@@ -157,13 +157,9 @@ trait UserTrait
 
                 // Call third-party API to deactivate user if meeting_id is not null
                 if ($user->meeting_id !== null) {
-                    $baseApiUrl = env('MEETING_API_BASE_URL');
+                    $baseApiUrl = env('BOOK_A_CALL_API');
                     $deactivateEndpoint = "{$baseApiUrl}user-delete/{$user->meeting_id}";
                     $apiResponse = Http::post($deactivateEndpoint);
-                    BookACallMeeting::where('instructor_id', $user->id)
-                        ->where('start_time', '>', Carbon::now('UTC'))
-                        ->update(['meeting_status' => 'CANCELLED']);
-
                     if ($apiResponse->failed()) {
                         // Log the error or handle accordingly
                         \Log::error('Failed to call third-party API for user ID: ' . $user->id . '. Response: ' . $apiResponse->body());
@@ -283,7 +279,7 @@ trait UserTrait
             if (count($getUserEmails) > 0) {
                 $updateUserEmails = UserEmail::find($getUserEmails[0]);
                 $updateUserEmails->email = $request->secondary_email;
-                                $updateUserEmails->save();
+                $updateUserEmails->save();
             } else {
                 $userEmails = new UserEmail;
                 $userEmails->user_id = $getUser[0];
@@ -451,7 +447,7 @@ trait UserTrait
         $getUser = User::query()
             ->where('email', $request->email)
             ->where('meeting_link_status', 'primary')
-            ->first(['meeting_id', 'meeting_status','has_event']);
+            ->first(['meeting_id', 'meeting_status', 'has_event']);
 
         return apiResponse($getUser, 'User Meeting details', statusCode: 200);
     }
