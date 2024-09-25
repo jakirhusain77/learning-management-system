@@ -1319,7 +1319,6 @@ trait StudentTrait
 
         return response()->json([
             'status' => 'success',
-            'message' => 'edmingles SSO verified',
             'data' => [
                 'token' => $student->createToken($student->full_name)
                     ->plainTextToken,
