@@ -52,40 +52,45 @@ trait AssignmentSendingLogTrait
     public function calculateRangeForCursorStudent($assingment_log_id, $rows): array
     {
         $totalRecordsCount = $this->assignmentLogMappingRepo->allWithSearchWithOutPaginationCount($assingment_log_id);
+
+        $response = [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
                 return abort(500, 'Cursor value tempered');
             }
+            
+            $totalAfterCursor = $this->assignmentLogMappingRepo->allWithSearchCountWithPreviousPageCursor(
+                $assingment_log_id,
+                $cursor->id,
+                ['*']
+            );
+            $response = [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->assignmentLogMappingRepo->allWithSearchCountWithNextPageCursor(
                     $assingment_log_id,
                     $cursor->id,
                     ['*']
                 );
-                return [
+                $response = [
                     'from' => $totalBeforeCursor + 1,
                     'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
                     'total' => $totalRecordsCount
                 ];
             }
-
-            $totalAfterCursor = $this->assignmentLogMappingRepo->allWithSearchCountWithPreviousPageCursor(
-                $assingment_log_id,
-                $cursor->id,
-                ['*']
-            );
-            return [
-                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
-                'to' => $totalRecordsCount - $totalAfterCursor,
-                'total' => $totalRecordsCount
-            ];
         }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
+        
+        return $response;
     }
 
     /**
@@ -95,37 +100,41 @@ trait AssignmentSendingLogTrait
     public function calculateRangeForCursor($rows): array
     {
         $totalRecordsCount = $this->assignmentLogRepo->allWithSearchWithOutPaginationCount();
+
+        $response = [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
                 return abort(500, 'Cursor value tempered');
-            }
-            if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->assignmentLogRepo->allWithSearchCountWithNextPageCursor(
-                    $cursor->id,
-                    ['*']
-                );
-                return [
-                    'from' => $totalBeforeCursor + 1,
-                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
-                    'total' => $totalRecordsCount
-                ];
             }
 
             $totalAfterCursor = $this->assignmentLogRepo->allWithSearchCountWithPreviousPageCursor(
                 $cursor->id,
                 ['*']
             );
-            return [
+            $response = [
                 'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
                 'to' => $totalRecordsCount - $totalAfterCursor,
                 'total' => $totalRecordsCount
             ];
+
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->assignmentLogRepo->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                $response = [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
         }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
+        return $response;
     }
 }

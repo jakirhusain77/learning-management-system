@@ -43,6 +43,8 @@ trait NPSTrait
     private NPSPackageRepositoryInterface $NPSPackageRepository;
     private NPSCourseRepositoryInterface  $NPSCourseRepository;
     private Excel $excel;
+    
+    private string $coursorTempered = 'Cursor value tempered';
 
     public function __construct(
         NPSFormRepositoryInterface $NPSFormRepository,
@@ -75,7 +77,7 @@ trait NPSTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500,$this->coursorTempered);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->NPSFormRepository->allWithSearchCountWithNextPageCursor(
@@ -116,7 +118,7 @@ trait NPSTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500,$this->coursorTempered);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->NPSFormRepository->allWithSearchCountWithNextPageCursor1(
@@ -830,7 +832,7 @@ trait NPSTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500,$this->coursorTempered);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $repo->allWithSearchCountWithNextPageCursor(

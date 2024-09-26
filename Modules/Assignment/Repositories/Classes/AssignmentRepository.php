@@ -135,7 +135,7 @@ class AssignmentRepository extends BaseRepository implements
      * @param array $relations
      * @return mixed
      */
-    public function total_assignment(array $relations = []): mixed
+    public function totalAssignment(array $relations = []): mixed
     {
         return $this->searchQuery($relations)->get([
             'id',

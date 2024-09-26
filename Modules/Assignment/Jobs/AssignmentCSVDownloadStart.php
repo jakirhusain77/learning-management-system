@@ -77,9 +77,7 @@ class AssignmentCSVDownloadStart implements ShouldQueue
 
         $this->getAssignment()->each(function ($assignment) use ($handle) {
 
-            $tagNames = $assignment->tags->pluck('name')->implode(', ');
-
-            $AddedDate = Carbon::parse($assignment->created_at)->format('d M, Y g:i A');
+            $addedDate = Carbon::parse($assignment->created_at)->format('d M, Y g:i A');
 
             fputcsv($handle, [
                 $assignment->topic?->title,
@@ -88,7 +86,7 @@ class AssignmentCSVDownloadStart implements ShouldQueue
                 $assignment->word_count,
                 ($assignment->status == 1) ? 'Active' : 'Inactive',
                 $assignment->number_of_exercises,
-                $AddedDate
+                $addedDate
             ]);
         });
 
@@ -115,7 +113,6 @@ class AssignmentCSVDownloadStart implements ShouldQueue
     public function getAssignment()
     {
         $data = collect($this->data);
-        // dd($this->request);
         return Assignment::query()
             ->where('course_id', $this->course_id)
             ->groupBy('topic_id')

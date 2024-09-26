@@ -35,7 +35,7 @@ class AssignmentController extends Controller
         )->additional([
             'meta' => [
                 'total_assignment' => count(
-                    $this->assignmentRepo->total_assignment()
+                    $this->assignmentRepo->totalAssignment()
                 ),
                 'range' => $this->calculateRangeForCursor($rows)
             ]

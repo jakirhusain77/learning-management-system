@@ -23,7 +23,7 @@ interface AssignmentLogRepositoryInterface
      * @param array $relations
      * @return mixed
      */
-    public function total_record(array $relations = []): mixed;
+    public function totalRecord(array $relations = []): mixed;
 
     /**
      * @param array $columns
@@ -57,7 +57,7 @@ interface AssignmentLogRepositoryInterface
         int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int;  
+    ): int;
 
     
 

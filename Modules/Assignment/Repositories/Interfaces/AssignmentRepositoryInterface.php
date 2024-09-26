@@ -67,6 +67,6 @@ interface AssignmentRepositoryInterface
      * @param array $relations
      * @return mixed
      */
-    public function total_assignment(array $relations = []): mixed;
+    public function totalAssignment(array $relations = []): mixed;
 
 }

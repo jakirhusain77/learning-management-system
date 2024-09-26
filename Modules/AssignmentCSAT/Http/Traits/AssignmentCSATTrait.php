@@ -24,6 +24,8 @@ trait AssignmentCSATTrait
     private AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo;
     private Excel $excel;
 
+
+
     public function __construct(
         AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo,
         AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo,
@@ -43,38 +45,43 @@ trait AssignmentCSATTrait
     public function calculateRangeForCursor($rows): array
     {
         $totalRecordsCount = $this->assignmentCSATFormRepo->allWithSearchWithOutPaginationCount();
+
+        $response = [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
                 return abort(500, 'Cursor value tempered');
-            }
-            if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->assignmentCSATFormRepo->allWithSearchCountWithNextPageCursor(
-                    $cursor->id,
-                    ['*']
-                );
-                return [
-                    'from' => $totalBeforeCursor + 1,
-                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
-                    'total' => $totalRecordsCount
-                ];
             }
 
             $totalAfterCursor = $this->assignmentCSATFormRepo->allWithSearchCountWithPreviousPageCursor(
                 $cursor->id,
                 ['*']
             );
-            return [
+            $response = [
                 'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
                 'to' => $totalRecordsCount - $totalAfterCursor,
                 'total' => $totalRecordsCount
             ];
+
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->assignmentCSATFormRepo->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                $response = [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
         }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
+        
+        return $response;
     }
 
     /**
@@ -112,6 +119,7 @@ trait AssignmentCSATTrait
     public function getAssignmentCSATFormReason(
         StudentAssignment $studentAssignment
     ): JsonResponse {
+        $questionAsName = 'question as name';
         return response()->json([
             'status' => 'success',
             'topic' => $studentAssignment->load(['assignment.topic'])
@@ -126,7 +134,7 @@ trait AssignmentCSATTrait
                     )
                     ->first()
                     ?->children()
-                    ->get(['id', 'question as name'])
+                    ->get(['id', $questionAsName])
             ],
             'midRateOptions' => [
                 'question' =>
@@ -139,7 +147,7 @@ trait AssignmentCSATTrait
                     )
                     ->first()
                     ?->children()
-                    ->get(['id', 'question as name'])
+                    ->get(['id', $questionAsName])
             ],
             'highRateOptions' => [
                 'question' =>
@@ -152,7 +160,7 @@ trait AssignmentCSATTrait
                     )
                     ->first()
                     ?->children()
-                    ->get(['id', 'question as name'])
+                    ->get(['id', $questionAsName])
             ]
         ]);
     }
@@ -160,7 +168,7 @@ trait AssignmentCSATTrait
     /**
      * @return JsonResponse
      */
-    public function graph_index(): JsonResponse
+    public function graphIndex(): JsonResponse
     {
         $allData[] = [
             'number',

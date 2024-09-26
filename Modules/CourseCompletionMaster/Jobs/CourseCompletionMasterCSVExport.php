@@ -93,11 +93,10 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             foreach ($ccmChunk as $ccm) {
             fputcsv($handle, [
                 $ccm->enrollment_code,
-
                 $ccm->student->full_name,
                 $ccm->student->email,
                 $ccm->student->phone,
-                $ccm->student->countryRelation?->phone_code,
+                $ccm->student?->countryRelation?->phone_code,
                 $ccm->course->course_name,
                 $ccm->batch->batch_date,
                 $ccm->current_percent,
@@ -197,17 +196,17 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
         }
 
         return Enrollment::query()
-            ->select(['id', 'enrollment_code', 'student_id', 'batch_id', 'course_id', 'current_percent', 'created_at'])
+            ->select(['id', 'enrollment_code', 'student_id', 'batch_id', 'course_id', 'passing_criteria', 'bootcamp_id', 'current_percent', 'created_at', 'status', 'enrollment_code_created_at', 'course_expiry_date','subjective_passing_percent', 'written_passing_percent', 'mcq_completed', 'completed'])
             ->with([
                 'student' => function ($query) {
+                    $query->select(['id', 'full_name', 'email', 'phone', 'country_id']);
                     $query->with([
-                        'countryRelation' => fn ($query) => $query->select(['phone_code', 'id']),
+                        'countryRelation' => fn ($query) => $query->select(['id', 'phone_code']),
                         'weekdayAvailability' => fn ($query) => $query->with([
                             'weekDay',
                             'range'
                         ]),
-                    ])
-                    ->select(['id', 'full_name', 'email', 'phone']);
+                    ]);  
                 },
                 'course:id,course_name',
                 'batch:id,batch_date',
