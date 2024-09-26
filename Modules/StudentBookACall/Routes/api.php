@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Http\Request;
-use Modules\StudentBookACall\Http\Controllers\AvailabilityController;
 use Modules\StudentBookACall\Http\Controllers\BookACallCourseController;
 use Modules\StudentBookACall\Http\Controllers\InstructorController;
 use Modules\StudentBookACall\Http\Controllers\MeetingBookingController;
@@ -23,7 +22,7 @@ use Modules\StudentBookACall\Http\Controllers\TeamController;
 //Open URL
 Route::post('update-recording-url', [MeetingBookingController::class, 'updateRecordingUrl']);
 Route::get('member-list', [InstructorController::class, 'memberList']);
-Route::post('users/has-event-update', [EventController::class,'updateHasEvent']);
+Route::post('users/has-event-update', [EventController::class, 'updateHasEvent']);
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
@@ -139,29 +138,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::delete('delete-team/{teamId}', [TeamController::class, 'deleteTeam']);
 
 
-
-
         /**
          * Routes For Availability
          */
 
-        Route::get('availability/{userId}', [AvailabilityController::class, 'getUserAvailability']);
-
-        Route::get('my-availabilities', [AvailabilityController::class, 'myAvailability']);
-
-        Route::get('event-availabilities', [AvailabilityController::class, 'eventAvailability']);
-
-        Route::post('availability/create', [AvailabilityController::class, 'createAvailability']);
-
-        Route::put('availability/edit/{scheduleId}', [AvailabilityController::class, 'editAvailability']);
-
-        Route::delete('availability/delete/{scheduleId}', [AvailabilityController::class, 'deleteAvailability']);
-
-        Route::post('availability/create/duplicate/{scheduleId}', [AvailabilityController::class, 'createDuplicateAvailability']);
-
-        Route::get('login-bookcall/{user}', [EventController::class,'loginToBookACall']);
-
-
+        Route::get('login-bookcall/{user}', [EventController::class, 'loginToBookACall']);
     });
 
 
@@ -204,8 +185,6 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::delete('no-show-student-delete/{bookingId}', [StudentMeetingController::class, 'noShowStudentDelete']);
 
-            Route::get('user-availability', [AvailabilityController::class, 'availabilityOfUser']);
-
             Route::get('booking/reschedule/{id}', [MeetingBookingController::class, 'rescheduleShow']);
 
 
@@ -222,6 +201,5 @@ Route::middleware(['auth:student', 'json.response'])
             Route::get('team-event/{teamId}', [EventController::class, 'teamEvents']);
 
             Route::post('mark-as-complete/{bookingId}', [StudentMeetingController::class, 'markAsComplete']);
-
         }
     );
