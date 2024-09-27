@@ -101,19 +101,14 @@ class AddUserToMeetingsAPI implements ShouldQueue
             if (isset($schedule_id)) {
                 $user->update([
                     'meeting_id' => $responseData['users'][0]['id']
-                    // 'meeting_schedule_id' => $schedule_id
                 ]);
             } else {
-                // $schedule_id = $this->AddSchedule($responseData['users'][0]['id']);
-
                 $user->update([
                     'meeting_id' => $responseData['users'][0]['id']
-                    // 'meeting_schedule_id' => $schedule_id
                 ]);
             }
 
             OtherAppMeetingIdUpdate::dispatch($user->email, $responseData['users'][0]['id'], $user->meeting_status);
-
         } else {
             Log::error("Failed to get user ID from the fetched data for user {$user->id}");
         }
@@ -161,10 +156,6 @@ class AddUserToMeetingsAPI implements ShouldQueue
         Log::info("API Response: ", $response->json());
 
         if ($response->successful()) {
-
-            // $url = 'https://scheduling-app-development.lawsikho.dev/create-account?token=' . $token;
-
-            // Mail::to($user->email)->send(new UserRegisteredInSchedulingApp($user, $url));
 
             $this->updateInsertedUserMeetingId($user, $response->json());
         } else {
@@ -219,7 +210,6 @@ class AddUserToMeetingsAPI implements ShouldQueue
             ]);
 
             OtherAppMeetingIdUpdate::dispatch($user->email, $insertedUserData['user']['id']);
-
         } else {
 
             Log::error("Failed to get user ID from the inserted data for user {$user->id}");

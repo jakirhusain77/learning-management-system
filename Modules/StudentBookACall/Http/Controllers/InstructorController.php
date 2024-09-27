@@ -57,38 +57,7 @@ class InstructorController extends Controller
     }
 
 
-    /**
-     * Display a listing of the team members according to the team.
-     * @return Renderable
-     */
-    public function TeamIndex(Request $request): AnonymousResourceCollection
-    {
 
-        $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
-
-        // Eager load instructors with their relationships
-        $instructors = $this->teamInstructorRepository->allWithSearch(
-            ['*'],
-            [],
-            $rows
-        );
-        \Log::info($instructors);
-
-        return InstructorResource::collection($instructors)->additional([
-            'meta' => [
-                // 'todaysCalls' => $this->teamInstructorRepository->todayCalls(),
-                // 'upcomingCalls' => $this->teamInstructorRepository->upcomingMeetingsCallsCount(),
-                // 'passedCalls' => $this->teamInstructorRepository->passedCallsCount(),
-                // 'totalCalls' => $this->teamInstructorRepository->totalCallsCount(),
-                // 'missedCalls' => $this->teamInstructorRepository->missedCallsCount(),
-                // 'cancelledCalls' =>  $this->teamInstructorRepository->cancelledCallsCount(),
-                // 'total_instructor' => $this->teamInstructorRepository->totalInstructors(),
-                // 'total_active_instructor' => $this->teamInstructorRepository->totalActiveInstructors(),
-                // 'total_deactive_instructor' => $this->teamInstructorRepository->totalDeactiveInstructors(),
-                // 'range' => $this->calculateRangeForCursorTeamInstructor($rows)
-            ]
-        ]);
-    }
 
 
     public function memberList(Request $request)
@@ -109,29 +78,7 @@ class InstructorController extends Controller
         ], 201);
     }
 
-    /**
-     * function to store Instructor Review
-     */
 
-    // public function storeInstructorReview(Request $request, $instructorId)
-    // {
-    //     try {
-    //         $instructor_id = $instructorId;
-    //         $meeting = BookACallMeeting::where('instructor_id', $instructor_id)->where('meeting_id', $request->meeting_id)->update([
-    //             'instructor_comment' => $request->review
-    //         ]);
-    //         if ($meeting) {
-    //             return response()->json([
-    //                 'status' => 'success',
-    //                 'message' => 'Feedback Submitted Successfully'
-    //             ], 200);
-    //         } else {
-    //             throw new \Exception('Failed to add review', 500);
-    //         }
-    //     } catch (\Exception $e) {
-    //         return response()->json(['error' => $e->getMessage()], $e->getCode());
-    //     }
-    // }
 
     public function resendRegisterEmail($userId)
     {

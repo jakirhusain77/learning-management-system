@@ -405,22 +405,7 @@ trait MeetingBookingTrait
     }
 
 
-    public function export(int $userId): JsonResponse
-    {
-        $request = request();
 
-        MeetingsCsvExportJob::dispatch(
-            $request?->user(),
-            $userId
-        );
-
-        return apiResponse('', 'Mettings CSV file exporting started');
-    }
-
-    /**
-     * @param $rows
-     * @return array
-     */
     /**
      * @param $rows
      * @return array

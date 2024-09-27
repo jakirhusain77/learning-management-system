@@ -33,6 +33,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
          */
 
         Route::get('resend/register/email/{userId}', [InstructorController::class, 'resendRegisterEmail']);
+
         Route::post('resend/register/email/{userId}', [InstructorController::class, 'resendRegisterEmail']);
 
         Route::get('/events/{userId}', [EventController::class, 'index']);
@@ -42,21 +43,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::post('team/reschedule', [MeetingBookingController::class, 'teamReschedule']);
 
 
-
-
-        Route::get('/my-events', [EventController::class, 'myEvents']);
-
-
-        Route::post('event/create', [EventController::class, 'createEvent']);
         Route::post('team-event', [EventController::class, 'createTeamEvent']);
 
         Route::get('team-event/{teamId}', [EventController::class, 'teamEvents']);
 
 
-
-        Route::post('event/create/{userId}', [EventController::class, 'userEvent']);
-        Route::put('event/edit/{eventId}', [EventController::class, 'editEvent']);
-        Route::put('update-event/{eventId}', [EventController::class, 'editTeamEvent']);
 
         Route::delete('event/delete/{eventId}', [EventController::class, 'deleteEvent']);
 
@@ -114,7 +105,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('new-teams', [TeamController::class, 'newTeamindex']);
 
 
-
         Route::get('team-filter', [TeamController::class, 'teamFilterList']);
 
         Route::post('default-team', [TeamController::class, 'storeDefaultTeam']);
@@ -127,15 +117,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::put('teams/{id}', [TeamController::class, 'update']);
 
-        Route::get('teams/export', [TeamController::class, 'export']);
-
         Route::post('team-members', [TeamController::class, 'AddTeamMember']);
 
-        Route::post('create-team', [TeamController::class, 'createTeam']);
-
         Route::get('my-team', [TeamController::class, 'myTeam']);
-
-        Route::delete('delete-team/{teamId}', [TeamController::class, 'deleteTeam']);
 
 
         /**
