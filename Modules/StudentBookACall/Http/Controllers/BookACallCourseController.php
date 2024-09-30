@@ -4,17 +4,14 @@ namespace Modules\StudentBookACall\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Contracts\Support\Renderable;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
 use Modules\Course\Entities\Course;
 use Modules\Course\Entities\CourseInstructorMapping;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
 use Modules\Package\Entities\PackageCourseMapping;
 use Modules\Student\Entities\Student;
-use Modules\StudentBookACall\Entities\BookACallUserEvent;
 
 class BookACallCourseController extends Controller
 {
@@ -132,12 +129,14 @@ class BookACallCourseController extends Controller
         $student = Student::with('enrollments')->find($studentId);
 
         if (!$student) {
-            return response()->json([
-                'error' => 'error',
-                'data' => [],
-                'message' => 'Student not found',
-                ]
-                , 404);
+            return response()->json(
+                [
+                    'error' => 'error',
+                    'data' => [],
+                    'message' => 'Student not found',
+                ],
+                404
+            );
         }
 
         $enrollments = $student->enrollments()
@@ -149,21 +148,25 @@ class BookACallCourseController extends Controller
 
         foreach ($enrollments as $enrollment) {
             // Add course IDs if type is NORMAL_ENROLLMENT or BOOTCAMP_ENROLLMENT
-            if ($enrollment->type == Enrollment::NORMAL_ENROLLMENT ||
-                $enrollment->type == Enrollment::BOOTCAMP_ENROLLMENT) {
+            if (
+                $enrollment->type == Enrollment::NORMAL_ENROLLMENT ||
+                $enrollment->type == Enrollment::BOOTCAMP_ENROLLMENT
+            ) {
                 $courses[] = $enrollment->course_id;
             }
 
             // Add package IDs if type is PACKAGE_ENROLLMENT or PACKAGE_BATCH_ENROLLMENT
-            if ($enrollment->type == Enrollment::PACKAGE_ENROLLMENT ||
-                $enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
+            if (
+                $enrollment->type == Enrollment::PACKAGE_ENROLLMENT ||
+                $enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT
+            ) {
                 $packages[] = $enrollment->package_id;
             }
         }
 
-            // Remove duplicate course and package IDs
-            $courses = array_unique($courses);
-            $packages = array_unique($packages);
+        // Remove duplicate course and package IDs
+        $courses = array_unique($courses);
+        $packages = array_unique($packages);
 
         // Fetch unique courses
         $responseCourses = Course::whereIn('id', $courses)
@@ -176,13 +179,13 @@ class BookACallCourseController extends Controller
 
 
         // Fetch unique packages and append them as courses
-      $responsePackages = Package::whereIn('id', $packages)
-        ->select('id', 'name as course_name')
-        ->get()
-        ->map(function ($package) {
-            return array_merge($package->toArray(), ['type' => 'package']);
-        })
-        ->toArray();
+        $responsePackages = Package::whereIn('id', $packages)
+            ->select('id', 'name as course_name')
+            ->get()
+            ->map(function ($package) {
+                return array_merge($package->toArray(), ['type' => 'package']);
+            })
+            ->toArray();
 
 
         // Merge courses and packages arrays
@@ -194,6 +197,4 @@ class BookACallCourseController extends Controller
             'message' => 'Courses and packages fetched successfully'
         ], 200);
     }
-
-
 }

@@ -41,18 +41,7 @@ class InstructorController extends Controller
         );
 
         return InstructorResource::collection($instructors)->additional([
-            'meta' => [
-                // 'todaysCalls' => $this->instructorRepository->todayCalls(),
-                // 'upcomingCalls' => $this->instructorRepository->upcomingMeetingsCallsCount(),
-                // 'passedCalls' => $this->instructorRepository->passedCallsCount(),
-                // 'totalCalls' => $this->instructorRepository->totalCallsCount(),
-                // 'missedCalls' => $this->instructorRepository->missedCallsCount(),
-                // 'cancelledCalls' =>  $this->instructorRepository->cancelledCallsCount(),
-                // 'total_instructor' => $this->instructorRepository->totalInstructors(),
-                // 'total_active_instructor' => $this->instructorRepository->totalActiveInstructors(),
-                // 'total_deactive_instructor' => $this->instructorRepository->totalDeactiveInstructors(),
-                // 'range' => $this->calculateRangeForCursor($rows)
-            ]
+            'meta' => []
         ]);
     }
 
