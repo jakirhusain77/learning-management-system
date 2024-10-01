@@ -39,6 +39,6 @@ class CertificateGenerateAdmin extends Mailable implements ShouldQueue
             'email' => $this->email,
             'phone_no' => $this->phone_no,
             'name'  => $this->name
-        ])->subject('Your Request Has Been Accepted For Certificate Generation');
+        ])->subject('Student Has Requested For certificate');
     }
 }
