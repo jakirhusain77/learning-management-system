@@ -441,7 +441,7 @@ class StudentFrontendEnrollmentController extends Controller
         Mail::to($enrollment->student->email)->queue(
             new CertificateGenerate($course_name)
         );
-        Mail::to("nimisha@lawsikho.in")->queue(new CertificateGenerateAdmin($course_name,$batch,$email,$phone_no,$name));
+        Mail::to("support@lawsikho.in")->queue(new CertificateGenerateAdmin($course_name,$batch,$email,$phone_no,$name));
         
         return response()->json([
             'status' => 'success',
