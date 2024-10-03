@@ -294,8 +294,8 @@
                                                         <td class="nopad"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
 
-                                                            We have activated the following courses on the assignment
-                                                            portal for you. Your batch starts from today! Details are
+                                                            We have activated the following course on the assignment
+                                                            portal for you. Details are
                                                             given below!
                                                             <br />
 
