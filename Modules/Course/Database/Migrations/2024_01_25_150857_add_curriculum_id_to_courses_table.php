@@ -14,7 +14,7 @@ class AddCurriculumIdToCoursesTable extends Migration
     public function up()
     {
         Schema::table('courses', function (Blueprint $table) {
-            $table->bigInteger('curriculum_id')->after('edmingle_id')->nullable();
+            // $table->bigInteger('curriculum_id')->after('edmingle_id')->nullable();
         });
     }
 

@@ -39,6 +39,11 @@ use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Modules\Course\Entities\CourseInstructorMapping;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Entities\BookACallMeetingBooking;
+use Modules\StudentBookACall\Entities\BookACallUserEvent;
+
 
 class User extends Authenticatable
 {
@@ -58,6 +63,12 @@ class User extends Authenticatable
     public const USER_PERFORMANCE_COACH_NOT_CHECKED = 'NA';
     public const USER_CSV_EXPORT_NOTIFICATION = 1;
     protected static $logName = 'user';
+
+    public const HAS_EVENT = 1;
+
+    public const NO_EVENT = 0;
+
+
     protected string $guard_name = 'sanctum';
     /**
      * The attributes that should be hidden for serialization.
@@ -274,6 +285,22 @@ class User extends Authenticatable
         return $this->hasMany(StudentResultVideoMapping::class, 'evaluator_id');
     }
 
+    /**
+     * @return HasMany
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(BookACallUserEvent::class, 'user_id');
+    }
+
+
+    /**
+     * @return HasMany
+     */
+    // public function meetings(): HasMany
+    // {
+    //     return $this->hasMany(BookACallMeeting::class, 'instructor_id');
+    // }
     // customizing the log name
 
     public function getActivitylogOptions(): LogOptions
@@ -357,6 +384,14 @@ class User extends Authenticatable
         return $this->hasMany(UserEmail::class, 'user_id');
     }
 
+    /**
+     * @return HasMany
+     */
+    public function instructor_results(): HasMany
+    {
+        return $this->hasMany(CourseInstructorMapping::class, 'instructor_id');
+    }
+
     public function scopeWithSearchAndFilters(
         Builder $query,
         array $filters,
@@ -365,14 +400,14 @@ class User extends Authenticatable
         return $query
             ->when(
                 !is_null($filters['search'] ?? null),
-                fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
+                fn(Builder $builder) => $builder->where(function ($query) use ($filters) {
                     $query->where('full_name', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('email', 'like', '%' . $filters['search'] . '%');
+                        ->orWhere('email', 'like', '%' . $filters['search'] . '%');
                 })
             )
             ->when(
                 !is_null($filters['status'] ?? null),
-                fn (Builder $builder) => $builder->where('status', $filters['status'])
+                fn(Builder $builder) => $builder->where('status', $filters['status'])
             )
             ->when(
                 isset($filters['system_role']),
@@ -382,6 +417,5 @@ class User extends Authenticatable
                     });
                 }
             );
-        
     }
 }

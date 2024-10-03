@@ -106,7 +106,7 @@ class AuthController extends Controller
 
         // activity log
         $std = new User();
-        $activity = activity()
+        activity()
             ->causedBy($std)
             ->performedOn($std)
             ->tap(function (Activity $activity) use ($user) {

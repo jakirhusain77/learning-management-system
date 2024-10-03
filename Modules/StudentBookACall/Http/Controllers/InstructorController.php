@@ -1,0 +1,117 @@
+<?php
+
+namespace Modules\StudentBookACall\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Modules\StudentBookACall\Transformers\InstructorResource;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Http;
+use Maatwebsite\Excel\Excel;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
+use Modules\StudentBookACall\Http\Traits\InstructorTrait;
+use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\TeamInstructorRepositoryInterface;
+use Modules\StudentBookACall\Transformers\MemberListResource;
+
+class InstructorController extends Controller
+{
+    use InstructorTrait;
+
+    public function __construct(
+        protected InstructorRepositoryInterface $instructorRepository,
+        protected TeamInstructorRepositoryInterface $teamInstructorRepository,
+
+        protected Excel $excel
+    ) {}
+    /**
+     * Display a listing of the resource.
+     * @return Renderable
+     */
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $rows = $request->has('rows') ? (int) $request->input('rows') : 15;
+
+        $instructors = $this->instructorRepository->allWithSearch(
+            ['*'],
+            [],
+            $rows
+        );
+
+        return InstructorResource::collection($instructors)->additional([
+            'meta' => []
+        ]);
+    }
+
+
+
+
+
+    public function memberList(Request $request)
+    {
+        $rows = $request->has('rows') ? (int) $request->input('rows') : 200;
+
+        $instructors = $this->instructorRepository->allWithSearch(
+            ['*'],
+            [],
+            $rows
+        );
+
+        $data = MemberListResource::collection($instructors);
+        return response()->json([
+            'status' => 'success',
+            'data' => $data,
+            'memeber' => "Member Fetched Successfully"
+        ], 201);
+    }
+
+
+
+    public function resendRegisterEmail($userId)
+    {
+        // Attempt to find the user by ID
+        $user = User::find($userId);
+
+        // Check if the user exists
+        if (!$user) {
+            return response()->json([
+                "status" => "Error",
+                "message" => "User not found."
+            ], 404);
+        }
+
+        $baseApiUrl = env('MEETING_API_BASE_URL');
+
+        // Build the full API endpoint URL with query parameters
+        $apiEndpoint = "{$baseApiUrl}resend-user/{$user->meeting_id}";
+
+        try {
+            // Send the GET request to the external API
+            $response = Http::get($apiEndpoint);
+
+            // Check if the API response is successful
+            if ($response->failed()) {
+                return response()->json([
+                    "status" => "Error",
+                    "message" => "Failed to retrieve data from the external API."
+                ], $response->status());
+            }
+
+            // Decode the response data
+            $responseData = $response->json();
+
+            return response()->json([
+                "status" => "Success",
+                "message" => "Email sent successfully to the user's email address."
+            ]);
+        } catch (\Exception $e) {
+            // Handle any exceptions that occur
+            return response()->json([
+                "status" => "Error",
+                "message" => "An error occurred: " . $e->getMessage()
+            ], 500);
+        }
+    }
+}

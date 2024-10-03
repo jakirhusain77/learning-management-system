@@ -5,6 +5,7 @@ namespace App\Console;
 use App\Console\Commands\ClassNotificationToStudentsAtNightCommand;
 use App\Console\Commands\ClassNotificationToStudentsTwoHoursBeforeCommand;
 use App\Console\Commands\EnrollmentsBooksDispatch;
+use App\Console\Commands\FeedUserData;
 use App\Console\Commands\PruneExpiredTokens;
 use App\Console\Commands\SyncClassParticipants;
 use Illuminate\Console\Scheduling\Schedule;
@@ -12,6 +13,7 @@ use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 class Kernel extends ConsoleKernel
 {
+
     /**
      * Define the application's command schedule.
      *
@@ -40,12 +42,13 @@ class Kernel extends ConsoleKernel
             ->timezone(env('APP_TIMEZONE'))
             ->hourly();
 
+
         //        $schedule
         //            ->command(SyncDashboardApiData::class)
         //            ->timezone(env('APP_TIMEZONE'))
         //            ->everyTwoMinutes();
 
-        $schedule->command(PruneExpiredTokens::class)->everyMinute();
+        $schedule->command(PruneExpiredTokens::class)->daily();
 
         $schedule->command('telescope:prune')->daily();
     }
@@ -59,6 +62,14 @@ class Kernel extends ConsoleKernel
     {
         $this->load(__DIR__ . '/Commands');
 
+
         require base_path('routes/console.php');
     }
+
+    /**
+     * Command to Feed Data from cal.in
+     */
+    protected $commands = [
+        FeedUserData::class,
+    ];
 }

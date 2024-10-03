@@ -30,6 +30,8 @@ use Modules\StudentAssignment\Entities\StudentAssignment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Collection;
+use Modules\Student\Entities\Student;
+use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Illuminate\Support\Facades\Cache;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
@@ -80,6 +82,16 @@ class Course extends Model
     public function evaluators(): HasMany
     {
         return $this->hasMany(CourseEvaluatorMapping::class);
+    }
+
+    public function instructors(): HasMany
+    {
+        return $this->hasMany(CourseInstructorMapping::class);
+    }
+
+    public function students()
+    {
+        return $this->belongsToMany(Student::class, 'enrollments', 'course_id', 'student_id');
     }
 
     public function courseEvaluators(): BelongsToMany
@@ -143,6 +155,14 @@ class Course extends Model
     /**
      * @return BelongsTo
      */
+    public function defaultInstructor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'instructor_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
     public function defaultWritingEvaluator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'default_written_evaluator_id');
@@ -171,6 +191,11 @@ class Course extends Model
     {
         return $this->belongsTo(User::class, 'student_writing_coach_id');
     }
+
+    // public function meetings()
+    // {
+    //     return $this->hasMany(BookACallMeeting::class, 'course_id');
+    // }
 
     /**
      * @return BelongsTo
@@ -295,15 +320,15 @@ class Course extends Model
     }
 
     /**
-    * @param MorphMany
-    */
-    public function steps() : MorphMany
+     * @param MorphMany
+     */
+    public function steps(): MorphMany
     {
         return $this->morphMany('StudentDashboardJourneyStep::class', 'stepable');
     }
     /**
-    * @param MorphMany
-    */
+     * @param MorphMany
+     */
     public function mappings()
     {
         return $this->morphMany('StudentDashboardJourneyStepsMapping::class', 'subject');
@@ -326,7 +351,7 @@ class Course extends Model
         return $query
             ->when(
                 !is_null($filters['search'] ?? null),
-                fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
+                fn(Builder $builder) => $builder->where(function ($query) use ($filters) {
                     $query->where('id', 'like', '%' . $filters['search'] . '%')
                         ->orWhere('course_name', 'like', '%' . $filters['search'] . '%')
                         ->orWhereRelation(
@@ -339,7 +364,7 @@ class Course extends Model
             )
             ->when(
                 !is_null($filters['status'] ?? null),
-                fn (Builder $builder) => $builder->where('status', $filters['status'])
+                fn(Builder $builder) => $builder->where('status', $filters['status'])
             )
             ->when(array_key_exists('course_category', $filters), function (
                 Builder $query
@@ -347,7 +372,7 @@ class Course extends Model
                 $search = $filters["course_category"];
                 return $query->whereRelation(
                     'category',
-                    fn (Builder $query) => $query->whereIn(
+                    fn(Builder $query) => $query->whereIn(
                         'course_category_id',
                         (array) $search
                     )
@@ -363,13 +388,13 @@ class Course extends Model
         return $query
             ->when(
                 !is_null($filters['search'] ?? null),
-                fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
+                fn(Builder $builder) => $builder->where(function ($query) use ($filters) {
                     $query->where('course_name', 'like', '%' . $filters['search'] . '%');
                 })
             )
             ->when(
                 !is_null($filters['status'] ?? null),
-                fn (Builder $builder) => $builder->where('status', $filters['status'])
+                fn(Builder $builder) => $builder->where('status', $filters['status'])
             );
     }
 
@@ -381,13 +406,13 @@ class Course extends Model
         return $query
             ->when(
                 !is_null($filters['search'] ?? null),
-                fn (Builder $builder) => $builder->where(function ($query) use ($filters) {
+                fn(Builder $builder) => $builder->where(function ($query) use ($filters) {
                     $query->where('course_name', 'like', '%' . $filters['search'] . '%');
                 })
             )
             ->when(
                 !is_null($filters['status'] ?? null),
-                fn (Builder $builder) => $builder->where('status', $filters['status'])
+                fn(Builder $builder) => $builder->where('status', $filters['status'])
             );
     }
 }

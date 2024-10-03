@@ -6,15 +6,21 @@ use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
 use App\Models\User;
 use Firebase\JWT\JWT;
+use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Modules\StudentBookACall\Jobs\AddUserToMeetingsAPI;
 use Modules\User\Http\Requests\Store;
 use Modules\User\Http\Requests\Update;
 use Modules\User\Http\Resources\UserResource;
 use Modules\User\Http\Traits\UserNotificationsTrait;
 use Modules\User\Http\Traits\UserTrait;
+use Modules\User\Jobs\UnlinkUserConnection;
+use Modules\User\Jobs\UpdateUserInOtherApp;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserEmailRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
@@ -52,7 +58,11 @@ class UserController extends Controller
                     'email',
                     'phone',
                     'calendly_link',
-                    'country_id'
+                    'country_id',
+                    'meeting_id',
+                    'meeting_email',
+                    'meeting_status',
+                    'meeting_link_status'
                 ],
                 ['country'],
                 $rows
@@ -112,7 +122,9 @@ class UserController extends Controller
                     'forum_text',
                     'forum_token_time',
                     'status',
-                    'created_by'
+                    'meeting_email',
+                    'created_by',
+                    'has_event'
                 ])
             );
 
@@ -125,18 +137,62 @@ class UserController extends Controller
                 }
             }
 
-            if (!is_null($request['alternativeEmail'])) {
-                $insertEmail = $this->userEmailRepository->create([
+            if (!is_null($request['meeting_email'])) {
+                $this->userEmailRepository->create([
                     'user_id' => $user->id,
-                    'email' => $request->alternativeEmail,
+                    'email' => $request->meeting_email,
                     'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
+
+                UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email);
             }
             // Assigning the request role to user
             $user->assignRole($request->only('role'));
             $this->log($user, auth()->user(), 'user created');
+
             return $user;
         });
+
+        if (!is_null($request['meeting_email'])) {
+            /** CHECK IF MEETING ID is there in Other App */
+            $response = Http::post(env('OTHER_APP_URL') . '/api/v1/users/meeting-details', [
+                'email' => $request->meeting_email
+            ]);
+
+            $data = $response->json();
+
+
+            Log::info([
+                'response' => $data,
+                '__file__' => __FILE__,
+                '__line__' => __LINE__,
+            ]);
+
+
+            if (isset($data['data']['meeting_id']) && $data['data']['meeting_id'] > 0) {
+                $userMeetingUpdate = User::find($user->id);
+                $userMeetingUpdate->meeting_id = $data['data']['meeting_id'];
+                $userMeetingUpdate->meeting_status = $data['data']['meeting_status'];
+                $userMeetingUpdate->meeting_link_status = 'secondary';
+                $userMeetingUpdate->has_event = ($data['data']['has_event'] == 1) ? $data['data']['has_event'] : 0;
+
+                $userMeetingUpdate->save();
+            }
+        }
+
+        $user->refresh();
+
+        // Dispatch the job after the transaction
+        if (
+            $request->is_instructor == "true" &&
+            $user->meeting_id == null
+        ) {
+            try {
+                AddUserToMeetingsAPI::dispatchSync($user);
+            } catch (RequestException $exception) {
+                return response()->json(['error' => $exception->getMessage()], 500);
+            }
+        }
         return $this->apiResponse(
             ['user' => UserResource::make($user->fresh())],
             'User Created Successfully',
@@ -159,7 +215,7 @@ class UserController extends Controller
      * @return JsonResponse
      * @throws Throwable
      */
-    public function update(Update $request, User $user): JsonResponse
+    public function update(Update $request, User $user)
     {
         $request->request->add(['updated_by' => auth()->user()->id]);
 
@@ -188,19 +244,91 @@ class UserController extends Controller
                     'forum_text',
                     'forum_token_time',
                     'status',
-                    'updated_by'
+                    'meeting_email',
+                    'updated_by',
+                    'has_event'
                 ])
             );
 
-            if (!is_null($request['alternativeEmail'])) {
-                $del = $this->userEmailRepository->deleteUserEmailMapping(
+
+            if (!is_null($request['meeting_email'])) {
+                $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id
                 );
-                $updateEmail = $this->userEmailRepository->create([
+                $this->userEmailRepository->create([
                     'user_id' => $user->id,
-                    'email' => $request->alternativeEmail,
+                    'email' => $request->meeting_email,
                     'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
+                if ($user->meeting_id != null) {
+                    UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email, $user->meeting_id, $user->meeting_status,$user->has_event);
+                } else {
+                    UpdateUserInOtherApp::dispatch($request->email, $request->meeting_email);
+                }
+
+                /** CHECK IF MEETING ID is there in Other App */
+                $response = Http::post(env('OTHER_APP_URL') . '/api/v1/users/meeting-details', [
+                    'email' => $request->meeting_email
+                ]);
+
+                $data = $response->json();
+
+                Log::info([
+                    'response' => $data,
+                    '__file__' => __FILE__,
+                    '__line__' => __LINE__,
+                ]);
+
+                if (isset($data['data']['meeting_id']) && $data['data']['meeting_id'] > 0) {
+                    $userMeetingUpdate = User::find($user->id);
+                    $userMeetingUpdate->meeting_id = $data['data']['meeting_id'];
+                    $userMeetingUpdate->meeting_status = $data['data']['meeting_status'];
+                    $userMeetingUpdate->meeting_link_status = 'secondary';
+                    $userMeetingUpdate->has_event = ($data['data']['has_event'] == 1) ? $data['data']['has_event'] : 0;
+
+                    $userMeetingUpdate->save();
+                }
+            } else {
+                $this->userEmailRepository->deleteUserEmailMapping(
+                    $user->id
+                );
+
+                Log::info([
+                    'response' => $user,
+                    '__file__' => __FILE__,
+                    '__line__' => __LINE__,
+                ]);
+
+                if ($user->meeting_link_status == 'secondary') {
+
+                    $userMeetingUpdate = User::find($user->id);
+                    $userMeetingUpdate->meeting_id = null;
+                    $userMeetingUpdate->meeting_status = null;
+                    $userMeetingUpdate->meeting_link_status = null;
+
+                    $userMeetingUpdate->save();
+                }
+
+                UnlinkUserConnection::dispatch($request->email);
+            }
+
+            $user->refresh();
+
+            Log::info([
+                'response' => $user,
+                '__file__' => __FILE__,
+                '__line__' => __LINE__,
+            ]);
+
+            if (
+                $request->is_instructor == "true" &&
+                $user->meeting_id == null
+            ) {
+                try {
+                    AddUserToMeetingsAPI::dispatchSync($user);
+                } catch (RequestException $exception) {
+                    return response()->json(['error' => $exception->getMessage()], 500);
+                }
             }
 
             if (!is_null($request['job_roles'])) {
@@ -217,6 +345,13 @@ class UserController extends Controller
             $user->fresh()?->syncRoles([$request->only('role')]);
         });
 
+        // if ($request->is_instructor == "true") {
+        //     try {
+        //         AddUserToMeetingsAPI::dispatchSync($user);
+        //     } catch (RequestException $exception) {
+        //         return response()->json(['error' => $exception->getMessage()], 500);
+        //     }
+        // }
         return $this->apiResponse(
             ['user' => UserResource::make($user->fresh())],
             'User updated successfully'

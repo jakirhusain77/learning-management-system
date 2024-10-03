@@ -38,9 +38,11 @@ use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
 use Modules\Country\Repositories\Classes\CountryRepository;
 use Modules\Country\Repositories\Interfaces\CountryRepositoryInterface;
 use Modules\Course\Repositories\Classes\CourseEvaluatorMappingRepository;
+use Modules\Course\Repositories\Classes\CourseInstructorMappingRepository;
 use Modules\Course\Repositories\Classes\CourseMentorMappingRepository;
 use Modules\Course\Repositories\Classes\CourseRepository;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
+use Modules\Course\Repositories\Interfaces\CourseInstructorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseBatch\Repositories\Classes\CourseBatchesRepository;
@@ -125,7 +127,6 @@ use Modules\ProjectManagement\Repositories\Interfaces\ProjectCategoryRepositoryI
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectMentorRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectTaskStudentFilesRepositoryInterface;
-use Modules\ReferralSystem\Repositories\Classes\ReferralSystemInterface;
 use Modules\ReferralSystem\Repositories\Classes\ReferralSystemRepository;
 use Modules\ReferralSystem\Repositories\Interfaces\ReferralSystemInterfaceRepository;
 use Modules\Result\Repositories\Classes\CourseFeaturedAssignmentMappingRepository;
@@ -144,10 +145,10 @@ use Modules\Student\Repositories\Classes\StudentRepository;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentAssignment\Repositories\Classes\StudentAssignmentRepository;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Classes\EventRepository;
 use Modules\StudentClasses\Repositories\Classes\StudentClassesRepository;
 use Modules\StudentClasses\Repositories\Interfaces\StudentClassesRepositoryInterface;
 use Modules\StudentDashboard\Repositories\Classes\StudentDashboardRepository;
-use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardInterface;
 use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 use Modules\StudentDegree\Repositories\Classes\StudentDegreeRepository;
 use Modules\StudentDegree\Repositories\Interfaces\StudentDegreeRepositoryInterface;
@@ -173,6 +174,21 @@ use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserEmailRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
+use Modules\StudentBookACall\Repositories\Classes\InstructorRepository;
+use Modules\StudentBookACall\Repositories\Classes\MeetingRepository;
+use Modules\StudentBookACall\Repositories\Classes\PersonalMeetingRepository;
+use Modules\StudentBookACall\Repositories\Classes\StudentMeetingRepository;
+use Modules\StudentBookACall\Repositories\Classes\StudentTeamRepository;
+use Modules\StudentBookACall\Repositories\Classes\TeamInstructorRepository;
+use Modules\StudentBookACall\Repositories\Classes\TeamsRepository;
+use Modules\StudentBookACall\Repositories\Interfaces\EventRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\InstructorRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\MeetingRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\PersonalMeetingRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\StudentMeetingRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\StudentTeamRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\TeamInstructorRepositoryInterface;
+use Modules\StudentBookACall\Repositories\Interfaces\TeamsRepositoryInterface;
 use Modules\StudentDashboardManagement\Repositories\Classes\StudentDashboardManagementRepository;
 use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
 
@@ -199,7 +215,7 @@ class RepositoryServiceProvider extends ServiceProvider
             UserEmailRepositoryInterface::class,
             UserEmailRepository::class
         );
-    
+
 
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(
@@ -528,19 +544,54 @@ class RepositoryServiceProvider extends ServiceProvider
             PerformanceCoachCallRepository::class
         );
 
-         $this->app->bind(
+        $this->app->bind(
             ReferralSystemInterfaceRepository::class,
             ReferralSystemRepository::class
         );
-        
+        $this->app->bind(
+            CourseInstructorMappingRepositoryInterface::class,
+            CourseInstructorMappingRepository::class
+
+        );
+
+        $this->app->bind(
+            InstructorRepositoryInterface::class,
+            InstructorRepository::class
+        );
+
+        $this->app->bind(
+            MeetingRepositoryInterface::class,
+            MeetingRepository::class
+        );
+        $this->app->bind(
+            TeamsRepositoryInterface::class,
+            TeamsRepository::class
+        );
+        $this->app->bind(
+            EventRepositoryInterface::class,
+            EventRepository::class
+        );
+
+        $this->app->bind(
+            StudentMeetingRepositoryInterface::class,
+            StudentMeetingRepository::class
+
+        );
+
         $this->app->bind(
             StudentDashboardManagementRepositoryInterface::class,
             StudentDashboardManagementRepository::class
         );
 
         $this->app->bind(
-            NPSBootcampRepositoryInterface::class,
-            NPSBootcampRepository::class
+            PersonalMeetingRepositoryInterface::class,
+            PersonalMeetingRepository::class
+
+        );
+
+        $this->app->bind(
+         NPSBootcampRepositoryInterface::class,
+         NPSBootcampRepository::class
         );
 
         $this->app->bind(
@@ -551,6 +602,16 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             NPSCourseRepositoryInterface::class,
             NPSCourseRepository::class
+        );
+
+        $this->app->bind(
+            TeamInstructorRepositoryInterface::class,
+            TeamInstructorRepository::class
+        );
+
+         $this->app->bind(
+            StudentTeamRepositoryInterface::class,
+            StudentTeamRepository::class
         );
     }
 

@@ -15,6 +15,7 @@ use Modules\Course\Http\Requests\Update;
 use Modules\Course\Http\Resources\CourseResource;
 use Modules\Course\Http\Traits\CourseTrait;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
+use Modules\Course\Repositories\Interfaces\CourseInstructorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Spatie\Activitylog\Models\Activity;
@@ -28,6 +29,7 @@ class BootcampCourseController extends Controller
     public function __construct(
         protected CourseRepositoryInterface $courseRepo,
         protected CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo,
+        protected CourseInstructorMappingRepositoryInterface $courseInstructorMappingRepo,
         protected CourseMentorMappingRepositoryInterface $courseMentorMappingRepo
     ) {
     }

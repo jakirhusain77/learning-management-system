@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\Course\Entities\CourseInstructorMapping;
 use Modules\Course\Entities\MockQuestion;
 use Modules\CourseCategory\Http\Resources\CourseCategoryResponse;
 use Modules\CourseCriteria\Http\Resources\CourseCriteriaResourse;
@@ -20,9 +21,9 @@ class CourseResource extends JsonResource
      * @return array|Arrayable|JsonSerializable
      */
     public function toArray($request)
-    {    
-         
-        
+    {
+
+
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
@@ -31,6 +32,8 @@ class CourseResource extends JsonResource
                     'updated_by',
                     'course_category_id',
                     'default_evaluator_id',
+                    'default_instructor_id',
+                    'instructor_id',
                     'student_coach_id',
                     'default_written_evaluator_id',
                     'freelance_id',
@@ -40,6 +43,7 @@ class CourseResource extends JsonResource
                     'category',
                     'default_evaluator',
                     'default_writing_evaluator',
+                    'default_instructor',
                     'creator',
                     'updater',
                     'freelancer',
@@ -49,6 +53,7 @@ class CourseResource extends JsonResource
                     'criteria',
                     'evaluators',
                     'mentors',
+                    'instructors',
                     'assignments_count',
                     'enrollments_count',
                     'image_path',
@@ -57,7 +62,7 @@ class CourseResource extends JsonResource
                 ])
             ),
             'created_at' => date(
-                'Y-m-d h:i:s', 
+                'Y-m-d h:i:s',
                 strtotime($this->created_at)
             ),
             'no_of_assignments' => $this->assignments_count,
@@ -65,6 +70,17 @@ class CourseResource extends JsonResource
             'evaluators' => CourseEvaluatorsMappingResource::collection(
                 $this->evaluators
             ),
+
+            'instructors' => $this->when($this->instructors->isNotEmpty(), function () {
+                return $this->instructors->map(function ($instructor) {
+                    return [
+                        'id' => $instructor->user->id,
+                        'first_name' => $instructor->user->first_name,
+                        'last_name' => $instructor->user->last_name,
+                    ];
+                });
+            }, []),
+
             'mentors' => CourseMentorsMappingResource::collection(
                 $this->mentors
             ),
@@ -74,11 +90,13 @@ class CourseResource extends JsonResource
                 'first_name',
                 'last_name'
             ),
+
             'default_written_evaluator' => $this->defaultWritingEvaluator?->only(
                 'id',
                 'first_name',
                 'last_name'
             ),
+
             // 'created_by' => $this->creator?->only(
             //     'id',
             //     'first_name',
@@ -112,7 +130,7 @@ class CourseResource extends JsonResource
             'criteria' => CourseCriteriaResourse::make($this->criteria),
              'question'=> $this->mockQuestions()
         ];
-        
+
     }
 
     public function mockQuestions()

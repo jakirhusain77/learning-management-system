@@ -291,6 +291,14 @@ trait CourseTrait
                     ]);
                 }
             }
+            if ($request->has('instructors')) {
+                foreach ($request->instructors as $instructor) {
+                    $this->courseInstructorMappingRepo->create([
+                        'course_id' => $course->id,
+                        'instructor_id' => $instructor
+                    ]);
+                }
+            }
 
             return $course;
         });
@@ -340,10 +348,34 @@ trait CourseTrait
                 }
             }
             if ($request->has('remove_evaluators')) {
+
                 $this->courseEvaluatorMappingRepo->deleteAllRecordsWithSpecificCourseID(
                     $course->id
                 );
             }
+            // Start mapping, Delete instructor mapping if already exists and then create new mapping
+            if (
+                $request->has('instructors') &&
+                $request->has('remove_instructors') === false
+            ) {
+                $this->courseInstructorMappingRepo->deleteAllRecordsWithSpecificCourseID(
+                    $course->id
+                );
+                foreach ($request->instructors as $instructor) {
+                    $this->courseInstructorMappingRepo->create([
+                        'course_id' => $course->id,
+                        'instructor_id' => $instructor
+                    ]);
+                }
+            }
+            if ($request->has('remove_instructors')) {
+
+                $this->courseInstructorMappingRepo->deleteAllRecordsWithSpecificCourseID(
+                    $course->id
+                );
+            }
+
+            // End mapping
             if (
                 $request->has('mentors') &&
                 $request->has('remove_mentors') === false
@@ -742,13 +774,13 @@ trait CourseTrait
         );
     }
 
-    
+
     public function addOrUpdateQuestions(Request $request)
     {
         // Validate the request data
         $request->validate([
             'course_id' => 'required|exists:courses,id',
-            
+
 
         ]);
 
@@ -782,5 +814,5 @@ trait CourseTrait
 
         return response()->json(['status' => 'success'], 200);
     }
-    
+
 }
