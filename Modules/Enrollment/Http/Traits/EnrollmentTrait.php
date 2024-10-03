@@ -859,9 +859,9 @@ trait EnrollmentTrait
                         ->where('id', $dbEnrollment->course_id)
                         ->first();
                     $expiry_date = Carbon::now()->addDays(
-                        $duration_days_count->duration_days
+                        $duration_days_count?->duration_days
                     );
-
+            \Log::info('yes');
                     if ($dbEnrollment->package_id) {
                         //check if Package is eligable for adding batch
                         if (
@@ -888,7 +888,7 @@ trait EnrollmentTrait
                                 422
                             );
                         }
-
+                        \Log::info('yes3');
                         $newEnrollment = $this->enrollmentRepo->create([
                             'course_id' => $dbEnrollment->course_id,
                             'batch_id' => $request->batch_id,
@@ -909,7 +909,7 @@ trait EnrollmentTrait
                             'enrollment_code_created_at' => now(),
                             'created_by' => auth()->user()->id
                         ]);
-
+                        \Log::info('yes2');
                         //updating New enrollment's enrollment_code
                         $this->enrollmentRepo->update($newEnrollment->id, [
                             'enrollment_code' => $this->generateEnrollmentCodeForPackageBatch(
@@ -930,7 +930,10 @@ trait EnrollmentTrait
 
                         // return $newEnrollment;
                         // });
-                    } else {
+                    }
+                    
+                     else {
+                        \Log::info('yes4');
                         // check if same course, batch exist
                         $enrollment_data = Enrollment::where(
                             'course_id',
@@ -940,6 +943,7 @@ trait EnrollmentTrait
                             ->where('student_id', $dbEnrollment->student_id)
                             ->where('status', '!=', Enrollment::PENDING)
                             ->first();
+                            \Log::info($enrollment_data);   
                         if ($enrollment_data) {
                             if ($count_enrollment == 1) {
                                 return $this->apiResponse(
@@ -952,6 +956,7 @@ trait EnrollmentTrait
                                 $batchNotAddedForFewEnrollment = true;
                             }
                         } else {
+                            \Log::info('yes5');
                             $this->enrollmentRepo->update($enrollment, [
                                 'batch_id' => $request['batch_id'],
                                 'batch_assigned_by' => auth()->user()->id,
@@ -964,9 +969,11 @@ trait EnrollmentTrait
                                 'enrollment_code_created_at' => now()
                             ]);
                         }
+                        \Log::info('yes6');
                     }
+                    \Log::info('yes1');
                 }
-
+                
                 // update data in revenue api for batch assign proces
                 $batchDate = CourseBatch::where('id', $request->batch_id)->first();
                 $this->updateDateForRevenue($dbEnrollment, $batchDate->batch_date, $request->batch_id);
@@ -1010,8 +1017,9 @@ trait EnrollmentTrait
             }
             $batchDate = CourseBatch::where('id', $request->batch_id)->first();
             $batch_name = $batchDate->batch_date;
+            $course_name = $dbEnrollment->course->course_name;
             Mail::to($dbEnrollment->student->email)->queue(
-                new BatchAdded($batch_name) //we might nee to add course and enrollment code here
+                new BatchAdded($batch_name,$course_name) //we might nee to add course and enrollment code here
             );
             // dispatch job to create batch at endmingle side
             if ($request['status'] == 3 || $request['status'] == 2) {
