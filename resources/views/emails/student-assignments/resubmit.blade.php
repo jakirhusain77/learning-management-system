@@ -279,7 +279,7 @@
                                                         <td class="em_dark_grey_txt"
                                                             style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">
 
-                                                            Hello, Student
+                                                            Dear <?php $studentName; ?>
 
                                                         </td>
                                                     </tr>
@@ -294,9 +294,8 @@
                                                         <td class="nopad"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
 
-                                                            We have reassigned a assignment with assignment code <?php echo $assignmentCode?>  for you on the LawSikho
-                                                            assignment
-                                                            portal.
+                                                            
+                                                            Your assignment code: <?php echo $assignmentCode?> has been assigned back to you on the LawSikho assignment portal for resubmission. Please work on it again and resubmit.
                                                             <br />
                                                             Please log in to your portal account to download the same
                                                             and start

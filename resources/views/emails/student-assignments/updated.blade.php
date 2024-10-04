@@ -294,7 +294,7 @@
                                                         <td class="nopad"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
 
-                                                            We have edited an assignment on the LawSikho assignment
+                                                            We have updated an assignment on the LawSikho assignment
                                                             portal.
                                                             <br />
                                                             Please log in to your portal account to download the same

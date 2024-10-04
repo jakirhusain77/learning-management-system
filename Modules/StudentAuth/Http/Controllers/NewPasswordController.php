@@ -111,7 +111,8 @@ class NewPasswordController extends Controller
         ];
 
         // send mail to student for password changed
-        Mail::to($student['email'])->send(new StudentChangePasswordMail());
+        $studentName = $student['full_name'];
+        Mail::to($student['email'])->send(new StudentChangePasswordMail($studentName));
 
 
         return [
@@ -164,7 +165,8 @@ class NewPasswordController extends Controller
         $hash_password = Hash::make(app(AuthController::class)->decrypt($input['password'],env('APP_PASS_PHRASE')));
 
         $this->studentRepo->update($student['id'],['password' => $hash_password]);
-        Mail::to($student['email'])->send(new StudentChangePasswordMail());
+        $studentName = $student['full_name'];
+        Mail::to($student['email'])->send(new StudentChangePasswordMail($studentName));
 
 
         return [

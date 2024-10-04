@@ -278,6 +278,8 @@
                                                     <tr>
                                                         <td class="em_dark_grey_txt"
                                                             style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">
+                                                            Dear, <?php $studentName; ?>
+    </br>
                                                             Your password was changed
                                                         </td>
                                                     </tr>

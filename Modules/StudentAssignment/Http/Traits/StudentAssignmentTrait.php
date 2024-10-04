@@ -834,8 +834,9 @@ trait StudentAssignmentTrait
             //    $studentId=Result::pluck('student_id','id');
             //    $email = Student::where('id',  $studentId)->value('email');
             $assignmentCode = $studentAssignment->assignment->assignment_code;
+            $studentName = $studentAssignment->enrollment->student->full_name;
             Mail::to($studentAssignment->enrollment->student->email)->queue(
-                new AssignmentResubmit($assignmentCode)
+                new AssignmentResubmit($assignmentCode,$studentName)
             );
             $userId=auth()->user()->id;
             $user=User::where('id',$userId)->select('full_name','email')->first();
