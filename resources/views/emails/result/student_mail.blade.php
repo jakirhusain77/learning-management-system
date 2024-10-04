@@ -320,13 +320,7 @@
                                                                 = {{$val['obtain_marks']}} <br>
                                                             @endforeach
                                                         </td>
-                                                        <td>
-                                                        Kindly find your detailed feedback here by login the portal below
-    </br>
-                                                               <a target="_blank"
-                                                               style="text-decoration:none;color:#EC1C24;"
-                                                               href="https://myassignments.lawsikho.in">myassignments.lawsikho.in</a>
-                                                        </td>
+                                                        
                                                     </tr>
 
 
@@ -354,7 +348,17 @@
                                 </td>
                             </tr>
 
-
+<tr>
+    <td>
+    
+                                                        Kindly find your detailed feedback here by login the portal below
+    </br>
+                                                               <a target="_blank"
+                                                               style="text-decoration:none;color:#EC1C24;"
+                                                               href="https://myassignments.lawsikho.in">myassignments.lawsikho.in</a>
+                                                        
+    </td>
+</tr>
                             <tr>
                                 <td>
                                     <table bgcolor="#070707" width="100%" border="0" cellspacing="0"
