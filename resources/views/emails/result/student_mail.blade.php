@@ -349,7 +349,8 @@
                             </tr>
 
 <tr>
-    <td>
+    <td class="nopad"
+    style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
     
                                                         Kindly find your detailed feedback here by login the portal below
     </br>
