@@ -152,8 +152,6 @@ class AddUserToMeetingsAPI implements ShouldQueue
         // Send the POST request to the API
         $response = Http::post("{$apiUrl}?apiKey={$apiKey}", $payload);
 
-        // Log the response
-        Log::info("API Response: ", $response->json());
 
         if ($response->successful()) {
 
@@ -173,8 +171,6 @@ class AddUserToMeetingsAPI implements ShouldQueue
                 Mail::to($user->email)->send(new UserRegisteredInSchedulingApp($user, $url));
 
                 $this->updateInsertedUserMeetingId($user, $response->json());
-            } else {
-                Log::error("Failed to insert user data for user {$user->id}");
             }
         }
     }
