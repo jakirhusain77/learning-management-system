@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Modules\StudentBookACall\Http\Controllers\BookACallCourseController;
+use Modules\StudentBookACall\Http\Controllers\BookACAllUtilityController;
 use Modules\StudentBookACall\Http\Controllers\InstructorController;
 use Modules\StudentBookACall\Http\Controllers\MeetingBookingController;
 use Modules\StudentBookACall\Http\Controllers\EventController;
@@ -127,6 +128,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
          */
 
         Route::get('login-bookcall/{user}', [EventController::class, 'loginToBookACall']);
+
+        Route::post('/import-csv', [BookACAllUtilityController::class, 'importUserCsv'])->name('users.importCsv');
     });
 
 
