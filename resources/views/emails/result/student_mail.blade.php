@@ -328,9 +328,20 @@
                                                             style="line-height:1px;font-size:1px;">
                                                             &nbsp;
                                                         </td>
-                                                    </tr>
-
-
+                                                    </tr> 
+                                                 <tr> 
+                                                 Kindly find your detailed feedback here by clicking thr link
+    </br>
+                                                               <a target="_blank"
+                                                               style="text-decoration:none;color:#EC1C24;"
+                                                               href="https://myassignments.lawsikho.in/login">myassignments.lawsikho.in</a>
+                                                 </tr>
+                                                 <tr>
+                                                        <td height="50"
+                                                            style="line-height:1px;font-size:1px;">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr> 
                                                     </tbody>
                                                 </table>
                                             </td>
