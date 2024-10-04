@@ -17,7 +17,7 @@ class StudentAssignmentCreated extends Mailable
      *
      * @return void
      */
-    public function __construct(private StudentAssignment $studentAssignment)
+    public function __construct(private StudentAssignment $studentAssignment,private $studentName,private $course_name)
     {
         //
     }
@@ -30,7 +30,9 @@ class StudentAssignmentCreated extends Mailable
     public function build()
     {
         return $this->markdown('emails.student-assignments.created', [
-            'studentAssignment' => $this->studentAssignment
+            'studentAssignment' => $this->studentAssignment,
+            'student_name' => $this->studentName,
+            'course_name' => $this->course_name
         ]);
     }
 }

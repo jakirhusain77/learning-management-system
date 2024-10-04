@@ -279,7 +279,7 @@
                                                         <td class="em_dark_grey_txt"
                                                             style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">
 
-                                                            Hello, Student
+                                                            Hello, <?php echo $student_name; ?>
 
                                                         </td>
                                                     </tr>
@@ -294,7 +294,7 @@
                                                         <td class="nopad"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
 
-                                                            We have added a new assignment for you on the LawSikho
+                                                            We have added a new assignment for your course <?php echo $course_name ?> on the LawSikho
                                                             assignment
                                                             portal.
                                                             <br />

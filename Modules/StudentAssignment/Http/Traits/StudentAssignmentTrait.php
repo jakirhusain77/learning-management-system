@@ -421,8 +421,10 @@ trait StudentAssignmentTrait
             'number_of_exercises' => $request['number_of_exercises'],
             'created_by' => $request['created_by']
         ]);
+        $studentName = $studentAssignment->enrollment->student->full_name;
+        $course_name = $studentAssignment->enrollment->course->course_name;
         Mail::to($studentAssignment->enrollment->student->email)->queue(
-            new StudentAssignmentCreated($studentAssignment)
+            new StudentAssignmentCreated($studentAssignment,$studentName,$course_name)
         );
         auth()
             ->user()
