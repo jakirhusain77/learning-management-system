@@ -109,8 +109,6 @@ trait EventsTrait
 
     protected function loginToBookACall(User $user)
     {
-        dd("Hello");
-        return "Hello";
         // Define specific permissions
         $specifiedPermissions = [
             "Schedule_My_Meeting_Managment" => [
