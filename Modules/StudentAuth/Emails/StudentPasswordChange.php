@@ -15,7 +15,7 @@ class StudentPasswordChange extends Mailable
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(private $studentName)
     {
         //
     }
@@ -28,7 +28,9 @@ class StudentPasswordChange extends Mailable
     public function build()
     {
         return $this->view(
-            'emails.student_frontend.forget_password.password-change'
+            'emails.student_frontend.forget_password.password-change',[
+                'studentName' => $this->studentName,
+            ]
         )->subject('Your password changed');
     }
 }

@@ -17,7 +17,7 @@ class AssignmentResubmit extends Mailable implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(private $assignmentCode)
+    public function __construct(private $assignmentCode,private $studentName)
     {
         
         // $this->data = $data;
@@ -33,7 +33,8 @@ class AssignmentResubmit extends Mailable implements ShouldQueue
        
 
         return $this->markdown('emails.student-assignments.resubmit', [
-            'assignmentCode' => $this->assignmentCode
+            'assignmentCode' => $this->assignmentCode,
+            'studentName' => $this->studentName
         ])->subject('Student Assignment Resubmit');
     }
 }

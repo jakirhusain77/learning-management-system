@@ -134,7 +134,8 @@ class PasswordResetController extends Controller
         ]);
 
         // Send password changed email to student
-        Mail::to($student->email)->queue(new StudentPasswordChange());
+        $studentName = $student->full_name;
+        Mail::to($student->email)->queue(new StudentPasswordChange($studentName));
 
         return apiResponse([], 'Password created successfully');
     }
