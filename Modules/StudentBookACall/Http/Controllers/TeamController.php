@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Mail;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Modules\StudentBookACall\Repositories\Interfaces\StudentTeamRepositoryInterface;
 use Modules\StudentBookACall\Transformers\NewTeamResource;
+
 class TeamController extends Controller
 {
     use TeamTrait;
@@ -29,8 +30,7 @@ class TeamController extends Controller
         protected TeamsRepositoryInterface $teamRepository,
         protected StudentTeamRepositoryInterface $studentTeamRepository,
 
-    ) {
-    }
+    ) {}
 
     /**
      * Display a listing of the resource.
@@ -42,7 +42,7 @@ class TeamController extends Controller
     {
         try {
             // Get the number of rows per page from the query parameter or default to 15
-            $rows = $request->query('rows', 15);
+            $rows = $request->query('rows', 100);
 
             // Get the search term and channel_id from the query parameters
             $searchTerm = $request->query('search');
@@ -66,7 +66,7 @@ class TeamController extends Controller
             $response = Http::get($apiEndpoint, $queryParams);
 
             // Handle the response from the third-party API
-             if ($response->successful()) {
+            if ($response->successful()) {
                 $responseData = $response->json(); // Extract the response data from the API response
 
                 // Check if the response contains the expected data structure
@@ -89,16 +89,16 @@ class TeamController extends Controller
 
                     return response()->json($transformedData, 200);
                 } else {
-                // Log error if request was not successful
-                \Log::error("Failed to fetch team data: " . $response->body());
+                    // Log error if request was not successful
+                    \Log::error("Failed to fetch team data: " . $response->body());
 
-                // Return error response
-                return response()->json([
-                    'message' => 'Failed to fetch team data.',
-                    'error' => $response->body()
-                ], $response->status());
+                    // Return error response
+                    return response()->json([
+                        'message' => 'Failed to fetch team data.',
+                        'error' => $response->body()
+                    ], $response->status());
+                }
             }
-        }
         } catch (\Exception $e) {
             // Log any exceptions that occur during the request
             \Log::error("Error fetching team data: " . $e->getMessage());
@@ -112,7 +112,7 @@ class TeamController extends Controller
     }
 
 
-     public function newTeamindex(): AnonymousResourceCollection
+    public function newTeamindex(): AnonymousResourceCollection
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -123,7 +123,8 @@ class TeamController extends Controller
                 ['*'],
                 [],
                 $rows
-            ))->additional([
+            )
+        )->additional([
             'meta' => [
                 'total_teams' => $this->teamRepository->totalTeams(),
                 'range' => $this->calculateRangeForCursor($rows)
@@ -165,9 +166,9 @@ class TeamController extends Controller
                         'title' => $payload['name'],
                         'team_members' => $teamMembers,
                         "type" => 'Team Event',
-                        'slug' =>env('REDIRECT_URL').$request->slug,
-                        'description' =>$request->description,
-                        'organizationId' =>$request->organizationId,
+                        'slug' => env('REDIRECT_URL') . $request->slug,
+                        'description' => $request->description,
+                        'organizationId' => $request->organizationId,
                         'updated_at' => $responseData['data']['updated_at'],
                     ]);
                 }
@@ -269,13 +270,13 @@ class TeamController extends Controller
      * Function For My Team
      */
 
-     public function myTeam()
-     {
+    public function myTeam()
+    {
         try {
             // Get the base URL from .env file or configuration
             $baseApiUrl = env('MEETING_API_BASE_URL');
             $userId = Auth::id();
-            $meeting_id  = User::where('id',$userId)->value('meeting_id');
+            $meeting_id  = User::where('id', $userId)->value('meeting_id');
 
             if (!$meeting_id) {
                 return response()->json([
@@ -303,11 +304,11 @@ class TeamController extends Controller
             Log::error("Error fetching data: " . $e->getMessage());
             return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
-     }
+    }
 
-     /**
-      * function to create Add Team Function
-      */
+    /**
+     * function to create Add Team Function
+     */
     public function createTeam(Request $request)
     {
         try {
@@ -334,9 +335,9 @@ class TeamController extends Controller
                 Team::create([
                     'team_id' => $responseData['data']['id'],
                     'title' => $payload['name'],
-                    'slug' =>env('REDIRECT_URL').$request->slug,
-                    'description' =>$request->description,
-                    'organizationId' =>$request->organizationId,
+                    'slug' => env('REDIRECT_URL') . $request->slug,
+                    'description' => $request->description,
+                    'organizationId' => $request->organizationId,
                     'type' => 'Team Event',
                     'team_members' => $teamMembers,
                     'created_at' => $responseData['data']['created_at'],
@@ -352,7 +353,7 @@ class TeamController extends Controller
                 $errorCode = $response->status();
                 // Return error response with appropriate status code
                 return response()->json([
-                    'status' =>'success',
+                    'status' => 'success',
                     'data' => [],
                     'message' => 'Failed to create team.',
                 ], $errorCode);
@@ -529,5 +530,4 @@ class TeamController extends Controller
             return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
     }
-
 }
