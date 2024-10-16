@@ -25,6 +25,8 @@ Route::post('update-recording-url', [MeetingBookingController::class, 'updateRec
 Route::get('member-list', [InstructorController::class, 'memberList']);
 Route::post('users/has-event-update', [EventController::class, 'updateHasEvent']);
 
+
+
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
@@ -188,5 +190,7 @@ Route::middleware(['auth:student', 'json.response'])
             Route::get('team-event/{teamId}', [EventController::class, 'teamEvents']);
 
             Route::post('mark-as-complete/{bookingId}', [StudentMeetingController::class, 'markAsComplete']);
+
+            Route::get('get-teamMember/{teamId}', [TeamController::class, 'getTeamMember']);
         }
     );

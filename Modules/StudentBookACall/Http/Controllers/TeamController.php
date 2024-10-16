@@ -187,23 +187,6 @@ class TeamController extends Controller
     }
 
 
-
-    public function export(Request $request): JsonResponse
-    {
-        // Get the currently authenticated user
-        $user = Auth::user();
-
-        // Dispatch the job to export team data for the authenticated user
-        if ($user) {
-            TeamCsvExportJob::dispatch($request->all(), $user);
-        } else {
-            return apiResponse('Unauthorized', '', 401);
-        }
-
-        // Return a response indicating that the export process has started
-        return apiResponse('', 'Team CSV file exporting started');
-    }
-
     public function AddTeamMember(Request $request)
     {
         $user = User::findOrFail($request->userId);
@@ -515,6 +498,46 @@ class TeamController extends Controller
             // Log the exception message
             logger()->error('Exception occurred:', ['message' => $e->getMessage()]);
 
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Fetch Member of Team From Book A Call
+     * @param mixed $teamId
+     * @return JsonResponse|mixed
+     */
+    public function getTeamMember($teamId)
+    {
+        try {
+            // Fetch the base API URL from your .env file
+            $baseApiUrl = env('BOOK_A_CALL_API'); // Make sure this is defined in .env
+
+            // Call the third-party API, appending the teamId to the endpoint
+            $response = Http::get($baseApiUrl . 'get-teammember/' . $teamId);
+
+            // Check if the response is successful (status code 200)
+            if ($response->successful()) {
+                // Assuming the API returns a 'data' key with team members info
+                $teamMembers = $response->json('data');
+
+                // Return success response with the team member data
+                return response()->json([
+                    'status' => 'success',
+                    'data' => $teamMembers,
+                    'message' => 'Team Members fetched successfully'
+                ]);
+            } else {
+                // Log the response and return an error if not successful
+                logger()->error('API request failed', ['body' => $response->body()]);
+
+                return response()->json(['message' => 'Failed to fetch team members from third-party API'], 500);
+            }
+        } catch (\Exception $e) {
+            // Log the error message
+            logger()->error('Exception occurred', ['message' => $e->getMessage()]);
+
+            // Return error response with exception message
             return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
     }
