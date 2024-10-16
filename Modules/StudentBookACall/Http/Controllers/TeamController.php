@@ -41,9 +41,6 @@ class TeamController extends Controller
     public function index(Request $request)
     {
         try {
-            // Get the number of rows per page from the query parameter or default to 15
-            $rows = $request->query('rows', 100);
-
             // Get the search term and channel_id from the query parameters
             $searchTerm = $request->query('search');
             $channelId = 1; // Get the channel_id from the request
@@ -54,7 +51,6 @@ class TeamController extends Controller
 
             // Prepare query parameters for the API call
             $queryParams = [
-                'rows' => $rows,
                 'search' => $searchTerm,
             ];
 
@@ -72,19 +68,11 @@ class TeamController extends Controller
                 // Check if the response contains the expected data structure
                 if (isset($responseData['status']) && $responseData['status'] === 'success' && isset($responseData['teams'])) {
                     $teams = $responseData['teams'];
-                    $meta = $responseData['meta'];
 
                     // Transform the response data
                     $transformedData = [
                         'data' => $teams,
-                        'meta' => [
-                            'total' => $meta['total'],
-                            'range' => [
-                                'from' => $meta['from'],
-                                'to' => $meta['to'],
-                                'total' => count($teams)
-                            ]
-                        ]
+
                     ];
 
                     return response()->json($transformedData, 200);
