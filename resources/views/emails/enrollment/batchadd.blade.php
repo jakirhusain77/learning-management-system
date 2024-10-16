@@ -254,7 +254,12 @@
                                                                                     &nbsp;
                                                                                 </td>
                                                                             </tr>
-
+<tr>
+<td class="em_dark_grey_txt" style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">
+    Hello <?php echo $student_name; ?>
+</td>
+</tr>
+    </br>
 
                                                                             <tr>
                                                                                 <td class="em_dark_grey_txt" style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">

@@ -1018,8 +1018,9 @@ trait EnrollmentTrait
             $batchDate = CourseBatch::where('id', $request->batch_id)->first();
             $batch_name = $batchDate->batch_date;
             $course_name = $dbEnrollment->course->course_name;
+            $studentName = $dbEnrollment->student->full_name;
             Mail::to($dbEnrollment->student->email)->queue(
-                new BatchAdded($batch_name,$course_name) //we might nee to add course and enrollment code here
+                new BatchAdded($batch_name,$course_name,$studentName) //we might nee to add course and enrollment code here
             );
             // dispatch job to create batch at endmingle side
             if ($request['status'] == 3 || $request['status'] == 2) {
