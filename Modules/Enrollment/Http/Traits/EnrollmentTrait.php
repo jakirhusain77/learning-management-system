@@ -228,7 +228,7 @@ trait EnrollmentTrait
             // call method to create batch at endmingle side
             if ($request['batch_status'] == 3 || $request['batch_status'] == 2) {
                 $response = $this->createEdmingleBatch($request?->all(), $enrollment, newEnrollment: 1);
-               
+
                 // Check if the response is an error and return it as the main API response.
                 if ($response && $response['code'] !== 200) {
                     return $enrollment;
@@ -861,7 +861,7 @@ trait EnrollmentTrait
                     $expiry_date = Carbon::now()->addDays(
                         $duration_days_count?->duration_days
                     );
-            \Log::info('yes');
+                    \Log::info('yes');
                     if ($dbEnrollment->package_id) {
                         //check if Package is eligable for adding batch
                         if (
@@ -930,9 +930,7 @@ trait EnrollmentTrait
 
                         // return $newEnrollment;
                         // });
-                    }
-                    
-                     else {
+                    } else {
                         \Log::info('yes4');
                         // check if same course, batch exist
                         $enrollment_data = Enrollment::where(
@@ -943,7 +941,7 @@ trait EnrollmentTrait
                             ->where('student_id', $dbEnrollment->student_id)
                             ->where('status', '!=', Enrollment::PENDING)
                             ->first();
-                            \Log::info($enrollment_data);   
+                        \Log::info($enrollment_data);
                         if ($enrollment_data) {
                             if ($count_enrollment == 1) {
                                 return $this->apiResponse(
@@ -973,21 +971,21 @@ trait EnrollmentTrait
                     }
                     \Log::info('yes1');
                 }
-                
+
                 // update data in revenue api for batch assign proces
                 $batchDate = CourseBatch::where('id', $request->batch_id)->first();
                 $this->updateDateForRevenue($dbEnrollment, $batchDate->batch_date, $request->batch_id);
 
-            
+
                 // Assign all the assignment of this batch to this student
                 if ($request->shift_batch == 'true') {
-                    $dbEnrollment->package_id ? 
-                    $this->oldBatchAssignemnts($dbEnrollment, $request, $newEnrollment->id)
-                    : $this->oldBatchAssignemnts($dbEnrollment, $request);  
-                } else{
+                    $dbEnrollment->package_id ?
+                        $this->oldBatchAssignemnts($dbEnrollment, $request, $newEnrollment->id)
+                        : $this->oldBatchAssignemnts($dbEnrollment, $request);
+                } else {
                     $this->addActivityLog($dbEnrollment);
                 }
-                
+
                 // if status == 1 then update enrollment edmingle batch id
                 if ($request['status'] == 1) {
                     if ($count_enrollment > 1) {
@@ -1020,7 +1018,7 @@ trait EnrollmentTrait
             $course_name = $dbEnrollment->course->course_name;
             $studentName = $dbEnrollment->student->full_name;
             Mail::to($dbEnrollment->student->email)->queue(
-                new BatchAdded($batch_name,$course_name,$studentName) //we might nee to add course and enrollment code here
+                new BatchAdded($batch_name, $course_name, $studentName) //we might nee to add course and enrollment code here
             );
             // dispatch job to create batch at endmingle side
             if ($request['status'] == 3 || $request['status'] == 2) {
@@ -1050,7 +1048,7 @@ trait EnrollmentTrait
                         DB::rollBack();
                         return apiResponse(
                             [],
--                            'Batch is not added at edmingle, because of some issue at edmingle side api',
+                            'Batch is not added at edmingle, because of some issue at edmingle side api',
                             409
                         );
                     }
@@ -1076,7 +1074,7 @@ trait EnrollmentTrait
                     'Batch is already exist',
                     400
                 );
-            }else {
+            } else {
                 return $this->apiResponse(
                     ['error' => 'Database query error'],
                     500
@@ -1672,10 +1670,10 @@ trait EnrollmentTrait
 
                 $apiData = Enrollment::where('batch_id', $validated['batch_id'])
                     ->with(['student', 'batch'])->first();
-                
+
                 // update student data in revenue project
                 $this->updateDateForRevenue($enrollment, $apiData->batch->batch_date, $validated['batch_id']);
-                
+
                 $enrollmentCode = $this->generateEnrollmentCodeForCourse(
                     $newEnrollment->id,
                     $enrollment->course_id,
@@ -1731,7 +1729,7 @@ trait EnrollmentTrait
 
                 // dispatch job for late batch assignments
                 if ($request->shift_batch == 1) {
-                    $this->oldBatchAssignemnts($enrollment,$request, $newEnrollment->id, 1);   
+                    $this->oldBatchAssignemnts($enrollment, $request, $newEnrollment->id, 1);
                 }
 
                 // assign old assignments to new enrollment or assign new assignments
@@ -1790,9 +1788,9 @@ trait EnrollmentTrait
             }
             \Log::error($e->getMessage());
             return apiResponse(
-                [], 
-                'An unexpected error occurred', 
-                'error', 
+                [],
+                'An unexpected error occurred',
+                'error',
                 500
             );
         }
@@ -2024,7 +2022,7 @@ trait EnrollmentTrait
 
         $bootcampEnrollments = Enrollment::query()
             ->where(
-                fn (Builder $builder) => $builder
+                fn(Builder $builder) => $builder
                     ->where('bootcamp_id', $validated['bootcamp_id'])
                     ->where('student_id', $enrollment->student_id)
                     ->where('status', '!=', Enrollment::PENDING)
@@ -2033,7 +2031,7 @@ trait EnrollmentTrait
 
         $bootcampEnrollmentsThatWillBeDeActivated = Enrollment::query()
             ->where(
-                fn (Builder $builder) => $builder
+                fn(Builder $builder) => $builder
                     ->where('bootcamp_id', $enrollment->bootcamp_id)
                     ->where('student_id', $enrollment->student_id)
                     ->where('status', '!=', Enrollment::PENDING)
@@ -2292,7 +2290,7 @@ trait EnrollmentTrait
                     ])
                     ->event('Batch is created at edmingle')
                     ->log($description);
-                    return $response;
+                return $response;
             } else {
                 // Handle API failure, log the error, and store information about the failure.
                 Log::error('API request failed: ' . json_encode($response));
@@ -2935,36 +2933,35 @@ trait EnrollmentTrait
      */
     public function updateDateForRevenue($dbEnrollment, $batchDate, $batchId)
     {
-        try{
+        try {
             $apiUrl = config('app.REVENUE_API_GATEWAY') . '/student/batch/assign';
-                $params = [
-                    'order_id' => $dbEnrollment->ls_order_id,
-                    'batch_id' =>  $batchId,
-                    'batch_name' => $batchDate,
-                    'student_email' => $dbEnrollment->student->email,
-                    'brand_id' => 1,
-                ];
+            $params = [
+                'order_id' => $dbEnrollment->ls_order_id,
+                'batch_id' =>  $batchId,
+                'batch_name' => $batchDate,
+                'student_email' => $dbEnrollment->student->email,
+                'brand_id' => 1,
+            ];
 
-                Http::post($apiUrl, $params);
+            Http::post($apiUrl, $params);
         } catch (\Exception $e) {
 
             Log::error($e->getMessage());
         }
     }
 
-    
+
     public function oldBatchAssignemnts($dbEnrollment, $request, $newEnrollmentId = null, $batchMigrate = null)
     {
 
-        try{
+        try {
             $userId = auth()->user()->id ?? 1;
             $request->request->add(['course_id' => $dbEnrollment->course_id]);
             $student = Student::find($dbEnrollment->student_id);
             $studentEmail = $student ? $student->email : null;
-            if($batchMigrate == 1) {
+            if ($batchMigrate == 1) {
                 BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollmentId, $userId, $studentEmail)->onQueue('default_medium');
-            }
-            elseif($dbEnrollment->package_id) {
+            } elseif ($dbEnrollment->package_id) {
                 BatchsAssignmentsJob::dispatch($request?->all(), $newEnrollmentId, $userId, $studentEmail)->onQueue('default_medium');
             } else {
                 BatchsAssignmentsJob::dispatch($request?->all(), $dbEnrollment->id, $userId, $studentEmail)->onQueue('default_medium');
@@ -2972,23 +2969,21 @@ trait EnrollmentTrait
 
             // add activity log
             $this->addActivityLog($dbEnrollment, true);
-
         } catch (\Exception $e) {
             Log::error($e->getMessage());
         }
-
     }
 
     public function addActivityLog($dbEnrollment, $siftBatch = null)
     {
-        try{
-            
-            if($siftBatch) {
+        try {
+
+            if ($siftBatch) {
                 $description = 'Batch Added Successfully with all assignments in this batch added to this student';
             } else {
                 $description = 'Batch Added Successfully';
             }
-            
+
             Activity::create([
                 'log_name' => 'Batch Added',
                 'description' => $description,
@@ -2999,15 +2994,14 @@ trait EnrollmentTrait
                 'causer_id' =>  auth()->user()->id,
                 'properties' => null,
             ]);
-
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             Log::error($e->getMessage());
         }
     }
 
     public function createNewBatch($request)
     {
-        try{
+        try {
             $newBatch = CourseBatch::create([
                 'batch_date' => $request['batch_title'],
                 'status' => CourseBatch::STATUS_ACTIVE,
@@ -3017,15 +3011,14 @@ trait EnrollmentTrait
             ]);
 
             return $newBatch;
-
-        }catch(\Exception $e) {
+        } catch (\Exception $e) {
             Log::error($e->getMessage());
         }
     }
 
     public function batchMigrationLog($secondLatestEnrollment, $newEnrollment, $request)
     {
-        try{
+        try {
             // Retrieve the batch date
             $old_batch_date = CourseBatch::where('id', $secondLatestEnrollment->batch_id)->value('batch_date');
 
@@ -3063,27 +3056,25 @@ trait EnrollmentTrait
                 'causer_id' =>  auth()->user()->id,
                 'properties' => null, // You can modify this if needed
             ]);
-
-        } catch(\Exception $e){
+        } catch (\Exception $e) {
 
             Log::error($e->getMessage());
         }
-
     }
 
 
     public function fetchNewBatchAssignemnts($enrollment, $bootcampEnrollmentId, $request)
-    {   
+    {
         $updateData = [];
-        try{
+        try {
             $updateData = ['enrollment_id' => $bootcampEnrollmentId];
-            
-                    if ($request->has('submission_last_date')) {
-                        $updateData['submission_last_date'] = $request->submission_last_date;
-                    }
-                    StudentAssignment::where('enrollment_id', $enrollment->id)
-                        ->update($updateData);
-        } catch(\Exception $e) {
+
+            if ($request->has('submission_last_date')) {
+                $updateData['submission_last_date'] = $request->submission_last_date;
+            }
+            StudentAssignment::where('enrollment_id', $enrollment->id)
+                ->update($updateData);
+        } catch (\Exception $e) {
 
             Log::error($e->getMessage());
         }
