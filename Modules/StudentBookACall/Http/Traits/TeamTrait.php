@@ -351,6 +351,11 @@ trait TeamTrait
             // Append the endpoint to the base URL for creating a booking
             $apiEndpoint = $baseApiUrl . 'team/bookings';
 
+            // Check team booking for regular meeting assignment
+            if ($request->has('memberId')) {
+                $apiEndpoint = $baseApiUrl . 'team/booking/regular';
+            }
+
             // Send the POST request with headers
             $response = Http::post($apiEndpoint, $payload);
 
@@ -361,7 +366,7 @@ trait TeamTrait
                 // Check if the response contains the meeting ID in the data array
                 if (isset($responseData['data']['id'])) {
 
-                    // $user = User::where('meeting_id', $request->userId)->select('id', 'full_name','meeting_id')->first();
+                    //$user = User::where('meeting_id', $request->userId)->select('id', 'full_name','meeting_id')->first();
                     $course_name = Course::where('id', $request->courseId)->pluck('course_name')->first();
 
 
@@ -383,14 +388,19 @@ trait TeamTrait
                         'studentResponses' => $responseData['data']['responses'],
                         'course_id' => $request->courseId,
                         'instructor_id' => $responseData['data']['userId'],
-                        // 'instructor_name' => $user->full_name,
+                        //'instructor_name' => $user->full_name,
                         'student_name' => $student->full_name,
                         'student_email' => $student->email,
                         'student_phone' => $student->phone,
-                        'channel_id' => 1,
+                        'channel_id' => 2,
                         'course_name' => $course_name,
                         'team_id' => $request->teamId,
                     ];
+
+                    // Check team booking for regular meeting assignment
+                    if ($request->has('memberId')) {
+                        $newPayload['instructor_id'] = $request->memberId;
+                    }
 
                     $bookACallAPI = env('BOOK_A_CALL_API');
 
@@ -453,4 +463,5 @@ trait TeamTrait
             ], 500);
         }
     }
+
 }
