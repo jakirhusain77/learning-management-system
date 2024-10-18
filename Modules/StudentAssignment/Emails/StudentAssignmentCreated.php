@@ -31,7 +31,7 @@ class StudentAssignmentCreated extends Mailable
     {
         return $this->markdown('emails.student-assignments.created', [
             'studentAssignment' => $this->studentAssignment,
-            'student_name' => $this->studentName,
+            'studentName' => $this->studentName,
             'course_name' => $this->course_name
         ]);
     }
