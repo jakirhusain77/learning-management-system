@@ -19,7 +19,9 @@ class StudentAssignmentCreated extends Mailable
      */
     public function __construct(private StudentAssignment $studentAssignment,private $studentName,private $course_name)
     {
-        //
+        $this->studentAssignment = $studentAssignment;
+        $this->studentName = $studentName;
+        $this->course_name = $course_name;
     }
 
     /**
