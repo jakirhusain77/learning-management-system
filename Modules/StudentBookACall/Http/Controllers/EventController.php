@@ -238,6 +238,9 @@ class EventController extends Controller
         // Retrieve the booking data sent from the third-party API
         $data = $request->all();
 
+        $startTime = Carbon::parse($data['startTime'], $request->timeZone)->setTimezone('UTC ');
+        $endTime = Carbon::parse($data['endTime'], $request->timeZone)->setTimezone('UTC');
+
         // Check if the student_email field is present in the request
         if (!isset($data['student_email']) || empty($data['student_email'])) {
             CheckStudentInSA::dispatchSync($data);
@@ -266,8 +269,8 @@ class EventController extends Controller
             'scheduleId' => $data['scheduleId'],
             'title' => $data['title'],
             'meeting_description' => $data['description'],
-            'start_time' => $data['startTime'],
-            'end_time' => $data['endTime'],
+            'start_time' => $startTime->format('Y-m-d H:i:s'),
+            'end_time' => $endTime->format('Y-m-d H:i:s'),
             'meeting_date' => Carbon::parse($request->startTime)->format('Y-m-d'),
             'meeting_status' => 'ACCEPTED',
             'meeting_link' => $data['meetingUrl'],
@@ -286,7 +289,7 @@ class EventController extends Controller
             'instructor_name' => $user->name,
             'channel_id' => 1,
             'course_name' => null,
-            'team_id' => $data['event']['teamId'] ?? null,
+            'team_id' => $data['teamId'] ?? null,
             'type' => null,
             'batch_id' =>  null,
             'batch_name' =>  null
