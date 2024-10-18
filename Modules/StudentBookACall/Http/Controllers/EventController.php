@@ -229,6 +229,11 @@ class EventController extends Controller
         }
     }
 
+    /**
+     * This Function is Used to check StudentEmail for Schedule App
+     * @param \Illuminate\Http\Request $request
+     * @return mixed|\Illuminate\Http\JsonResponse
+     */
     public function checkStudentEmail(Request $request)
     {
 
