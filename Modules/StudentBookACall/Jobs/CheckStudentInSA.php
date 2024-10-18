@@ -46,20 +46,17 @@ class CheckStudentInSA implements ShouldQueue
             if ($response->getStatusCode() === 200) {
                 // You can log or handle the successful response here if needed
                 $responseBody = json_decode($response->getBody(), true);
-                Log::info('Booking data successfully sent to other app: ' . $response->getBody());
+
 
                 // Optional: Check for specific success message in the response body
                 if (isset($responseBody['status']) && $responseBody['status'] == 'success') {
                     // Process success logic here if needed
-                    Log::info('Booking created successfully in the other app.');
+
                 }
-            } else {
-                // Handle non-200 responses as errors
-                Log::error('Failed to send booking data to other app: ' . $response->getBody());
             }
         } catch (\Exception $e) {
             // Log any exceptions that occur
-            Log::error('Error sending booking data to other app: ' . $e->getMessage());
+
         }
     }
 }
