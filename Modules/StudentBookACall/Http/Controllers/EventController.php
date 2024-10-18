@@ -238,7 +238,7 @@ class EventController extends Controller
         // Retrieve the booking data sent from the third-party API
         $data = $request->all();
 
-        $startTime = Carbon::parse($data['startTime'], $request->timeZone)->setTimezone('UTC ');
+        $startTime = Carbon::parse($data['startTime'], $request->timeZone)->setTimezone('UTC');
         $endTime = Carbon::parse($data['endTime'], $request->timeZone)->setTimezone('UTC');
 
         // Check if the student_email field is present in the request
