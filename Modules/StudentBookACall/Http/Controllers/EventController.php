@@ -236,8 +236,6 @@ class EventController extends Controller
      */
     public function checkStudentEmail(Request $request)
     {
-
-        Log::info('Incoming booking data:', $request->all());
         $student = Student::where('email', $request->student_email)->first();
         if (!$student) {
             // If student email exists, return a message
