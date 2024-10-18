@@ -289,7 +289,7 @@ class EventController extends Controller
             'instructor_name' => $user->name,
             'channel_id' => 1,
             'course_name' => null,
-            'team_id' => $data['teamId'] ?? null,
+            'team_id' => $data['event']['teamId'] ?? null,
             'type' => null,
             'batch_id' =>  null,
             'batch_name' =>  null
