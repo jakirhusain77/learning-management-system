@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Modules\Assignment\Entities\Assignment;
@@ -23,7 +24,8 @@ class ResultView extends Model
 {
     use HasFactory;
     use InteractsWithMedia;
-
+    use SoftDeletes;
+    
     public const ACTIVE = 1;
     public const PENDING = 2;
     public const DEACTIVE = 0;
