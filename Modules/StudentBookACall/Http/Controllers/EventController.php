@@ -4,6 +4,7 @@ namespace Modules\StudentBookACall\Http\Controllers;
 
 use App\Models\User;
 use AWS\CRT\Log;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
@@ -239,9 +240,6 @@ class EventController extends Controller
         // Retrieve the booking data sent from the third-party API
         $data = $request->all();
 
-        // Log the incoming data for debugging purposes (optional)
-        // Log::info('Received booking data from third-party API:', $data);
-
         // Check if the student_email field is present in the request
         if (!isset($data['student_email']) || empty($data['student_email'])) {
             // If student_email is missing, log the error and return a failure response
@@ -252,7 +250,9 @@ class EventController extends Controller
         }
 
         // Check if the student exists in the local database
-        $student = User::where('email', $data['student_email'])->first();
+        $student = Student::where('email', $data['student_email'])->first();
+
+        $user = User::where('meeting_id', $data['userId'])->first();
 
         if (!$student) {
             // If the student is not found in the database, return a failure response
@@ -267,21 +267,36 @@ class EventController extends Controller
         // Student found, prepare the payload for the BookACall API
         $newPayload = [
             'userId' => $data['userId'],
-            'organizationId' => $data['organizationId'],
-            'eventId' => $data['eventId'],
+            'meeting_id' => $data['id'],
+            'meeting_title' => $data['title'],
+            'event_id' => $data['eventId'],
             'scheduleId' => $data['scheduleId'],
             'title' => $data['title'],
-            'description' => $data['description'],
-            'startTime' => $data['startTime'],
-            'endTime' => $data['endTime'],
+            'meeting_description' => $data['description'],
+            'start_time' => $data['startTime'],
+            'end_time' => $data['endTime'],
+            'meeting_date' => Carbon::parse($request->startTime)->format('Y-m-d'),
+            'meeting_status' => 'ACCEPTED',
+            'meeting_link' => $data['meetingUrl'],
+            'event_status' => 1,
             'location' => $data['location'],
             'status' => $data['status'],
             'meetingUrl' => $data['meetingUrl'],
             'student_name' => $data['student_name'],
             'student_email' => $data['student_email'],
             'student_phone' => $data['student_phone'],
-            'attendeeTimeZone' => $data['attendeeTimeZone'],
-            'adminTimeZone' => $data['adminTimeZone']
+            'metadata' => $data['metadata'],
+            'student_id' => $student->id,
+            'studentResponses' => null,
+            'course_id' => null,
+            'instructor_id' => $data['userId'],
+            'instructor_name' => $user->name,
+            'channel_id' => 1,
+            'course_name' => null,
+            'team_id' => null,
+            'type' => null,
+            'batch_id' =>  null,
+            'batch_name' =>  null
         ];
 
         // Define the BookACall API endpoint
