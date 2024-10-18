@@ -237,20 +237,21 @@ class EventController extends Controller
     public function checkStudentEmail(Request $request)
     {
 
-        $studentEmail = $request->input('email');
-
-        $student = Student::where('email', $studentEmail)->first();
-
-        if ($student) {
+        Log::info('Incoming booking data:', $request->all());
+        $student = Student::where('email', $request->student_email)->first();
+        if (!$student) {
+            // If student email exists, return a message
             return response()->json([
-                'exists' => true,
-                'message' => 'Student email exists.',
+                'message' => 'Student with this email not exists.',
+                'status' => 'exists',
             ], 200);
         }
 
+
         return response()->json([
-            'exists' => false,
-            'message' => 'Student email does not exist.',
-        ], 404);
+            'message' => 'Booking created successfully.',
+            'status' => 'success',
+            // 'booking_id' => $booking->id,
+        ], 201);
     }
 }
