@@ -241,10 +241,6 @@ class EventController extends Controller
         $startTime = Carbon::parse($data['startTime'], $request->timeZone)->setTimezone('UTC');
         $endTime = Carbon::parse($data['endTime'], $request->timeZone)->setTimezone('UTC');
 
-        // Check if the student_email field is present in the request
-        if (!isset($data['student_email']) || empty($data['student_email'])) {
-            CheckStudentInSA::dispatchSync($data);
-        }
 
         // Check if the student exists in the local database
         $student = Student::where('email', $data['student_email'])->first();
@@ -252,12 +248,7 @@ class EventController extends Controller
         $user = User::where('meeting_id', $data['userId'])->first();
 
         if (!$student) {
-            // If the student is not found in the database, return a failure response
-
-            return response()->json([
-                'message' => 'Student not found in the system.',
-                'status' => 'error'
-            ], 404); // 404 Not Found
+            CheckStudentInSA::dispatchSync($data);
         }
 
         // Student found, prepare the payload for the BookACall API
