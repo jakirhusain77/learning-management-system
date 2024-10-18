@@ -132,6 +132,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('login-bookcall/{user}', [EventController::class, 'loginToBookACall']);
 
         Route::post('/import-csv', [BookACAllUtilityController::class, 'importUserCsv'])->name('users.importCsv');
+
+        Route::post('/check-email', [EventController::class, 'checkStudentEmail']);
     });
 
 

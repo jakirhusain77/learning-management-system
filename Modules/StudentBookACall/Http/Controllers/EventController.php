@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\StudentBookACall\Http\Traits\EventsTrait;
 use Illuminate\Support\Facades\Http;
+use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Repositories\Classes\EventRepository;
 
 
@@ -226,5 +227,25 @@ class EventController extends Controller
                 'message' => 'Failed to Update'
             ]);
         }
+    }
+
+    public function checkStudentEmail(Request $request)
+    {
+
+        $studentEmail = $request->input('email');
+
+        $student = Student::where('email', $studentEmail)->first();
+
+        if ($student) {
+            return response()->json([
+                'exists' => true,
+                'message' => 'Student email exists.',
+            ], 200);
+        }
+
+        return response()->json([
+            'exists' => false,
+            'message' => 'Student email does not exist.',
+        ], 404);
     }
 }
