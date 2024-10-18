@@ -245,8 +245,6 @@ class EventController extends Controller
         // Check if the student_email field is present in the request
         if (!isset($data['student_email']) || empty($data['student_email'])) {
             // If student_email is missing, log the error and return a failure response
-            // Log::error('Student email is missing from the booking data.');
-
             return response()->json([
                 'message' => 'Student email is required.',
                 'status' => 'error'
@@ -305,7 +303,7 @@ class EventController extends Controller
                 ], 200);
             } else {
                 // Log and handle error if the API response is not successful
-                Log::error('Failed to create booking in BookACall: ' . $bookACallResponse->body());
+
 
                 return response()->json([
                     'message' => 'Failed to create booking in BookACall.',
@@ -315,7 +313,7 @@ class EventController extends Controller
             }
         } catch (\Exception $e) {
             // Catch and log any exception that occurs during the API call
-            Log::error('Error creating booking in BookACall: ' . $e->getMessage());
+
 
             return response()->json([
                 'message' => 'An error occurred while creating the booking.',
