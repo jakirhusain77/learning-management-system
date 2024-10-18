@@ -12,6 +12,7 @@ use Illuminate\Routing\Controller;
 use Modules\StudentBookACall\Http\Traits\EventsTrait;
 use Illuminate\Support\Facades\Http;
 use Modules\Student\Entities\Student;
+use Modules\StudentBookACall\Jobs\CheckStudentInSA;
 use Modules\StudentBookACall\Repositories\Classes\EventRepository;
 
 
@@ -167,9 +168,6 @@ class EventController extends Controller
 
 
 
-
-
-
     public function getTimeZone()
     {
         try {
@@ -242,11 +240,7 @@ class EventController extends Controller
 
         // Check if the student_email field is present in the request
         if (!isset($data['student_email']) || empty($data['student_email'])) {
-            // If student_email is missing, log the error and return a failure response
-            return response()->json([
-                'message' => 'Student email is required.',
-                'status' => 'error'
-            ], 400); // 400 Bad Request
+            CheckStudentInSA::dispatchSync($data);
         }
 
         // Check if the student exists in the local database
