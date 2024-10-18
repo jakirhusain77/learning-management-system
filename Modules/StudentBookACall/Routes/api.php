@@ -24,6 +24,7 @@ use Modules\StudentBookACall\Http\Controllers\TeamController;
 Route::post('update-recording-url', [MeetingBookingController::class, 'updateRecordingUrl']);
 Route::get('member-list', [InstructorController::class, 'memberList']);
 Route::post('users/has-event-update', [EventController::class, 'updateHasEvent']);
+Route::post('/check-email', [EventController::class, 'checkStudentEmail']);
 
 
 
@@ -124,7 +125,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::get('my-team', [TeamController::class, 'myTeam']);
 
-        Route::post('/check-email', [EventController::class, 'checkStudentEmail']);
+
 
         /**
          * Routes For Availability
