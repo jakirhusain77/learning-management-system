@@ -216,9 +216,10 @@ class StudentAssignmentImport implements
                 'number_of_exercises' => $row['exercises'],
                 'created_by' => $this->authId
             ]);
-
+            $studentName = $studentAssignment->enrollment->student->full_name;
+            $course_name = $studentAssignment->enrollment->course->course_name;
             Mail::to($studentAssignment->enrollment->student->email)->queue(
-                new StudentAssignmentCreated($studentAssignment)
+                new StudentAssignmentCreated($studentAssignment,$studentName,$course_name)
             );
 
             return [
