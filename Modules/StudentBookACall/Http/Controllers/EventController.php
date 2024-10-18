@@ -256,7 +256,6 @@ class EventController extends Controller
 
         if (!$student) {
             // If the student is not found in the database, return a failure response
-            // Log::info('Student not found: ' . $data['student_email']);
 
             return response()->json([
                 'message' => 'Student not found in the system.',
@@ -309,7 +308,6 @@ class EventController extends Controller
 
             // Check if the response from BookACall API is successful (status code 200)
             if ($bookACallResponse->successful()) {
-                Log::info('Booking created successfully in BookACall for student: ' . $data['student_email']);
 
                 return response()->json([
                     'message' => 'Booking created successfully.',
