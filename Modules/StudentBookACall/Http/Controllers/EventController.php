@@ -236,20 +236,91 @@ class EventController extends Controller
      */
     public function checkStudentEmail(Request $request)
     {
-        $student = Student::where('email', $request->student_email)->first();
-        if (!$student) {
-            // If student email exists, return a message
+        // Retrieve the booking data sent from the third-party API
+        $data = $request->all();
+
+        // Log the incoming data for debugging purposes (optional)
+        // Log::info('Received booking data from third-party API:', $data);
+
+        // Check if the student_email field is present in the request
+        if (!isset($data['student_email']) || empty($data['student_email'])) {
+            // If student_email is missing, log the error and return a failure response
+            // Log::error('Student email is missing from the booking data.');
+
             return response()->json([
-                'message' => 'Student with this email not exists.',
-                'status' => 'exists',
-            ], 200);
+                'message' => 'Student email is required.',
+                'status' => 'error'
+            ], 400); // 400 Bad Request
         }
 
+        // Check if the student exists in the local database
+        $student = User::where('email', $data['student_email'])->first();
 
-        return response()->json([
-            'message' => 'Booking created successfully.',
-            'status' => 'success',
-            // 'booking_id' => $booking->id,
-        ], 201);
+        if (!$student) {
+            // If the student is not found in the database, return a failure response
+            // Log::info('Student not found: ' . $data['student_email']);
+
+            return response()->json([
+                'message' => 'Student not found in the system.',
+                'status' => 'error'
+            ], 404); // 404 Not Found
+        }
+
+        // Student found, prepare the payload for the BookACall API
+        $newPayload = [
+            'userId' => $data['userId'],
+            'organizationId' => $data['organizationId'],
+            'eventId' => $data['eventId'],
+            'scheduleId' => $data['scheduleId'],
+            'title' => $data['title'],
+            'description' => $data['description'],
+            'startTime' => $data['startTime'],
+            'endTime' => $data['endTime'],
+            'location' => $data['location'],
+            'status' => $data['status'],
+            'meetingUrl' => $data['meetingUrl'],
+            'student_name' => $data['student_name'],
+            'student_email' => $data['student_email'],
+            'student_phone' => $data['student_phone'],
+            'attendeeTimeZone' => $data['attendeeTimeZone'],
+            'adminTimeZone' => $data['adminTimeZone']
+        ];
+
+        // Define the BookACall API endpoint
+        $bookACallAPI = env('BOOK_A_CALL_API');
+        $bookACallApiEndPoint = $bookACallAPI . 'booking/create';
+
+        try {
+            // Send the POST request to BookACall API
+            $bookACallResponse = Http::post($bookACallApiEndPoint, $newPayload);
+
+            // Check if the response from BookACall API is successful (status code 200)
+            if ($bookACallResponse->successful()) {
+                Log::info('Booking created successfully in BookACall for student: ' . $data['student_email']);
+
+                return response()->json([
+                    'message' => 'Booking created successfully.',
+                    'status' => 'success',
+                    'bookACallResponse' => $bookACallResponse->json()
+                ], 200);
+            } else {
+                // Log and handle error if the API response is not successful
+                Log::error('Failed to create booking in BookACall: ' . $bookACallResponse->body());
+
+                return response()->json([
+                    'message' => 'Failed to create booking in BookACall.',
+                    'status' => 'error',
+                    'bookACallError' => $bookACallResponse->body()
+                ], 500); // 500 Internal Server Error
+            }
+        } catch (\Exception $e) {
+            // Catch and log any exception that occurs during the API call
+            Log::error('Error creating booking in BookACall: ' . $e->getMessage());
+
+            return response()->json([
+                'message' => 'An error occurred while creating the booking.',
+                'status' => 'error'
+            ], 500);
+        }
     }
 }
