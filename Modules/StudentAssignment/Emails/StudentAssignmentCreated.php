@@ -11,18 +11,22 @@ use Modules\StudentAssignment\Entities\StudentAssignment;
 class StudentAssignmentCreated extends Mailable
 {
     use Queueable, SerializesModels;
+    protected StudentAssignment $studentAssignment;
+    protected string $studentName;
+    protected string $course_name;
 
-    /**
-     * Create a new message instance.
-     *
-     * @return void
-     */
-    public function __construct(private StudentAssignment $studentAssignment,private $studentName,private $course_name)
-    {
-        $this->studentAssignment = $studentAssignment;
-        $this->studentName = $studentName;
-        $this->course_name = $course_name;
-    }
+/**
+ * Create a new message instance.
+ *
+ * @return void
+ */
+public function __construct(StudentAssignment $studentAssignment, string $studentName, string $course_name)
+{
+    $this->studentAssignment = $studentAssignment;
+    $this->studentName = $studentName;
+    $this->course_name = $course_name;
+}
+
 
     /**
      * Build the message.
