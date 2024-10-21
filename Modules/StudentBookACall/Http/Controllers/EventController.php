@@ -276,6 +276,8 @@ class EventController extends Controller
                     'studentResponses' => null,
                     'course_id' => null,
                     'instructor_id' => $data['userId'],
+                    'attendeeTimeZone' => $data['attendeeTimeZone'],
+                    'adminTimeZone' => $data['adminTimeZone'],
                     'instructor_name' => $user->name,
                     'channel_id' => 1,
                     'course_name' => null,
