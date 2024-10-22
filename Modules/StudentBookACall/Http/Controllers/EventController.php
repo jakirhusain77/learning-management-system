@@ -238,9 +238,8 @@ class EventController extends Controller
         // Retrieve the booking data sent from the third-party API
         $data = $request->all();
 
-        $startTime = Carbon::parse($data['startTime'], $request->timeZone)->setTimezone('UTC');
-        $endTime = Carbon::parse($data['endTime'], $request->timeZone)->setTimezone('UTC');
-
+        $startTime = Carbon::parse($data['startTime']);
+        $endTime = Carbon::parse($data['endTime']);
 
         // Check if the student exists in the local database
         $student = Student::where('email', $data['student_email'])->first();
@@ -248,80 +247,79 @@ class EventController extends Controller
         $user = User::where('meeting_id', $data['userId'])->first();
 
         if (!$student) {
-            CheckStudentInSA::dispatchSync($data);
+            // If the student is not found in the database, return a failure response
+
+            return response()->json([
+                'message' => 'Student not found in the system.',
+                'status' => 'error'
+            ], 404); // 404 Not Found
         } else {
-            if (isset($student)) {
-                $newPayload = [
-                    'userId' => $data['userId'],
-                    'meeting_id' => $data['id'],
-                    'meeting_title' => $data['title'],
-                    'event_id' => $data['eventId'],
-                    'scheduleId' => $data['scheduleId'],
-                    'title' => $data['title'],
-                    'meeting_description' => $data['description'],
-                    'start_time' => $startTime->format('Y-m-d H:i:s'),
-                    'end_time' => $endTime->format('Y-m-d H:i:s'),
-                    'meeting_date' => Carbon::parse($request->startTime)->format('Y-m-d'),
-                    'meeting_status' => 'ACCEPTED',
-                    'meeting_link' => $data['meetingUrl'],
-                    'event_status' => 1,
-                    'location' => $data['location'],
-                    'status' => $data['status'],
-                    'meetingUrl' => $data['meetingUrl'],
-                    'student_name' => $data['student_name'],
-                    'student_email' => $data['student_email'],
-                    'student_phone' => $data['student_phone'],
-                    'metadata' => $data['metadata'],
-                    'student_id' => $student->id,
-                    'studentResponses' => null,
-                    'course_id' => null,
-                    'instructor_id' => $data['userId'],
-                    'attendeeTimeZone' => $data['attendeeTimeZone'],
-                    'adminTimeZone' => $data['adminTimeZone'],
-                    'instructor_name' => $user->name,
-                    'channel_id' => 1,
-                    'course_name' => null,
-                    'team_id' => $data['event']['teamId'] ?? null,
-                    'type' => null,
-                    'batch_id' =>  null,
-                    'batch_name' =>  null
-                ];
 
-                // Define the BookACall API endpoint
-                $bookACallAPI = env('BOOK_A_CALL_API');
-                $bookACallApiEndPoint = $bookACallAPI . 'booking/create';
+            // Student found, prepare the payload for the BookACall API
+            $newPayload = [
+                'userId' => $data['userId'],
+                'meeting_id' => $data['id'],
+                'meeting_title' => $data['title'],
+                'event_id' => $data['eventId'],
+                'scheduleId' => $data['scheduleId'],
+                'title' => $data['title'],
+                'meeting_description' => $data['description'],
+                'start_time' => $startTime->format('Y-m-d H:i:s'),
+                'end_time' => $endTime->format('Y-m-d H:i:s'),
+                'meeting_date' => Carbon::parse($request->startTime)->format('Y-m-d'),
+                'meeting_status' => 'ACCEPTED',
+                'meeting_link' => $data['meetingUrl'],
+                'event_status' => 1,
+                'location' => $data['location'],
+                'status' => $data['status'],
+                'meetingUrl' => $data['meetingUrl'],
+                'student_name' => $data['student_name'],
+                'student_email' => $data['student_email'],
+                'student_phone' => $data['student_phone'],
+                'metadata' => $data['metadata'],
+                'student_id' => $student->id,
+                'studentResponses' => null,
+                'course_id' => null,
+                'instructor_id' => $data['userId'],
+                'instructor_name' => $user->name,
+                'channel_id' => 1,
+                'course_name' => null,
+                'team_id' => $data['event']['teamId'] ?? null,
+                'type' => null,
+                'batch_id' =>  null,
+                'batch_name' =>  null,
+                'attendeeTimeZone' => $data['attendeeTimeZone'],
+                'adminTimeZone' => $data['adminTimeZone'],
+            ];
 
-                try {
-                    // Send the POST request to BookACall API
-                    $bookACallResponse = Http::post($bookACallApiEndPoint, $newPayload);
+            // Define the BookACall API endpoint
+            $bookACallAPI = env('BOOK_A_CALL_API');
+            $bookACallApiEndPoint = $bookACallAPI . 'booking/create';
 
-                    // Check if the response from BookACall API is successful (status code 200)
-                    if ($bookACallResponse->successful()) {
+            try {
+                // Send the POST request to BookACall API
+                $bookACallResponse = Http::post($bookACallApiEndPoint, $newPayload);
 
-                        return response()->json([
-                            'message' => 'Booking created successfully.',
-                            'status' => 'success',
-                            'bookACallResponse' => $bookACallResponse->json()
-                        ], 200);
-                    } else {
-                        // Log and handle error if the API response is not successful
-
-
-                        return response()->json([
-                            'message' => 'Failed to create booking in BookACall.',
-                            'status' => 'error',
-                            'bookACallError' => $bookACallResponse->body()
-                        ], 500); // 500 Internal Server Error
-                    }
-                } catch (\Exception $e) {
-                    // Catch and log any exception that occurs during the API call
-
+                // Check if the response from BookACall API is successful (status code 200)
+                if ($bookACallResponse->successful()) {
 
                     return response()->json([
-                        'message' => 'An error occurred while creating the booking.',
-                        'status' => 'error'
-                    ], 500);
+                        'message' => 'Booking created successfully.',
+                        'status' => 'success',
+                        'bookACallResponse' => $bookACallResponse->json()
+                    ], 200);
+                } else {
+                    return response()->json([
+                        'message' => 'Failed to create booking in BookACall.',
+                        'status' => 'error',
+                        'bookACallError' => $bookACallResponse->body()
+                    ], 500); // 500 Internal Server Error
                 }
+            } catch (\Exception $e) {
+                return response()->json([
+                    'message' => 'An error occurred while creating the booking.',
+                    'status' => 'error'
+                ], 500);
             }
         }
     }
