@@ -123,7 +123,7 @@ class BatchsAssignmentsJob implements ShouldQueue
                     $studentName = Student::where('email',$this->studentEmail)->select('full_name');
                     $courseName = Course::where('id',$this->request['course_id'])->select('course_name');
                     Mail::to($this->studentEmail)->queue(
-                        new AssignPreviouseAssignments($studentAssignments,$courseName,$studentName)
+                        new AssignPreviouseAssignments($studentAssignments,$studentName,$courseName)
                     );
                 }
 
