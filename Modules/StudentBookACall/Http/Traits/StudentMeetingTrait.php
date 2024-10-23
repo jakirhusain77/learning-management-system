@@ -91,7 +91,8 @@ trait StudentMeetingTrait
                     '&startDate=' .  $request->startDate .
                     '&endDate=' . $request->endDate .
                     '&teamId=' .  $request->teamId .
-                    '&timeZone=' .  $request->timeZone
+                    '&timeZone=' .  $request->timeZone .
+                    ($request->has('memberId') ? '&memberId=' . $request->memberId : '')
 
             );
 
