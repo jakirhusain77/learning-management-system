@@ -16,7 +16,7 @@ class AssignPreviouseAssignments extends Mailable
      *
      * @return void
      */
-    public function __construct(private $studentAssignments,private $studentName,private $courseName)
+    public function __construct()
     {
         //
     }
@@ -29,11 +29,7 @@ class AssignPreviouseAssignments extends Mailable
     public function build()
     {
         return $this->view(
-            'emails.student-assignments.created',[
-                'studentAssignment'=> $this->studentAssignments,
-                'studentName'=> $this->studentName,
-                'course_name'=> $this->courseName
-            ]
+            'emails.student-assignments.created'
         )->subject('Your Assignments are created');
     }
 }
