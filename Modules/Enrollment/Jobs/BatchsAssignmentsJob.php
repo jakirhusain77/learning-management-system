@@ -120,11 +120,6 @@ class BatchsAssignmentsJob implements ShouldQueue
                     if(!$check_if_enrollment_exist && $assignmentId){
                         $this->addFirstAssignmentLog($assignmentId);
                     }
-                    $studentName = Student::where('email',$this->studentEmail)->select('full_name');
-                    $courseName = Course::where('id',$this->request['course_id'])->select('course_name');
-                    Mail::to($this->studentEmail)->queue(
-                        new AssignPreviouseAssignments($studentAssignments,$studentName,$courseName)
-                    );
                 }
 
         } catch (\Exception $e) {
