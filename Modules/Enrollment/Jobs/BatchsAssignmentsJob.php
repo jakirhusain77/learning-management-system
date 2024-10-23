@@ -16,8 +16,6 @@ use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
 use Modules\Enrollment\Emails\AssignPreviouseAssignments;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
-use Modules\Course\Entities\Course;
-use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 
 class BatchsAssignmentsJob implements ShouldQueue
