@@ -16,6 +16,7 @@ use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
 use Modules\Enrollment\Emails\AssignPreviouseAssignments;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
+use Modules\Course\Entities\Course;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 
@@ -120,8 +121,9 @@ class BatchsAssignmentsJob implements ShouldQueue
                         $this->addFirstAssignmentLog($assignmentId);
                     }
                     $studentName = Student::where('email',$this->studentEmail)->select('full_name');
+                    $courseName = Course::where('id',$this->request['course_id'])->select('course_name');
                     Mail::to($this->studentEmail)->queue(
-                        new AssignPreviouseAssignments($studentName)
+                        new AssignPreviouseAssignments($studentAssignments,$courseName,$studentName)
                     );
                 }
 
