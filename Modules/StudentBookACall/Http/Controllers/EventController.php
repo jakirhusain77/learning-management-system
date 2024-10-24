@@ -248,7 +248,7 @@ class EventController extends Controller
         $user = User::where('meeting_id', $data['userId'])->first();
 
 
-        if (!$student || !$user) {
+        if (!$student) {
             CheckStudentInSA::dispatchSync($data);
         } else {
             if (isset($student)) {
@@ -279,7 +279,7 @@ class EventController extends Controller
                     'instructor_id' => $data['userId'],
                     'attendeeTimeZone' => $data['attendeeTimeZone'],
                     'adminTimeZone' => $data['adminTimeZone'],
-                    'instructor_name' => $user->name,
+                    'instructor_name' => null,
                     'channel_id' => 1,
                     'course_name' => null,
                     'team_id' => $data['event']['teamId'] ?? null,
