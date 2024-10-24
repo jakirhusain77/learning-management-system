@@ -255,10 +255,12 @@
                                                                                 </td>
                                                                             </tr>
 
-
                                                                             <tr>
                                                                                 <td class="em_dark_grey_txt" style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">
-                                                                                    Your batch has been assigned with  <?php echo $batch_name; ?> Batch.
+                                                                                Hello <?php echo $student_name; ?>
+                                                                                    <br />
+                                                                                    <br />
+                                                                                You have been assigned <?php echo $batch_name; ?> batch for <?php echo $course_name; ?>
                                                                                    
 
                                                                                 </td>

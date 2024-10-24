@@ -118,10 +118,10 @@ class BatchsAssignmentsJob implements ShouldQueue
                     if(!$check_if_enrollment_exist && $assignmentId){
                         $this->addFirstAssignmentLog($assignmentId);
                     }
-
-                    Mail::to($this->studentEmail)->queue(
-                        new AssignPreviouseAssignments()
-                    );
+                    // as per discussion with Dipanjan Da this email section commented
+                    // Mail::to($this->studentEmail)->queue(
+                    //     new AssignPreviouseAssignments()
+                    // );
                 }
 
         } catch (\Exception $e) {

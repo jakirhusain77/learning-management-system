@@ -320,6 +320,7 @@
                                                                 = {{$val['obtain_marks']}} <br>
                                                             @endforeach
                                                         </td>
+                                                        
                                                     </tr>
 
 
@@ -328,9 +329,14 @@
                                                             style="line-height:1px;font-size:1px;">
                                                             &nbsp;
                                                         </td>
-                                                    </tr>
-
-
+                                                    </tr> 
+                                                 
+                                                 <tr>
+                                                        <td height="50"
+                                                            style="line-height:1px;font-size:1px;">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr> 
                                                     </tbody>
                                                 </table>
                                             </td>
@@ -342,7 +348,25 @@
                                 </td>
                             </tr>
 
+<tr>
+    <td class="nopad"
+    style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+    
+                                                        Kindly find your detailed feedback here by login the portal below
+    </br>
+                                                               <a target="_blank"
+                                                               style="text-decoration:none;color:#EC1C24;"
+                                                               href="https://myassignments.lawsikho.in">myassignments.lawsikho.in</a>
+                                                        
+    </td>
+</tr>
 
+<tr>
+                                                        <td height="50"
+                                                            style="line-height:1px;font-size:1px;">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr> 
                             <tr>
                                 <td>
                                     <table bgcolor="#070707" width="100%" border="0" cellspacing="0"

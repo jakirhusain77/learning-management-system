@@ -60,28 +60,28 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->whereNotNull('batch_id')
             ->when(
                 !is_null(request('course_batch_id')),
-                fn (Builder $builder) => $builder->whereIn(
+                fn(Builder $builder) => $builder->whereIn(
                     'batch_id',
                     request('course_batch_id')
                 )
             )
             ->when(
                 !is_null(request('course_id')),
-                fn (Builder $builder) => $builder->whereIn(
+                fn(Builder $builder) => $builder->whereIn(
                     'course_id',
                     request('course_id')
                 )
             )
             ->when(
                 !is_null(request('enrollment_code')),
-                fn (Builder $builder) => $builder->whereIn(
+                fn(Builder $builder) => $builder->whereIn(
                     'enrollment_code',
                     request('enrollment_code')
                 )
             )
             ->when(
                 !is_null(request('course_category')),
-                fn (Builder $builder) => $builder->whereHas('course', function (
+                fn(Builder $builder) => $builder->whereHas('course', function (
                     Builder $builder
                 ) {
                     $builder->whereIn(
@@ -93,7 +93,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->when(
                 !is_null(request('max_percent')) &&
                     !is_null(request('min_percent')),
-                fn (Builder $builder) => $builder->whereBetween(
+                fn(Builder $builder) => $builder->whereBetween(
                     'current_percent',
                     [request('min_percent'), request('max_percent')]
                 )
@@ -101,7 +101,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->when(
                 !is_null(request('start_date')) &&
                     !is_null(request('end_date')),
-                fn (Builder $builder) => $builder->whereBetween('created_at', [
+                fn(Builder $builder) => $builder->whereBetween('created_at', [
                     request('start_date') . ' 00:00:00',
                     request('end_date') . ' 23:59:59'
                 ])
@@ -109,7 +109,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->when(
                 !is_null(request('course_expiry_start_date')) &&
                     !is_null(request('course_expiry_end_date')),
-                fn (Builder $builder) => $builder->whereBetween(
+                fn(Builder $builder) => $builder->whereBetween(
                     'course_expiry_date',
                     [
                         request('course_expiry_start_date') . ' 00:00:00',
@@ -119,7 +119,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('student_id')),
-                fn (Builder $builder) => $builder->whereIn(
+                fn(Builder $builder) => $builder->whereIn(
                     'student_id',
                     request('student_id')
                 )
@@ -127,7 +127,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->when(
                 !is_null(request('completed_passing_criteria')) &&
                     request('completed_passing_criteria') === 'completed',
-                fn (Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->where(
                     'completed',
                     Enrollment::COMPLETED
                 )
@@ -135,7 +135,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->when(
                 !is_null(request('completed_passing_criteria')) &&
                     request('completed_passing_criteria') === 'not_completed',
-                fn (Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->where(
                     'completed',
                     Enrollment::NOT_COMPLETED
                 )
@@ -162,14 +162,14 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('enrollment_status')),
-                fn (Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->where(
                     'status',
                     request('enrollment_status')
                 )
             )
             ->when(
                 !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function ($query) {
+                fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where(
                             'enrollment_code',
@@ -290,14 +290,14 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ::query()
             ->whereHas('result', function (Builder $query) use ($student_id, $bootcamp_id) {
                 $query->where('student_id', $student_id)
-                      ->where('latest', Result::ACTIVE)
-                      ->where('is_review_done', 1)
-                      ->whereHas('student_assignment.enrollment', function (Builder $query) use ($bootcamp_id) {
-                          $query->where('bootcamp_id', $bootcamp_id);
-                      })
-                      ->whereHas('student_assignment.enrollment.course', function (Builder $query) {
-                          $query->where('course_type', Course::BOOTCAMP_COURSE);
-                      });
+                    ->where('latest', Result::ACTIVE)
+                    ->where('is_review_done', 1)
+                    ->whereHas('student_assignment.enrollment', function (Builder $query) use ($bootcamp_id) {
+                        $query->where('bootcamp_id', $bootcamp_id);
+                    })
+                    ->whereHas('student_assignment.enrollment.course', function (Builder $query) {
+                        $query->where('course_type', Course::BOOTCAMP_COURSE);
+                    });
             })
             ->count();
     }
@@ -320,14 +320,14 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ::query()
             ->whereHas('result', function (Builder $query) use ($student_id, $enrollment_id) {
                 $query->where('student_id', $student_id)
-                      ->where('latest', Result::ACTIVE)
-                      ->where('is_review_done', 1)
-                      ->whereHas('student_assignment.enrollment', function (Builder $query) use ($enrollment_id) {
-                          $query->where('enrollment_id', $enrollment_id);
-                      })
-                      ->whereHas('student_assignment.assignment', function (Builder $query) {
-                          $query->where('assignment_type', Assignment::TYPE_WRITTEN);
-                      });
+                    ->where('latest', Result::ACTIVE)
+                    ->where('is_review_done', 1)
+                    ->whereHas('student_assignment.enrollment', function (Builder $query) use ($enrollment_id) {
+                        $query->where('enrollment_id', $enrollment_id);
+                    })
+                    ->whereHas('student_assignment.assignment', function (Builder $query) {
+                        $query->where('assignment_type', Assignment::TYPE_WRITTEN);
+                    });
             })
             ->count();
     }
@@ -371,6 +371,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         return $this->resultExerciseScore
             ::query()
             ->select('obtain_marks')
+            ->whereNotNull('obtain_marks')
             ->whereHas('result', function ($query) use ($assignment_ids) {
                 $query
                     ->where('is_review_done', '=', Result::REVIEW_DONE)
@@ -407,6 +408,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         return $this->resultExerciseScore
             ::query()
             ->select('obtain_marks')
+            ->whereNotNull('obtain_marks')
             ->whereHas('result', function ($query) use ($assignment_ids) {
                 $query
                     ->where('is_review_done', '=', Result::REVIEW_DONE)
@@ -488,7 +490,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->whereRelation('classes', 'status', Classes::ONN)
             ->whereRelation(
                 'classes',
-                fn (Builder $builder) => $builder->whereRelation(
+                fn(Builder $builder) => $builder->whereRelation(
                     'classCourse',
                     'course_id',
                     $course_id
@@ -496,9 +498,9 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             )
             ->whereRelation(
                 'classes',
-                fn (Builder $builder) => $builder->whereRelation(
+                fn(Builder $builder) => $builder->whereRelation(
                     'classCourse',
-                    fn (Builder $builder) => $builder->whereRelation(
+                    fn(Builder $builder) => $builder->whereRelation(
                         'classCourseBatch',
                         'batch_id',
                         $batch_id
@@ -529,7 +531,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->whereRelation('classes', 'status', Classes::ONN)
             ->whereRelation(
                 'classes',
-                fn (Builder $builder) => $builder->whereRelation(
+                fn(Builder $builder) => $builder->whereRelation(
                     'classCourse',
                     'course_id',
                     $course_id
@@ -537,9 +539,9 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             )
             ->whereRelation(
                 'classes',
-                fn (Builder $builder) => $builder->whereRelation(
+                fn(Builder $builder) => $builder->whereRelation(
                     'classCourse',
-                    fn (Builder $builder) => $builder->whereRelation(
+                    fn(Builder $builder) => $builder->whereRelation(
                         'classCourseBatch',
                         'batch_id',
                         $batch_id
@@ -570,7 +572,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->whereRelation('classes', 'status', Classes::ONN)
             ->whereRelation(
                 'classes',
-                fn (Builder $builder) => $builder->whereRelation(
+                fn(Builder $builder) => $builder->whereRelation(
                     'classCourse',
                     'course_id',
                     $course_id
@@ -578,9 +580,9 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             )
             ->whereRelation(
                 'classes',
-                fn (Builder $builder) => $builder->whereRelation(
+                fn(Builder $builder) => $builder->whereRelation(
                     'classCourse',
-                    fn (Builder $builder) => $builder->whereRelation(
+                    fn(Builder $builder) => $builder->whereRelation(
                         'classCourseBatch',
                         'batch_id',
                         $batch_id
