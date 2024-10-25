@@ -330,6 +330,8 @@ trait CourseTrait
                     'student_writing_coach_id',
                     'freelance_id',
                     'placement_id',
+                    'edmingle_id',
+                    'curriculum_id',
                     'updated_by'
                 )
             );
