@@ -122,6 +122,9 @@ trait EventsTrait
                 "user_list",
                 "manage_team"
             ],
+            "meeting_report" => [
+                "Report"
+            ]
         ];
 
         $responsePermissions = [];
@@ -140,19 +143,18 @@ trait EventsTrait
             }
         }
 
-        // Check for LMS
-        if (!is_null(auth()->user()->edmingle_id)) {
-            $lms = 'lms';
-            $responsePermissions[$lms] = [$lms];
-        }
 
         if (is_null(auth()->user()->meeting_id) || auth()->user()->meeting_status != 'Completed') {
             unset($responsePermissions['Schedule_My_Meeting_Managment']);
         }
 
+        if (is_null(auth()->user()->meeting_id) || auth()->user()->meeting_status != 'Completed') {
+            unset($responsePermissions['meeting_report']);
+        }
+
 
         $issuedAt = time();
-        $expire = $issuedAt + 36000; // Plus 2 minutes of issuing the token
+        $expire = $issuedAt + 36000;
 
         // Generate key
         $payload = [

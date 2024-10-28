@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Modules\StudentBookACall\Http\Controllers\BookACallCourseController;
+use Modules\StudentBookACall\Http\Controllers\BookACAllUtilityController;
 use Modules\StudentBookACall\Http\Controllers\InstructorController;
 use Modules\StudentBookACall\Http\Controllers\MeetingBookingController;
 use Modules\StudentBookACall\Http\Controllers\EventController;
@@ -23,6 +24,9 @@ use Modules\StudentBookACall\Http\Controllers\TeamController;
 Route::post('update-recording-url', [MeetingBookingController::class, 'updateRecordingUrl']);
 Route::get('member-list', [InstructorController::class, 'memberList']);
 Route::post('users/has-event-update', [EventController::class, 'updateHasEvent']);
+Route::post('/check-email', [EventController::class, 'checkStudentEmail']);
+
+
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
@@ -122,11 +126,14 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('my-team', [TeamController::class, 'myTeam']);
 
 
+
         /**
          * Routes For Availability
          */
 
         Route::get('login-bookcall/{user}', [EventController::class, 'loginToBookACall']);
+
+        Route::post('/import-csv', [BookACAllUtilityController::class, 'importUserCsv'])->name('users.importCsv');
     });
 
 
@@ -185,5 +192,7 @@ Route::middleware(['auth:student', 'json.response'])
             Route::get('team-event/{teamId}', [EventController::class, 'teamEvents']);
 
             Route::post('mark-as-complete/{bookingId}', [StudentMeetingController::class, 'markAsComplete']);
+
+            Route::get('get-teamMember/{teamId}', [TeamController::class, 'getTeamMember']);
         }
     );

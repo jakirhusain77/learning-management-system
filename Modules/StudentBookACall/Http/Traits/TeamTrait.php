@@ -59,17 +59,17 @@ trait TeamTrait
     }
 
 
-   public function teamFilterList()
+    public function teamFilterList()
     {
         $teamData = Team::whereNotIn('status', [Team::DELETE, Team::PERSONALMEETING])
-                        ->select('team_id as id', 'title as name')
-                        ->get();
+            ->select('team_id as id', 'title as name')
+            ->get();
 
-            $response = [
-                'status' => 'success',
-                'data' => $teamData,
-                'message' => 'Teams Fetched Successfully',
-            ];
+        $response = [
+            'status' => 'success',
+            'data' => $teamData,
+            'message' => 'Teams Fetched Successfully',
+        ];
 
         return response()->json($response);
     }
@@ -123,68 +123,68 @@ trait TeamTrait
      * @param \Illuminate\Http\Request $request
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-   public function storeDefaultTeam(Request $request)
-{
-    try {
-        // Retrieve the authenticated user's ID
-        $userId = Auth::id();
+    public function storeDefaultTeam(Request $request)
+    {
+        try {
+            // Retrieve the authenticated user's ID
+            $userId = Auth::id();
 
-        // Retrieve the meeting_id corresponding to the authenticated user
-        $meeting_id = User::where('id', $userId)->value('meeting_id');
+            // Retrieve the meeting_id corresponding to the authenticated user
+            $meeting_id = User::where('id', $userId)->value('meeting_id');
 
-        if (!$meeting_id) {
+            if (!$meeting_id) {
+                return response()->json([
+                    'status' => 'success',
+                    'data' => [],
+                    'message' => 'You are not registered in the Scheduling App yet.'
+                ], 200);
+            }
+
+            // Get the team IDs from the request
+            $teamIds = $request->input('team_ids', []);
+
+            // Check for existing default teams for the user
+            $existingDefaultTeams = DefaultTeam::where('userId', $meeting_id)->get();
+
+            $existingTeamIds = $existingDefaultTeams
+                ->pluck('subject_ids')
+                ->flatten()
+                ->map(function ($item) {
+                    return (int) $item; // Convert to integer
+                })
+                ->toArray();
+
+            // Filter out the team IDs that already exist
+            $newTeamIds = array_diff($teamIds, $existingTeamIds);
+
+            if (empty($newTeamIds)) {
+                return response()->json([
+                    'message' => 'No new teams to add.'
+                ], 200);
+            }
+
+            // Store new default teams in the local database
+            foreach ($newTeamIds as $newTeamId) {
+                DefaultTeam::create([
+                    'userId' => $meeting_id,
+                    'subject_type' => Team::class,
+                    'subject_ids' => json_encode([$newTeamId]),
+                ]);
+            }
+
             return response()->json([
                 'status' => 'success',
-                'data' => [],
-                'message' => 'You are not registered in the Scheduling App yet.'
-            ], 200);
-        }
-
-        // Get the team IDs from the request
-        $teamIds = $request->input('team_ids', []);
-
-        // Check for existing default teams for the user
-        $existingDefaultTeams = DefaultTeam::where('userId', $meeting_id)->get();
-
-        $existingTeamIds = $existingDefaultTeams
-            ->pluck('subject_ids')
-            ->flatten()
-            ->map(function ($item) {
-                return (int) $item; // Convert to integer
-            })
-            ->toArray();
-
-        // Filter out the team IDs that already exist
-        $newTeamIds = array_diff($teamIds, $existingTeamIds);
-
-        if (empty($newTeamIds)) {
+                'message' => 'Default team(s) created successfully.',
+                'data' => $newTeamIds
+            ], 201);
+        } catch (\Exception $e) {
+            // Handle exceptions
+            \Log::error('Exception occurred: ' . $e->getMessage());
             return response()->json([
-                'message' => 'No new teams to add.'
-            ], 200);
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
         }
-
-        // Store new default teams in the local database
-        foreach ($newTeamIds as $newTeamId) {
-            DefaultTeam::create([
-                'userId' => $meeting_id,
-                'subject_type' => Team::class,
-                'subject_ids' => json_encode([$newTeamId]),
-            ]);
-        }
-
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Default team(s) created successfully.',
-            'data' => $newTeamIds
-        ], 201);
-    } catch (\Exception $e) {
-        // Handle exceptions
-        \Log::error('Exception occurred: ' . $e->getMessage());
-        return response()->json([
-            'message' => 'Error: ' . $e->getMessage()
-        ], 500);
     }
-}
 
 
 
@@ -351,6 +351,11 @@ trait TeamTrait
             // Append the endpoint to the base URL for creating a booking
             $apiEndpoint = $baseApiUrl . 'team/bookings';
 
+            // Check team booking for regular meeting assignment
+            if ($request->has('memberId')) {
+                $apiEndpoint = $baseApiUrl . 'team/booking/regular';
+            }
+
             // Send the POST request with headers
             $response = Http::post($apiEndpoint, $payload);
 
@@ -361,7 +366,7 @@ trait TeamTrait
                 // Check if the response contains the meeting ID in the data array
                 if (isset($responseData['data']['id'])) {
 
-                    // $user = User::where('meeting_id', $request->userId)->select('id', 'full_name','meeting_id')->first();
+                    //$user = User::where('meeting_id', $request->userId)->select('id', 'full_name','meeting_id')->first();
                     $course_name = Course::where('id', $request->courseId)->pluck('course_name')->first();
 
 
@@ -383,7 +388,7 @@ trait TeamTrait
                         'studentResponses' => $responseData['data']['responses'],
                         'course_id' => $request->courseId,
                         'instructor_id' => $responseData['data']['userId'],
-                        // 'instructor_name' => $user->full_name,
+                        //'instructor_name' => $user->full_name,
                         'student_name' => $student->full_name,
                         'student_email' => $student->email,
                         'student_phone' => $student->phone,
@@ -391,6 +396,11 @@ trait TeamTrait
                         'course_name' => $course_name,
                         'team_id' => $request->teamId,
                     ];
+
+                    // Check team booking for regular meeting assignment
+                    if ($request->has('memberId')) {
+                        $newPayload['instructor_id'] = $request->memberId;
+                    }
 
                     $bookACallAPI = env('BOOK_A_CALL_API');
 
