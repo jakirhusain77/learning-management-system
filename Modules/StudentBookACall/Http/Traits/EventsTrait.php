@@ -148,10 +148,6 @@ trait EventsTrait
             unset($responsePermissions['Schedule_My_Meeting_Managment']);
         }
 
-        if (is_null(auth()->user()->meeting_id) || auth()->user()->meeting_status != 'Completed') {
-            unset($responsePermissions['meeting_report']);
-        }
-
 
         $issuedAt = time();
         $expire = $issuedAt + 36000;
