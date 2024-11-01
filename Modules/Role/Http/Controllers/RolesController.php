@@ -133,6 +133,17 @@ class RolesController extends Controller
             $role->syncPermissions($request->only('permissions'));
             return $role;
         });
+        $actionBy = auth()->user();
+        activity()
+            ->on($role)
+            ->by($actionBy)
+            ->withProperties([
+                'role_name' => $role->name,
+                'role_id' => $role->id
+            ])
+            ->event('Role Added')
+            ->log("The Role has been added by: {$actionBy->full_name},
+             Role details is [ Role Name: {$role->name}]");
 
         return $this->apiResponse(
             [
@@ -317,6 +328,17 @@ class RolesController extends Controller
             );
             $role->syncPermissions($request->only('permissions'));
         });
+        $actionBy = auth()->user();
+        activity()
+            ->on($role)
+            ->by($actionBy)
+            ->withProperties([
+                'role_name' => $role->name,
+                'role_id' => $role->id
+            ])
+            ->event('Role Updated')
+            ->log("The Role has been updated by: {$actionBy->full_name},
+             Previous Role details was [ Role Name: {$role->name}]");
 
         return $this->apiResponse(
             [
