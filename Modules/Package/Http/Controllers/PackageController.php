@@ -20,7 +20,8 @@ use Illuminate\Http\Request;
 use Modules\Package\Jobs\PackageUpdateStudent;
 use Throwable;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
-
+use Modules\Package\Entities\Package;
+use Spatie\Activitylog\Models\Activity;
 
 class PackageController extends Controller
 {
@@ -148,6 +149,16 @@ class PackageController extends Controller
         });
         $userEmail = auth()->user()->email;
         PackageUpdateStudent::dispatch($request->all(), $id, $this->enrollmentRepo, $this->packageCourseMappingRepo,$userEmail);
+        Activity::create([
+            'log_name' => 'Package Updated',
+            'description' => 'Package updated successfully',
+            'subject_type' => Package::class,
+            'event' =>  'Package is Updated ',
+            'subject_id' => $id,
+            'causer_type' => null,
+            'causer_id' =>  auth()->user()->id,
+            'properties' => $request->only('name', 'duration_days', 'updated_by')
+        ]);
         return $this->apiResponse(
             [
                 'package' => PackageResource::make(

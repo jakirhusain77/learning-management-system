@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Modules\BookMaster\Jobs\BookMasterCSVDownloadStart;
 use Maatwebsite\Excel\Facades\Excel;
+use Spatie\Activitylog\Models\Activity;
 
 class BookMasterController extends Controller
 {
@@ -121,6 +122,16 @@ class BookMasterController extends Controller
                 $request['delivery_start_date'][$i]['value']
             );
         }
+        Activity::create([
+            'log_name' => 'Book Master Updated',
+            'description' => 'Book Master updated successfully',
+            'subject_type' => Book::class,
+            'event' =>  'Book Master is Updated ',
+            'subject_id' => $book->id,
+            'causer_type' => null,
+            'causer_id' =>  auth()->user()->id,
+            'properties' => $request->only('name', 'sku', 'is_send_able')
+        ]);
 
         return $this->apiResponse(
             [

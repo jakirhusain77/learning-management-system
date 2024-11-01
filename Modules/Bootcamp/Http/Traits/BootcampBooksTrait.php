@@ -11,6 +11,7 @@ use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Bootcamp\Entities\BootcampBook;
 use Modules\Bootcamp\Http\Resources\SearchBootcampResource;
 use Modules\Enrollment\Entities\Enrollment;
+use Spatie\Activitylog\Models\Activity;
 
 trait BootcampBooksTrait
 {
@@ -90,7 +91,16 @@ trait BootcampBooksTrait
                 ]);
             }
         });
-
+        Activity::create([
+            'log_name' => 'Bootcamp Book Updated',
+            'description' => 'Bootcamp Book updated successfully',
+            'subject_type' => BootcampBook::class,
+            'event' =>  'Bootcamp Book is Updated ',
+            'subject_id' => $bootcamp->id,
+            'causer_type' => null,
+            'causer_id' =>  auth()->user()->id,
+            'properties' => $request->only('name', 'sku', 'is_send_able')
+        ]);
         return apiResponse('', 'Bootcamp book updated successfully');
     }
 
