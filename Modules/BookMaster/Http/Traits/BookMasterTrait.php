@@ -113,4 +113,15 @@ trait BookMasterTrait
             'meta' => ['total' => $query->toBase()->getCountForPagination()]
         ]);
     }
+
+    public function activity($id): mixed
+    {
+        if (!$this->bookMasterRepo->findById($id)) {
+            return apiResponse([], 'Bookmaster Not Found', 'error', 404);
+        }
+        return $this->logOfBookmaster(
+            $id,
+            ['id', 'description', 'causer_id', 'event', 'created_at']
+        );
+    }
 }

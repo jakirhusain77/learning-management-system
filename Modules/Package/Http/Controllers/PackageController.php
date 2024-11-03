@@ -3,6 +3,7 @@
 namespace Modules\Package\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Traits\ActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
@@ -17,15 +18,18 @@ use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 use Modules\Package\Jobs\PackageCSVDownload;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
+use Modules\Course\Entities\Course;
 use Modules\Package\Jobs\PackageUpdateStudent;
 use Throwable;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Package\Entities\Package;
+use Modules\Package\Entities\PackageCourseMapping;
 use Spatie\Activitylog\Models\Activity;
 
 class PackageController extends Controller
 {
     use PackageTrait;
+    use ActivityLog;
 
     private PackageRepositoryInterface $packageRepo;
     private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo;
@@ -129,6 +133,16 @@ class PackageController extends Controller
         if (!$this->packageRepo->findById($id)) {
             return $this->apiResponse([], 'Package Not Found', 'error', 404);
         }
+        $package = $this->packageRepo->findById($id);
+        // dd($package);
+        $courses[] = PackageCourseMapping::where('package_id',$id)->get('course_id')->toArray();
+        // dd($courses);
+        $courseIds = array_map(function($item) {
+            return ["course_id" => $item["course_id"]];
+        }, $courses[0]);
+        $courseNames[] = Course::whereIn('id',$courseIds)->get('course_name')->toArray();
+        $courseName = $courseNames[0];
+        $previousCourseName = array_column($courseName, "course_name");
         $request->request->add(['updated_by' => auth()->user()->id]);
         $course = DB::transaction(function () use ($id, $request) {
             $this->packageRepo->update(
@@ -147,17 +161,23 @@ class PackageController extends Controller
                 }
             }
         });
+        $currentCourse = $request->courses;
+        $requestedCourse = Course::whereIn('id',$currentCourse)->get('course_name')->toArray();
+        $requestedCourses = array_column($requestedCourse, "course_name");
+        // dd($courseNamess);
+        $addedCourse = array_diff($requestedCourses, $previousCourseName);
+        $removedCourse = array_diff($previousCourseName, $requestedCourses);
         $userEmail = auth()->user()->email;
         PackageUpdateStudent::dispatch($request->all(), $id, $this->enrollmentRepo, $this->packageCourseMappingRepo,$userEmail);
         Activity::create([
-            'log_name' => 'Package Updated',
-            'description' => 'Package updated successfully',
+            'log_name' => 'Package Updated Successfully',
+            'description' => 'Package updated with previous Package Name: '.$package->name.' Duration Days: '.$package->duration_days.' Added Course '.implode(', ', $addedCourse).' Removed Course '.implode(', ', $removedCourse),
             'subject_type' => Package::class,
             'event' =>  'Package is Updated ',
             'subject_id' => $id,
             'causer_type' => null,
             'causer_id' =>  auth()->user()->id,
-            'properties' => $request->only('name', 'duration_days', 'updated_by')
+            'properties' => null
         ]);
         return $this->apiResponse(
             [

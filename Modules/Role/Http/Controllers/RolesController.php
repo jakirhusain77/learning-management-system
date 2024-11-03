@@ -320,7 +320,8 @@ class RolesController extends Controller
             return $this->apiResponse([], 'Role Not Found', 'error', 404);
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
-
+        $currentPermissionNames = $role->permissions->pluck('name')
+        ->toArray();
         DB::transaction(function ($result) use ($role, $id, $request) {
             $this->roleRepository->update(
                 $id,
@@ -328,6 +329,11 @@ class RolesController extends Controller
             );
             $role->syncPermissions($request->only('permissions'));
         });
+        $newPermissionNames = $request->permissions;
+
+
+        $addedPermissions = array_diff($newPermissionNames, $currentPermissionNames);
+        $removedPermissions = array_diff($currentPermissionNames, $newPermissionNames);
         $actionBy = auth()->user();
         activity()
             ->on($role)
@@ -337,8 +343,7 @@ class RolesController extends Controller
                 'role_id' => $role->id
             ])
             ->event('Role Updated')
-            ->log("The Role has been updated by: {$actionBy->full_name},
-             Previous Role details was [ Role Name: {$role->name}]");
+            ->log('The Role has been Updated ' . ' Added permissions : ' . implode(', ', $addedPermissions) . ' Removed Permissions : ' . implode(', ', $removedPermissions));
 
         return $this->apiResponse(
             [

@@ -23,4 +23,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             BootcampController::class,
             'export'
         ]);
+        Route::get('/bootcamps/{bootcamp_id}/activity', [
+            BootcampController::class,
+            'activity'
+        ])->name('bootcamps.activity');
     });

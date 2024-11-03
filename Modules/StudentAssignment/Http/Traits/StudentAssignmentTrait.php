@@ -1098,4 +1098,15 @@ trait StudentAssignmentTrait
          }
  
      }
+
+     public function activity($id): mixed
+    {
+        if (!$this->studentAssignmentRepo->findById($id)) {
+            return apiResponse([], 'StudentAssignment Not Found', 'error', 404);
+        }
+        return $this->logOfAssignment(
+            $id,
+            ['id', 'description', 'causer_id', 'event', 'created_at']
+        );
+    }
 }

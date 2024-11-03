@@ -16,4 +16,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'export'
         ]);
         Route::apiResource('book_master', 'BookMasterController');
+
+        Route::get('/book_master/{book_master_id}/activity', [
+            BookMasterController::class,
+            'activity'
+        ])->name('book_master.activity');
     });

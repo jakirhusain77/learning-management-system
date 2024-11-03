@@ -817,4 +817,14 @@ trait CourseTrait
         return response()->json(['status' => 'success'], 200);
     }
 
+    public function activity($id): mixed
+    {
+        if (!$this->courseRepo->findById($id)) {
+            return apiResponse([], 'Course Not Found', 'error', 404);
+        }
+        return $this->logOfCourse(
+            $id,
+            ['id', 'description', 'causer_id', 'event', 'created_at']
+        );
+    }
 }

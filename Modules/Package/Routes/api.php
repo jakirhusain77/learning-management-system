@@ -23,4 +23,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PackageController::class,
             'export'
         ]);
+        Route::get('/packages/{package_id}/activity', [
+            PackageController::class,
+            'activity'
+        ])->name('packages.activity');
     });

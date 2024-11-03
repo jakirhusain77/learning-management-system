@@ -605,4 +605,15 @@ trait ResultTrait
 
         return apiResponse('', 'Mail Send Successfully');
     }
+
+    public function activity($id): mixed
+    {
+        if (!$this->resultRepo->findById($id)) {
+            return apiResponse([], 'Result Not Found', 'error', 404);
+        }
+        return $this->logOfResult(
+            $id,
+            ['id', 'description', 'causer_id', 'event', 'created_at']
+        );
+    }
 }

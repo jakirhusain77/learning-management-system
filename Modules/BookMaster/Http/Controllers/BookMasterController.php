@@ -3,6 +3,7 @@
 namespace Modules\BookMaster\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Traits\ActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
@@ -18,11 +19,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Modules\BookMaster\Jobs\BookMasterCSVDownloadStart;
 use Maatwebsite\Excel\Facades\Excel;
+use Modules\Course\Entities\Course;
 use Spatie\Activitylog\Models\Activity;
 
 class BookMasterController extends Controller
 {
     use BookMasterTrait;
+    use ActivityLog;
 
     public function __construct(
         private BookMasterRepositoryInterface $bookMasterRepo,
@@ -121,10 +124,11 @@ class BookMasterController extends Controller
                 $request['course_id'][$i]['value'],
                 $request['delivery_start_date'][$i]['value']
             );
+            $courseName[] = Course::whereIn('id',$request['course_id'][$i])->get('course_name');
         }
         Activity::create([
             'log_name' => 'Book Master Updated',
-            'description' => 'Book Master updated successfully',
+            'description' => 'Book Master updated successfully with Book Name: '.$request->name. ', SKU: '.$request->sku. ', Course Name: '.implode(', ', $courseName),
             'subject_type' => Book::class,
             'event' =>  'Book Master is Updated ',
             'subject_id' => $book->id,

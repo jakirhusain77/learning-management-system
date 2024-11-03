@@ -60,4 +60,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentAssignmentController::class,
             'getMetaData'   
         ])->name('student-assignments.medatData');
+
+        Route::get('/student-assignments/{student_assignment_id}/activity', [
+            StudentAssignmentController::class,
+            'activity'
+        ])->name('student_assignment.activity');
     });
