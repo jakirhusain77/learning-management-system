@@ -119,7 +119,7 @@ class PackageController extends Controller
         });
         Activity::create([
             'log_name' => 'Package Added successfully',
-            'description' => "Package added with Package Name: {$request->name}\nDuration Days: {$request->duration_days}\nAdded Course: " . implode(', ', $courses),
+            'description' => "Package added with Package Name : {$request->name} <br> Duration Days : {$request->duration_days} <br> Added Course : " . implode(', ', $courses),
 
             'subject_type' => Package::class,
             'event' =>  'Package is Added ',
@@ -181,7 +181,7 @@ class PackageController extends Controller
         PackageUpdateStudent::dispatch($request->all(), $id, $this->enrollmentRepo, $this->packageCourseMappingRepo,$userEmail);
         Activity::create([
             'log_name' => 'Package Updated Successfully',
-            'description' => "Package updated with previous Package Name: {$package->name} \nDuration Days: {$package->duration_days} Added Course ".implode(', ', $addedCourse)." \nRemoved Course ".implode(', ', $removedCourse),
+            'description' => "Package updated with previous Package Name : {$package->name} <br> Duration Days : {$package->duration_days} <br> Added Course : ".implode(', ', $addedCourse)." <br> Removed Course : ".implode(', ', $removedCourse),
             'subject_type' => Package::class,
             'event' =>  'Package is Updated ',
             'subject_id' => $id,

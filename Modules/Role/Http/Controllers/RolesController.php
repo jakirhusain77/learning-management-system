@@ -143,8 +143,8 @@ class RolesController extends Controller
                 'role_id' => $role->id
             ])
             ->event('Role Added')
-            ->log("The Role has been added by: {$actionBy->full_name},
-             Role details is [ Role Name: {$role->name}, \nRole Permissions: {$permissions}]");
+            ->log("The Role has been added by : {$actionBy->full_name},<br>
+             Role details is :[ Role Name : {$role->name}, <br> Role Permissions : {$permissions}]");
 
         return $this->apiResponse(
             [
@@ -344,7 +344,7 @@ class RolesController extends Controller
                 'role_id' => $role->id
             ])
             ->event('Role Updated')
-            ->log("The Role has been Updated with \nAdded permissions : " . implode(', ', $addedPermissions) . " \nRemoved Permissions :"  . implode(', ', $removedPermissions));
+            ->log("The Role has been Updated with <br> Added permissions : " . implode(', ', $addedPermissions) . " <br> Removed Permissions :"  . implode(', ', $removedPermissions));
 
         return $this->apiResponse(
             [
