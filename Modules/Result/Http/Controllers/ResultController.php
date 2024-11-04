@@ -3,6 +3,7 @@
 namespace Modules\Result\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Traits\ActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Storage;
@@ -27,6 +28,7 @@ use Spatie\Activitylog\Models\Activity;
 class ResultController extends Controller
 {
     use ResultTrait;
+    use ActivityLog;
 
     public function __construct(
         protected ResultRepositoryInterface $resultRepo,

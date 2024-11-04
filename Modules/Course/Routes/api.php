@@ -87,4 +87,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'exportAssignmentLibrary'
         ]);
 
+        Route::get('/courses/{course_id}/activity', [
+            CourseController::class,
+            'activity'
+        ])->name('courses.activity');
     });

@@ -289,4 +289,214 @@ trait ActivityLog
         }
 
     }
+
+    public function logOfPackage($id,$columns=['*'])
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        $paginator = Activity::query()
+            ->where(function ($query) use ($id) {
+                $query->where(function ($query) use ($id) {
+                    $query
+                        ->where('subject_id', '=', $id)
+                        ->where(
+                            'subject_type',
+                            '=',
+                            'Modules\Package\Entities\Package'
+                        );
+                });
+            })
+            ->orderBy('id', 'DESC')
+            ->paginate($rows, $columns, 'cursor');
+        return ActivityResource::collection(
+            $paginator
+        )->additional([
+            'meta' => [
+                'next_page_url' => $paginator->nextPageUrl(),
+                'prev_page_url' => $paginator->previousPageUrl(),
+                'range' => [
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                    'total' => $paginator->total()
+                ]
+            ]
+        ]);
+    }
+
+    public function logOfCourse($id,$columns=['*'])
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        $paginator = Activity::query()
+            ->where(function ($query) use ($id) {
+                $query->where(function ($query) use ($id) {
+                    $query
+                        ->where('subject_id', '=', $id)
+                        ->where(
+                            'subject_type',
+                            '=',
+                            'Modules\Course\Entities\Course'
+                        );
+                });
+            })
+            ->orderBy('id', 'DESC')
+            ->paginate($rows, $columns, 'cursor');
+        return ActivityResource::collection(
+            $paginator
+        )->additional([
+            'meta' => [
+                'next_page_url' => $paginator->nextPageUrl(),
+                'prev_page_url' => $paginator->previousPageUrl(),
+                'range' => [
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                    'total' => $paginator->total()
+                ]
+            ]
+        ]);
+    }
+
+    public function logOfBookMaster($id,$columns=['*'])
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        $paginator = Activity::query()
+            ->where(function ($query) use ($id) {
+                $query->where(function ($query) use ($id) {
+                    $query
+                        ->where('subject_id', '=', $id)
+                        ->where(
+                            'subject_type',
+                            '=',
+                            'Modules\BookMaster\Entities\Book'
+                        );
+                });
+            })
+            ->orderBy('id', 'DESC')
+            ->paginate($rows, $columns, 'cursor');
+        return ActivityResource::collection(
+            $paginator
+        )->additional([
+            'meta' => [
+                'next_page_url' => $paginator->nextPageUrl(),
+                'prev_page_url' => $paginator->previousPageUrl(),
+                'range' => [
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                    'total' => $paginator->total()
+                ]
+            ]
+        ]);
+    }
+
+    public function logOfBootcampBookMaster($id,$columns=['*'])
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        $paginator = Activity::query()
+            ->where(function ($query) use ($id) {
+                $query->where(function ($query) use ($id) {
+                    $query
+                        ->where('subject_id', '=', $id)
+                        ->where(
+                            'subject_type',
+                            '=',
+                            'Modules\Bootcamp\Entities\BootcampBook'
+                        );
+                });
+            })
+            ->orderBy('id', 'DESC')
+            ->paginate($rows, $columns, 'cursor');
+        return ActivityResource::collection(
+            $paginator
+        )->additional([
+            'meta' => [
+                'next_page_url' => $paginator->nextPageUrl(),
+                'prev_page_url' => $paginator->previousPageUrl(),
+                'range' => [
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                    'total' => $paginator->total()
+                ]
+            ]
+        ]);
+    }
+
+    public function logOfAssignment($id,$columns=['*'])
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        $paginator = Activity::query()
+            ->where(function ($query) use ($id) {
+                $query->where(function ($query) use ($id) {
+                    $query
+                        ->where('subject_id', '=', $id)
+                        ->where(
+                            'subject_type',
+                            '=',
+                            'Modules\Assignment\Entities\Assignment'
+                        );
+                });
+            })
+            ->orderBy('id', 'DESC')
+            ->paginate($rows, $columns, 'cursor');
+        return ActivityResource::collection(
+            $paginator
+        )->additional([
+            'meta' => [
+                'next_page_url' => $paginator->nextPageUrl(),
+                'prev_page_url' => $paginator->previousPageUrl(),
+                'range' => [
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                    'total' => $paginator->total()
+                ]
+            ]
+        ]);
+    }
+
+    public function logOfResult($id,$columns=['*'])
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        $paginator = Activity::query()
+            ->where(function ($query) use ($id) {
+                $query->where(function ($query) use ($id) {
+                    $query
+                        ->where('subject_id', '=', $id)
+                        ->where(
+                            'subject_type',
+                            '=',
+                            'Modules\Result\Entities\Result'
+                        );
+                });
+            })
+            ->orderBy('id', 'DESC')
+            ->paginate($rows, $columns, 'cursor');
+        return ActivityResource::collection(
+            $paginator
+        )->additional([
+            'meta' => [
+                'next_page_url' => $paginator->nextPageUrl(),
+                'prev_page_url' => $paginator->previousPageUrl(),
+                'range' => [
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                    'total' => $paginator->total()
+                ]
+            ]
+        ]);
+    }
 }

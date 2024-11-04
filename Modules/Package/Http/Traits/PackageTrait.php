@@ -68,5 +68,14 @@ trait PackageTrait
         ];
     }
            
-    
+    public function activity($id): mixed
+    {
+        if (!$this->packageRepo->findById($id)) {
+            return apiResponse([], 'Package Not Found', 'error', 404);
+        }
+        return $this->logOfPackage(
+            $id,
+            ['id', 'description', 'causer_id', 'event', 'created_at']
+        );
+    }
 }

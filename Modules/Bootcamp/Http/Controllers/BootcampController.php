@@ -2,6 +2,7 @@
 
 namespace Modules\Bootcamp\Http\Controllers;
 
+use App\Http\Traits\ActivityLog;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,6 +16,7 @@ use Modules\Bootcamp\Jobs\BootcampBookMasterCSVDownload;
 class BootcampController extends Controller
 {
     use BootcampBooksTrait;
+    use ActivityLog;
 
     public function __construct(
         protected BootcampRepositoryInterface $bootcampRepo

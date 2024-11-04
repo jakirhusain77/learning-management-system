@@ -11,6 +11,7 @@ use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Bootcamp\Entities\BootcampBook;
 use Modules\Bootcamp\Http\Resources\SearchBootcampResource;
 use Modules\Enrollment\Entities\Enrollment;
+use Spatie\Activitylog\Models\Activity;
 
 trait BootcampBooksTrait
 {
@@ -88,9 +89,21 @@ trait BootcampBooksTrait
                     'bootcamp_id' => $bootcamp->id,
                     'delivery_start_date' => $item['delivery_start_date']
                 ]);
+            
+        
+        $bookname[] = DB::table('books')->where('id',$item['id'])->get('name');
             }
-        });
-
+        Activity::create([
+            'log_name' => 'Bootcamp Book Updated',
+            'description' => 'Bootcamp Book added successfully with book name '.implode(', ', $bookname),
+            'subject_type' => BootcampBook::class,
+            'event' =>  'Bootcamp Book is Updated ',
+            'subject_id' => $bootcamp->id,
+            'causer_type' => null,
+            'causer_id' =>  auth()->user()->id,
+            'properties' => null
+        ]);
+    });
         return apiResponse('', 'Bootcamp book updated successfully');
     }
 
@@ -226,5 +239,16 @@ trait BootcampBooksTrait
             )
             ->get();
         return apiResponse($query);
+    }
+
+    public function activity($id): mixed
+    {
+        if (!$this->bootcampRepo->findById($id)) {
+            return apiResponse([], 'Bootcamp Not Found', 'error', 404);
+        }
+        return $this->logOfBootcampBookmaster(
+            $id,
+            ['id', 'description', 'causer_id', 'event', 'created_at']
+        );
     }
 }

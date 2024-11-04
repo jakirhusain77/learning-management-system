@@ -3,6 +3,7 @@
 namespace Modules\Course\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Traits\ActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Course\Entities\Course;
@@ -27,6 +28,7 @@ use Maatwebsite\Excel\Facades\Excel;
 class CourseController extends Controller
 {
     use CourseTrait;
+    use ActivityLog;
 
     public function __construct(
         protected CourseRepositoryInterface $courseRepo,

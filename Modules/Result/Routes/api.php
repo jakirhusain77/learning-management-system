@@ -56,4 +56,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             ResultController::class,
             'sendMail'
         ])->name('results.send-email');
+
+        Route::get('/results/{result}/activity', [
+            ResultController::class,
+            'activity'
+        ])->name('results.activity');
     });
