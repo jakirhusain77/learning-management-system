@@ -134,9 +134,7 @@ class PackageController extends Controller
             return $this->apiResponse([], 'Package Not Found', 'error', 404);
         }
         $package = $this->packageRepo->findById($id);
-        // dd($package);
         $courses[] = PackageCourseMapping::where('package_id',$id)->get('course_id')->toArray();
-        // dd($courses);
         $courseIds = array_map(function($item) {
             return ["course_id" => $item["course_id"]];
         }, $courses[0]);
@@ -164,7 +162,6 @@ class PackageController extends Controller
         $currentCourse = $request->courses;
         $requestedCourse = Course::whereIn('id',$currentCourse)->get('course_name')->toArray();
         $requestedCourses = array_column($requestedCourse, "course_name");
-        // dd($courseNamess);
         $addedCourse = array_diff($requestedCourses, $previousCourseName);
         $removedCourse = array_diff($previousCourseName, $requestedCourses);
         $userEmail = auth()->user()->email;
