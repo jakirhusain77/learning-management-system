@@ -60,7 +60,8 @@ class BookMasterController extends Controller
      */
     public function store(StoreBookMasterRequest $request): mixed
     {
-        $book_master = DB::transaction(function () use ($request) {
+        $courseName = [];
+        // $book_master = DB::transaction(function () use ($request) {
             $insert_book_master = $this->create_book_master($request);
 
             for ($i = 0; $i < count($request['course_id']); $i++) {
@@ -69,14 +70,22 @@ class BookMasterController extends Controller
                     $request['course_id'][$i]['value'],
                     $request['delivery_start_date'][$i]['value']
                 );
+                $courseName[] = $request['course_id'][$i]['value'];
             }
-
-            return $insert_book_master;
-        });
-
+            $courseNames = Course::whereIn('id',$courseName)->pluck('course_name')->implode(', ');
+        Activity::create([
+            'log_name' => 'Book Master Added ',
+            'description' => 'Book Master added successfully with Book Name: '.$request->name. ', SKU: '.$request->sku. ', Course Name: '.$courseNames,
+            'subject_type' => Book::class,
+            'event' =>  'Book Master is Updated ',
+            'subject_id' => $insert_book_master->id,
+            'causer_type' => null,
+            'causer_id' =>  auth()->user()->id,
+            'properties' => $request->only('name', 'sku', 'is_send_able')
+        ]);
         return $this->apiResponse(
             [
-                'book_master' => BookMasterResource::make($book_master->fresh())
+                'book_master' => BookMasterResource::make($insert_book_master->fresh())
             ],
             'Book Master Created Successfully',
             statusCode: 201
@@ -124,11 +133,12 @@ class BookMasterController extends Controller
                 $request['course_id'][$i]['value'],
                 $request['delivery_start_date'][$i]['value']
             );
-            $courseName[] = Course::whereIn('id',$request['course_id'][$i])->get('course_name');
+            $courseName[] = $request['course_id'][$i]['value'];
         }
+        $courseNames = Course::whereIn('id',$courseName)->pluck('course_name')->implode(', ');
         Activity::create([
             'log_name' => 'Book Master Updated',
-            'description' => 'Book Master updated successfully with Book Name: '.$request->name. ', SKU: '.$request->sku. ', Course Name: '.implode(', ', $courseName),
+            'description' => 'Book Master updated successfully with Book Name: '.$request->name. ', SKU: '.$request->sku. ', Course Name: '.$courseNames,
             'subject_type' => Book::class,
             'event' =>  'Book Master is Updated ',
             'subject_id' => $book->id,
