@@ -101,6 +101,8 @@ class PackageController extends Controller
     public function store(Store $request): JsonResponse
     {
         $request->request->add(['created_by' => auth()->user()->id]);
+        $course = Course::whereIn('id',$request->courses)->get('course_name')->toArray();
+        $courses = array_column($course,'course_name');
         $package = DB::transaction(function () use ($request) {
             $package = $this->packageRepo->create(
                 $request->only(['name', 'duration_days', 'created_by'])
@@ -115,6 +117,17 @@ class PackageController extends Controller
             }
             return $package;
         });
+        Activity::create([
+            'log_name' => 'Package Added successfully',
+            'description' => "Package added with Package Name : {$request->name} <br> Duration Days : {$request->duration_days} <br> Added Course : " . implode(', ', $courses),
+
+            'subject_type' => Package::class,
+            'event' =>  'Package is Added ',
+            'subject_id' => $package->id,
+            'causer_type' => null,
+            'causer_id' =>  auth()->user()->id,
+            'properties' => null
+        ]);
         return $this->apiResponse(
             ['package' => PackageResource::make($package)],
             'Package is created successfully',
@@ -168,7 +181,7 @@ class PackageController extends Controller
         PackageUpdateStudent::dispatch($request->all(), $id, $this->enrollmentRepo, $this->packageCourseMappingRepo,$userEmail);
         Activity::create([
             'log_name' => 'Package Updated Successfully',
-            'description' => 'Package updated with previous Package Name: '.$package->name.' Duration Days: '.$package->duration_days.' Added Course '.implode(', ', $addedCourse).' Removed Course '.implode(', ', $removedCourse),
+            'description' => "Package updated with previous Package Name : {$package->name} <br> Duration Days : {$package->duration_days} <br> Added Course : ".implode(', ', $addedCourse)." <br> Removed Course : ".implode(', ', $removedCourse),
             'subject_type' => Package::class,
             'event' =>  'Package is Updated ',
             'subject_id' => $id,

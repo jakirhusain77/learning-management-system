@@ -133,6 +133,7 @@ class RolesController extends Controller
             $role->syncPermissions($request->only('permissions'));
             return $role;
         });
+        $permissions = Permission::whereIn('name', $request->permissions)->pluck('display_name')->implode(', ');
         $actionBy = auth()->user();
         activity()
             ->on($role)
@@ -142,8 +143,7 @@ class RolesController extends Controller
                 'role_id' => $role->id
             ])
             ->event('Role Added')
-            ->log("The Role has been added by: {$actionBy->full_name},
-             Role details is [ Role Name: {$role->name}]");
+            ->log(" Role Name : {$role->name}, <br> Role Permissions : {$permissions} ");
 
         return $this->apiResponse(
             [
@@ -333,8 +333,19 @@ class RolesController extends Controller
 
 
         $addedPermissions = array_diff($newPermissionNames, $currentPermissionNames);
+        $addedPermissionsNames = Permission::whereIn('name', $addedPermissions)->pluck('display_name')->implode(', ');
         $removedPermissions = array_diff($currentPermissionNames, $newPermissionNames);
+        $removedPermissionsNames = Permission::whereIn('name', $removedPermissions)->pluck('display_name')->implode(', ');
         $actionBy = auth()->user();
+        $description = "The Role has been Updated";
+
+        if (!empty($addedPermissionsNames)) {
+            $description .= "<br> Added Permissions: " . $addedPermissionsNames;
+        }
+
+        if (!empty($removedPermissionsNames)) {
+            $description .= "<br> Removed Permissions: " . $removedPermissionsNames;
+        }
         activity()
             ->on($role)
             ->by($actionBy)
@@ -343,7 +354,7 @@ class RolesController extends Controller
                 'role_id' => $role->id
             ])
             ->event('Role Updated')
-            ->log('The Role has been Updated ' . ' Added permissions : ' . implode(', ', $addedPermissions) . ' Removed Permissions : ' . implode(', ', $removedPermissions));
+            ->log($description);
 
         return $this->apiResponse(
             [
