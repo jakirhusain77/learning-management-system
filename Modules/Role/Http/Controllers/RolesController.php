@@ -133,6 +133,7 @@ class RolesController extends Controller
             $role->syncPermissions($request->only('permissions'));
             return $role;
         });
+        $permissions = implode(', ', $request->permissions);
         $actionBy = auth()->user();
         activity()
             ->on($role)
@@ -143,7 +144,7 @@ class RolesController extends Controller
             ])
             ->event('Role Added')
             ->log("The Role has been added by: {$actionBy->full_name},
-             Role details is [ Role Name: {$role->name}]");
+             Role details is [ Role Name: {$role->name},Role permission:{$permissions}]");
 
         return $this->apiResponse(
             [
