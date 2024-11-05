@@ -285,7 +285,8 @@ class EventController extends Controller
                     'team_id' => $data['event']['teamId'] ?? null,
                     'type' => null,
                     'batch_id' =>  null,
-                    'batch_name' =>  null
+                    'batch_name' =>  null,
+                    'booking_from' => 'schedule_app'
                 ];
 
                 // Define the BookACall API endpoint
