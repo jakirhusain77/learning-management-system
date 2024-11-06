@@ -25,7 +25,7 @@ Route::post('update-recording-url', [MeetingBookingController::class, 'updateRec
 Route::get('member-list', [InstructorController::class, 'memberList']);
 Route::post('users/has-event-update', [EventController::class, 'updateHasEvent']);
 Route::post('/check-email', [EventController::class, 'checkStudentEmail']);
-Route::get('feedback-from-email/{student}', [
+Route::get('feedback-from-email/{studentEmail}', [
     StudentMeetingController::class,
     'feedBackFromEmail'
 ])->name('feedback.from.email');
