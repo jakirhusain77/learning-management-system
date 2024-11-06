@@ -69,8 +69,8 @@ class StudentMeetingController extends Controller
             // Construct the API endpoint URL
             $bookACallApiEndPoint = env('BOOK_A_CALL_API') . "meeting/add-rating/{$meeting_id}";
 
-            // Send the POST request to the third-party API
-            $bookACallResponse = Http::post($bookACallApiEndPoint, $payload);
+            // Send the PUT request to the third-party API
+            $bookACallResponse = Http::put($bookACallApiEndPoint, $payload);
 
             // Check if the response is successful
             if (!$bookACallResponse->successful()) {
