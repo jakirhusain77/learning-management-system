@@ -5,7 +5,7 @@ namespace Modules\StudentBookACall\Http\Controllers;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Http\Request;
 use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Http\Traits\StudentMeetingTrait;
 use Modules\StudentBookACall\Repositories\Interfaces\StudentMeetingRepositoryInterface;
@@ -62,46 +62,26 @@ class StudentMeetingController extends Controller
      */
     public function addMeetingRating(Request $request, $meeting_id)
     {
-        try {
-            // Prepare the payload directly from the request data
-            $payload = $request->only('rating'); // Extract 'rating' without validation
+        // Extract 'rating' from the incoming JSON payload
+        $payload = $request->rating; // Use the correct syntax for accessing request data
 
-            // Construct the API endpoint URL
-            $bookACallApiEndPoint = env('BOOK_A_CALL_API') . "meeting/add-rating/{$meeting_id}";
+        // Construct the API endpoint URL
+        $bookACallApiEndPoint = env('BOOK_A_CALL_API') . "meeting/add-rating/{$meeting_id}";
 
-            // Send the PUT request to the third-party API
-            $bookACallResponse = Http::put($bookACallApiEndPoint, $payload);
+        // Send the PUT request to the third-party API
+        $bookACallResponse = Http::put($bookACallApiEndPoint, ['rating' => $payload]);
 
-            // Check if the response is successful
-            if (!$bookACallResponse->successful()) {
-                \Log::error('Failed to add rating to meeting', [
-                    'meeting_id' => $meeting_id,
-                    'payload' => $payload,
-                    'response' => $bookACallResponse->body(),
-                ]);
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Failed to add rating to meeting',
-                ], 500);
-            }
-
-            // Return the third-party API's response JSON if successful
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Rating added successfully',
-                'data' => $bookACallResponse->json(),
-            ], 200);
-        } catch (\Exception $e) {
-            // Log detailed error message with context
-            \Log::error('Exception when adding rating to meeting', [
-                'meeting_id' => $meeting_id,
-                'error' => $e->getMessage(),
-            ]);
-
+        // Check if the response is successful
+        if (!$bookACallResponse->successful()) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'An error occurred while adding the rating. Please try again later.',
+                'message' => 'Failed to add rating to meeting',
             ], 500);
         }
+
+        // Return the third-party API's response JSON if successful
+        return response()->json([
+            $bookACallResponse->json(),
+        ], 200);
     }
 }
