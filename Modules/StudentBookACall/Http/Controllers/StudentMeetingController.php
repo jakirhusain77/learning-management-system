@@ -46,7 +46,8 @@ class StudentMeetingController extends Controller
                 Str::substr($studentEmail->full_name, 0, 2);
 
             $studentEmail->update([
-                'tmp_verification_token' => $token
+                'tmp_verification_token' => $token,
+                'tmp_verification_token_expire_at' => now()->addYear()
             ]);
 
             return response()->json(['status' => 'success', 'token' => $token, 'student_id' => $studentEmail->id, 'student_email' => $studentEmail->email, 'channel' => 1]);
