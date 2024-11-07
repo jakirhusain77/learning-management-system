@@ -11,6 +11,7 @@ use Modules\StudentBookACall\Http\Traits\StudentMeetingTrait;
 use Modules\StudentBookACall\Repositories\Interfaces\StudentMeetingRepositoryInterface;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
+use Modules\StudentBookACall\Jobs\StudentFeedBackJob;
 
 class StudentMeetingController extends Controller
 {
@@ -29,10 +30,9 @@ class StudentMeetingController extends Controller
     {
         $studentEmail = Student::where('email', $studentEmail)->first();
 
-        // if (!$studentEmail) {
-        //     CheckStudentInSA::dispatchSync($data);
-        // }
-
+        if (!$studentEmail) {
+            StudentFeedBackJob::dispatchSync($studentEmail);
+        }
         if ($studentEmail->status != Student::ACTIVE) {
             throw ValidationException::withMessages([
                 'message' => ['This Student is not Active for logging in!']
