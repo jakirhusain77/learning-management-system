@@ -50,7 +50,7 @@ class StudentMeetingController extends Controller
             'tmp_verification_token_expire_at' => now()->addMinutes(5)
         ]);
 
-        return response()->json(['status' => 'success', 'token' => $token, 'student_id' => $studentEmail->id, 'student_email' => $studentEmail->email]);
+        return response()->json(['status' => 'success', 'token' => $token, 'student_id' => $studentEmail->id, 'student_email' => $studentEmail->email, 'channel' => 1]);
     }
 
 
