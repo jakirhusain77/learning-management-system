@@ -80,8 +80,6 @@ class StudentMeetingController extends Controller
         }
 
         // Return the third-party API's response JSON if successful
-        return response()->json([
-            $bookACallResponse->json(),
-        ], 200);
+        return $bookACallResponse;
     }
 }
