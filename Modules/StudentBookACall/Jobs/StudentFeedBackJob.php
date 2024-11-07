@@ -27,10 +27,11 @@ class StudentFeedBackJob implements ShouldQueue
      */
     public function handle()
     {
+        dd($this->studentEmail);
         $client = new Client();
         $baseApiUrl = env('OTHER_APP_URL');
         $url = $baseApiUrl . '/api/feedback-from-email/' . $this->studentEmail;
-
+        \Log::info($url);
         try {
             // Sending GET request
             $response = $client->get($url);
