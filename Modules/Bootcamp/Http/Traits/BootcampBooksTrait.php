@@ -54,7 +54,7 @@ trait BootcampBooksTrait
             'description' => 'Bootcamp Book added successfully with book name '.implode (', ',$bookname),
             'subject_type' => BootcampBook::class,
             'event' =>  'Bootcamp Book is Stored ',
-            'subject_id' => $item['id'],
+            'subject_id' => $validated['bootcamp_id'],
             'causer_type' => null,
             'causer_id' =>  auth()->user()->id,
             'properties' => null
