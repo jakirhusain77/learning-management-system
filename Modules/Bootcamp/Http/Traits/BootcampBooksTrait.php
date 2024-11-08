@@ -46,7 +46,7 @@ trait BootcampBooksTrait
                     'bootcamp_id' => $validated['bootcamp_id'],
                     'delivery_start_date' => $item['delivery_start_date']
                 ]);
-                $bookname[] = DB::table('books')->where('id',$item['id'])->pluck('name');
+                $bookname[] = DB::table('books')->where('id',$item['id'])->pluck('name')->implode(', ');
             }
        
         Activity::create([
@@ -102,7 +102,7 @@ trait BootcampBooksTrait
                 ]);
             
         
-        $bookname[] = DB::table('books')->where('id',$item['id'])->pluck('name');
+        $bookname[] = DB::table('books')->where('id',$item['id'])->pluck('name')->implode(', ');
             }
         Activity::create([
             'log_name' => 'Bootcamp Book Updated',
