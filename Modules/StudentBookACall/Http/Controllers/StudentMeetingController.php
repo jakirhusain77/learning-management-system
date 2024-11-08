@@ -28,12 +28,12 @@ class StudentMeetingController extends Controller
      */
     public function feedBackFromEmail($studentEmail)
     {
-        $studentEmail = Student::where('email', $studentEmail)->first();
+        $studentExist = Student::where('email', $studentEmail)->first();
 
-        if (!$studentEmail) {
+        if (!$studentExist) {
             StudentFeedBackJob::dispatchSync($studentEmail);
         } else {
-            if ($studentEmail->status != Student::ACTIVE) {
+            if ($studentExist->status != Student::ACTIVE) {
                 throw ValidationException::withMessages([
                     'message' => ['This Student is not Active for logging in!']
                 ]);
@@ -41,16 +41,16 @@ class StudentMeetingController extends Controller
 
 
             $token =
-                $studentEmail->id .
+                $studentExist->id .
                 Str::random(40) .
-                Str::substr($studentEmail->full_name, 0, 2);
+                Str::substr($studentExist->full_name, 0, 2);
 
-            $studentEmail->update([
+            $studentExist->update([
                 'tmp_verification_token' => $token,
                 'tmp_verification_token_expire_at' => now()->addYear()
             ]);
 
-            return response()->json(['status' => 'success', 'token' => $token, 'student_id' => $studentEmail->id, 'student_email' => $studentEmail->email, 'channel' => 1]);
+            return response()->json(['status' => 'success', 'token' => $token, 'student_id' => $studentExist->id, 'student_email' => $studentExist->email, 'channel' => 1]);
         }
     }
 
