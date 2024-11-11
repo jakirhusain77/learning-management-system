@@ -125,8 +125,6 @@ class BookACallCourseController extends Controller
      */
     public function getCoursesForStudent($type, $packageId = null)
     {
-        \Log::info('Type received: ' . $type);  // Debugging the type value
-
         $studentId = Auth::id();
         $student = Student::with('enrollments')->find($studentId);
 
@@ -238,40 +236,51 @@ class BookACallCourseController extends Controller
             ], 404);
         }
 
-        $enrollments = $student->enrollments()
-            ->where('status', Enrollment::ACTIVE)
-            ->get();
-
+        // Initialize result array
         $result = [];
 
-        foreach ($enrollments as $enrollment) {
-            if (in_array($enrollment->type, [Enrollment::NORMAL_ENROLLMENT, Enrollment::BOOTCAMP_ENROLLMENT])) {
-                // If type is 1 (Course) or 3 (Bootcamp)
-                $result[] = [
-                    'type' => $enrollment->type == Enrollment::NORMAL_ENROLLMENT ? 'course' : 'course',
-                    'name' => 'Course/Bootcamp' // Static value as per your requirement
+        // Check if the student has any course or bootcamp enrollments (type 1 or 3)
+        $courseEnrollments = $student->enrollments()
+            ->where('status', Enrollment::ACTIVE)
+            ->whereIn('type', [Enrollment::NORMAL_ENROLLMENT, Enrollment::BOOTCAMP_ENROLLMENT])
+            ->exists();
+
+        // If course or bootcamp exists, add to result
+        if ($courseEnrollments) {
+            $result[] = [
+                'type' => 'course',
+                'name' => 'Course/Bootcamp'
+            ];
+        }
+
+        // Fetch unique package IDs for PACKAGE_ENROLLMENT or PACKAGE_BATCH_ENROLLMENT types
+        $packageIds = $student->enrollments()
+            ->where('status', Enrollment::ACTIVE)
+            ->whereIn('type', [Enrollment::PACKAGE_BATCH_ENROLLMENT, Enrollment::PACKAGE_ENROLLMENT])
+            ->pluck('package_id')
+            ->unique();
+
+        // If no package IDs are found, return an empty response
+        if ($packageIds->isNotEmpty()) {
+            // Fetch package details for the unique package_ids
+            $packages = Package::whereIn('id', $packageIds)
+                ->select('id', 'name') // Select necessary columns
+                ->get();
+
+            // Map the packages to the result
+            $result = array_merge($result, $packages->map(function ($package) {
+                return [
+                    'type' => 'Package',
+                    'package_id' => $package->id,
+                    'name' => $package->name
                 ];
-            } elseif (in_array($enrollment->type, [Enrollment::PACKAGE_BATCH_ENROLLMENT, Enrollment::PACKAGE_ENROLLMENT])) {
-                // If type is 2 (Package Batch) or 4 (Package)
-                $packageId = $enrollment->package_id; // Assuming 'package_id' is the column in the enrollments table
-
-                // Fetch the package name from the Package table
-                $package = Package::find($packageId);
-
-                if ($package) {
-                    $result[] = [
-                        'type' => 'Package',
-                        'package_id' => $package->id,
-                        'name' => $package->name
-                    ];
-                }
-            }
+            })->toArray());
         }
 
         return response()->json([
             'status' => 'success',
             'data' => $result,
-            'message' => 'Enrollments Course And Packages Fetched successfully',
+            'message' => 'Courses and Packages Fetched successfully',
         ], 200);
     }
 }
