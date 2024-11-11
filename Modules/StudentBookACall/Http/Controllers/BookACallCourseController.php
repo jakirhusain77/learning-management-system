@@ -148,9 +148,9 @@ class BookACallCourseController extends Controller
         $courses = [];
 
         // Validate the 'type' parameter
-        if (!$type || !in_array($type, ['course', 'package'])) {
+        if (!$type || !in_array($type, ['course', 'package_id'])) {
             return response()->json([
-                'error' => 'Invalid type. Allowed values are "course" or "package".',
+                'error' => 'Invalid type. Allowed values are "course" or "package_id".',
             ], 400);
         }
 
@@ -158,7 +158,7 @@ class BookACallCourseController extends Controller
         $enrollmentsQuery = $student->enrollments()->where('status', Enrollment::ACTIVE);
 
         // Check if 'course' type is provided
-        if ($type === 'course') {
+        if ($type == 'course') {
             // Fetch unique course IDs for 'course' or 'bootcamp' enrollments
             $courseIds = $enrollmentsQuery
                 ->whereIn('type', [Enrollment::NORMAL_ENROLLMENT, Enrollment::BOOTCAMP_ENROLLMENT])
@@ -184,7 +184,7 @@ class BookACallCourseController extends Controller
         }
 
         // Check if 'package' type is provided
-        elseif ($type === 'package') {
+        elseif ($type == 'package_id') {
             if (!$packageId) {
                 return response()->json([
                     'error' => 'Package ID is required for type "package".',
