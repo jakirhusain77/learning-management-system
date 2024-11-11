@@ -4,6 +4,7 @@ namespace Modules\StudentBookACall\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Modules\Course\Entities\Course;
@@ -123,7 +124,7 @@ class BookACallCourseController extends Controller
      * Display a listing of the courses for specific student.
      * @return Renderable
      */
-    public function getCoursesForStudent($type, $packageId = null)
+    public function getCoursesForStudent(Request $request)
     {
         $studentId = Auth::id();
         $student = Student::with('enrollments')->find($studentId);
@@ -131,7 +132,7 @@ class BookACallCourseController extends Controller
         if (!$student) {
             return response()->json(
                 [
-                    'error' => 'error',
+                    'error' => 'Student not found',
                     'data' => [],
                     'message' => 'Student not found',
                 ],
@@ -139,22 +140,40 @@ class BookACallCourseController extends Controller
             );
         }
 
-        // Fetch active enrollments for the student
-        $enrollments = $student->enrollments()
-            ->where('status', Enrollment::ACTIVE)
-            ->get();
+        // Extract the query parameters
+        $type = $request->query('type');
+        $packageId = $request->query('package_id');
 
+        // Initialize the courses array
         $courses = [];
 
-        // Check if type is 'course/bootcamp'
+        // Validate the 'type' parameter
+        if (!$type || !in_array($type, ['course', 'package'])) {
+            return response()->json([
+                'error' => 'Invalid type. Allowed values are "course" or "package".',
+            ], 400);
+        }
+
+        // Fetch active enrollments for the student
+        $enrollmentsQuery = $student->enrollments()->where('status', Enrollment::ACTIVE);
+
+        // Check if 'course' type is provided
         if ($type === 'course') {
-            // For 'course/bootcamp', get course names from `Course` table using `course_id`
-            $courseIds = $enrollments
+            // Fetch unique course IDs for 'course' or 'bootcamp' enrollments
+            $courseIds = $enrollmentsQuery
                 ->whereIn('type', [Enrollment::NORMAL_ENROLLMENT, Enrollment::BOOTCAMP_ENROLLMENT])
                 ->pluck('course_id')
                 ->unique()
                 ->toArray();
 
+            if (empty($courseIds)) {
+                return response()->json([
+                    'error' => 'No active courses/bootcamps found for the student.',
+                    'data' => [],
+                ], 404);
+            }
+
+            // Fetch the courses using the course IDs
             $courses = Course::whereIn('id', $courseIds)
                 ->select('id', 'course_name')
                 ->get()
@@ -162,19 +181,22 @@ class BookACallCourseController extends Controller
                     return array_merge($course->toArray(), ['type' => 'course']);
                 })
                 ->toArray();
-        } elseif ($type === 'package') {
-            // For 'package', check if packageId is provided
+        }
+
+        // Check if 'package' type is provided
+        elseif ($type === 'package') {
             if (!$packageId) {
                 return response()->json([
-                    'error' => 'Package ID is required for type "package"',
+                    'error' => 'Package ID is required for type "package".',
                     'data' => [],
                 ], 400);
             }
 
-            // Fetch all enrollments for the student with the specific package_id
-            $enrollmentsWithPackage = $enrollments
+            // Filter enrollments by package_id and 'package' or 'package_batch' types
+            $enrollmentsWithPackage = $enrollmentsQuery
                 ->whereIn('type', [Enrollment::PACKAGE_ENROLLMENT, Enrollment::PACKAGE_BATCH_ENROLLMENT])
-                ->where('package_id', $packageId);
+                ->where('package_id', $packageId)
+                ->get();
 
             if ($enrollmentsWithPackage->isEmpty()) {
                 return response()->json([
@@ -183,13 +205,10 @@ class BookACallCourseController extends Controller
                 ], 404);
             }
 
-            // Retrieve all course_ids associated with the provided package_id
-            $courseIds = $enrollmentsWithPackage
-                ->pluck('course_id')
-                ->unique()
-                ->toArray();
+            // Fetch unique course IDs for the provided package
+            $courseIds = $enrollmentsWithPackage->pluck('course_id')->unique()->toArray();
 
-            // Fetch the course names from the courses table
+            // Fetch the courses using the course IDs
             $courses = Course::whereIn('id', $courseIds)
                 ->select('id', 'course_name')
                 ->get()
@@ -201,10 +220,6 @@ class BookACallCourseController extends Controller
                     ];
                 })
                 ->toArray();
-        } else {
-            return response()->json([
-                'error' => 'Invalid type. Allowed values are "course" or "package".',
-            ], 400);
         }
 
         return response()->json([

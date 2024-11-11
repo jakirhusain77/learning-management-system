@@ -173,7 +173,7 @@ Route::middleware(['auth:student', 'json.response'])
 
             Route::post('team/reschedule', [MeetingBookingController::class, 'teamReschedule']);
 
-            Route::get('student/courses/{type}/{packageId?}', [BookACallCourseController::class, 'getCoursesForStudent']);
+            Route::get('student/courses', [BookACallCourseController::class, 'getCoursesForStudent']);
 
             Route::post('booking/create', [MeetingBookingController::class, 'createBooking']);
 
