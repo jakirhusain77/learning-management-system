@@ -46,9 +46,20 @@ trait BootcampBooksTrait
                     'bootcamp_id' => $validated['bootcamp_id'],
                     'delivery_start_date' => $item['delivery_start_date']
                 ]);
+                $bookname[] = DB::table('books')->where('id',$item['id'])->pluck('name')->implode(', ');
             }
-        });
-
+       
+        Activity::create([
+            'log_name' => 'Bootcamp Book Added',
+            'description' => 'Bootcamp Book added successfully with book name '.implode (', ',$bookname),
+            'subject_type' => BootcampBook::class,
+            'event' =>  'Bootcamp Book is Stored ',
+            'subject_id' => $validated['bootcamp_id'],
+            'causer_type' => null,
+            'causer_id' =>  auth()->user()->id,
+            'properties' => null
+        ]);
+    });
         return apiResponse('', 'Books added to the bootcamp', statusCode: 201);
     }
 
@@ -91,11 +102,11 @@ trait BootcampBooksTrait
                 ]);
             
         
-        $bookname[] = DB::table('books')->where('id',$item['id'])->get('name');
+        $bookname[] = DB::table('books')->where('id',$item['id'])->pluck('name')->implode(', ');
             }
         Activity::create([
             'log_name' => 'Bootcamp Book Updated',
-            'description' => 'Bootcamp Book added successfully with book name '.implode(', ', $bookname),
+            'description' => 'Bootcamp Book Updated successfully with book name '. implode(', ',$bookname),
             'subject_type' => BootcampBook::class,
             'event' =>  'Bootcamp Book is Updated ',
             'subject_id' => $bootcamp->id,
