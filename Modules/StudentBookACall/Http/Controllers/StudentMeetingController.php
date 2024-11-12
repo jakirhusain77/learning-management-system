@@ -45,11 +45,18 @@ class StudentMeetingController extends Controller
                 Str::random(40) .
                 Str::substr($studentExist->full_name, 0, 2);
 
-            $studentExist->update([
-                'tmp_verification_token' => $token,
-                'tmp_verification_token_expire_at' => now()->addYear()
-            ]);
-
+            if (is_null($studentExist->tmp_verification_token)) {
+                // If `tmp_verification_token` is null, update the token and set expiration to 5 years
+                $studentExist->update([
+                    'tmp_verification_token' => $token,
+                    'tmp_verification_token_expire_at' => now()->addYears(5)
+                ]);
+            } else {
+                // If `tmp_verification_token` is not null, only update the expiration date to 5 years
+                $studentExist->update([
+                    'tmp_verification_token_expire_at' => now()->addYears(5)
+                ]);
+            }
             return response()->json(['status' => 'success', 'token' => $token, 'student_id' => $studentExist->id, 'student_email' => $studentExist->email, 'channel' => 1]);
         }
     }
