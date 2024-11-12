@@ -43,15 +43,18 @@ class StudentMeetingController extends Controller
             $token = $studentExist->id . Str::random(40) . Str::substr($studentExist->full_name, 0, 2);
 
             // Check if 'tmp_verification_token' already has a value
-            if ($studentExist->tmp_verification_token) {
-                // Only update 'tmp_verification_token_expire_at'
+            if (
+                is_null($studentExist->tmp_verification_token) ||
+                $studentExist?->tmp_verification_token_expire_at->lt(now())
+            ) {
+
                 $studentExist->update([
+                    'tmp_verification_token' => $token,
                     'tmp_verification_token_expire_at' => now()->addYear()
                 ]);
             } else {
-                // Update both 'tmp_verification_token' and 'tmp_verification_token_expire_at'
+                // Only update 'tmp_verification_token_expire_at' if the token is present and not expired
                 $studentExist->update([
-                    'tmp_verification_token' => $token,
                     'tmp_verification_token_expire_at' => now()->addYear()
                 ]);
             }
