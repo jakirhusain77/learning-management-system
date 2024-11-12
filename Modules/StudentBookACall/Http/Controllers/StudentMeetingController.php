@@ -39,20 +39,33 @@ class StudentMeetingController extends Controller
                 ]);
             }
 
+            // Generate the token
+            $token = $studentExist->id . Str::random(40) . Str::substr($studentExist->full_name, 0, 2);
 
-            $token =
-                $studentExist->id .
-                Str::random(40) .
-                Str::substr($studentExist->full_name, 0, 2);
+            // Check if 'tmp_verification_token' already has a value
+            if ($studentExist->tmp_verification_token) {
+                // Only update 'tmp_verification_token_expire_at'
+                $studentExist->update([
+                    'tmp_verification_token_expire_at' => now()->addYear()
+                ]);
+            } else {
+                // Update both 'tmp_verification_token' and 'tmp_verification_token_expire_at'
+                $studentExist->update([
+                    'tmp_verification_token' => $token,
+                    'tmp_verification_token_expire_at' => now()->addYear()
+                ]);
+            }
 
-            $studentExist->update([
-                'tmp_verification_token' => $token,
-                'tmp_verification_token_expire_at' => now()->addYear()
+            return response()->json([
+                'status' => 'success',
+                'token' => $token,
+                'student_id' => $studentExist->id,
+                'student_email' => $studentExist->email,
+                'channel' => 1
             ]);
-
-            return response()->json(['status' => 'success', 'token' => $token, 'student_id' => $studentExist->id, 'student_email' => $studentExist->email, 'channel' => 1]);
         }
     }
+
 
 
     /**
