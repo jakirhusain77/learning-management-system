@@ -45,11 +45,6 @@ class StudentMeetingController extends Controller
                 Str::random(40) .
                 Str::substr($studentExist->full_name, 0, 2);
 
-            $token =
-                $studentEmail->id .
-                Str::random(40) .
-                Str::substr($studentEmail->full_name, 0, 2);
-
             $studentEmail->update([
                 'tmp_verification_token' => $token,
                 'tmp_verification_token_expire_at' => now()->addYear()
