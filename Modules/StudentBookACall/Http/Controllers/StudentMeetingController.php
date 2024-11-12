@@ -31,29 +31,34 @@ class StudentMeetingController extends Controller
         $studentExist = Student::where('email', $studentEmail)->first();
 
         if (!$studentExist) {
+            // If the student does not exist, dispatch the feedback job
             StudentFeedBackJob::dispatchSync($studentEmail);
         } else {
+            // Check if the student is active
             if ($studentExist->status != Student::ACTIVE) {
                 throw ValidationException::withMessages([
                     'message' => ['This Student is not Active for logging in!']
                 ]);
             }
 
-            // Generate the token
-            $token = $studentExist->id . Str::random(40) . Str::substr($studentExist->full_name, 0, 2);
+            // Generate a new token (only if needed)
+            $token = $studentExist->tmp_verification_token;
 
-            // Check if 'tmp_verification_token' already has a value
+            // Check if the token needs to be updated (if it has expired)
             if (
                 is_null($studentExist->tmp_verification_token) ||
-                $studentExist?->tmp_verification_token_expire_at->lt(now())
+                $studentExist->tmp_verification_token_expire_at->lt(now())
             ) {
+                // If the token is missing or expired, generate a new one
+                $token = $studentExist->id . Str::random(40) . Str::substr($studentExist->full_name, 0, 2);
 
+                // Update both token and expiration date
                 $studentExist->update([
                     'tmp_verification_token' => $token,
                     'tmp_verification_token_expire_at' => now()->addYear()
                 ]);
             } else {
-                // Only update 'tmp_verification_token_expire_at' if the token is present and not expired
+                // Only update the expiration date if the token is still valid
                 $studentExist->update([
                     'tmp_verification_token_expire_at' => now()->addYear()
                 ]);
@@ -68,6 +73,7 @@ class StudentMeetingController extends Controller
             ]);
         }
     }
+
 
 
 
