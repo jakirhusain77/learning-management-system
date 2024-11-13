@@ -4,6 +4,7 @@ namespace Modules\StudentBookACall\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Modules\Course\Entities\Course;
@@ -119,10 +120,6 @@ class BookACallCourseController extends Controller
     }
 
 
-    /**
-     * Display a listing of the courses for specific student.
-     * @return Renderable
-     */
     public function getCoursesForStudent()
     {
         $studentId = Auth::user()->id;
@@ -197,4 +194,74 @@ class BookACallCourseController extends Controller
             'message' => 'Courses and packages fetched successfully'
         ], 200);
     }
+
+
+
+
+
+    /**
+     * This function will return course or Package Name of Perticular Student
+     */
+
+    // public function getPackageNameForStudent()
+    // {
+    //     $studentId = Auth::id();
+    //     $student = Student::find($studentId);
+
+    //     // Check if the student exists
+    //     if (!$student) {
+    //         return response()->json([
+    //             'error' => 'error',
+    //             'data' => [],
+    //             'message' => 'Student not found',
+    //         ], 404);
+    //     }
+
+    //     // Initialize result array
+    //     $result = [];
+
+    //     // Check if the student has any course or bootcamp enrollments (type 1 or 3)
+    //     $courseEnrollments = $student->enrollments()
+    //         ->where('status', Enrollment::ACTIVE)
+    //         ->whereIn('type', [Enrollment::NORMAL_ENROLLMENT, Enrollment::BOOTCAMP_ENROLLMENT])
+    //         ->exists();
+
+    //     // If course or bootcamp exists, add to result
+    //     if ($courseEnrollments) {
+    //         $result[] = [
+    //             'type' => 'course',
+    //             'name' => 'Course/Bootcamp'
+    //         ];
+    //     }
+
+    //     // Fetch unique package IDs for PACKAGE_ENROLLMENT or PACKAGE_BATCH_ENROLLMENT types
+    //     $packageIds = $student->enrollments()
+    //         ->where('status', Enrollment::ACTIVE)
+    //         ->whereIn('type', [Enrollment::PACKAGE_BATCH_ENROLLMENT, Enrollment::PACKAGE_ENROLLMENT])
+    //         ->pluck('package_id')
+    //         ->unique();
+
+    //     // If no package IDs are found, return an empty response
+    //     if ($packageIds->isNotEmpty()) {
+    //         // Fetch package details for the unique package_ids
+    //         $packages = Package::whereIn('id', $packageIds)
+    //             ->select('id', 'name') // Select necessary columns
+    //             ->get();
+
+    //         // Map the packages to the result
+    //         $result = array_merge($result, $packages->map(function ($package) {
+    //             return [
+    //                 'type' => 'Package',
+    //                 'package_id' => $package->id,
+    //                 'name' => $package->name
+    //             ];
+    //         })->toArray());
+    //     }
+
+    //     return response()->json([
+    //         'status' => 'success',
+    //         'data' => $result,
+    //         'message' => 'Courses and Packages Fetched successfully',
+    //     ], 200);
+    // }
 }

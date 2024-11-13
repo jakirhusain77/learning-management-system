@@ -24,7 +24,14 @@ use Modules\StudentBookACall\Http\Controllers\TeamController;
 Route::post('update-recording-url', [MeetingBookingController::class, 'updateRecordingUrl']);
 Route::get('member-list', [InstructorController::class, 'memberList']);
 Route::post('users/has-event-update', [EventController::class, 'updateHasEvent']);
+
+
+
 Route::post('/check-email', [EventController::class, 'checkStudentEmail']);
+Route::get('/feedback-from-email/{studentEmail}', [
+    StudentMeetingController::class,
+    'feedBackFromEmail'
+])->name('feedback.from.email');
 
 
 
@@ -194,5 +201,9 @@ Route::middleware(['auth:student', 'json.response'])
             Route::post('mark-as-complete/{bookingId}', [StudentMeetingController::class, 'markAsComplete']);
 
             Route::get('get-teamMember/{teamId}', [TeamController::class, 'getTeamMember']);
+
+            Route::put('meeting/add-rating/{meeting_id}', [StudentMeetingController::class, 'addMeetingRating']);
+
+            // Route::get('student/packages/name', [BookACallCourseController::class, 'getPackageNameForStudent']);
         }
     );
