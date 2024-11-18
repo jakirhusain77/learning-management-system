@@ -126,7 +126,7 @@ class BookACallCourseController extends Controller
      */
     public function getCoursesForStudent(Request $request)
     {
-        $studentId = Auth::id();
+        $studentId = Auth::user()->id;
         $student = Student::with('enrollments')->find($studentId);
 
         if (!$student) {
