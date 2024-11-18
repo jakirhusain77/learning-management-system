@@ -50,13 +50,13 @@ class BookACallCourseController extends Controller
         // First scenario: Course is in course_id with a null package_id but has a null batch_id
         if ($courseInEnrollment) {
             // Check if batch_id is null
-            if (is_null($courseInEnrollment->batch_id)) {
-                return response()->json([
-                    'status' => 'success',
-                    'instructors' => [],
-                    'message' => 'Batch is not assigned for this course'
-                ], 200);
-            }
+            // if (is_null($courseInEnrollment->batch_id)) {
+            //     return response()->json([
+            //         'status' => 'success',
+            //         'instructors' => [],
+            //         'message' => 'Batch is not assigned for this course'
+            //     ], 200);
+            // }
             // Proceed if batch_id is not null
             return $this->getInstructors($courseOrPackageId);
         }
@@ -120,6 +120,10 @@ class BookACallCourseController extends Controller
     }
 
 
+    /**
+     * This Function Will Return that student has package or course
+     * @return mixed|\Illuminate\Http\JsonResponse
+     */
     public function getCoursesForStudent()
     {
         $studentId = Auth::user()->id;
@@ -203,65 +207,65 @@ class BookACallCourseController extends Controller
      * This function will return course or Package Name of Perticular Student
      */
 
-    // public function getPackageNameForStudent()
-    // {
-    //     $studentId = Auth::id();
-    //     $student = Student::find($studentId);
+    public function getPackageNameForStudent()
+    {
+        $studentId = Auth::id();
+        $student = Student::find($studentId);
 
-    //     // Check if the student exists
-    //     if (!$student) {
-    //         return response()->json([
-    //             'error' => 'error',
-    //             'data' => [],
-    //             'message' => 'Student not found',
-    //         ], 404);
-    //     }
+        // Check if the student exists
+        if (!$student) {
+            return response()->json([
+                'error' => 'error',
+                'data' => [],
+                'message' => 'Student not found',
+            ], 404);
+        }
 
-    //     // Initialize result array
-    //     $result = [];
+        // Initialize result array
+        $result = [];
 
-    //     // Check if the student has any course or bootcamp enrollments (type 1 or 3)
-    //     $courseEnrollments = $student->enrollments()
-    //         ->where('status', Enrollment::ACTIVE)
-    //         ->whereIn('type', [Enrollment::NORMAL_ENROLLMENT, Enrollment::BOOTCAMP_ENROLLMENT])
-    //         ->exists();
+        // Check if the student has any course or bootcamp enrollments (type 1 or 3)
+        $courseEnrollments = $student->enrollments()
+            ->where('status', Enrollment::ACTIVE)
+            ->whereIn('type', [Enrollment::NORMAL_ENROLLMENT, Enrollment::BOOTCAMP_ENROLLMENT])
+            ->exists();
 
-    //     // If course or bootcamp exists, add to result
-    //     if ($courseEnrollments) {
-    //         $result[] = [
-    //             'type' => 'course',
-    //             'name' => 'Course/Bootcamp'
-    //         ];
-    //     }
+        // If course or bootcamp exists, add to result
+        if ($courseEnrollments) {
+            $result[] = [
+                'type' => 'course',
+                'name' => 'Course/Bootcamp'
+            ];
+        }
 
-    //     // Fetch unique package IDs for PACKAGE_ENROLLMENT or PACKAGE_BATCH_ENROLLMENT types
-    //     $packageIds = $student->enrollments()
-    //         ->where('status', Enrollment::ACTIVE)
-    //         ->whereIn('type', [Enrollment::PACKAGE_BATCH_ENROLLMENT, Enrollment::PACKAGE_ENROLLMENT])
-    //         ->pluck('package_id')
-    //         ->unique();
+        // Fetch unique package IDs for PACKAGE_ENROLLMENT or PACKAGE_BATCH_ENROLLMENT types
+        $packageIds = $student->enrollments()
+            ->where('status', Enrollment::ACTIVE)
+            ->whereIn('type', [Enrollment::PACKAGE_BATCH_ENROLLMENT, Enrollment::PACKAGE_ENROLLMENT])
+            ->pluck('package_id')
+            ->unique();
 
-    //     // If no package IDs are found, return an empty response
-    //     if ($packageIds->isNotEmpty()) {
-    //         // Fetch package details for the unique package_ids
-    //         $packages = Package::whereIn('id', $packageIds)
-    //             ->select('id', 'name') // Select necessary columns
-    //             ->get();
+        // If no package IDs are found, return an empty response
+        if ($packageIds->isNotEmpty()) {
+            // Fetch package details for the unique package_ids
+            $packages = Package::whereIn('id', $packageIds)
+                ->select('id', 'name') // Select necessary columns
+                ->get();
 
-    //         // Map the packages to the result
-    //         $result = array_merge($result, $packages->map(function ($package) {
-    //             return [
-    //                 'type' => 'Package',
-    //                 'package_id' => $package->id,
-    //                 'name' => $package->name
-    //             ];
-    //         })->toArray());
-    //     }
+            // Map the packages to the result
+            $result = array_merge($result, $packages->map(function ($package) {
+                return [
+                    'type' => 'Package',
+                    'package_id' => $package->id,
+                    'name' => $package->name
+                ];
+            })->toArray());
+        }
 
-    //     return response()->json([
-    //         'status' => 'success',
-    //         'data' => $result,
-    //         'message' => 'Courses and Packages Fetched successfully',
-    //     ], 200);
-    // }
+        return response()->json([
+            'status' => 'success',
+            'data' => $result,
+            'message' => 'Courses and Packages Fetched successfully',
+        ], 200);
+    }
 }
