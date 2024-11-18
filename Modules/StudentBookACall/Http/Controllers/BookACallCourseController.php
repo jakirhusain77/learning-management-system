@@ -124,15 +124,15 @@ class BookACallCourseController extends Controller
      * This Function Will Return that student has package or course
      * @return mixed|\Illuminate\Http\JsonResponse
      */
-    public function getCoursesForStudent()
+    public function getCoursesForStudent(Request $request)
     {
-        $studentId = Auth::user()->id;
+        $studentId = Auth::id();
         $student = Student::with('enrollments')->find($studentId);
 
         if (!$student) {
             return response()->json(
                 [
-                    'error' => 'error',
+                    'error' => 'Student not found',
                     'data' => [],
                     'message' => 'Student not found',
                 ],
@@ -140,64 +140,95 @@ class BookACallCourseController extends Controller
             );
         }
 
-        $enrollments = $student->enrollments()
-            ->where('status', Enrollment::ACTIVE)
-            ->get();
+        // Extract the query parameters
+        $type = $request->query('type');
+        $packageId = $request->query('package_id');
 
+        // Initialize the courses array
         $courses = [];
-        $packages = [];
 
-        foreach ($enrollments as $enrollment) {
-            // Add course IDs if type is NORMAL_ENROLLMENT or BOOTCAMP_ENROLLMENT
-            if (
-                $enrollment->type == Enrollment::NORMAL_ENROLLMENT ||
-                $enrollment->type == Enrollment::BOOTCAMP_ENROLLMENT
-            ) {
-                $courses[] = $enrollment->course_id;
-            }
-
-            // Add package IDs if type is PACKAGE_ENROLLMENT or PACKAGE_BATCH_ENROLLMENT
-            if (
-                $enrollment->type == Enrollment::PACKAGE_ENROLLMENT ||
-                $enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT
-            ) {
-                $packages[] = $enrollment->package_id;
-            }
+        // Validate the 'type' parameter
+        if (!$type || !in_array($type, ['course', 'package_id'])) {
+            return response()->json([
+                'error' => 'Invalid type. Allowed values are "course" or "package_id".',
+            ], 400);
         }
 
-        // Remove duplicate course and package IDs
-        $courses = array_unique($courses);
-        $packages = array_unique($packages);
+        // Fetch active enrollments for the student
+        $enrollmentsQuery = $student->enrollments()->where('status', Enrollment::ACTIVE);
 
-        // Fetch unique courses
-        $responseCourses = Course::whereIn('id', $courses)
-            ->select('id', 'course_name')
-            ->get()
-            ->map(function ($course) {
-                return array_merge($course->toArray(), ['type' => 'course']);
-            })
-            ->toArray();
+        // Check if 'course' type is provided
+        if ($type == 'course') {
+            // Fetch unique course IDs for 'course' or 'bootcamp' enrollments
+            $courseIds = $enrollmentsQuery
+                ->whereIn('type', [Enrollment::NORMAL_ENROLLMENT, Enrollment::BOOTCAMP_ENROLLMENT])
+                ->pluck('course_id')
+                ->unique()
+                ->toArray();
 
+            if (empty($courseIds)) {
+                return response()->json([
+                    'error' => 'No active courses/bootcamps found for the student.',
+                    'data' => [],
+                ], 404);
+            }
 
-        // Fetch unique packages and append them as courses
-        $responsePackages = Package::whereIn('id', $packages)
-            ->select('id', 'name as course_name')
-            ->get()
-            ->map(function ($package) {
-                return array_merge($package->toArray(), ['type' => 'package']);
-            })
-            ->toArray();
+            // Fetch the courses using the course IDs
+            $courses = Course::whereIn('id', $courseIds)
+                ->select('id', 'course_name')
+                ->get()
+                ->map(function ($course) {
+                    return array_merge($course->toArray(), ['type' => 'course']);
+                })
+                ->toArray();
+        }
 
+        // Check if 'package' type is provided
+        elseif ($type == 'package_id') {
+            if (!$packageId) {
+                return response()->json([
+                    'error' => 'Package ID is required for type "package".',
+                    'data' => [],
+                ], 400);
+            }
 
-        // Merge courses and packages arrays
-        $responseCourses = array_merge($responseCourses, $responsePackages);
+            // Filter enrollments by package_id and 'package' or 'package_batch' types
+            $enrollmentsWithPackage = $enrollmentsQuery
+                ->whereIn('type', [Enrollment::PACKAGE_ENROLLMENT, Enrollment::PACKAGE_BATCH_ENROLLMENT])
+                ->where('package_id', $packageId)
+                ->get();
+
+            if ($enrollmentsWithPackage->isEmpty()) {
+                return response()->json([
+                    'error' => 'No enrollments found for the specified package.',
+                    'data' => [],
+                ], 404);
+            }
+
+            // Fetch unique course IDs for the provided package
+            $courseIds = $enrollmentsWithPackage->pluck('course_id')->unique()->toArray();
+
+            // Fetch the courses using the course IDs
+            $courses = Course::whereIn('id', $courseIds)
+                ->select('id', 'course_name')
+                ->get()
+                ->map(function ($course) {
+                    return [
+                        'id' => $course->id,
+                        'course_name' => $course->course_name,
+                        'type' => 'package'
+                    ];
+                })
+                ->toArray();
+        }
 
         return response()->json([
             'status' => 'success',
-            'courses' => $responseCourses,
-            'message' => 'Courses and packages fetched successfully'
+            'courses' => $courses,
+            'message' => 'Courses fetched successfully'
         ], 200);
     }
+
 
 
 
