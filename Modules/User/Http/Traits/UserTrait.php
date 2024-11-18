@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
@@ -18,6 +19,7 @@ use Modules\User\Http\Resources\UserSearchResource;
 use Modules\User\Jobs\OtherAppMeetingStatusUpdate;
 use Modules\User\Jobs\UserCSVDownloadStart;
 use Illuminate\Support\Facades\DB;
+use Modules\User\Http\Resources\UserProfileResource;
 use Spatie\Activitylog\Models\Activity;
 
 trait UserTrait
@@ -450,5 +452,47 @@ trait UserTrait
             ->first(['meeting_id', 'meeting_status', 'has_event']);
 
         return apiResponse($getUser, 'User Meeting details', statusCode: 200);
+    }
+
+
+
+    public function userProfile(): JsonResponse
+    {
+        $users = Auth::user();
+        return $this->apiResponse(UserProfileResource::make($users));
+    }
+
+    public function storeUserProfile(Request $request)
+    {
+         // Validate the request data
+        $validated = $request->validate([
+            'title' => 'required|string|max:10',
+            'first_name' => 'required|string|max:50',
+            'last_name' => 'required|string|max:50',
+            'phone' => 'required|string|regex:/^([0-9\s\-\+\(\)]*)$/|min:10|max:15',
+            'country_id' => 'required'
+        ]);
+
+        try {
+            $users = Auth::user();
+            $users->title = $validated['title'];
+            $users->first_name = $validated['first_name'];
+            $users->last_name = $validated['last_name'];
+            $users->phone = $validated['phone'];
+            $users->country_id = $validated['country_id'];
+            $users->save();
+
+            return $this->apiResponse(
+                UserProfileResource::make($users),
+                'User Profile Created Successfully',
+                statusCode: 201
+            );
+        } catch (\Exception $e) {
+            return $this->apiResponse(
+                null,
+                'Failed to create user profile: ' . $e->getMessage(),
+                statusCode: 500
+            );
+        }
     }
 }
