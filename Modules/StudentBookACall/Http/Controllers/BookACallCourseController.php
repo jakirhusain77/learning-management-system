@@ -148,9 +148,9 @@ class BookACallCourseController extends Controller
         $courses = [];
 
         // Validate the 'type' parameter
-        if (!$type || !in_array($type, ['course', 'package_id'])) {
+        if (!$type || !in_array($type, ['course', 'Package'])) {
             return response()->json([
-                'error' => 'Invalid type. Allowed values are "course" or "package_id".',
+                'error' => 'Invalid type. Allowed values are "course" or "Package".',
             ], 400);
         }
 
@@ -184,7 +184,7 @@ class BookACallCourseController extends Controller
         }
 
         // Check if 'package' type is provided
-        elseif ($type == 'package_id') {
+        elseif ($type == 'Package') {
             if (!$packageId) {
                 return response()->json([
                     'error' => 'Package ID is required for type "package".',
