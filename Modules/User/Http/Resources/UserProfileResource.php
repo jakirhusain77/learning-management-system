@@ -29,7 +29,8 @@ class UserProfileResource extends JsonResource
                     ])
             ),
             'role' => $this->getRoleNames()[0],
-            'country_id' => $this->country_id,
+            // 'country_id' => $this->country_id,
+            'country' => $this->country?->only('id', 'short', 'name', 'phone_code')
             
         ];
     }
