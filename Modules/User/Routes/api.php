@@ -8,15 +8,15 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
 
-        Route::get('get_user_profile', [
+        Route::get('get/user-profile', [
             UserController::class,
             'userProfile'
-        ])->name('user.profile');
+        ]);
 
-        Route::patch('update_user_profile', [
+        Route::patch('update/user-profile', [
             UserController::class,
             'storeUserProfile'
-        ])->name('user.profile-store');
+        ]);
 
         Route::get('/user/permissions', [
             UserController::class,
