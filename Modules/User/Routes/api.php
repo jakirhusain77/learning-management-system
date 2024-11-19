@@ -7,17 +7,6 @@ use Modules\User\Http\Controllers\UserController;
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
-
-        Route::get('get/user-profile', [
-            UserController::class,
-            'userProfile'
-        ]);
-
-        Route::patch('update/user-profile', [
-            UserController::class,
-            'storeUserProfile'
-        ]);
-
         Route::get('/user/permissions', [
             UserController::class,
             'permissions'
@@ -67,6 +56,18 @@ Route::middleware(['auth:sanctum', 'json.response'])
             UserController::class,
             'export'
         ])->name('users.export');
+
+        Route::get('/user-profile', [
+            UserController::class,
+            'userProfile'
+        ])->name('user.profile');
+
+        Route::patch('/user-profile', [
+            UserController::class,
+            'storeUserProfile'
+        ])->name('user.profile-store');
+
+
 
         Route::apiResource('users', 'UserController');
     });
