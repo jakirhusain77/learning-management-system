@@ -57,12 +57,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'export'
         ])->name('users.export');
 
-        Route::get('user-profile', [
+        Route::get('get_user_profile', [
             UserController::class,
             'userProfile'
         ])->name('user.profile');
 
-        Route::patch('user-profile', [
+        Route::patch('update_user_profile', [
             UserController::class,
             'storeUserProfile'
         ])->name('user.profile-store');
