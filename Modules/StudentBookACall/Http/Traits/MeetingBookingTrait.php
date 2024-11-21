@@ -148,6 +148,11 @@ trait MeetingBookingTrait
                         }
                     } else {
                         Log::error('Failed to create booking in BookACall API: ' . $bookACallResponse->body());
+
+                        if ($response->getStatusCode() == 422) {
+                            return $response->json();
+                        }
+
                         return response()->json([
                             'message' => 'Failed to create booking.',
                             'status' => 'error'
@@ -162,6 +167,11 @@ trait MeetingBookingTrait
                 }
             } else {
                 Log::error('Failed to create booking in initial API: ' . $response->body());
+
+                if ($response->getStatusCode() == 422) {
+                    return $response->json();
+                }
+
                 return response()->json([
                     'error' => 'Failed to create booking.',
                     'status' => 'error'
