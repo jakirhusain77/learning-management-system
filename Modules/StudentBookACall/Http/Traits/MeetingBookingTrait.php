@@ -149,7 +149,7 @@ trait MeetingBookingTrait
                     } else {
                         Log::error('Failed to create booking in BookACall API: ' . $bookACallResponse->body());
 
-                        $responseData = $response->json();
+                        $responseData = $bookACallResponse->json();
 
                         if (isset($responseData['status']) && $responseData['status'] == 'error') {
                             return response()->json([
@@ -227,6 +227,17 @@ trait MeetingBookingTrait
 
             if (!$response->successful()) {
                 Log::error('Error occurred while updating meeting. Response body: ' . $response->body());
+
+                $responseData = $response->json();
+
+                if (isset($responseData['status']) && $responseData['status'] == 'error') {
+                    return response()->json([
+                        'status' => 'error',
+                        'data' => [],
+                        'message' => $responseData['message'] ?? 'Unknown error occurred.',
+                    ], 422);
+                }
+
                 return response()->json([
                     'message' => $response['message'],
                     'status' => $response['status']
@@ -258,6 +269,17 @@ trait MeetingBookingTrait
 
             if (!$bookACallResponse->successful()) {
                 Log::error('Failed to update booking in BookACall API: ' . $bookACallResponse->body());
+
+                $responseData = $bookACallResponse->json();
+
+                if (isset($responseData['status']) && $responseData['status'] == 'error') {
+                    return response()->json([
+                        'status' => 'error',
+                        'data' => [],
+                        'message' => $responseData['message'] ?? 'Unknown error occurred.',
+                    ], 422);
+                }
+
                 return response()->json([
                     'message' => $response['message'],
                     'status' => $response['status']
