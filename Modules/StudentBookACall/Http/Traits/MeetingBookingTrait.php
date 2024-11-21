@@ -149,8 +149,14 @@ trait MeetingBookingTrait
                     } else {
                         Log::error('Failed to create booking in BookACall API: ' . $bookACallResponse->body());
 
-                        if ($response->getStatusCode() == 422) {
-                            return $response->json();
+                        $responseData = $response->json();
+
+                        if (isset($responseData['status']) && $responseData['status'] == 'error') {
+                            return response()->json([
+                                'status' => 'error',
+                                'data' => [],
+                                'message' => $responseData['message'] ?? 'Unknown error occurred.',
+                            ], 422);
                         }
 
                         return response()->json([
@@ -168,8 +174,14 @@ trait MeetingBookingTrait
             } else {
                 Log::error('Failed to create booking in initial API: ' . $response->body());
 
-                if ($response->getStatusCode() == 422) {
-                    return $response->json();
+                $responseData = $response->json();
+
+                if (isset($responseData['status']) && $responseData['status'] == 'error') {
+                    return response()->json([
+                        'status' => 'error',
+                        'data' => [],
+                        'message' => $responseData['message'] ?? 'Unknown error occurred.',
+                    ], 422);
                 }
 
                 return response()->json([
