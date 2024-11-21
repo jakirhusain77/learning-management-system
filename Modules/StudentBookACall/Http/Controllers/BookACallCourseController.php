@@ -123,7 +123,7 @@ class BookACallCourseController extends Controller
         if (!$student) {
             return response()->json(
                 [
-                    'error' => 'Student not found',
+                    'status' => 'error',
                     'data' => [],
                     'message' => 'Student not found',
                 ],
