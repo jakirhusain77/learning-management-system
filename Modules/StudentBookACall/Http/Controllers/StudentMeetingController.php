@@ -32,7 +32,7 @@ class StudentMeetingController extends Controller
 
         if (!$studentExist) {
             // If the student does not exist, dispatch the feedback job
-            StudentFeedBackJob::dispatchSync($studentEmail);
+            StudentFeedBackJob::dispatch($studentEmail);
         } else {
             // Check if the student is active
             if ($studentExist->status != Student::ACTIVE) {
