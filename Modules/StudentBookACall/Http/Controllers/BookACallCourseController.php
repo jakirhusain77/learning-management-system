@@ -49,15 +49,6 @@ class BookACallCourseController extends Controller
 
         // First scenario: Course is in course_id with a null package_id but has a null batch_id
         if ($courseInEnrollment) {
-            // Check if batch_id is null
-            // if (is_null($courseInEnrollment->batch_id)) {
-            //     return response()->json([
-            //         'status' => 'success',
-            //         'instructors' => [],
-            //         'message' => 'Batch is not assigned for this course'
-            //     ], 200);
-            // }
-            // Proceed if batch_id is not null
             return $this->getInstructors($courseOrPackageId);
         }
 
