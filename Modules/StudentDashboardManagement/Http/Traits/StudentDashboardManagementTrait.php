@@ -922,7 +922,7 @@ trait StudentDashboardManagementTrait
         $hideSteps =[];
         foreach ($steps as $step) {
             if ($step->parent_id != null) {
-                if($step->is_hide_for_old == 0){
+                if(isset($step->is_hide_for_old) && $step->is_hide_for_old == 0){
                     $hideSteps[] = $step->id;
                 }else{
                 $totalSubSteps++;
