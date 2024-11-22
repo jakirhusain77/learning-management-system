@@ -40,6 +40,7 @@ use Modules\StudentDashboard\Http\Traits\StudentDashboardTrait;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyComment;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 use Modules\StudentDashboardManagement\Jobs\StudentDashboardManagementCsvDownloadStart;
+use Modules\StudentDashboardManagement\Jobs\UpdateStepsForOldStudents;
 use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
 
 trait StudentDashboardManagementTrait
@@ -197,6 +198,22 @@ trait StudentDashboardManagementTrait
         elseif(isset($data['packageId']) && $data['packageId'] !== '') {
             $data['subjectId'] = $data['packageId'];
         }
+
+        // if new steps are added then update dashboard jaourney for old students
+        if($data['is_draft'] == 0)
+        {
+            $query = StudentDashboardJourneyStep::where('type' , $data['type']);
+            
+            if(isset($data['subjectId'])){
+                $query->where('stepable_id' , $data['subjectId']);
+            }
+
+            $stepsExist = $query->first();
+
+            if(!empty($stepsExist)){
+                UpdateStepsForOldStudents::dispatch($data);
+            }
+        }
     
         // return  $data;
         
@@ -221,7 +238,7 @@ trait StudentDashboardManagementTrait
                             $stepExist->update([
                                 'title' => $step['title'] ?? null,
                                 'description' => $step['description'] ?? null,
-                                'status' => 1,
+                                'status' => $step['isVisible'] ?? null,
                                 'parent_id' =>   null,
                                 'sequence_id' => $step['stepId'] ?? null,
                                 'image' => $step['image'] ?? null,
@@ -234,6 +251,10 @@ trait StudentDashboardManagementTrait
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
                                 'is_parent_step' => $stepExist['is_parent_step'] ?? 0,
+                                'is_for_old' => $step['is_for_old'] ?? 0,
+                                'is_for_new' => $step['is_for_new'] ?? 0,
+                                'is_hide_for_old' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_old'],
+                                'is_hide_for_new' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_new'],
                             ]);
                             // $stepExist->update($step);
                             $stepExist->refresh();
@@ -245,7 +266,7 @@ trait StudentDashboardManagementTrait
                     $parentStep = StudentDashboardJourneyStep::create([
                         'title' => $step['title'] ?? null,
                         'description' => $step['description'] ?? null,
-                        'status' => 1,
+                        'status' => $step['isVisible'] ?? null,
                         'parent_id' =>   null,
                         'sequence_id' => $step['stepId'] ?? null,
                         'image' => $step['image'] ?? null,
@@ -258,6 +279,10 @@ trait StudentDashboardManagementTrait
                         'created_by' => auth()->user()->id ?? 1,
                         'updated_by' => auth()->user()->id ?? 1,
                         'is_parent_step' => 0,
+                        'is_for_old' => $step['is_for_old'] ?? 0,
+                        'is_for_new' => $step['is_for_new'] ?? 0,
+                        'is_hide_for_old' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_old'],
+                        'is_hide_for_new' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_new'],
                     ]);
                     }
                     foreach($step['subSteps'] as $substeps){
@@ -277,7 +302,7 @@ trait StudentDashboardManagementTrait
                             if($substepExist){
                                 $substepExist->update([
                                     'title' => $substeps['title'] ?? null,
-                                    'status' => $substeps['isVisible'] ?? null,
+                                    'status' => $step['isVisible'] == 0 ? 0 : $substeps['isVisible'],
                                     'parent_id' => $parentStep->id ?? null,
                                     'sequence_id' => $substeps['sequenceId'] ?? null,
                                     // 'image' => $substeps['image'] ?? null,
@@ -290,13 +315,17 @@ trait StudentDashboardManagementTrait
                                     'created_by' => auth()->user()->id ?? 1,
                                     'updated_by' => auth()->user()->id ?? 1,
                                     'is_parent_step' => $substepExist['is_parent_step'] ?? 0,
+                                    'is_for_old' => $step['is_for_old'] ?? 0,
+                                    'is_for_new' => $step['is_for_new'] ?? 0,
+                                    'is_hide_for_old' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_old'],
+                                    'is_hide_for_new' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_new'],
                                 ]);
                                 // $substepExist->refresh();
                             }
                         }else{
                             $substepData = [
                                 'title' => $substeps['title'] ?? null,
-                                'status' => $substeps['isVisible'] ?? null,
+                                'status' => $step['isVisible'] == 0 ? 0 : $substeps['isVisible'],
                                 'parent_id' => $parentStep->id ?? null,
                                 'sequence_id' => $substeps['sequenceId'] ?? null,
                                 'stepable_type' => $substeps['type'] ?? null,
@@ -308,6 +337,10 @@ trait StudentDashboardManagementTrait
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
                                 'is_parent_step' => 0,
+                                'is_for_old' => $step['is_for_old'] ?? 0,
+                                'is_for_new' => $step['is_for_new'] ?? 0,
+                                'is_hide_for_old' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_old'],
+                                'is_hide_for_new' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_new'],
                             ];
 
                                 if (isset($substeps['imageFile'])) {

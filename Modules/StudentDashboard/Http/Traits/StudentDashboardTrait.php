@@ -932,9 +932,11 @@ trait StudentDashboardTrait
     protected function stepsFormate($steps, $parentId)
     {
         $formattedSteps = [];
-        
+
         foreach ($steps as $step) {
-            
+            // Calculate `isDeleted`
+            $isDeleted = ($step?->is_hide_for_old ?? 1) == 0 ? 1 : 0;
+
             if ($step->parent_id === $parentId) {
                 $formattedStep = [
                     'id' => $step->id,
@@ -942,38 +944,43 @@ trait StudentDashboardTrait
                     'description' => isset($step->description) ? $step->description : null,
                 ];
 
-                // Format subSteps if they exist
+                // Process substeps if they exist
                 $subSteps = $this->stepsFormate($steps, $step->id);
                 if (!empty($subSteps)) {
                     $subStepsStatus = collect($subSteps)->pluck('status');
-                    $mainStepStatus = $subStepsStatus->contains(0) ? 0 : 1;
-                     $formattedStep['status'] = $mainStepStatus;
-
+                    $mainStepStatus = $subStepsStatus->contains(0) ? 0 : 1; // Calculate main step status
+                    $formattedStep['status'] = $mainStepStatus;
+                    $formattedStep['mark_highlight'] = $mainStepStatus == 0 ? ($step?->mark_highlight ?? 0) : 0;
                     $formattedStep['subSteps'] = $subSteps;
-                    
+                    $formattedStep['isDeleted'] = $isDeleted;
+                } else {
+                    $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
                 }
 
-                // Include status and rating for substeps if they exist for child step
+                // Filter out steps where `status = 0` and `isDeleted = 1`
+                if ($formattedStep['status'] === 0 && $isDeleted === 1) {
+                    continue; // Skip this step
+                }
+
+                // Add additional properties for substeps or main step
                 if ($step->parent_id != null) {
                     $formattedStep['imageUrl'] = $step->image;
-                    $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
                     $formattedStep['rating'] = property_exists($step, 'rating') ? $step->rating : null;
+                    $formattedStep['isDeleted'] = $isDeleted;
 
-                 // Add comments
-                if (isset($step->comments) && $step->comments->isNotEmpty()) {
-                    // $formattedStep['comments'] = $step->comments->map(function ($comment) {
-                    $latestComment = $step->comments->first();
+                    // Add comments
+                    if (isset($step->comments) && $step->comments->isNotEmpty()) {
+                        $latestComment = $step->comments->first();
                         $formattedStep['comment'] = [
                             'id' => $latestComment->id,
                             'feedback' => $latestComment->feedback,
                             'created_at' => $latestComment->created_at,
-                            'updated_at' => $latestComment->created_at != $latestComment->updated_at ? $latestComment->updated_at : null
+                            'updated_at' => $latestComment->created_at != $latestComment->updated_at ?
+                                $latestComment->updated_at : null
                         ];
-                    // })->toArray();
-                } else {
-                    $formattedStep['comment'] = null;
-                }
-
+                    } else {
+                        $formattedStep['comment'] = null;
+                    }
                 }
 
                 $formattedSteps[] = $formattedStep;
@@ -1299,58 +1306,33 @@ trait StudentDashboardTrait
         $decodeData = json_decode($studentJourneySteps);
         // $totol = $this->calculateTotalParentSteps($decodeData);
 
-        $total = $this->calcualteTotalSubSteps($decodeData);
+        $totalSteps = $this->calcualteTotalSubSteps($decodeData);
+
+        $total = $totalSteps['totalSubSteps'];
+        $hideSteps = $totalSteps['hideSteps'];
 
         $subStepsArray = $this->filterSubSteps($decodeData);
         
         $subjectType = $this->getSubjectType($type);
 
-        $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
+        $completedStepsExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
         ->where('subject_id', $subjectId)
         ->where('subject_type', $subjectType)
+        ->where('status', 1)
+        ->whereNotIn('step_id', $hideSteps)
         ->get();
+
+        $step = $completedStepsExistInMapping->count();
+
         $current = 0;
         $percentage = 0;
         // return $stepExistInMapping;
-        if(!$stepExistInMapping->isEmpty()){
-
-        $lastStep = $stepExistInMapping->where('status', 1)->last();
-        if(!$lastStep){
-            $lastStep = $stepExistInMapping->first();
-        }
-        $lastStepId = $lastStep->step_id;
-        $lastStepStatus = $lastStep->status;
-
-
-        if($lastStepStatus == 1){
-            $step = 0;
-            $i = 1;
-            foreach($subStepsArray as $subStep){
-                if($subStep->id == $lastStepId){
-                    $step = $i;
-                    break;
-                }
-                $i = $i+1;
+        if(!$completedStepsExistInMapping->isEmpty()){
+            if ($total > 0) {
+                $percentage = ($step / $total) * 100;
+            } else {
+                $percentage = 0;
             }
-            $percentage = ($step / $total) * 100;
-        }else{
-            $percentage = 0;
-        }
-
-        // $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
-        // dd($current);
-        // if(gettype($current) == 'string'){
-        //     $current = $current;
-        //     $percentage = 100;
-
-        // }else{
-        // $current = $current-1;   
-        // if($current > 0){
-        // $percentage = ($current / $totol) * 100;
-        // }else{
-        //     $percentage = 0;
-        // }
-        // }
         }
 
         return [
