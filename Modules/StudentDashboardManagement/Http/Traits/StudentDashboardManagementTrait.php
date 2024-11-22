@@ -707,9 +707,20 @@ trait StudentDashboardManagementTrait
             ]);
         }
 
+        
+
+        // $total = $this->calcualteTotalSubSteps($decodedData);
+
+        $totalSteps = $this->calcualteTotalSubSteps($decodedData);
+
+        $total = $totalSteps['totalSubSteps'];
+        $hideSteps = $totalSteps['hideSteps'];
+
         $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $validated['studentId'])
         ->where('subject_id', $validated['subjectId'])
         ->where('subject_type', $subjectType)
+        ->where('status', 1)
+        ->whereNotIn('step_id', $hideSteps)
         ->with(['comments' => function ($query) {
             // $query->select('id', 'feedback', 'created_at', 'type', 'step_id')
                 $query->where('type', StudentDashboardJourneyComment::FEEDBACK)
@@ -718,30 +729,41 @@ trait StudentDashboardManagementTrait
         }])
         ->get();
 
-        $total = $this->calcualteTotalSubSteps($decodedData);
+        $step = $stepExistInMapping->count();
 
         $subStepsArray = $this->filterSubSteps($decodedData);
 
-        $lastStep = $stepExistInMapping->where('status', 1)->last();
-        if(!$lastStep){
-            $lastStep = $stepExistInMapping->first();
-        }
-        $lastStepId = $lastStep->step_id;
-        $lastStepStatus = $lastStep->status;
+        // $lastStep = $stepExistInMapping->where('status', 1)->last();
+        // if(!$lastStep){
+        //     $lastStep = $stepExistInMapping->first();
+        // }
+        // $lastStepId = $lastStep->step_id;
+        // $lastStepStatus = $lastStep->status;
 
-        if($lastStepStatus == 1){
-            $step = 0;
-            $i = 1;
-            foreach($subStepsArray as $subStep){
-                if($subStep->id == $lastStepId){
-                    $step = $i;
-                    break;
-                }
-                $i = $i+1;
+        // if($lastStepStatus == 1){
+        //     $step = 0;
+        //     $i = 1;
+        //     foreach($subStepsArray as $subStep){
+        //         if($subStep->id == $lastStepId){
+        //             $step = $i;
+        //             break;
+        //         }
+        //         $i = $i+1;
+        //     }
+        //     $percentage = ($step / $total) * 100;
+        // }else{
+        //     $percentage = 0;
+        // }
+
+        $current = 0;
+        $percentage = 0;
+        // return $stepExistInMapping;
+        if(!$stepExistInMapping->isEmpty()){
+            if ($total > 0) {
+                $percentage = ($step / $total) * 100;
+            } else {
+                $percentage = 0;
             }
-            $percentage = ($step / $total) * 100;
-        }else{
-            $percentage = 0;
         }
 
 
