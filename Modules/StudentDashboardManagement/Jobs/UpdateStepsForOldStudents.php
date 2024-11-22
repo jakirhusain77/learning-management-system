@@ -193,14 +193,14 @@ class UpdateStepsForOldStudents implements ShouldQueue
                 if (empty($studentIds)) {
                     return;
                 }
-                // get the steps for bootcamp
-                $CourseJourneySteps = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-                ->where('is_published', 1)
+
+                $CourseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
                 ->where('stepable_id', $bootcampId)
                 ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
                 ->where('is_for_old', 1)
                 ->orderBy('sequence_id') // Order by sequence_id to ensure correct order
                 ->get();
+                
 
 
                 // Create a new collection to hold formatted steps
@@ -299,8 +299,8 @@ class UpdateStepsForOldStudents implements ShouldQueue
                     return;
                 }
                 // get the steps for package
-                $CourseJourneySteps = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-                ->where('is_published', 1)
+                
+                $CourseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
                 ->where('stepable_id', $packageId)
                 ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
                 ->where('is_for_old', 1)
@@ -406,9 +406,7 @@ class UpdateStepsForOldStudents implements ShouldQueue
                     return;
                 }
                 // get the steps for bootcamp
-                $CourseJourneySteps = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-                ->where('is_published', 1)
-                // ->where('stepable_id', $bootcampId)
+                $CourseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
                 ->where('is_for_old', 1)
                 ->orderBy('sequence_id') // Order by sequence_id to ensure correct order
@@ -493,13 +491,11 @@ class UpdateStepsForOldStudents implements ShouldQueue
                     return;
                 }
 
-                $CourseJourneySteps = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-                ->where('is_published', 1)
+                $CourseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
                 ->where('is_for_old', 1)
                 ->orderBy('sequence_id') // Order by sequence_id to ensure correct order
                 ->get();
-
 
                 // Create a new collection to hold formatted steps
                 $formattedJourneySteps = collect();
