@@ -733,12 +733,12 @@ trait StudentDashboardManagementTrait
 
         $subStepsArray = $this->filterSubSteps($decodedData);
 
-        // $lastStep = $stepExistInMapping->where('status', 1)->last();
-        // if(!$lastStep){
-        //     $lastStep = $stepExistInMapping->first();
-        // }
-        // $lastStepId = $lastStep->step_id;
-        // $lastStepStatus = $lastStep->status;
+        $lastStep = $stepExistInMapping->where('status', 1)->last();
+        if(!$lastStep){
+            $lastStep = $stepExistInMapping->first();
+        }
+        $lastStepId = $lastStep->step_id;
+        $lastStepStatus = $lastStep->status;
 
         // if($lastStepStatus == 1){
         //     $step = 0;
