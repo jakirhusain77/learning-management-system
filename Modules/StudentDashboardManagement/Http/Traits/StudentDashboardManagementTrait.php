@@ -729,19 +729,6 @@ trait StudentDashboardManagementTrait
         }])
         ->get();
 
-        $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $validated['studentId'])
-        ->where('subject_id', $validated['subjectId'])
-        ->where('subject_type', $subjectType)
-        ->where('status', 1)
-        ->whereNotIn('step_id', $hideSteps)
-        ->with(['comments' => function ($query) {
-            // $query->select('id', 'feedback', 'created_at', 'type', 'step_id')
-                $query->where('type', StudentDashboardJourneyComment::FEEDBACK)
-                ->orderBy('created_at', 'desc')
-                ->get();
-        }])
-        ->get();
-
         if(empty($stepExistInMapping)){
             $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $validated['studentId'])
                     ->where('subject_id', $validated['subjectId'])
