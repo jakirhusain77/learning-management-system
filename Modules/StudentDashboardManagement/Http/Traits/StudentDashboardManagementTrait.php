@@ -729,7 +729,21 @@ trait StudentDashboardManagementTrait
         }])
         ->get();
 
-        if(empty($stepExistInMapping)){
+        $step = $stepExistInMapping->count();
+
+
+        $current = 0;
+        $percentage = 0;
+        // return $stepExistInMapping;
+        if(!$stepExistInMapping->isEmpty()){
+            if ($total > 0) {
+                $percentage = ($step / $total) * 100;
+            } else {
+                $percentage = 0;
+            }
+        }
+       
+        if($stepExistInMapping->isEmpty()){
             $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $validated['studentId'])
                     ->where('subject_id', $validated['subjectId'])
                     ->where('subject_type', $subjectType)
@@ -742,8 +756,6 @@ trait StudentDashboardManagementTrait
                     }])
                     ->get();
         }
-
-        $step = $stepExistInMapping->count();
 
         $subStepsArray = $this->filterSubSteps($decodedData);
 
