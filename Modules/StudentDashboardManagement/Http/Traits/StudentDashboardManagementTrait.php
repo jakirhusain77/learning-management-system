@@ -215,7 +215,7 @@ trait StudentDashboardManagementTrait
             $stepsExist = $query->first();
 
             if(!empty($stepsExist)){
-                UpdateStepsForOldStudents::dispatch($data);
+                UpdateStepsForOldStudents::dispatch($data)->onQueue('default_high');
             }
         }
     
