@@ -135,6 +135,10 @@ trait StudentDashboardManagementTrait
             'idDeletable' => ($step->is_published == 0 && $step->old_id == null) ? 'Yes' : 'No',
             'reference_id' => $step->reference_id ?? 0,
             'is_editable' => isset($step->is_editable) ? $step->is_editable : 'Yes',
+            'is_for_old' => isset($step->is_for_old) ? $step->is_for_old : '0',
+            'is_for_new' => isset($step->is_for_new) ? $step->is_for_new : '0',
+            'is_hide_for_old' => isset($step->is_hide_for_old) ? $step->is_hide_for_old : '1',
+            'is_hide_for_new' => isset($step->is_hide_for_new) ? $step->is_hide_for_new : '1',
         ];
        
        
