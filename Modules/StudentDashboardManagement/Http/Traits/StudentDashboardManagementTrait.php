@@ -781,17 +781,6 @@ trait StudentDashboardManagementTrait
         //     $percentage = 0;
         // }
 
-        $current = 0;
-        $percentage = 0;
-        // return $stepExistInMapping;
-        if(!$stepExistInMapping->isEmpty()){
-            if ($total > 0) {
-                $percentage = ($step / $total) * 100;
-            } else {
-                $percentage = 0;
-            }
-        }
-
 
         $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
         $subStepName = $this->getSubStepName($studentJourneySteps, $lastStepId , $lastStepStatus);
@@ -859,6 +848,7 @@ trait StudentDashboardManagementTrait
                     $mainStepStatus = $subStepsStatus->contains(0) ? 0 : 1;
                     $formattedStep['status'] = $mainStepStatus;
                     $formattedStep['subSteps'] = $subSteps;
+                    $formatedSteps['is_deleted'] = ($step?->is_hide_for_old ?? 1) == 0 ? 1 : 0;
                 }
 
                 // Include status if parent_id is not null
@@ -930,10 +920,16 @@ trait StudentDashboardManagementTrait
 
     protected function calculateTotalParentSteps($steps) {
         $totalStep = 0;
+        $hideSteps =[];
         foreach ($steps as $step) {
             if ($step->parent_id === null) {
+                if(isset($step->is_hide_for_old) && $step->is_hide_for_old == 0){
+                    $hideSteps[] = $step->id;
+                }else{
                 $totalStep++;
+                }
             }
+        
         }
         return $totalStep;
     }
