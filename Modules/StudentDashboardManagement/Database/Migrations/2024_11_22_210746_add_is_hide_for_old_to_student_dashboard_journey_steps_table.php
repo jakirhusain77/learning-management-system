@@ -14,7 +14,10 @@ class AddIsHideForOldToStudentDashboardJourneyStepsTable extends Migration
     public function up()
     {
         Schema::table('student_dashboard_journey_steps', function (Blueprint $table) {
-            $table->boolean('is_hide_for_old')->nullable();
+           if(!Schema::hasColumn('student_dashboard_journey_steps', 'is_hide_for_old')) {
+                $table->boolean('is_hide_for_old')->nullable();
+            }
+            
         });
     }
 
