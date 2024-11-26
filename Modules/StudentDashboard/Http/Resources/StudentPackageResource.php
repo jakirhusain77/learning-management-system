@@ -70,6 +70,10 @@ class StudentPackageResource extends JsonResource
                 $percentage = 0;
             }
         }
+        if($percentage > 100){
+            $percentage = 100;
+        }
+        $percentage = round($percentage, 0);
 
         return [
             // 'completed' => $current,
