@@ -484,13 +484,13 @@ trait UserTrait
 
             return $this->apiResponse(
                 UserProfileResource::make($users),
-                'User Profile Created Successfully',
+                'User profile updated successfully',
                 statusCode: 201
             );
         } catch (\Exception $e) {
             return $this->apiResponse(
                 null,
-                'Failed to create user profile: ' . $e->getMessage(),
+                'Failed to update user profile: ' . $e->getMessage(),
                 statusCode: 500
             );
         }
