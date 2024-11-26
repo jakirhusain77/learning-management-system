@@ -56,13 +56,26 @@ Route::middleware(['auth:sanctum', 'json.response'])
             UserController::class,
             'export'
         ])->name('users.export');
+
+        Route::get('/user-profile', [
+            UserController::class,
+            'userProfile'
+        ])->name('user.profile');
+
+        Route::patch('/user-profile', [
+            UserController::class,
+            'storeUserProfile'
+        ])->name('user.profile-store');
+
+
+
         Route::apiResource('users', 'UserController');
     });
-    
-    Route::middleware(['json.response'])
+
+Route::middleware(['json.response'])
     ->prefix('v1')
     ->group(function () {
-        
+
         Route::post('/users/update/alternate-email', [
             UserController::class,
             'updateWithAlternateEmail'
@@ -93,5 +106,4 @@ Route::middleware(['auth:sanctum', 'json.response'])
             UserController::class,
             'getUserMeetingDetails'
         ])->name('user.meeting-details');
-
     });
