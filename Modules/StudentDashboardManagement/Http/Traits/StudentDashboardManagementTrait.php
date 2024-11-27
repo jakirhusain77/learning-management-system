@@ -321,8 +321,8 @@ trait StudentDashboardManagementTrait
                                     'is_parent_step' => $substepExist['is_parent_step'] ?? 0,
                                     'is_for_old' => $step['is_for_old'] ?? 0,
                                     'is_for_new' => $step['is_for_new'] ?? 0,
-                                    'is_hide_for_old' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_old'],
-                                    'is_hide_for_new' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_new'],
+                                    'is_hide_for_old' => $substeps['isVisible'] == 1 ? ($step['isVisible'] == 0 ? 0 : $step['is_hide_for_old']) : $substeps['isVisible'],
+                                    'is_hide_for_new' => $substeps['isVisible'] == 1 ? ($step['isVisible'] == 0 ? 0 : $step['is_hide_for_new']) : $substeps['isVisible'], //$step['isVisible'] == 0 ? 0 : $step['is_hide_for_new'],
                                 ]);
                                 // $substepExist->refresh();
                             }
