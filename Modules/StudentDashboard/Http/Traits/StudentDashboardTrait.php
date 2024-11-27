@@ -995,7 +995,7 @@ trait StudentDashboardTrait
      * @param int $stepId
      * This method will update the status of step
      */
-    public function updateStep(Request $request, $stepId)
+    public function updateStep(Request $request, $stepId, $step = null, $parentSequenceId = null)
     {
         try{
 
@@ -1009,6 +1009,9 @@ trait StudentDashboardTrait
             ], [
                 'status' => $request->status ?? 0,
                 'enrollment_id' => $request->enrollmentId ?? null,
+                'step_sequence_id' => $step ? $step->sequence_id : null,
+                'step_parent_id' => $step ? $step->parent_id : null,
+                'parent_sequence_id' => $parentSequenceId ?? null
             ]);
             return $mappedStep;
 
@@ -1038,7 +1041,14 @@ trait StudentDashboardTrait
                 ], 404);
             }
 
-            $mappedStep = $this->updateStep($request, $stepId);
+            // get Step parent and sequence id
+            $step = StudentDashboardJourneyStep::find($stepId);
+            if($step->parent_id != null){
+                $parentStep = StudentDashboardJourneyStep::find($step->parent_id);
+                $parentStepSequence = $parentStep->sequence_id;
+            }
+
+            $mappedStep = $this->updateStep($request, $stepId, $step, $parentStepSequence);
             $status = StudentDashboardJourneyStepsMapping::COMPLETED;
             // change status 
             $mappedStep->update(['status' => $status]);
