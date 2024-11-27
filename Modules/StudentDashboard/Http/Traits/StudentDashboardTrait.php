@@ -46,6 +46,7 @@ use Spatie\Activitylog\Models\Activity;
 use Illuminate\Support\Facades\Http; 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use Modules\StudentDashboard\Jobs\UpdateSequenceId;
 
 trait StudentDashboardTrait
 {
@@ -1054,6 +1055,9 @@ trait StudentDashboardTrait
             $mappedStep->update(['status' => $status]);
             // add activity logs for update status
             $this->addActivityLog($request, $mappedStep->id, 'mark completed');
+            
+            // dispatch job to update sequence id of parent steps for this student
+            UpdateSequenceId::dispatch(auth('student')->user()->id, $request->subjectId, $request->subjectType);
 
             return response()->json([
                 'status' => 'success',
