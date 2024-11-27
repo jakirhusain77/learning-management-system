@@ -966,7 +966,7 @@ trait StudentDashboardTrait
                 // Add additional properties for substeps or main step
                 if ($step->parent_id != null) {
                     $formattedStep['imageUrl'] = $step->image;
-                    $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
+                    // $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
                     // $formattedStep['mark_highlight'] = $formattedStep['status'] == 0 ? $step->mark_highlight : 0;
                     $formattedStep['rating'] = property_exists($step, 'rating') ? $step->rating : null;
                     $formattedStep['isDeleted'] = ($step?->is_hide_for_old ?? 1) == 0 ? 1 : 0;
