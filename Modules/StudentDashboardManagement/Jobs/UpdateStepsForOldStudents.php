@@ -119,7 +119,7 @@ class UpdateStepsForOldStudents implements ShouldQueue
                     ->where('subject_id', $courseId)
                     ->where('subject_type', Course::class)
                     ->where('status', 1)
-                    ->pluck('step_id')
+                    ->pluck('step_parent_sequence_id')
                     ->toArray();
                 
                 if (empty($studentCompletedSteps)) {
@@ -127,20 +127,20 @@ class UpdateStepsForOldStudents implements ShouldQueue
                     $CourseJourneyStepsJson = $formattedJourneySteps->toJson();
                     $savedJourneySteps->update(['dashboard_journey_steps' => $CourseJourneyStepsJson]);
                 } else {
-                    $maxCompletedStepId = max($studentCompletedSteps);
+                    $maxParentSequenceId = max($studentCompletedSteps);
 
-                    $parentId = StudentDashboardJourneyStep::where('id', $maxCompletedStepId)
-                        ->pluck('parent_id')
-                        ->first();
+                    // $parentId = StudentDashboardJourneyStep::where('id', $maxCompletedStepId)
+                    //     ->pluck('parent_id')
+                    //     ->first();
 
-                    $parentSequenceId = StudentDashboardJourneyStep::where('id', $parentId)
-                        ->pluck('sequence_id')
-                        ->first();
+                    // $parentSequenceId = StudentDashboardJourneyStep::where('id', $parentId)
+                    //     ->pluck('sequence_id')
+                    //     ->first();
 
 
                     foreach ($formattedJourneySteps as $step) {
                         // Highlight steps if they are "newer" based on sequence rules
-                        if (empty($step->parent_id) && $step->sequence_id < $parentSequenceId) {
+                        if (empty($step->parent_id) && $step->sequence_id <= $maxParentSequenceId) {
                             $step->mark_highlight = 1;
                         } else {
                             $step->mark_highlight = 0;
