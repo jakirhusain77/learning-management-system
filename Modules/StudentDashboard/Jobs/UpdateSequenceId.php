@@ -40,7 +40,7 @@ class UpdateSequenceId implements ShouldQueue
         $getAllParentSteps = StudentDashboardJourneyStepsMapping::where('subject_id', $this->subjectId)
             ->where('subject_type', $subjectType)
             ->where('student_id', $this->studentId)
-            ->pluck('step_parent_id', 'parent_step_sequence_id') // [parent_step_sequence_id => step_parent_id]
+            ->pluck('step_parent_id', 'step_parent_sequence_id') // [parent_step_sequence_id => step_parent_id]
             ->toArray();
 
         if (empty($getAllParentSteps)) {
@@ -61,12 +61,12 @@ class UpdateSequenceId implements ShouldQueue
                 isset($getAllParentStepsSequenceId[$stepParentId]) && // Ensure step_parent_id exists in journey steps
                 $parentStepSequenceId != $getAllParentStepsSequenceId[$stepParentId] // Compare sequence IDs
             ) {
-                // Update parent_step_sequence_id
+                // Update step_parent_sequence_id
                 StudentDashboardJourneyStepsMapping::where('student_id', $this->studentId)
                     ->where('step_parent_id', $stepParentId)
-                    ->update(['parent_step_sequence_id' => $getAllParentStepsSequenceId[$stepParentId]]);
+                    ->update(['step_parent_sequence_id' => $getAllParentStepsSequenceId[$stepParentId]]);
                 
-                \Log::info("Updated parent_step_sequence_id for step_parent_id {$stepParentId} to {$getAllParentStepsSequenceId[$stepParentId]}");
+                \Log::info("Updated step_parent_sequence_id for step_parent_id {$stepParentId} to {$getAllParentStepsSequenceId[$stepParentId]}");
             }
         }
 
