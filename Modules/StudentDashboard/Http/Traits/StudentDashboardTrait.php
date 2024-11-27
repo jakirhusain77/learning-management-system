@@ -1011,7 +1011,7 @@ trait StudentDashboardTrait
                 'enrollment_id' => $request->enrollmentId ?? null,
                 'step_sequence_id' => $step ? $step->sequence_id : null,
                 'step_parent_id' => $step ? $step->parent_id : null,
-                'parent_sequence_id' => $parentSequenceId ?? null
+                'step_parent_sequence_id' => $parentSequenceId ?? null
             ]);
             return $mappedStep;
 
