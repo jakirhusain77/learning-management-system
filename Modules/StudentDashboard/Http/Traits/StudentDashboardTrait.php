@@ -1009,11 +1009,11 @@ trait StudentDashboardTrait
                 'subject_id' => $request->subjectId,
                 'subject_type' => $subjectType,
                 'step_id' => $stepId,
-                'step_sequence_id' => $step ? $step->sequence_id : null,
-                'step_parent_id' => $step ? $step->parent_id : null,
-                'step_parent_sequence_id' => $parentSequenceId ?? null
             ]
             , [
+                'step_sequence_id' => $step ? $step->sequence_id : null,
+                'step_parent_id' => $step ? $step->parent_id : null,
+                'step_parent_sequence_id' => $parentSequenceId ?? null,
                 'status' => $request->status ?? 0,
                 'enrollment_id' => $request->enrollmentId ?? null,
             ]);
@@ -1219,6 +1219,9 @@ trait StudentDashboardTrait
             ->where('student_id', $mappedStep->student_id)
             ->where('subject_id', $mappedStep->subject_id)
             ->where('subject_type', $mappedStep->subject_type)
+            ->where('step_parent_id', '>', $mappedStep->step_parent_id)
+            ->where('step_parent_sequence_id', '>', $mappedStep->step_parent_sequence_id)
+            ->where('step_sequence_id', '>', $mappedStep->step_sequence_id)
             ->pluck('id');
 
             // if there are bigger steps are exist then mark uncomplte all of them and add activity log for them
