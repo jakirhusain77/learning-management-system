@@ -1012,7 +1012,8 @@ trait StudentDashboardTrait
                 'step_sequence_id' => $step ? $step->sequence_id : null,
                 'step_parent_id' => $step ? $step->parent_id : null,
                 'step_parent_sequence_id' => $parentSequenceId ?? null
-            ], [
+            ]
+            , [
                 'status' => $request->status ?? 0,
                 'enrollment_id' => $request->enrollmentId ?? null,
             ]);
@@ -1046,6 +1047,7 @@ trait StudentDashboardTrait
 
             // get Step parent and sequence id
             $step = StudentDashboardJourneyStep::find($stepId);
+
             if($step->parent_id != null){
                 $parentStep = StudentDashboardJourneyStep::find($step->parent_id);
                 $parentStepSequence = $parentStep->sequence_id;
@@ -1150,8 +1152,12 @@ trait StudentDashboardTrait
                     'message' => '  Step not found.'
                 ], 404);
             }
-            $mappedStep = $this->updateStep($request, $stepId);
-
+            $step = StudentDashboardJourneyStep::find($stepId);
+            if($step->parent_id != null){
+                $parentStep = StudentDashboardJourneyStep::find($step->parent_id);
+                $parentStepSequence = $parentStep->sequence_id;
+            }
+            $mappedStep = $this->updateStep($request, $stepId, $step, $parentStepSequence);
             $mappedStep->update([
                 'rating' => $request->rating
             ]);
@@ -1187,9 +1193,15 @@ trait StudentDashboardTrait
                     'message' => '  Step not found.'
                 ], 404);
             }
+            
+            $step = StudentDashboardJourneyStep::find($stepId);
+            if($step->parent_id != null){
+                $parentStep = StudentDashboardJourneyStep::find($step->parent_id);
+                $parentStepSequence = $parentStep->sequence_id;
+            }
+            $mappedStep = $this->updateStep($request, $stepId, $step, $parentStepSequence);
 
-            $mappedStep = $this->updateStep($request, $stepId);
-
+        
             $mappedStep->update([
                 'status' => StudentDashboardJourneyStepsMapping::NOT_COMPLETED
             ]);
