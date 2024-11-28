@@ -137,8 +137,12 @@ class UpdateStepsForOldStudents implements ShouldQueue
                     //     ->pluck('sequence_id')
                     //     ->first();
 
+                    $clonedJourneySteps = $formattedJourneySteps->map(function ($step) {
+                        return clone $step; // Clone each step to avoid mutating the original
+                    });
 
-                    foreach ($formattedJourneySteps as $step) {
+
+                    foreach ($clonedJourneySteps as $step) {
                         // Highlight steps if they are "newer" based on sequence rules
                         if (empty($step->parent_id) && $step->sequence_id <= $maxParentSequenceId) {
                             $step->mark_highlight = 1;
