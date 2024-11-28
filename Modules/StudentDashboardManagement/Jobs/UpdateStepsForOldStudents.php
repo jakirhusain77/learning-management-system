@@ -152,7 +152,7 @@ class UpdateStepsForOldStudents implements ShouldQueue
                     }
 
                     // Optionally convert the modified steps to JSON and save back to enrollment
-                    $CourseJourneyStepsJson = $formattedJourneySteps->toJson();
+                    $CourseJourneyStepsJson = $clonedJourneySteps->toJson();
                     $savedJourneySteps->update(['dashboard_journey_steps' => $CourseJourneyStepsJson]);
                 }
             }
