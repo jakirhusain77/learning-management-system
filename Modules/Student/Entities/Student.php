@@ -2,6 +2,7 @@
 
 namespace Modules\Student\Entities;
 
+use App\Models\FcmToken;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -1032,5 +1034,14 @@ class Student extends Authenticatable
     public function studentStepMappings(): HasMany
     {
         return $this->hasMany(StudentDashboardJourneyStepsMapping::class, 'student_id');
+    }
+
+
+    /**
+    * @return MorphMany
+    */
+    public function fcmTokens(): MorphMany
+    {
+        return $this->morphMany(FcmToken::class, 'tokenable');
     }
 }

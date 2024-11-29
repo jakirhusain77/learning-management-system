@@ -495,4 +495,31 @@ trait UserTrait
             );
         }
     }
+
+    /**
+     * Save a token for an user.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function saveUserToken(Request $request)
+    {
+        // Validate incoming request
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'token' => 'required|string|max:255',
+        ]);
+
+        // Find the User
+        $user = User::findOrFail($validated['user_id']);
+
+        // Save the token using the polymorphic relationship
+        $user->fcmTokens()->create([
+            'token' => $validated['token'],
+        ]);
+
+        return response()->json([
+            'message' => 'User Token saved successfully.',
+        ], 201);
+    }
 }

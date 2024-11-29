@@ -24,11 +24,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'search'
         ])->name('students.search');
-          Route::get('/search/city', [
+        Route::get('/search/city', [
             StudentController::class,
             'searchCity'
         ])->name('students.city');
-        
+
         Route::get('/search/specific-students', [
             StudentController::class,
             'searchStudentsWithArray'
@@ -104,4 +104,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'activity'
         ])->name('students.activity');
 
+        Route::post('/student/token_save', [
+            StudentController::class,
+            'saveStudentToken'
+        ])->name('students.token_save');
     });
