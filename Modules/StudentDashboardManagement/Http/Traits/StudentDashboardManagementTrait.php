@@ -988,7 +988,17 @@ trait StudentDashboardManagementTrait
     
         // Find the step with $maxStepId
         $step = null;
+        $HidedSteps = [];
         foreach ($dcodeData as $journeyStep) {
+            if($journeyStep->parent_id == null && isset($journeyStep->is_hide_for_old) && $journeyStep->is_hide_for_old == 0){
+                $HidedSteps[] = $journeyStep->id;           
+            }
+        }
+        $decodedData = $dcodeData->filter(function ($step) use ($HidedSteps) {
+           return !in_array($step->id, $HidedSteps);
+        });
+
+        foreach ($decodedData as $journeyStep) {
             if ($journeyStep->id == $maxStepId) {
                 $step = $journeyStep;
                 break;
@@ -1000,7 +1010,7 @@ trait StudentDashboardManagementTrait
             if ($status == 1) {
                 // check if any other substep exist for this parent id
                 $nextParentSequenceId = null;
-                foreach ($dcodeData as $journeyStep) {
+                foreach ($decodedData as $journeyStep) {
                     if ($journeyStep->parent_id === $step->parent_id && $journeyStep->sequence_id > $step->sequence_id) {
                         $nextParent = StudentDashboardJourneyStep::find($journeyStep->parent_id);
                         $nextParentSequenceId = $nextParent->sequence_id;
@@ -1029,7 +1039,7 @@ trait StudentDashboardManagementTrait
             } elseif ($status == 0) {
                 // If status is 0, find the parent step's sequence ID of the current step
                 if ($step->parent_id !== null) {
-                    foreach ($dcodeData as $journeyStep) {
+                    foreach ($decodedData as $journeyStep) {
                         if ($journeyStep->id == $step->parent_id) {
                             return $journeyStep->sequence_id;
                         }
@@ -1515,5 +1525,22 @@ trait StudentDashboardManagementTrait
             ->where('is_published', StudentDashboardJourneyStep::IS_PUBLISHED)
             ->where('stepable_id', null)
             ->get();
+    }
+
+    public function getCurrentSequenceId($studentId, $subjectType, $subjectId)
+    {
+        $studentCompletedSteps = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
+        ->where('subject_id', $subjectId)
+        ->where('subject_type', $subjectType)
+        ->where('status', 1)
+        ->pluck('step_parent_sequence_id')
+        ->toArray();
+        if(empty($studentCompletedSteps)){
+            return 0;
+        } else{
+            return max($studentCompletedSteps);
+        }
+
+
     }
 }
