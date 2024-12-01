@@ -20,6 +20,7 @@ use Modules\User\Jobs\OtherAppMeetingStatusUpdate;
 use Modules\User\Jobs\UserCSVDownloadStart;
 use Illuminate\Support\Facades\DB;
 use Modules\User\Http\Resources\UserProfileResource;
+use Modules\User\Jobs\SendUserSubscriberTokenToFCM;
 use Spatie\Activitylog\Models\Activity;
 
 trait UserTrait
@@ -517,6 +518,9 @@ trait UserTrait
         $user->fcmTokens()->create([
             'token' => $validated['token'],
         ]);
+
+        /** Sending data to FCM API Side */
+        SendUserSubscriberTokenToFCM::dispatch($user,$validated['token']);
 
         return response()->json([
             'message' => 'User Token saved successfully.',

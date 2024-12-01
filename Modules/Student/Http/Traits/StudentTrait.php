@@ -54,7 +54,7 @@ use Modules\Course\Entities\MockAnswer;
 use Modules\Course\Entities\MockQuestion;
 use Modules\Student\Emails\UpdateRevenueError;
 use Modules\Student\Http\Resources\SearchCityResource;
-
+use Modules\Student\Jobs\SendStudentSubscriberTokenToFCM;
 
 trait StudentTrait
 {
@@ -1749,6 +1749,15 @@ trait StudentTrait
         $student->fcmTokens()->create([
             'token' => $validated['token'],
         ]);
+
+        /** Sending data to FCM API Side */
+        SendStudentSubscriberTokenToFCM::dispatch($student,$validated['token']);
+
+
+
+        /** Sending data to Schedule APP Side */
+        // SendSubscriberTokenToScheduleApp::dispatch($student,$validated['token']);
+
 
         return response()->json([
             'message' => 'Student Token saved successfully.',
