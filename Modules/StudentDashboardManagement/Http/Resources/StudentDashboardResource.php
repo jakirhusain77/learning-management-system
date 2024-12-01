@@ -36,7 +36,9 @@ class StudentDashboardResource extends JsonResource
                     'name' => $this->getType($this->subject_type) == 'Course' ? $this->subject?->course_name : $this->subject?->name,
                 ],
                 'type' => strtolower($this->getType($this->subject_type)),
-                'subStepName' => $this->enrollment?->dashboard_journey_steps ?  $this->getSubStepName($this->enrollment?->dashboard_journey_steps, $currentStepAndStatus['lastStepId'], $currentStepAndStatus['lastStepStatus']) : null,
+                // 'subStepName' => $this->enrollment?->dashboard_journey_steps ?  $this->getSubStepName($this->enrollment?->dashboard_journey_steps, $currentStepAndStatus['lastStepId'], $currentStepAndStatus['lastStepStatus']) : null,
+                'subStepName' => $this->enrollment?->dashboard_journey_steps ?  $this->getCurrentSubStepName($this->enrollment?->dashboard_journey_steps, $this->students->id, $this->subject_id, $this->subject_type) : null,
+
                 'enrollmentId' => $this->enrollment ? $this->enrollment->id : null,
                 'batch' => $this->enrollment ? $this->enrollment?->batch?->batch_date : null,
                 'status' => $this->enrollment ? $this->enrollment->status : null,

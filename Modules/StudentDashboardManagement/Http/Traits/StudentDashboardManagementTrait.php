@@ -1101,6 +1101,14 @@ trait StudentDashboardManagementTrait
     }
 
     /**
+     * @param int $subStepId
+     * @param array $dcodeData
+     * @param string $subjectType
+     * @return String
+     * This method will return current sub-step name
+
+
+    /**
      * @param int $stepId
      * @return String
      * This method will return current sub-step id
@@ -1542,5 +1550,53 @@ trait StudentDashboardManagementTrait
         }
 
 
+    }
+
+    /**
+     * @param int $subStepId
+     * @param array $dcodeData
+     * @param string $subjectType
+     * @return String
+     * This method will return current sub-step name
+     */
+    public function getCurrentSubStepName($studentStepps, $studentId, $subjectId, $subjectType)
+    {
+        $dcodeData = json_decode($studentStepps);
+    
+        // Find the sub-steps which are not hidden
+        $step = null;
+        $subSteps = [];
+        foreach ($dcodeData as $journeyStep) {
+            if($journeyStep->parent_id != null && isset($journeyStep->is_hide_for_old) && $journeyStep->is_hide_for_old == 1){
+                $subSteps['id'] = $journeyStep->id;
+                $subSteps['title'] = $journeyStep->title;           
+            }
+        }
+
+        $totalSubSteps = count($subSteps);
+
+        // find the completed steps of the student
+        $completedSteps = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
+        ->where('subject_id', $subjectId)
+        ->where('subject_type', $subjectType)
+        ->where('status', 1)
+        ->pluck('step_id')
+        ->toArray();
+
+        $completedSubStepsCount = count($completedSteps);
+
+        if($completedSubStepsCount == 0){
+            return $subSteps[0]['title'];
+        } elseif($completedSubStepsCount == $totalSubSteps){
+            return "All Completed";
+        } else{
+            foreach ($subSteps as $key => $subStep) {
+                if(in_array($subStep['id'], $completedSteps)){
+                    continue;
+                } else{
+                    return $subStep['title'];
+                }
+            }
+        }
     }
 }
