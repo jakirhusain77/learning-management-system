@@ -785,9 +785,9 @@ trait StudentDashboardManagementTrait
         //     $percentage = 0;
         // }
 
-
-        $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
-        $subStepName = $this->getSubStepName($studentJourneySteps, $lastStepId , $lastStepStatus);
+        $currentParentAndSubStep = $this->getCurrentSubStepName($studentJourneySteps, $validated['studentId'], $validated['subjectId'], $subjectType);
+        // $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
+        // $subStepName = $this->getSubStepName($studentJourneySteps, $lastStepId , $lastStepStatus);
        
         $totalParentSteps = $this->calculateTotalParentSteps($decodedData);
         
@@ -826,8 +826,8 @@ trait StudentDashboardManagementTrait
             'data' => $formatData,
             'student' => $student,
             'totalSteps' => $totalParentSteps,
-            'current' => $current,
-            'subStepName' => $subStepName,
+            'current' => $currentParentAndSubStep['parentStepSequenceId'],
+            'subStepName' => $currentParentAndSubStep['subStepTitle'],
             // 'completed' => $completed,
             'percentage' => $percentage
         ]);
