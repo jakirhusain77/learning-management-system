@@ -7,6 +7,8 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Entities\Enrollment;
@@ -718,6 +720,45 @@ class StudentFrontendEnrollmentController extends Controller
 
         return response()->json([
             'message' => 'Student Token saved successfully.',
+        ], 201);
+    }
+
+     /**
+     * CampaignStat Update.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function updateCampaignStat(Request $request)
+    {
+        // Validate incoming request
+        $validated = $request->validate([
+            'id' => 'required|integer',
+            'slug' => 'required|string',
+        ]);
+
+        $httpUrl = config('app.fcm_api_url') . '/v1/stat-count';
+
+        $response = Http::withHeaders([
+            'Content-Type' => 'application/json'
+        ])->timeout(30)->post($httpUrl, [
+            'id' => $validated['id'],
+            'slug' => $validated['slug'],
+        ]);
+
+        // Check for successful response
+        if ($response->successful()) {
+            Log::info('Campaign stat updated successfully', [
+                'campaign_id' => $validated['id'],
+                'response' => $response->body()
+            ]);
+        } else {
+            throw new \Exception('Campaign stat update FCM server returned error: ' . $response->status());
+        }
+        
+
+        return response()->json([
+            'message' => 'Student Campaign Stat updated successfully.',
         ], 201);
     }
 }
