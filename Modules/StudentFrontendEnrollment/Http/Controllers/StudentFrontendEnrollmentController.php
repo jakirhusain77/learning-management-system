@@ -5,6 +5,7 @@ namespace Modules\StudentFrontendEnrollment\Http\Controllers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Mail;
 use Modules\Assignment\Entities\Assignment;
@@ -12,6 +13,9 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
+use Modules\Student\Entities\Student;
+use Modules\Student\Jobs\SendStudentSubscriberTokenToFCM;
+use Modules\Student\Jobs\SendStudentSubscriberTokenToScheduleApp;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentFrontendEnrollment\Emails\CertificateGenerate;
 use Modules\StudentFrontendEnrollment\Emails\CertificateGenerateAdmin;
@@ -679,5 +683,41 @@ class StudentFrontendEnrollmentController extends Controller
         if ($var == 'total_writing_assignment') {
             return $data['total_writing_assignment'];
         }
+    }
+
+
+    /**
+     * Save a token for a student.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function saveStudentToken(Request $request)
+    {
+        // Validate incoming request
+        $validated = $request->validate([
+            'token' => 'required|string|max:255',
+        ]);
+
+        // Find the student
+        $student = Student::findOrFail(auth('student')->user()->id);
+
+        // Save the token using the polymorphic relationship
+        $student->fcmTokens()->create([
+            'token' => $validated['token'],
+        ]);
+
+        /** Sending data to FCM API Side */
+        SendStudentSubscriberTokenToFCM::dispatch($student,$validated['token']);
+
+
+
+        /** Sending data to Schedule APP Side */
+        SendStudentSubscriberTokenToScheduleApp::dispatch($student,$validated['token']);
+
+
+        return response()->json([
+            'message' => 'Student Token saved successfully.',
+        ], 201);
     }
 }

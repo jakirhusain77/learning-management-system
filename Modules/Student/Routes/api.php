@@ -103,9 +103,4 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'activity'
         ])->name('students.activity');
-
-        Route::post('/student/token_save', [
-            StudentController::class,
-            'saveStudentToken'
-        ])->name('students.token_save');
     });

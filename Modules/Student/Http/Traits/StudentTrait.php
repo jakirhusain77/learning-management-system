@@ -1728,43 +1728,4 @@ trait StudentTrait
             );
         }
     }
-
-     /**
-     * Save a token for a student.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function saveStudentToken(Request $request)
-    {
-        // Validate incoming request
-        $validated = $request->validate([
-            'student_id' => 'required|exists:students,id',
-            'token' => 'required|string|max:255',
-        ]);
-
-        // Find the student
-        $student = Student::findOrFail($validated['student_id']);
-
-        // Save the token using the polymorphic relationship
-        $student->fcmTokens()->create([
-            'token' => $validated['token'],
-        ]);
-
-        /** Sending data to FCM API Side */
-        SendStudentSubscriberTokenToFCM::dispatch($student,$validated['token']);
-
-
-
-        /** Sending data to Schedule APP Side */
-        SendStudentSubscriberTokenToScheduleApp::dispatch($student,$validated['token']);
-
-
-        return response()->json([
-            'message' => 'Student Token saved successfully.',
-        ], 201);
-    }
-
-
-
 }
