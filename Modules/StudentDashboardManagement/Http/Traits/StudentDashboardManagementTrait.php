@@ -1571,8 +1571,9 @@ trait StudentDashboardManagementTrait
                 if(isset($journeyStep->is_hide_for_old) && $journeyStep->is_hide_for_old == 1){     
                     $subSteps[] = [
                         'id' => $journeyStep->id,
-                        'title' => $journeyStep->title
-                    ];           
+                        'title' => $journeyStep->title,
+                        'sequence_id' => $journeyStep->sequence_id,
+                        'parent_id' => $journeyStep->parent_id,                    ];           
                 }
             }
         }
@@ -1590,17 +1591,34 @@ trait StudentDashboardManagementTrait
         $completedSubStepsCount = count($completedSteps);
 
         if($completedSubStepsCount == 0){
-            return $subSteps[0]['title'];
+            $subStepTitle = $subSteps[0]['title'];
+            $parentId = $subSteps[0]['parent_id'];
         } elseif($completedSubStepsCount == $totalSubSteps){
-            return "All Completed";
+            $subStepTitle =  "All Completed";
+            $parentId = 0;
         } else{
             foreach ($subSteps as $key => $subStep) {
                 if(in_array($subStep['id'], $completedSteps)){
                     continue;
                 } else{
-                    return $subStep['title'];
+                    $subStepTitle = $subStep['title'];
+                    $parentId = $subStep['parent_id'];
                 }
             }
         }
+
+        // get Parent Step's Sequence Id
+        if($parentId != 0){
+            $parentStep = StudentDashboardJourneyStep::where('id', $parentId)->first();
+            $parentStepSequenceId = $parentStep->sequence_id;
+        } else{
+            $parentStepSequenceId = 'All Completed';
+        }
+
+        return [
+            'subStepTitle' => $subStepTitle,
+            'parentStepSequenceId' => $parentStepSequenceId
+        ];
+        
     }
 }
