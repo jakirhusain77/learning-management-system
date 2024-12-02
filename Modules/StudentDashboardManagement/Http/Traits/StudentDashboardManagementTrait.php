@@ -1603,6 +1603,7 @@ trait StudentDashboardManagementTrait
                 } else{
                     $subStepTitle = $subStep['title'];
                     $parentId = $subStep['parent_id'];
+                    break;
                 }
             }
         }
