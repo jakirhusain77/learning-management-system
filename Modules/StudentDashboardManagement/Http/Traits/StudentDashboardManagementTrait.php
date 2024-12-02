@@ -1567,9 +1567,13 @@ trait StudentDashboardManagementTrait
         $step = null;
         $subSteps = [];
         foreach ($dcodeData as $journeyStep) {
-            if($journeyStep->parent_id != null && isset($journeyStep->is_hide_for_old) && $journeyStep->is_hide_for_old == 1){
-                $subSteps['id'] = $journeyStep->id;
-                $subSteps['title'] = $journeyStep->title;           
+            if($journeyStep->parent_id != null){
+                if(isset($journeyStep->is_hide_for_old) && $journeyStep->is_hide_for_old == 1){     
+                    $subSteps[] = [
+                        'id' => $journeyStep->id,
+                        'title' => $journeyStep->title
+                    ];           
+                }
             }
         }
 
