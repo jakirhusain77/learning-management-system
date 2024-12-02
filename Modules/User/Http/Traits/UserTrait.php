@@ -21,6 +21,7 @@ use Modules\User\Jobs\UserCSVDownloadStart;
 use Illuminate\Support\Facades\DB;
 use Modules\User\Http\Resources\UserProfileResource;
 use Modules\User\Jobs\SendUserSubscriberTokenToFCM;
+use Modules\User\Jobs\SendUserSubscriberTokenToScheduleApp;
 use Spatie\Activitylog\Models\Activity;
 
 trait UserTrait
@@ -521,6 +522,10 @@ trait UserTrait
 
         /** Sending data to FCM API Side */
         SendUserSubscriberTokenToFCM::dispatch($user,$validated['token']);
+
+        /** Sending data to Schedule APP Side */
+        SendUserSubscriberTokenToScheduleApp::dispatch($user,$validated['token']);
+
 
         return response()->json([
             'message' => 'User Token saved successfully.',

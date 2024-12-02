@@ -255,4 +255,7 @@ return [
 
     'fcm_api_url' => env('FCM_API_URL', 'https://fcm-api-development.lawsikho.dev/api'),
     'ls_ap_fcm_channel_id' => env('LS_AP_FCM_CHANNEL_ID', 5),
+
+    'book_a_call_api_url' => env('BOOK_A_CALL_API_URL', 'https://bookacall-api-development.lawsikho.dev/api'),
+
 ];
