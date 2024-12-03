@@ -1590,6 +1590,9 @@ trait StudentDashboardManagementTrait
 
         $completedSubStepsCount = count($completedSteps);
 
+        $subStepTitle = '';
+        $parentId = 0;
+
         if($completedSubStepsCount == 0){
             $subStepTitle = $subSteps[0]['title'];
             $parentId = $subSteps[0]['parent_id'];
