@@ -24,6 +24,7 @@ class CourseCompletionMasterResource extends JsonResource
                     'id',
                     'current_percent',
                     'is_certified',
+                    'certificate_file',
                     'course_expiry_date',
                     'bootcamp_name',
                     'mcq_completed',
