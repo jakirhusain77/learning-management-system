@@ -28,7 +28,7 @@ class UpdateStudentDashboardJourneyStepsTable extends Migration
      */
     public function down()
     {
-        Schema::table('', function (Blueprint $table) {
+        Schema::table('student_dashboard_journey_steps', function (Blueprint $table) {
 
         });
     }
