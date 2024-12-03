@@ -40,6 +40,7 @@ use Modules\StudentDashboard\Http\Traits\StudentDashboardTrait;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyComment;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 use Modules\StudentDashboardManagement\Jobs\StudentDashboardManagementCsvDownloadStart;
+use Modules\StudentDashboardManagement\Jobs\UpdateStepsForOldStudents;
 use Modules\StudentDashboardManagement\Repositories\Interfaces\StudentDashboardManagementRepositoryInterface;
 
 trait StudentDashboardManagementTrait
@@ -134,6 +135,10 @@ trait StudentDashboardManagementTrait
             'idDeletable' => ($step->is_published == 0 && $step->old_id == null) ? 'Yes' : 'No',
             'reference_id' => $step->reference_id ?? 0,
             'is_editable' => isset($step->is_editable) ? $step->is_editable : 'Yes',
+            'is_for_old' => isset($step->is_for_old) ? $step->is_for_old : '0',
+            'is_for_new' => isset($step->is_for_new) ? $step->is_for_new : '0',
+            'is_hide_for_old' => isset($step->is_hide_for_old) ? $step->is_hide_for_old : '1',
+            'is_hide_for_new' => isset($step->is_hide_for_new) ? $step->is_hide_for_new : '1',
         ];
        
        
@@ -197,6 +202,22 @@ trait StudentDashboardManagementTrait
         elseif(isset($data['packageId']) && $data['packageId'] !== '') {
             $data['subjectId'] = $data['packageId'];
         }
+
+        // if new steps are added then update dashboard jaourney for old students
+        if($data['is_draft'] == 0)
+        {
+            $query = StudentDashboardJourneyStep::where('type' , $data['type']);
+            
+            if(isset($data['subjectId'])){
+                $query->where('stepable_id' , $data['subjectId']);
+            }
+
+            $stepsExist = $query->first();
+
+            if(!empty($stepsExist)){
+                UpdateStepsForOldStudents::dispatch($data)->onQueue('default_high');
+            }
+        }
     
         // return  $data;
         
@@ -221,7 +242,7 @@ trait StudentDashboardManagementTrait
                             $stepExist->update([
                                 'title' => $step['title'] ?? null,
                                 'description' => $step['description'] ?? null,
-                                'status' => 1,
+                                'status' => $step['isVisible'] ?? null,
                                 'parent_id' =>   null,
                                 'sequence_id' => $step['stepId'] ?? null,
                                 'image' => $step['image'] ?? null,
@@ -234,6 +255,10 @@ trait StudentDashboardManagementTrait
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
                                 'is_parent_step' => $stepExist['is_parent_step'] ?? 0,
+                                'is_for_old' => $step['is_for_old'] ?? 0,
+                                'is_for_new' => $step['is_for_new'] ?? 0,
+                                'is_hide_for_old' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_old'],
+                                'is_hide_for_new' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_new'],
                             ]);
                             // $stepExist->update($step);
                             $stepExist->refresh();
@@ -245,7 +270,7 @@ trait StudentDashboardManagementTrait
                     $parentStep = StudentDashboardJourneyStep::create([
                         'title' => $step['title'] ?? null,
                         'description' => $step['description'] ?? null,
-                        'status' => 1,
+                        'status' => $step['isVisible'] ?? null,
                         'parent_id' =>   null,
                         'sequence_id' => $step['stepId'] ?? null,
                         'image' => $step['image'] ?? null,
@@ -258,6 +283,10 @@ trait StudentDashboardManagementTrait
                         'created_by' => auth()->user()->id ?? 1,
                         'updated_by' => auth()->user()->id ?? 1,
                         'is_parent_step' => 0,
+                        'is_for_old' => $step['is_for_old'] ?? 0,
+                        'is_for_new' => $step['is_for_new'] ?? 0,
+                        'is_hide_for_old' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_old'],
+                        'is_hide_for_new' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_new'],
                     ]);
                     }
                     foreach($step['subSteps'] as $substeps){
@@ -277,7 +306,7 @@ trait StudentDashboardManagementTrait
                             if($substepExist){
                                 $substepExist->update([
                                     'title' => $substeps['title'] ?? null,
-                                    'status' => $substeps['isVisible'] ?? null,
+                                    'status' => $step['isVisible'] == 0 ? 0 : $substeps['isVisible'],
                                     'parent_id' => $parentStep->id ?? null,
                                     'sequence_id' => $substeps['sequenceId'] ?? null,
                                     // 'image' => $substeps['image'] ?? null,
@@ -290,13 +319,17 @@ trait StudentDashboardManagementTrait
                                     'created_by' => auth()->user()->id ?? 1,
                                     'updated_by' => auth()->user()->id ?? 1,
                                     'is_parent_step' => $substepExist['is_parent_step'] ?? 0,
+                                    'is_for_old' => $step['is_for_old'] ?? 0,
+                                    'is_for_new' => $step['is_for_new'] ?? 0,
+                                    'is_hide_for_old' => $substeps['isVisible'] == 1 ? ($step['isVisible'] == 0 ? 0 : $step['is_hide_for_old']) : $substeps['isVisible'],
+                                    'is_hide_for_new' => $substeps['isVisible'] == 1 ? ($step['isVisible'] == 0 ? 0 : $step['is_hide_for_new']) : $substeps['isVisible'], //$step['isVisible'] == 0 ? 0 : $step['is_hide_for_new'],
                                 ]);
                                 // $substepExist->refresh();
                             }
                         }else{
                             $substepData = [
                                 'title' => $substeps['title'] ?? null,
-                                'status' => $substeps['isVisible'] ?? null,
+                                'status' => $step['isVisible'] == 0 ? 0 : $substeps['isVisible'],
                                 'parent_id' => $parentStep->id ?? null,
                                 'sequence_id' => $substeps['sequenceId'] ?? null,
                                 'stepable_type' => $substeps['type'] ?? null,
@@ -308,6 +341,10 @@ trait StudentDashboardManagementTrait
                                 'created_by' => auth()->user()->id ?? 1,
                                 'updated_by' => auth()->user()->id ?? 1,
                                 'is_parent_step' => 0,
+                                'is_for_old' => $step['is_for_old'] ?? 0,
+                                'is_for_new' => $step['is_for_new'] ?? 0,
+                                'is_hide_for_old' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_old'],
+                                'is_hide_for_new' => $step['isVisible'] == 0 ? 0 : $step['is_hide_for_new'],
                             ];
 
                                 if (isset($substeps['imageFile'])) {
@@ -674,9 +711,20 @@ trait StudentDashboardManagementTrait
             ]);
         }
 
+        
+
+        // $total = $this->calcualteTotalSubSteps($decodedData);
+
+        $totalSteps = $this->calcualteTotalSubSteps($decodedData);
+
+        $total = $totalSteps['totalSubSteps'];
+        $hideSteps = $totalSteps['hideSteps'];
+
         $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $validated['studentId'])
         ->where('subject_id', $validated['subjectId'])
         ->where('subject_type', $subjectType)
+        ->where('status', 1)
+        ->whereNotIn('step_id', $hideSteps)
         ->with(['comments' => function ($query) {
             // $query->select('id', 'feedback', 'created_at', 'type', 'step_id')
                 $query->where('type', StudentDashboardJourneyComment::FEEDBACK)
@@ -685,7 +733,33 @@ trait StudentDashboardManagementTrait
         }])
         ->get();
 
-        $total = $this->calcualteTotalSubSteps($decodedData);
+        $step = $stepExistInMapping->count();
+
+
+        $current = 0;
+        $percentage = 0;
+        // return $stepExistInMapping;
+        if(!$stepExistInMapping->isEmpty()){
+            if ($total > 0) {
+                $percentage = ($step / $total) * 100;
+            } else {
+                $percentage = 0;
+            }
+        }
+       
+        if($stepExistInMapping->isEmpty()){
+            $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $validated['studentId'])
+                    ->where('subject_id', $validated['subjectId'])
+                    ->where('subject_type', $subjectType)
+                    ->whereNotIn('step_id', $hideSteps)
+                    ->with(['comments' => function ($query) {
+                        // $query->select('id', 'feedback', 'created_at', 'type', 'step_id')
+                            $query->where('type', StudentDashboardJourneyComment::FEEDBACK)
+                            ->orderBy('created_at', 'desc')
+                            ->get();
+                    }])
+                    ->get();
+        }
 
         $subStepsArray = $this->filterSubSteps($decodedData);
 
@@ -696,24 +770,24 @@ trait StudentDashboardManagementTrait
         $lastStepId = $lastStep->step_id;
         $lastStepStatus = $lastStep->status;
 
-        if($lastStepStatus == 1){
-            $step = 0;
-            $i = 1;
-            foreach($subStepsArray as $subStep){
-                if($subStep->id == $lastStepId){
-                    $step = $i;
-                    break;
-                }
-                $i = $i+1;
-            }
-            $percentage = ($step / $total) * 100;
-        }else{
-            $percentage = 0;
-        }
+        // if($lastStepStatus == 1){
+        //     $step = 0;
+        //     $i = 1;
+        //     foreach($subStepsArray as $subStep){
+        //         if($subStep->id == $lastStepId){
+        //             $step = $i;
+        //             break;
+        //         }
+        //         $i = $i+1;
+        //     }
+        //     $percentage = ($step / $total) * 100;
+        // }else{
+        //     $percentage = 0;
+        // }
 
-
-        $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
-        $subStepName = $this->getSubStepName($studentJourneySteps, $lastStepId , $lastStepStatus);
+        $currentParentAndSubStep = $this->getCurrentSubStepName($studentJourneySteps, $validated['studentId'], $validated['subjectId'], $subjectType);
+        // $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
+        // $subStepName = $this->getSubStepName($studentJourneySteps, $lastStepId , $lastStepStatus);
        
         $totalParentSteps = $this->calculateTotalParentSteps($decodedData);
         
@@ -752,8 +826,8 @@ trait StudentDashboardManagementTrait
             'data' => $formatData,
             'student' => $student,
             'totalSteps' => $totalParentSteps,
-            'current' => $current,
-            'subStepName' => $subStepName,
+            'current' => $currentParentAndSubStep['parentStepSequenceId'],
+            'subStepName' => $currentParentAndSubStep['subStepTitle'],
             // 'completed' => $completed,
             'percentage' => $percentage
         ]);
@@ -778,6 +852,7 @@ trait StudentDashboardManagementTrait
                     $mainStepStatus = $subStepsStatus->contains(0) ? 0 : 1;
                     $formattedStep['status'] = $mainStepStatus;
                     $formattedStep['subSteps'] = $subSteps;
+                    $formatedSteps['is_deleted'] = ($step?->is_hide_for_old ?? 1) == 0 ? 1 : 0;
                 }
 
                 // Include status if parent_id is not null
@@ -849,10 +924,16 @@ trait StudentDashboardManagementTrait
 
     protected function calculateTotalParentSteps($steps) {
         $totalStep = 0;
+        $hideSteps =[];
         foreach ($steps as $step) {
             if ($step->parent_id === null) {
+                if(isset($step->is_hide_for_old) && $step->is_hide_for_old == 0){
+                    $hideSteps[] = $step->id;
+                }else{
                 $totalStep++;
+                }
             }
+        
         }
         return $totalStep;
     }
@@ -864,12 +945,17 @@ trait StudentDashboardManagementTrait
     protected function calcualteTotalSubSteps($steps)
     {
         $totalSubSteps = 0;
+        $hideSteps =[];
         foreach ($steps as $step) {
             if ($step->parent_id != null) {
+                if(isset($step->is_hide_for_old) && $step->is_hide_for_old == 0){
+                    $hideSteps[] = $step->id;
+                }else{
                 $totalSubSteps++;
+                }
             }
         }
-        return $totalSubSteps;
+        return ['totalSubSteps' => $totalSubSteps, 'hideSteps' => $hideSteps];
     }
 
     /**
@@ -902,7 +988,17 @@ trait StudentDashboardManagementTrait
     
         // Find the step with $maxStepId
         $step = null;
+        $HidedSteps = [];
         foreach ($dcodeData as $journeyStep) {
+            if($journeyStep->parent_id == null && isset($journeyStep->is_hide_for_old) && $journeyStep->is_hide_for_old == 0){
+                $HidedSteps[] = $journeyStep->id;           
+            }
+        }
+        $decodedData = $dcodeData->filter(function ($step) use ($HidedSteps) {
+           return !in_array($step->id, $HidedSteps);
+        });
+
+        foreach ($decodedData as $journeyStep) {
             if ($journeyStep->id == $maxStepId) {
                 $step = $journeyStep;
                 break;
@@ -914,7 +1010,7 @@ trait StudentDashboardManagementTrait
             if ($status == 1) {
                 // check if any other substep exist for this parent id
                 $nextParentSequenceId = null;
-                foreach ($dcodeData as $journeyStep) {
+                foreach ($decodedData as $journeyStep) {
                     if ($journeyStep->parent_id === $step->parent_id && $journeyStep->sequence_id > $step->sequence_id) {
                         $nextParent = StudentDashboardJourneyStep::find($journeyStep->parent_id);
                         $nextParentSequenceId = $nextParent->sequence_id;
@@ -943,7 +1039,7 @@ trait StudentDashboardManagementTrait
             } elseif ($status == 0) {
                 // If status is 0, find the parent step's sequence ID of the current step
                 if ($step->parent_id !== null) {
-                    foreach ($dcodeData as $journeyStep) {
+                    foreach ($decodedData as $journeyStep) {
                         if ($journeyStep->id == $step->parent_id) {
                             return $journeyStep->sequence_id;
                         }
@@ -1003,6 +1099,14 @@ trait StudentDashboardManagementTrait
 
         // return null; // or default value if necessary
     }
+
+    /**
+     * @param int $subStepId
+     * @param array $dcodeData
+     * @param string $subjectType
+     * @return String
+     * This method will return current sub-step name
+
 
     /**
      * @param int $stepId
@@ -1429,5 +1533,96 @@ trait StudentDashboardManagementTrait
             ->where('is_published', StudentDashboardJourneyStep::IS_PUBLISHED)
             ->where('stepable_id', null)
             ->get();
+    }
+
+    public function getCurrentSequenceId($studentId, $subjectType, $subjectId)
+    {
+        $studentCompletedSteps = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
+        ->where('subject_id', $subjectId)
+        ->where('subject_type', $subjectType)
+        ->where('status', 1)
+        ->pluck('step_parent_sequence_id')
+        ->toArray();
+        if(empty($studentCompletedSteps)){
+            return 0;
+        } else{
+            return max($studentCompletedSteps);
+        }
+
+
+    }
+
+    /**
+     * @param int $subStepId
+     * @param array $dcodeData
+     * @param string $subjectType
+     * @return String
+     * This method will return current sub-step name
+     */
+    public function getCurrentSubStepName($studentStepps, $studentId, $subjectId, $subjectType)
+    {
+        $dcodeData = json_decode($studentStepps);
+    
+        // Find the sub-steps which are not hidden
+        $step = null;
+        $subSteps = [];
+        foreach ($dcodeData as $journeyStep) {
+            if($journeyStep->parent_id != null){
+                if(isset($journeyStep->is_hide_for_old) && $journeyStep->is_hide_for_old == 1){     
+                    $subSteps[] = [
+                        'id' => $journeyStep->id,
+                        'title' => $journeyStep->title,
+                        'sequence_id' => $journeyStep->sequence_id,
+                        'parent_id' => $journeyStep->parent_id,                    ];           
+                }
+            }
+        }
+
+        $totalSubSteps = count($subSteps);
+
+        // find the completed steps of the student
+        $completedSteps = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
+        ->where('subject_id', $subjectId)
+        ->where('subject_type', $subjectType)
+        ->where('status', 1)
+        ->pluck('step_id')
+        ->toArray();
+
+        $completedSubStepsCount = count($completedSteps);
+
+        $subStepTitle = '';
+        $parentId = 0;
+
+        if($completedSubStepsCount == 0){
+            $subStepTitle = $subSteps[0]['title'];
+            $parentId = $subSteps[0]['parent_id'];
+        } elseif($completedSubStepsCount == $totalSubSteps){
+            $subStepTitle =  "All Completed";
+            $parentId = 0;
+        } else{
+            foreach ($subSteps as $key => $subStep) {
+                if(in_array($subStep['id'], $completedSteps)){
+                    continue;
+                } else{
+                    $subStepTitle = $subStep['title'];
+                    $parentId = $subStep['parent_id'];
+                    break;
+                }
+            }
+        }
+
+        // get Parent Step's Sequence Id
+        if($parentId != 0){
+            $parentStep = StudentDashboardJourneyStep::where('id', $parentId)->first();
+            $parentStepSequenceId = $parentStep->sequence_id;
+        } else{
+            $parentStepSequenceId = 'All Completed';
+        }
+
+        return [
+            'subStepTitle' => $subStepTitle,
+            'parentStepSequenceId' => $parentStepSequenceId
+        ];
+        
     }
 }

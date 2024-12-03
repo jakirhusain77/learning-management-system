@@ -46,6 +46,7 @@ use Spatie\Activitylog\Models\Activity;
 use Illuminate\Support\Facades\Http; 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use Modules\StudentDashboard\Jobs\UpdateSequenceId;
 
 trait StudentDashboardTrait
 {
@@ -932,9 +933,11 @@ trait StudentDashboardTrait
     protected function stepsFormate($steps, $parentId)
     {
         $formattedSteps = [];
-        
+
         foreach ($steps as $step) {
-            
+            // Calculate `isDeleted`
+            $isDeleted = ($step?->is_hide_for_old ?? 1) == 0 ? 1 : 0;
+
             if ($step->parent_id === $parentId) {
                 $formattedStep = [
                     'id' => $step->id,
@@ -942,38 +945,45 @@ trait StudentDashboardTrait
                     'description' => isset($step->description) ? $step->description : null,
                 ];
 
-                // Format subSteps if they exist
+                // Process substeps if they exist
                 $subSteps = $this->stepsFormate($steps, $step->id);
                 if (!empty($subSteps)) {
                     $subStepsStatus = collect($subSteps)->pluck('status');
-                    $mainStepStatus = $subStepsStatus->contains(0) ? 0 : 1;
-                     $formattedStep['status'] = $mainStepStatus;
-
+                    $mainStepStatus = $subStepsStatus->contains(0) ? 0 : 1; // Calculate main step status
+                    $formattedStep['status'] = $mainStepStatus;
+                    $formattedStep['mark_highlight'] = $mainStepStatus == 0 ? ($step?->mark_highlight ?? 0) : 0;
                     $formattedStep['subSteps'] = $subSteps;
-                    
+                    $formattedStep['isDeleted'] = $isDeleted;
+                } else {
+                    $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
                 }
 
-                // Include status and rating for substeps if they exist for child step
+                // Filter out steps where `status = 0` and `isDeleted = 1`
+                if ($formattedStep['status'] === 0 && $isDeleted === 1) {
+                    continue; // Skip this step
+                }
+
+                // Add additional properties for substeps or main step
                 if ($step->parent_id != null) {
                     $formattedStep['imageUrl'] = $step->image;
-                    $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
+                    // $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
+                    // $formattedStep['mark_highlight'] = $formattedStep['status'] == 0 ? $step->mark_highlight : 0;
                     $formattedStep['rating'] = property_exists($step, 'rating') ? $step->rating : null;
+                    $formattedStep['isDeleted'] = ($step?->is_hide_for_old ?? 1) == 0 ? 1 : 0;
 
-                 // Add comments
-                if (isset($step->comments) && $step->comments->isNotEmpty()) {
-                    // $formattedStep['comments'] = $step->comments->map(function ($comment) {
-                    $latestComment = $step->comments->first();
+                    // Add comments
+                    if (isset($step->comments) && $step->comments->isNotEmpty()) {
+                        $latestComment = $step->comments->first();
                         $formattedStep['comment'] = [
                             'id' => $latestComment->id,
                             'feedback' => $latestComment->feedback,
                             'created_at' => $latestComment->created_at,
-                            'updated_at' => $latestComment->created_at != $latestComment->updated_at ? $latestComment->updated_at : null
+                            'updated_at' => $latestComment->created_at != $latestComment->updated_at ?
+                                $latestComment->updated_at : null
                         ];
-                    // })->toArray();
-                } else {
-                    $formattedStep['comment'] = null;
-                }
-
+                    } else {
+                        $formattedStep['comment'] = null;
+                    }
                 }
 
                 $formattedSteps[] = $formattedStep;
@@ -988,7 +998,7 @@ trait StudentDashboardTrait
      * @param int $stepId
      * This method will update the status of step
      */
-    public function updateStep(Request $request, $stepId)
+    public function updateStep(Request $request, $stepId, $step = null, $parentSequenceId = null)
     {
         try{
 
@@ -999,7 +1009,11 @@ trait StudentDashboardTrait
                 'subject_id' => $request->subjectId,
                 'subject_type' => $subjectType,
                 'step_id' => $stepId,
-            ], [
+            ]
+            , [
+                'step_sequence_id' => $step ? $step->sequence_id : null,
+                'step_parent_id' => $step ? $step->parent_id : null,
+                'step_parent_sequence_id' => $parentSequenceId ?? null,
                 'status' => $request->status ?? 0,
                 'enrollment_id' => $request->enrollmentId ?? null,
             ]);
@@ -1031,12 +1045,23 @@ trait StudentDashboardTrait
                 ], 404);
             }
 
-            $mappedStep = $this->updateStep($request, $stepId);
+            // get Step parent and sequence id
+            $step = StudentDashboardJourneyStep::find($stepId);
+
+            if($step->parent_id != null){
+                $parentStep = StudentDashboardJourneyStep::find($step->parent_id);
+                $parentStepSequence = $parentStep->sequence_id;
+            }
+
+            $mappedStep = $this->updateStep($request, $stepId, $step, $parentStepSequence);
             $status = StudentDashboardJourneyStepsMapping::COMPLETED;
             // change status 
             $mappedStep->update(['status' => $status]);
             // add activity logs for update status
             $this->addActivityLog($request, $mappedStep->id, 'mark completed');
+            
+            // dispatch job to update sequence id of parent steps for this student
+            UpdateSequenceId::dispatch(auth('student')->user()->id, $request->subjectId, $request->subjectType);
 
             return response()->json([
                 'status' => 'success',
@@ -1067,7 +1092,13 @@ trait StudentDashboardTrait
                     'message' => '  Step not found.'
                 ], 404);
             }
-            $mappedStep = $this->updateStep($request, $stepId);
+            $step = StudentDashboardJourneyStep::find($stepId);
+            if($step->parent_id != null){
+                $parentStep = StudentDashboardJourneyStep::find($step->parent_id);
+                $parentStepSequence = $parentStep->sequence_id;
+            }
+            
+            $mappedStep = $this->updateStep($request, $stepId, $step, $parentStepSequence);
            
             if($request->has('id')){
                 $feedback = StudentDashboardJourneyComment::find($request->id);
@@ -1121,8 +1152,12 @@ trait StudentDashboardTrait
                     'message' => '  Step not found.'
                 ], 404);
             }
-            $mappedStep = $this->updateStep($request, $stepId);
-
+            $step = StudentDashboardJourneyStep::find($stepId);
+            if($step->parent_id != null){
+                $parentStep = StudentDashboardJourneyStep::find($step->parent_id);
+                $parentStepSequence = $parentStep->sequence_id;
+            }
+            $mappedStep = $this->updateStep($request, $stepId, $step, $parentStepSequence);
             $mappedStep->update([
                 'rating' => $request->rating
             ]);
@@ -1158,9 +1193,15 @@ trait StudentDashboardTrait
                     'message' => '  Step not found.'
                 ], 404);
             }
+            
+            $step = StudentDashboardJourneyStep::find($stepId);
+            if($step->parent_id != null){
+                $parentStep = StudentDashboardJourneyStep::find($step->parent_id);
+                $parentStepSequence = $parentStep->sequence_id;
+            }
+            $mappedStep = $this->updateStep($request, $stepId, $step, $parentStepSequence);
 
-            $mappedStep = $this->updateStep($request, $stepId);
-
+        
             $mappedStep->update([
                 'status' => StudentDashboardJourneyStepsMapping::NOT_COMPLETED
             ]);
@@ -1178,6 +1219,9 @@ trait StudentDashboardTrait
             ->where('student_id', $mappedStep->student_id)
             ->where('subject_id', $mappedStep->subject_id)
             ->where('subject_type', $mappedStep->subject_type)
+            ->where('step_parent_id', '>', $mappedStep->step_parent_id)
+            ->where('step_parent_sequence_id', '>', $mappedStep->step_parent_sequence_id)
+            ->where('step_sequence_id', '>', $mappedStep->step_sequence_id)
             ->pluck('id');
 
             // if there are bigger steps are exist then mark uncomplte all of them and add activity log for them
@@ -1299,59 +1343,39 @@ trait StudentDashboardTrait
         $decodeData = json_decode($studentJourneySteps);
         // $totol = $this->calculateTotalParentSteps($decodeData);
 
-        $total = $this->calcualteTotalSubSteps($decodeData);
+        $totalSteps = $this->calcualteTotalSubSteps($decodeData);
+
+        $total = $totalSteps['totalSubSteps'];
+        $hideSteps = $totalSteps['hideSteps'];
 
         $subStepsArray = $this->filterSubSteps($decodeData);
         
         $subjectType = $this->getSubjectType($type);
 
-        $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
+        $completedStepsExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
         ->where('subject_id', $subjectId)
         ->where('subject_type', $subjectType)
+        ->where('status', 1)
+        ->whereNotIn('step_id', $hideSteps)
         ->get();
+
+        $step = $completedStepsExistInMapping->count();
+
         $current = 0;
         $percentage = 0;
         // return $stepExistInMapping;
-        if(!$stepExistInMapping->isEmpty()){
-
-        $lastStep = $stepExistInMapping->where('status', 1)->last();
-        if(!$lastStep){
-            $lastStep = $stepExistInMapping->first();
-        }
-        $lastStepId = $lastStep->step_id;
-        $lastStepStatus = $lastStep->status;
-
-
-        if($lastStepStatus == 1){
-            $step = 0;
-            $i = 1;
-            foreach($subStepsArray as $subStep){
-                if($subStep->id == $lastStepId){
-                    $step = $i;
-                    break;
-                }
-                $i = $i+1;
+        if(!$completedStepsExistInMapping->isEmpty()){
+            if ($total > 0) {
+                $percentage = ($step / $total) * 100;
+            } else {
+                $percentage = 0;
             }
-            $percentage = ($step / $total) * 100;
-        }else{
-            $percentage = 0;
+        }
+        if($percentage > 100){
+            $percentage = 100;
         }
 
-        // $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
-        // dd($current);
-        // if(gettype($current) == 'string'){
-        //     $current = $current;
-        //     $percentage = 100;
-
-        // }else{
-        // $current = $current-1;   
-        // if($current > 0){
-        // $percentage = ($current / $totol) * 100;
-        // }else{
-        //     $percentage = 0;
-        // }
-        // }
-        }
+        $percentage = round($percentage, 0);
 
         return [
             // 'completed' => $current,
