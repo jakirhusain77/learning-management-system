@@ -13,7 +13,7 @@ class UpdateStudentDashboardJourneyStepsTable extends Migration
      */
     public function up()
     {
-        Schema::table('', function (Blueprint $table) {
+        Schema::table('student_dashboard_journey_steps', function (Blueprint $table) {
             $table->boolean('is_for_old')->nullable();
             $table->boolean('is_for_new')->nullable();
             $table->boolean('is_hide_for_old')->nullable();
