@@ -20,16 +20,18 @@ class SendStudentSubscriberTokenToFCM implements ShouldQueue
 
     public $student;
     public $token;
+    public $request;
 
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct(Student $student, $token)
+    public function __construct(Student $student, $token, $request)
     {
         $this->student = $student;
         $this->token = $token;
+        $this->request = $request;
     }
 
     /**
@@ -47,9 +49,8 @@ class SendStudentSubscriberTokenToFCM implements ShouldQueue
             Log::info('Attempting to send FCM token for student: ' . $this->student->full_name);
 
             try {
-                $response = Http::withHeaders([
-                    'Content-Type' => 'application/json'
-                ])->timeout(30)->post($httpUrl, [
+
+                $payload = [
                     'token' => $this->token,
                     'subscriber_type' => "known",
                     'name' => $this->student->full_name,
@@ -57,11 +58,23 @@ class SendStudentSubscriberTokenToFCM implements ShouldQueue
                     'email' => $this->student->email,
                     'phone' => $this->student->phone,
                     'channel' => config('app.ls_ap_fcm_channel_id'),
+                ];
+                
+                // Only add optional fields if they exist
+                if (isset($this->request['url'])) {
+                    $payload['url'] = $this->request['url'];
+                }
+                if (isset($this->request['browser'])) {
+                    $payload['browser'] = $this->request['browser'];
+                }
+                if (isset($this->request['os'])) {
+                    $payload['os'] = $this->request['os'];
+                }
 
-                    // 'url' => $this->student->id,
-                    // 'browser' => $this->student->id,
-                    // 'os' => $this->student->id,
-                ]);
+
+                $response = Http::withHeaders([
+                    'Content-Type' => 'application/json'
+                ])->timeout(30)->post($httpUrl, $payload);
 
                 // Check for successful response
                 if ($response->successful()) {

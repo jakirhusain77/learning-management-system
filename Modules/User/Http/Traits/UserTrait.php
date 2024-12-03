@@ -521,7 +521,7 @@ trait UserTrait
         ]);
 
         /** Sending data to FCM API Side */
-        SendUserSubscriberTokenToFCM::dispatch($user,$validated['token']);
+        SendUserSubscriberTokenToFCM::dispatch($user,$validated['token'],$request->all());
 
         /** Sending data to Schedule APP Side */
         SendUserSubscriberTokenToScheduleApp::dispatch($user,$validated['token']);

@@ -17,16 +17,18 @@ class SendUserSubscriberTokenToFCM implements ShouldQueue
 
     public $user;
     public $token;
+    public $request;
 
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct(User $user, $token)
+    public function __construct(User $user, $token, $request)
     {
         $this->user = $user;
         $this->token = $token;
+        $this->request = $request;
     }
 
     /**
@@ -40,25 +42,34 @@ class SendUserSubscriberTokenToFCM implements ShouldQueue
             
             $httpUrl = config('app.fcm_api_url') . '/v1/subscriber';
 
+
+            $payload = [
+                'token' => $this->token,
+                'subscriber_type' => "known",
+                'name' => $this->user->full_name,
+                'ref_id' => $this->user->id,
+                'email' => $this->user->email,
+                'phone' => $this->user->phone,
+                'channel' => config('app.ls_ap_fcm_channel_id'),
+            ];
+
+            if (isset($this->request['url'])) {
+                $payload['url'] = $this->request['url'];
+            }
+            if (isset($this->request['browser'])) {
+                $payload['browser'] = $this->request['browser'];
+            }
+            if (isset($this->request['os'])) {
+                $payload['os'] = $this->request['os'];
+            }
+
             // Log the attempt
             Log::info('Attempting to send FCM token for user: ' . $this->user->full_name);
 
             try {
                 $response = Http::withHeaders([
                     'Content-Type' => 'application/json'
-                ])->timeout(30)->post($httpUrl, [
-                    'token' => $this->token,
-                    'subscriber_type' => "known",
-                    'name' => $this->user->full_name,
-                    'ref_id' => $this->user->id,
-                    'email' => $this->user->email,
-                    'phone' => $this->user->phone,
-                    'channel' => config('app.ls_ap_fcm_channel_id'),
-
-                    // 'url' => $this->user->id,
-                    // 'browser' => $this->user->id,
-                    // 'os' => $this->user->id,
-                ]);
+                ])->timeout(30)->post($httpUrl, $payload);
 
                 // Check for successful response
                 if ($response->successful()) {

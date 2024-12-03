@@ -710,7 +710,7 @@ class StudentFrontendEnrollmentController extends Controller
         ]);
 
         /** Sending data to FCM API Side */
-        SendStudentSubscriberTokenToFCM::dispatch($student,$validated['token']);
+        SendStudentSubscriberTokenToFCM::dispatch($student,$validated['token'],$request->all());
 
 
 
