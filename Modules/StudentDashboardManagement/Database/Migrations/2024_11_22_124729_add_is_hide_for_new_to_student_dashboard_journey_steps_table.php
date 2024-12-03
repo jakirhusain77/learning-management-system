@@ -14,7 +14,9 @@ class AddIsHideForNewToStudentDashboardJourneyStepsTable extends Migration
     public function up()
     {
         Schema::table('student_dashboard_journey_steps', function (Blueprint $table) {
+            if (!Schema::hasColumn('student_dashboard_journey_steps', 'is_hide_for_new')) {
             $table->boolean('is_hide_for_new')->nullable();
+            }
         });
     }
 

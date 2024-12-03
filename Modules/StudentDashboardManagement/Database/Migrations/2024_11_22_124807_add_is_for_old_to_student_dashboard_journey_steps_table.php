@@ -14,8 +14,11 @@ class AddIsForOldToStudentDashboardJourneyStepsTable extends Migration
     public function up()
     {
         Schema::table('student_dashboard_journey_steps', function (Blueprint $table) {
-           $table->boolean('is_for_old')->nullable();
+            if (!Schema::hasColumn('student_dashboard_journey_steps', 'is_for_old')) {
+                 $table->boolean('is_for_old')->nullable();
+            } 
         });
+    
     }
 
     /**
