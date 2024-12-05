@@ -800,7 +800,7 @@ trait StudentDashboardTrait
         ?->enrollments()
         ->where('type', '=', Enrollment::NORMAL_ENROLLMENT)
         ->where('status', '=', Enrollment::ACTIVE)
-        ->where('dashboard_journey_steps' , '!=', null)
+        // ->where('dashboard_journey_steps' , '!=', null)
         ->select(['id', 'course_id','student_id','dashboard_journey_steps'])
         ->with([
             'course' => function ($query) {
@@ -817,7 +817,7 @@ trait StudentDashboardTrait
             ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
             ->where('status', '=', Enrollment::ACTIVE)
             ->where('bootcamp_id', '!=', null)
-            ->where('dashboard_journey_steps' , '!=', null)
+            // ->where('dashboard_journey_steps' , '!=', null)
             ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id','dashboard_journey_steps'])
             ->groupBy(['bootcamp_id'])
             ->get();
@@ -828,7 +828,7 @@ trait StudentDashboardTrait
             ?->enrollments()
             ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
             ->where('status', '=', Enrollment::ACTIVE)
-            ->where('dashboard_journey_steps' , '!=', null)
+            // ->where('dashboard_journey_steps' , '!=', null)
             ->select(['id', 'package_id', 'student_id', 'dashboard_journey_steps'])
             ->with([
                 'package' => function ($query) {
