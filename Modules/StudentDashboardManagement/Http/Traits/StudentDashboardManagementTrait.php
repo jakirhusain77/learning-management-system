@@ -763,28 +763,6 @@ trait StudentDashboardManagementTrait
 
         $subStepsArray = $this->filterSubSteps($decodedData);
 
-        $lastStep = $stepExistInMapping->where('status', 1)->last();
-        if(!$lastStep){
-            $lastStep = $stepExistInMapping->first();
-        }
-        $lastStepId = $lastStep->step_id;
-        $lastStepStatus = $lastStep->status;
-
-        // if($lastStepStatus == 1){
-        //     $step = 0;
-        //     $i = 1;
-        //     foreach($subStepsArray as $subStep){
-        //         if($subStep->id == $lastStepId){
-        //             $step = $i;
-        //             break;
-        //         }
-        //         $i = $i+1;
-        //     }
-        //     $percentage = ($step / $total) * 100;
-        // }else{
-        //     $percentage = 0;
-        // }
-
         $currentParentAndSubStep = $this->getCurrentSubStepName($studentJourneySteps, $validated['studentId'], $validated['subjectId'], $subjectType);
         // $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
         // $subStepName = $this->getSubStepName($studentJourneySteps, $lastStepId , $lastStepStatus);
