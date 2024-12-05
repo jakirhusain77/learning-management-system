@@ -457,39 +457,69 @@ trait CourseCompletionMasterTrait
     {
         // return $enrollment->student;
         $grade = '';
-        if (
-            $enrollment->current_percent >= 80
-        ) {
+        
+        if ($enrollment->current_percent >= 90) {
             $grade = 'A+';
-        }
-
-        if (
-            $enrollment->current_percent >= 60 &&
-            $enrollment->current_percent <= 79
-        ) {
+        } elseif ($enrollment->current_percent >= 80 && $enrollment->current_percent <= 89) {
+            $grade = 'A';
+        } elseif ($enrollment->current_percent >= 70 && $enrollment->current_percent <= 79) {
             $grade = 'B+';
-        }
-
-        if (
-            $enrollment->current_percent >= 40 &&
-            $enrollment->current_percent <= 59
-        ) {
+        } elseif ($enrollment->current_percent >= 60 && $enrollment->current_percent <= 69) {
+            $grade = 'B';
+        } elseif ($enrollment->current_percent >= 50 && $enrollment->current_percent <= 59) {
             $grade = 'C+';
+        } elseif ($enrollment->current_percent >= 40 && $enrollment->current_percent <= 49) {
+            $grade = 'C';
         }
+        
+
+
+        // $data = [
+        //     'CN_number' => 'DEMO-' . rand(10001, 99999),
+        //     'full_name' => $enrollment->student->full_name,
+        //     'father_name' => $enrollment->student->father_name,
+        //     'course' => $enrollment->course->course_name,
+        //     'completion_date' => $enrollment->completed_at,
+        //     'grade' => $grade,
+        //     'gender' => $enrollment->student->gender,
+        //     'student_image' => ''
+        // ];
+
+        // $fileName = $enrollment->student->id . '_' . time() . '.pdf';
+
+        // $pdf = PDF::loadView('certificate', $data);
+
+
+
         $data = [
-            'CN_number' => 'DEMO-' . rand(10001, 99999),
+            'CN_number' => 'LS-' . rand(10001, 99999),
+            'enrollment_code' => $enrollment->enrollment_code,
             'full_name' => $enrollment->student->full_name,
-            'father_name' => $enrollment->student->father_name,
             'course' => $enrollment->course->course_name,
             'completion_date' => $enrollment->completed_at,
+            'platform_name' => "LawSikho",
+            'date_of_issue' => date('F j, Y'),
             'grade' => $grade,
-            'gender' => $enrollment->student->gender,
-            'student_image' => ''
         ];
 
         $fileName = $enrollment->student->id . '_' . time() . '.pdf';
 
-        $pdf = PDF::loadView('certificate', $data);
+        $orientation = 'L';
+
+        $pdf = PDF::loadView('certificate', $data,[],
+                [
+                'default_font' => 'Inter',
+                // 'mode' => 'utf-8',
+                'format' => 'A4' . ($orientation == 'L' ? '-L' : ''),
+                'orientation' => $orientation,
+                'margin_left' => 0,
+                'margin_right' => 0,
+                'margin_top' => 0,
+                'margin_bottom' => 0,
+                'margin_header' => 0,
+                'margin_footer' => 0,
+            ]
+        );
 
         Storage::disk('s3')->put(
             'uploads/enrollments/certificates/' . $fileName,
