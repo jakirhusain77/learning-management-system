@@ -34,6 +34,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Modules\Bootcamp\Entities\Bootcamp;
+use Modules\Bootcamp\Http\Resources\SearchBootcampResource;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\Package\Entities\Package;
 use Modules\StudentDashboard\Http\Traits\StudentDashboardTrait;
@@ -1602,5 +1603,35 @@ trait StudentDashboardManagementTrait
             'parentStepSequenceId' => $parentStepSequenceId
         ];
         
+    }
+
+    public function all_bootcamps_with_serch(): AnonymousResourceCollection
+    {
+        // $offset = request('offset') ?? 0;
+        // $limit = request('limit') ?? 10;
+
+        $query = Bootcamp::query()
+            ->select(['id', 'name'])
+            // ->whereDoesntHave('books')
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            );
+        return SearchBootcampResource::collection(
+            $query
+                // ->offset($offset)
+                // ->limit($limit)
+                ->get()
+        )->additional([
+            'meta' => ['total' => $query->toBase()->getCountForPagination()]
+        ]);
     }
 }
