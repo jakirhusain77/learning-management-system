@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Bootcamp\Http\Controllers\BootcampController;
 use Modules\CourseCategory\Http\Controllers\CourseCategoryController;
 use Modules\Package\Http\Controllers\PackageController;
+use Modules\Student\Entities\Student;
 use Modules\StudentDashboardManagement\Http\Controllers\StudentDashboardManagementController;
 
 /*
@@ -53,7 +54,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->name('dashboard-management.step-activity-log');
     Route::get('/category-courses', [StudentDashboardManagementController::class, 'getCourses'])
     ->name('dashboard-management.courses');
-    Route::get('/get-bootcamps', [BootcampController::class, 'all_bootcamps'])
+    Route::get('/get-bootcamps', [StudentDashboardManagementController::class, 'all_bootcamps_with_serch'])
     ->name('dashboard-management.bootcamps');
     Route::get('/get-packages', [PackageController::class, 'search'])
     ->name('dashboard-management.packages');

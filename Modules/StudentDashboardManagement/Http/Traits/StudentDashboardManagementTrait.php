@@ -34,6 +34,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Modules\Bootcamp\Entities\Bootcamp;
+use Modules\Bootcamp\Http\Resources\SearchBootcampResource;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\Package\Entities\Package;
 use Modules\StudentDashboard\Http\Traits\StudentDashboardTrait;
@@ -762,28 +763,6 @@ trait StudentDashboardManagementTrait
         }
 
         $subStepsArray = $this->filterSubSteps($decodedData);
-
-        $lastStep = $stepExistInMapping->where('status', 1)->last();
-        if(!$lastStep){
-            $lastStep = $stepExistInMapping->first();
-        }
-        $lastStepId = $lastStep->step_id;
-        $lastStepStatus = $lastStep->status;
-
-        // if($lastStepStatus == 1){
-        //     $step = 0;
-        //     $i = 1;
-        //     foreach($subStepsArray as $subStep){
-        //         if($subStep->id == $lastStepId){
-        //             $step = $i;
-        //             break;
-        //         }
-        //         $i = $i+1;
-        //     }
-        //     $percentage = ($step / $total) * 100;
-        // }else{
-        //     $percentage = 0;
-        // }
 
         $currentParentAndSubStep = $this->getCurrentSubStepName($studentJourneySteps, $validated['studentId'], $validated['subjectId'], $subjectType);
         // $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
@@ -1624,5 +1603,35 @@ trait StudentDashboardManagementTrait
             'parentStepSequenceId' => $parentStepSequenceId
         ];
         
+    }
+
+    public function all_bootcamps_with_serch(): AnonymousResourceCollection
+    {
+        // $offset = request('offset') ?? 0;
+        // $limit = request('limit') ?? 10;
+
+        $query = Bootcamp::query()
+            ->select(['id', 'name'])
+            // ->whereDoesntHave('books')
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            );
+        return SearchBootcampResource::collection(
+            $query
+                // ->offset($offset)
+                // ->limit($limit)
+                ->get()
+        )->additional([
+            'meta' => ['total' => $query->toBase()->getCountForPagination()]
+        ]);
     }
 }
