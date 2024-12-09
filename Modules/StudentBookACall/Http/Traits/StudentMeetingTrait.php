@@ -7,13 +7,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Modules\StudentBookACall\Entities\BookACallMeeting;
-use Modules\StudentBookACall\Helpers\TimezoneHelper;
-use Modules\StudentBookACall\Transformers\StudentMeetingResource;
 
 trait StudentMeetingTrait
 {
 
+    /**
+     * Summary of studentMeetings
+     * @param \Illuminate\Http\Request $request
+     * @return mixed
+     */
     public function studentMeetings(Request $request)
     {
         $studentId = Auth::user()->id;
@@ -38,6 +40,36 @@ trait StudentMeetingTrait
         return $bookACallResponse->json();
     }
 
+    /**
+     * Summary of studentDashboardMeetings
+     * @param \Illuminate\Http\Request $request
+     * @return mixed
+     */
+    public function studentDashboardMeetings(Request $request)
+    {
+        $studentId = Auth::user()->id;
+        $request->merge(['studentId' => $studentId]);
+
+        if (!$request->has('meeting_status')) {
+            $request->merge(['meeting_status' => "upcoming_calls"]);
+        }
+
+        $payload = $request->all();
+
+        $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'dashboard-meetings/' . $studentId;
+
+        $bookACallResponse = Http::get($bookACallApiEndPoint, $payload);
+
+        if (!$bookACallResponse->successful()) {
+            Log::error('Failed to fetch bookings: ' . $bookACallResponse->body());
+            return response()->json([
+                'message' => 'Something went wrong, try again later.',
+                'status' => 'success'
+            ], $bookACallResponse->status());
+        }
+
+        return $bookACallResponse->json();
+    }
 
     public function getSlots(Request $request)
     {
