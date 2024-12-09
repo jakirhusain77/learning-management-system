@@ -260,6 +260,17 @@ Route::middleware(['auth:student', 'json.response','last.login'])
             FiltersController::class,
             'package'
         ])->name('student.package.filter');
+
+        Route::post('/student/token_save', [
+            StudentFrontendEnrollmentController::class,
+            'saveStudentToken'
+        ])->name('students.token_save');
+
+        Route::post('/student/campaign_stat', [
+            StudentFrontendEnrollmentController::class,
+            'updateCampaignStat'
+        ])->name('students.campaign_stat');
+
     });
 
 Route::middleware(['auth:student', 'json.response','last.login'])

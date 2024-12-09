@@ -20,6 +20,8 @@ use Modules\User\Jobs\OtherAppMeetingStatusUpdate;
 use Modules\User\Jobs\UserCSVDownloadStart;
 use Illuminate\Support\Facades\DB;
 use Modules\User\Http\Resources\UserProfileResource;
+use Modules\User\Jobs\SendUserSubscriberTokenToFCM;
+use Modules\User\Jobs\SendUserSubscriberTokenToScheduleApp;
 use Spatie\Activitylog\Models\Activity;
 
 trait UserTrait
@@ -494,5 +496,78 @@ trait UserTrait
                 statusCode: 500
             );
         }
+    }
+
+    /**
+     * Save a token for an user.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function saveUserToken(Request $request)
+    {
+        // Validate incoming request
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'token' => 'required|string|max:255',
+        ]);
+
+        // Find the User
+        $user = User::findOrFail($validated['user_id']);
+
+        // Save the token using the polymorphic relationship
+        $user->fcmTokens()->create([
+            'token' => $validated['token'],
+        ]);
+
+        /** Sending data to FCM API Side */
+        SendUserSubscriberTokenToFCM::dispatch($user,$validated['token'],$request->all());
+
+        /** Sending data to Schedule APP Side */
+        SendUserSubscriberTokenToScheduleApp::dispatch($user,$validated['token']);
+
+
+        return response()->json([
+            'message' => 'User Token saved successfully.',
+        ], 201);
+    }
+
+    /**
+     * CampaignStat Update.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function updateCampaignStat(Request $request)
+    {
+        // Validate incoming request
+        $validated = $request->validate([
+            'id' => 'required|integer',
+            'slug' => 'required|string',
+        ]);
+
+        $httpUrl = config('app.fcm_api_url') . '/v1/stat-count';
+
+        $response = Http::withHeaders([
+            'Content-Type' => 'application/json'
+        ])->timeout(30)->post($httpUrl, [
+            'id' => $validated['id'],
+            'slug' => $validated['slug'],
+        ]);
+
+        // Check for successful response
+        if ($response->successful()) {
+            Log::info('Campaign stat updated successfully', [
+                'campaign_id' => $validated['id'],
+                'response' => $response->body()
+            ]);
+        } else {
+            throw new \Exception('Campaign stat update FCM server returned error: ' . $response->status());
+        }
+        
+
+        return response()->json([
+            'message' => 'Student Campaign Stat updated successfully.',
+        ], 201);
     }
 }

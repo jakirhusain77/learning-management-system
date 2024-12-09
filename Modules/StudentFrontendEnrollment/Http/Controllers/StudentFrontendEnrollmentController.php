@@ -5,13 +5,19 @@ namespace Modules\StudentFrontendEnrollment\Http\Controllers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
+use Modules\Student\Entities\Student;
+use Modules\Student\Jobs\SendStudentSubscriberTokenToFCM;
+use Modules\Student\Jobs\SendStudentSubscriberTokenToScheduleApp;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentFrontendEnrollment\Emails\CertificateGenerate;
 use Modules\StudentFrontendEnrollment\Emails\CertificateGenerateAdmin;
@@ -679,5 +685,80 @@ class StudentFrontendEnrollmentController extends Controller
         if ($var == 'total_writing_assignment') {
             return $data['total_writing_assignment'];
         }
+    }
+
+
+    /**
+     * Save a token for a student.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function saveStudentToken(Request $request)
+    {
+        // Validate incoming request
+        $validated = $request->validate([
+            'token' => 'required|string|max:255',
+        ]);
+
+        // Find the student
+        $student = Student::findOrFail(auth('student')->user()->id);
+
+        // Save the token using the polymorphic relationship
+        $student->fcmTokens()->create([
+            'token' => $validated['token'],
+        ]);
+
+        /** Sending data to FCM API Side */
+        SendStudentSubscriberTokenToFCM::dispatch($student,$validated['token'],$request->all());
+
+
+
+        /** Sending data to Schedule APP Side */
+        SendStudentSubscriberTokenToScheduleApp::dispatch($student,$validated['token']);
+
+
+        return response()->json([
+            'message' => 'Student Token saved successfully.',
+        ], 201);
+    }
+
+     /**
+     * CampaignStat Update.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function updateCampaignStat(Request $request)
+    {
+        // Validate incoming request
+        $validated = $request->validate([
+            'id' => 'required|integer',
+            'slug' => 'required|string',
+        ]);
+
+        $httpUrl = config('app.fcm_api_url') . '/v1/stat-count';
+
+        $response = Http::withHeaders([
+            'Content-Type' => 'application/json'
+        ])->timeout(30)->post($httpUrl, [
+            'id' => $validated['id'],
+            'slug' => $validated['slug'],
+        ]);
+
+        // Check for successful response
+        if ($response->successful()) {
+            Log::info('Campaign stat updated successfully', [
+                'campaign_id' => $validated['id'],
+                'response' => $response->body()
+            ]);
+        } else {
+            throw new \Exception('Campaign stat update FCM server returned error: ' . $response->status());
+        }
+        
+
+        return response()->json([
+            'message' => 'Student Campaign Stat updated successfully.',
+        ], 201);
     }
 }

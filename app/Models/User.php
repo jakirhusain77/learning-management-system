@@ -38,6 +38,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Collection;
 use Modules\Course\Entities\CourseInstructorMapping;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
@@ -417,5 +418,13 @@ class User extends Authenticatable
                     });
                 }
             );
+    }
+
+    /**
+    * @return MorphMany
+    */
+    public function fcmTokens(): MorphMany
+    {
+        return $this->morphMany(FcmToken::class, 'tokenable');
     }
 }

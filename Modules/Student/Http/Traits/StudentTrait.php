@@ -54,7 +54,8 @@ use Modules\Course\Entities\MockAnswer;
 use Modules\Course\Entities\MockQuestion;
 use Modules\Student\Emails\UpdateRevenueError;
 use Modules\Student\Http\Resources\SearchCityResource;
-
+use Modules\Student\Jobs\SendStudentSubscriberTokenToFCM;
+use Modules\Student\Jobs\SendStudentSubscriberTokenToScheduleApp;
 
 trait StudentTrait
 {

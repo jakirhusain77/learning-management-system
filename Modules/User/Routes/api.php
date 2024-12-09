@@ -67,7 +67,15 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'storeUserProfile'
         ])->name('user.profile-store');
 
+        Route::post('/user/token_save', [
+            UserController::class,
+            'saveUserToken'
+        ])->name('user.token_save');
 
+        Route::post('/user/campaign_stat', [
+            UserController::class,
+            'updateCampaignStat'
+        ])->name('user.campaign_stat');
 
         Route::apiResource('users', 'UserController');
     });
