@@ -42,59 +42,38 @@ class StudentPackageResource extends JsonResource
         $decodeData = json_decode($studentJourneySteps);
         // $totol = $this->calculateTotalParentSteps($decodeData);
 
-        $total = $this->calcualteTotalSubSteps($decodeData);
+        $totalSteps = $this->calcualteTotalSubSteps($decodeData);
+
+        $total = $totalSteps['totalSubSteps'];
+        $hideSteps = $totalSteps['hideSteps'];
 
         $subStepsArray = $this->filterSubSteps($decodeData);
         
         $subjectType = $this->getSubjectType($type);
 
-        $stepExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
+        $completedStepsExistInMapping = StudentDashboardJourneyStepsMapping::where('student_id', $studentId)
         ->where('subject_id', $subjectId)
         ->where('subject_type', $subjectType)
+        ->where('status', 1)
+        ->whereNotIn('step_id', $hideSteps)
         ->get();
+
+        $step = $completedStepsExistInMapping->count();
+
         $current = 0;
         $percentage = 0;
         // return $stepExistInMapping;
-        if(!$stepExistInMapping->isEmpty()){
-
-        $lastStep = $stepExistInMapping->where('status', 1)->last();
-        if(!$lastStep){
-            $lastStep = $stepExistInMapping->first();
-        }        $lastStepId = $lastStep->step_id;
-        $lastStepStatus = $lastStep->status;
-
-
-        if($lastStepStatus == 1){
-            $step = 0;
-            $i = 1;
-            foreach($subStepsArray as $subStep){
-                if($subStep->id == $lastStepId){
-                    $step = $i;
-                    break;
-                }
-                $i = $i+1;
+        if(!$completedStepsExistInMapping->isEmpty()){
+            if ($total > 0) {
+                $percentage = ($step / $total) * 100;
+            } else {
+                $percentage = 0;
             }
-            $percentage = ($step / $total) * 100;
-        }else{
-            $percentage = 0;
         }
-
-
-
-        // $current = $this->getCurrentParentStep($studentJourneySteps, $lastStepId, $lastStepStatus);
-        // if(gettype($current) == 'string'){
-        //     $current = $current;
-        //     $percentage = 100;
-
-        // }else{
-        // $current = $current-1;   
-        // if($current > 0){
-        // $percentage = ($current / $totol) * 100;
-        // }else{
-        //     $percentage = 0;
-        // }
-        // }
+        if($percentage > 100){
+            $percentage = 100;
         }
+        $percentage = round($percentage, 0);
 
         return [
             // 'completed' => $current,

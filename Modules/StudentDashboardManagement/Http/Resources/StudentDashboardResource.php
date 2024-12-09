@@ -21,6 +21,9 @@ class StudentDashboardResource extends JsonResource
         $enrollment = $this->getEnrollment();
         $currentStepAndStatus = $this->getCurrentStepAndStatus();
 
+        $currentParentAndSubStep = $this->getCurrentSubStepName($this->enrollment?->dashboard_journey_steps, $this->students->id, $this->subject_id, $this->subject_type);
+
+
         return [
             
                 'id' => $this->students->id,
@@ -28,14 +31,19 @@ class StudentDashboardResource extends JsonResource
                 'email' => $this->students?->email,
                 'phone' => $this->students?->phone,
                 'reg_code' => $this->students?->reg_code,
-                'current' => $this->enrollment?->dashboard_journey_steps ? $this->getCurrentParentStep($this->enrollment?->dashboard_journey_steps, $currentStepAndStatus['lastStepId'], $currentStepAndStatus['lastStepStatus']) : 0,
+                'current' => $currentParentAndSubStep['parentStepSequenceId'] ?? null,
+                // 'current' => $this->getCurrentSequenceId($this->students->id, $this->subject_type, $this->subject_id) == 0 ? 1 : $this->getCurrentSequenceId($this->students->id, $this->subject_type, $this->subject_id),
+                // 'current' => $this->enrollment?->dashboard_journey_steps ? $this->getCurrentParentStep($this->enrollment?->dashboard_journey_steps, $currentStepAndStatus['lastStepId'], $currentStepAndStatus['lastStepStatus']) : 0,
             
                 ''.$this->getType($this->subject_type).'' => [
                     'id' => $this->subject?->id,
                     'name' => $this->getType($this->subject_type) == 'Course' ? $this->subject?->course_name : $this->subject?->name,
                 ],
                 'type' => strtolower($this->getType($this->subject_type)),
-                'subStepName' => $this->enrollment?->dashboard_journey_steps ?  $this->getSubStepName($this->enrollment?->dashboard_journey_steps, $currentStepAndStatus['lastStepId'], $currentStepAndStatus['lastStepStatus']) : null,
+                // 'subStepName' => $this->enrollment?->dashboard_journey_steps ?  $this->getSubStepName($this->enrollment?->dashboard_journey_steps, $currentStepAndStatus['lastStepId'], $currentStepAndStatus['lastStepStatus']) : null,
+                // 'subStepName' => $this->enrollment?->dashboard_journey_steps ?  $this->getCurrentSubStepName($this->enrollment?->dashboard_journey_steps, $this->students->id, $this->subject_id, $this->subject_type) : null,
+                'subStepName' => $currentParentAndSubStep['subStepTitle'] ?? null,
+
                 'enrollmentId' => $this->enrollment ? $this->enrollment->id : null,
                 'batch' => $this->enrollment ? $this->enrollment?->batch?->batch_date : null,
                 'status' => $this->enrollment ? $this->enrollment->status : null,

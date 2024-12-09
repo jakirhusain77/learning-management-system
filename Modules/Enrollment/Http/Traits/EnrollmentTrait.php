@@ -2785,38 +2785,59 @@ trait EnrollmentTrait
             // }
             // $type = 'course';
         }
-        return $dashboardJourneyStep;
+        $formattedJourneySteps = collect();
+
+                // Iterate over all journey steps and ensure proper ordering
+                $mainSteps = $dashboardJourneyStep->where('parent_id', null)->sortBy('sequence_id');
+                foreach ($mainSteps as $mainStep) {
+                // Add the main step
+                $formattedJourneySteps->push($mainStep);
+
+                // Find and add substeps immediately after the main step
+                $subSteps = $dashboardJourneyStep->where('parent_id', $mainStep->id)->sortBy('sequence_id');
+                foreach ($subSteps as $subStep) {
+                    $formattedJourneySteps->push($subStep);
+                }
+                }
+        return $formattedJourneySteps;
+        
     }
 
     public function getCourseSteps($courseId)
     {
         $course = Course::with('category')->findOrFail($courseId);
-        $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-            ->where('is_published', 1)
+        $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
+        // where('status', StudentDashboardJourneyStep::ACTIVE)
             ->where('stepable_id', $courseId)
             ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
+            ->where('is_for_new', 1)
+            ->where('is_hide_for_new', 1)
+            ->orderBy('sequence_id')
             ->get();
 
         if ($dashboardJourneyStep->isEmpty()) {
-            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-                ->where('is_published', 1)
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_CATEGORY)
                 ->where('stepable_id', $course->course_category_id)
+                ->where('is_for_new', 1)
+                ->where('is_hide_for_new', 1)
                 ->get();
         }
 
         if ($dashboardJourneyStep->isEmpty()) {
-            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-                ->where('is_published', 1)
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
                 ->whereNull('stepable_id')
+                ->where('is_hide_for_new', 1)
+                ->where('is_for_new', 1)
                 ->get();
         }
 
         if ($dashboardJourneyStep->isEmpty()) {
-            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-                ->where('is_published', 1)
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
+                ->where('is_for_new', 1)
+                ->where('is_hide_for_new', 1)
                 ->get();
         }
 
@@ -2843,8 +2864,9 @@ trait EnrollmentTrait
     public function getBootcampSteps($bootcampId)
     {
         $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($bootcampId) {
-            $query->where('status', StudentDashboardJourneyStep::ACTIVE)
-                ->where('is_published', 1)
+            $query->where('is_published', 1)
+                ->where('is_for_new', 1)
+                ->where('is_hide_for_new', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
                 ->where(function ($query) use ($bootcampId) {
                     $query->where('stepable_id', $bootcampId)
@@ -2853,10 +2875,11 @@ trait EnrollmentTrait
         })->get();
 
         if ($dashboardJourneyStep->isEmpty()) {
-            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-                ->where('is_published', 1)
-                ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
-                ->get();
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
+            ->where('is_for_new', 1)
+            ->where('is_hide_for_new', 1)
+            ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
+            ->get();
         }
 
         return $dashboardJourneyStep;
@@ -2865,8 +2888,9 @@ trait EnrollmentTrait
     public function getPackageSteps($packageId)
     {
         $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($packageId) {
-            $query->where('status', StudentDashboardJourneyStep::ACTIVE)
-                ->where('is_published', 1)
+            $query->where('is_published', 1)
+                ->where('is_for_new', 1)
+                ->where('is_hide_for_new', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
                 ->where(function ($query) use ($packageId) {
                     $query->where('stepable_id', $packageId)
@@ -2875,8 +2899,8 @@ trait EnrollmentTrait
         })->get();
 
         if ($dashboardJourneyStep->isEmpty()) {
-            $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-                ->where('is_published', 1)
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
+                ->where('is_hide_for_new', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
                 ->get();
         }
