@@ -845,8 +845,6 @@ trait EnrollmentTrait
             } else {
                 $batchId = CourseBatch::where('batch_date', $request['batch_title'])->first();
                 $request->request->add(['batch_id' => $batchId->id]);
-
-                $studentsCountInBatch = countBatchStudents($request['batch_id'], $request['course_id']);
             }
             // return $request['batch_id'];
             $count_enrollment = count($request->enrollment_ids);
@@ -1016,6 +1014,10 @@ trait EnrollmentTrait
                     }
                 }
             }
+            if($request['status'] == 3 || $request['status'] == 2) {
+                $studentsCountInBatch = countBatchStudents($request['batch_id'], $dbEnrollment->course_id);
+
+            }
             $batchDate = CourseBatch::where('id', $request->batch_id)->first();
             $batch_name = $batchDate->batch_date;
             $course_name = $dbEnrollment->course->course_name;
@@ -1061,7 +1063,7 @@ trait EnrollmentTrait
 
             if($studentsCountInBatch > 99){
                 Mail::to(auth()->user()->email)->queue(
-                    new SendMailForStudentsCountInBatch($batch_name, $course_name, auth()->user()->name)
+                    new SendMailForStudentsCountInBatch($batch_name, $course_name, auth()->user()->full_name)
                 );
             }
             if ($batchNotAddedForFewEnrollment == true) {

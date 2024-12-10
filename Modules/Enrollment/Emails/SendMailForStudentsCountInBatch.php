@@ -29,9 +29,9 @@ class SendMailForStudentsCountInBatch extends Mailable
     public function build()
     {
         return $this->markdown('emails.enrollment.studentcountinbatch', [
-            'batch_name' => $this->batchName,
-            'course_name' => $this->courseName,
-            'student_name' => $this->userName
+            'batchName' => $this->batchName,
+            'courseName' => $this->courseName,
+            'userName' => $this->userName
         ])->subject('Student count in course batch');
     }
 }
