@@ -1014,7 +1014,7 @@ trait EnrollmentTrait
                     }
                 }
             }
-            if($request['status'] == 3 || $request['status'] == 2) {
+            if($request['status'] == 1 || $request['status'] == 2) {
                 $studentsCountInBatch = countBatchStudents($request['batch_id'], $dbEnrollment->course_id);
 
             }
