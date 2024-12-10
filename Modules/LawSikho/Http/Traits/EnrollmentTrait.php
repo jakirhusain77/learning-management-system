@@ -50,7 +50,7 @@ trait EnrollmentTrait
                     $gender = "others";
                 }
                 $student = Student::find($student->id);
-                $student->date_of_birth = $request->birthday ? date('Y-m-d-d', strtotime($request->birthday)) : null;
+                $student->date_of_birth = $request->birthday ? date('Y-m-d', strtotime($request->birthday)) : null;
                 $student->linked_in_link = $request->linkedin_profile ?? null;
                 $student->father_name = $request->father_name ?? null;
                 $student->gender = $gender;
