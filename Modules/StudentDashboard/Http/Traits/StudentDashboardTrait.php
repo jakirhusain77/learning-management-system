@@ -627,7 +627,7 @@ trait StudentDashboardTrait
     {
         $enrollment = Enrollment::where('student_id', auth('student')->user()->id)
         ->where('bootcamp_id', null)
-        ->where('status',Enrollment::PENDING)
+        ->where('status',Enrollment::ACTIVE)
         ->orderBy('id', 'DESC')->first();
         // check if enrollment found for logged in user
         if(empty($enrollment)){
