@@ -55,6 +55,7 @@ use Illuminate\Database\QueryException;
 use Modules\Enrollment\Jobs\StudentAddJob;
 use Exception;
 use Modules\Assignment\Entities\Assignment;
+use Modules\Enrollment\Emails\SendMailForStudentsCountInBatch;
 use Modules\Enrollment\Jobs\MultipleEnrollmentBatchMigration;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
@@ -844,6 +845,8 @@ trait EnrollmentTrait
             } else {
                 $batchId = CourseBatch::where('batch_date', $request['batch_title'])->first();
                 $request->request->add(['batch_id' => $batchId->id]);
+
+                $studentsCountInBatch = countBatchStudents($request['batch_id'], $request['course_id']);
             }
             // return $request['batch_id'];
             $count_enrollment = count($request->enrollment_ids);
@@ -1055,6 +1058,12 @@ trait EnrollmentTrait
                 }
             }
             DB::commit();
+
+            if($studentsCountInBatch > 99){
+                Mail::to(auth()->user()->email)->queue(
+                    new SendMailForStudentsCountInBatch($batch_name, $course_name, auth()->user()->name)
+                );
+            }
             if ($batchNotAddedForFewEnrollment == true) {
                 return $this->apiResponse(
                     [],

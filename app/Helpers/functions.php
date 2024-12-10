@@ -4,6 +4,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Modules\Enrollment\Entities\Enrollment;
 
 if (!function_exists('apiResponse')) {
     /**
@@ -142,5 +143,15 @@ if (!function_exists('getEdmingleMessasge')) {
             return $substring;
         }
         return false; // Return false if the substring cannot be found
+    }
+}
+
+if(!function_exists('countBatchStudents')) {
+    function countBatchStudents($batchId, $courseId) {
+        return Enrollment::where('batch_id', $batchId)
+              ->where('course_id', $courseId)
+              ->groupBy('student_id')
+              ->get()
+              ->count();
     }
 }
