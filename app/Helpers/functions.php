@@ -150,6 +150,7 @@ if(!function_exists('countBatchStudents')) {
     function countBatchStudents($batchId, $courseId) {
         return Enrollment::where('batch_id', $batchId)
               ->where('course_id', $courseId)
+              ->where('status', 1)
               ->groupBy('student_id')
               ->get()
               ->count();
