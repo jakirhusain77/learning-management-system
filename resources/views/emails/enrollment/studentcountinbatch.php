@@ -261,7 +261,7 @@
                                                                                     <br />
                                                                                     <br />
 
-                                                                                The number of students in this batch <?php echo $batchName; ?> and course <?php echo $courseName ?> is <?php echo $studentCount; ?> which is greater that statndard number of 100.
+                                                                                The number of students in this batch <strong>{{$batchName}}</strong> and course  <strong>{{$courseName}}</strong> is  <strong>{{$studentCount}}</strong> which is greater that statndard number of 100.
                                                                                 </td>
                                                                             </tr>
 

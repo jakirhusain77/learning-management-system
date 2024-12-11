@@ -231,7 +231,7 @@ trait EnrollmentTrait
 
             if($studentsCountInBatch > 99 && $studentsCountInBatch < 105) {
                 $batchName = CourseBatch::where('id', $request['batch_id'])->pluck('batch_date');
-                $courseName = Course::where('id', $request['course_id'])->pluck('name');
+                $courseName = Course::where('id', $request['course_id'])->pluck('course_name');
 
                 Mail::to('operations@lawsikho.in')->queue(
                     new SendMailForStudentsCountInBatch($batchName, $courseName, $studentsCountInBatch)
@@ -1806,7 +1806,7 @@ trait EnrollmentTrait
 
             if($studentsCountInBatch > 99 && $studentsCountInBatch < 105) {
                 $batchName = CourseBatch::where('id', $validated['batch_id'])->pluck('batch_date');
-                $courseName = Course::where('id', $enrollment->course_id)->pluck('name');
+                $courseName = Course::where('id', $enrollment->course_id)->pluck('course_name');
 
                 Mail::to('operations@lawsikho.in')->queue(
                     new SendMailForStudentsCountInBatch($batchName, $courseName, $studentsCountInBatch)
