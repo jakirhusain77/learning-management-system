@@ -1658,7 +1658,7 @@ trait EnrollmentTrait
                     'is_passing_condition_added' => $is_passing_condition_added,
                     'student_id' => $enrollment->student_id,
                     'status' => $enrollment->status,
-                    'is_certified' => $enrollment->is_certified,
+                    // 'is_certified' => $enrollment->is_certified,
                     'course_expiry_date' => $expiry_date,
                     'enrollment_code_created_at' => now(),
                     'enrollment_expire_at' => $expiry_date,
