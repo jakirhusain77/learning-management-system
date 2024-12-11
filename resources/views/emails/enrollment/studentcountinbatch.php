@@ -257,11 +257,11 @@
 
                                                                             <tr>
                                                                                 <td class="em_dark_grey_txt" style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">
-                                                                                Hello <?php echo $userName; ?>
+                                                                                Hello 
                                                                                     <br />
                                                                                     <br />
 
-                                                                                The number of students in this batch <?php echo $batchName; ?> and course <?php echo $courseName ?> is greater then 100
+                                                                                The number of students in this batch <?php echo $batchName; ?> and course <?php echo $courseName ?> is <?php echo $studentCount; ?> which is greater that statndard number of 100.
                                                                                 </td>
                                                                             </tr>
 
