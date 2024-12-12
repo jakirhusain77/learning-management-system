@@ -26,6 +26,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'sendEmail'
         ])->name('course-completion-master.send-email');
 
+        Route::get('/course-completion-master/remove-certificate/{enrollment}', [
+            CourseCompletionMasterController::class,
+            'removeCertificate'
+        ])->name('course-completion-master.remove-certificate');
+        
         Route::apiResource(
             'course-completion-master',
             'CourseCompletionMasterController'

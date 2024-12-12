@@ -601,4 +601,18 @@ trait CourseCompletionMasterTrait
 
         return null;
     }
+
+    public function removeCertificate(Enrollment $enrollment)
+    {
+        $enrollment = Enrollment::query()
+        ->where('id', $enrollment->id)
+        ->update([
+            'certificate_file' => null,
+            'is_certified' => Enrollment::NOT_CERTIFIED,
+            'certified_by' => null,
+            'certified_datetime' => null
+        ]);
+
+        return apiResponse([], 'Student certificate removed');
+      }
 }
