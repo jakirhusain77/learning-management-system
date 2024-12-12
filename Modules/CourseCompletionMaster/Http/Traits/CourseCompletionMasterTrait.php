@@ -613,6 +613,6 @@ trait CourseCompletionMasterTrait
             'certified_datetime' => null
         ]);
 
-        return apiResponse([], 'Student certificate removed');
+        return apiResponse([], 'Certificate Removed Successfully');
       }
 }
