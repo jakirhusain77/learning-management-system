@@ -81,7 +81,9 @@ trait StudentMeetingTrait
                     'slots?&eventId=' . $request->eventId .
                     '&timeZone=' .  $request->timeZone .
                     '&startDate=' .  $request->startDate .
-                    '&endDate=' . $request->endDate
+                    '&endDate=' . $request->endDate .
+                    '&delay_time=' . $request->delay_time .
+                    '&buffer_time=' . $request->buffer_time
             );
 
             if ($response->successful()) {
@@ -124,7 +126,9 @@ trait StudentMeetingTrait
                     '&endDate=' . $request->endDate .
                     '&teamId=' .  $request->teamId .
                     '&timeZone=' .  $request->timeZone .
-                    ($request->has('memberId') ? '&memberId=' . $request->memberId : '')
+                    ($request->has('memberId') ? '&memberId=' . $request->memberId : '') .
+                    '&delay_time=' . $request->delay_time .
+                    '&buffer_time=' . $request->buffer_time
 
             );
 
