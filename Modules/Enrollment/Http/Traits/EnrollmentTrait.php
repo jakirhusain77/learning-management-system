@@ -233,7 +233,7 @@ trait EnrollmentTrait
                 $batchName = CourseBatch::where('id', $request['batch_id'])->value('batch_date');
                 $courseName = Course::where('id', $request['course_id'])->value('course_name');
 
-                Mail::to(ENV('SUPPORT_EMAIL'))->queue(
+                Mail::to(ENV('SUPPORT_MAIL'))->queue(
                     new SendMailForStudentsCountInBatch($batchName, $courseName, $studentsCountInBatch)
                 );
             }
