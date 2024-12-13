@@ -55,6 +55,7 @@ use Illuminate\Database\QueryException;
 use Modules\Enrollment\Jobs\StudentAddJob;
 use Exception;
 use Modules\Assignment\Entities\Assignment;
+use Modules\Enrollment\Emails\SendMailForStudentsCountInBatch;
 use Modules\Enrollment\Jobs\MultipleEnrollmentBatchMigration;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
@@ -224,7 +225,18 @@ trait EnrollmentTrait
                 }
             }
 
+            if($request['batch_status'] == 1 || $request['batch_status'] == 2){
+                $studentsCountInBatch = countBatchStudents($request['batch_id'], $request['course_id']);
+            }
 
+            if($studentsCountInBatch > 99 && $studentsCountInBatch < 104) {
+                $batchName = CourseBatch::where('id', $request['batch_id'])->value('batch_date');
+                $courseName = Course::where('id', $request['course_id'])->value('course_name');
+
+                Mail::to(ENV('SUPPORT_EMAIL'))->queue(
+                    new SendMailForStudentsCountInBatch($batchName, $courseName, $studentsCountInBatch)
+                );
+            }
             // call method to create batch at endmingle side
             if ($request['batch_status'] == 3 || $request['batch_status'] == 2) {
                 $response = $this->createEdmingleBatch($request?->all(), $enrollment, newEnrollment: 1);
@@ -1013,6 +1025,10 @@ trait EnrollmentTrait
                     }
                 }
             }
+            if($request['status'] == 1 || $request['status'] == 2) {
+                $studentsCountInBatch = countBatchStudents($request['batch_id'], $dbEnrollment->course_id);
+
+            }
             $batchDate = CourseBatch::where('id', $request->batch_id)->first();
             $batch_name = $batchDate->batch_date;
             $course_name = $dbEnrollment->course->course_name;
@@ -1055,6 +1071,12 @@ trait EnrollmentTrait
                 }
             }
             DB::commit();
+
+            if($studentsCountInBatch > 99 && $studentsCountInBatch < 104) {
+                Mail::to(ENV('SUPPORT_MAIL'))->queue(
+                    new SendMailForStudentsCountInBatch($batch_name, $course_name, $studentsCountInBatch)
+                );
+            }
             if ($batchNotAddedForFewEnrollment == true) {
                 return $this->apiResponse(
                     [],
@@ -1638,6 +1660,10 @@ trait EnrollmentTrait
 
             $expiry_date = Carbon::now()->addDays($course?->duration_days);
 
+            if($request['status'] == 1 || $request['status'] == 2) {
+                $studentsCountInBatch = countBatchStudents($request['batch_id'], $enrollment->course_id);
+            }
+
             DB::transaction(function () use (
                 $expiry_date,
                 $is_passing_condition_added,
@@ -1777,6 +1803,16 @@ trait EnrollmentTrait
                 }
                 DB::commit();
             });
+
+            if($studentsCountInBatch > 99 && $studentsCountInBatch < 104) {
+                $batchName = CourseBatch::where('id', $validated['batch_id'])->value('batch_date');
+                $courseName = Course::where('id', $enrollment->course_id)->value('course_name');
+
+                Mail::to(ENV('SUPPORT_MAIL'))->queue(
+                    new SendMailForStudentsCountInBatch($batchName, $courseName, $studentsCountInBatch)
+                );
+            }
+
             return apiResponse('', 'Batch migrated successfully');
         } catch (QueryException $e) {
             if ($e->errorInfo[1] === 1062) {
@@ -2929,8 +2965,7 @@ trait EnrollmentTrait
 
             $enrollmentIds = $request->enrollment_ids;
             $validated = $request->validate(['batch_id' => 'required|exists:course_batches,id|integer']);
-            // dd($enrollmentIds);
-            // $data=$request->all();
+           
             MultipleEnrollmentBatchMigration::dispatch(
                 $request->all(),
                 $enrollmentIds,
