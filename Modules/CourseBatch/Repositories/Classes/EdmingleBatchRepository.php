@@ -9,9 +9,9 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 
 class EdmingleBatchRepository extends BaseRepository implements
-      EdmingleBatchRepositoryInterface
+    EdmingleBatchRepositoryInterface
 {
-/**
+    /**
      * UserRepository constructor.
      *
      * @param EdmingleBatch $model
@@ -39,36 +39,37 @@ class EdmingleBatchRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
-            ->when(!is_null(request('course_id')),
-                        fn (Builder $builder) => $builder->whereIn(
-                            'course_id',
-                            request('course_id')
-                        )
-                     
+            ->when(
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'course_id',
+                    request('course_id')
+                )
+
             )
-                    ->when(
-                        !is_null(request('batch_id')),
-                        fn (Builder $builder) => $builder->whereIn(
-                            'batch_id',
-                            request('batch_id')
+            ->when(
+                !is_null(request('batch_id')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'batch_id',
+                    request('batch_id')
+                )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where(
+                            'edmingle_batch_name',
+                            'like',
+                            '%' . request('search') . '%'
                         )
-                    )
-                    ->when(
-                        !is_null(request('search')),
-                        fn(Builder $builder) => $builder->where(function ($query) {
-                            $query
-                                ->where(
-                                    'edmingle_batch_name',
-                                    'like',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orwhere(
-                                    'tutor_name',
-                                    'like',
-                                    '%' . request('search') . '%'
-                                );
-                        })
-                    )
+                        ->orwhere(
+                            'tutor_name',
+                            'like',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
             ->with($relations)
             ->latest('id');
     }
