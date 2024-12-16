@@ -10,6 +10,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseBatchController::class,
             'activityLogs'
         ])->name('course-batches.logs');
+
+        Route::apiResource('edmingle-batches','EdmingleBatchController');
         Route::apiResource('course-batches', 'CourseBatchController');
         Route::post('/course-batches/status/change', [
             CourseBatchController::class,
