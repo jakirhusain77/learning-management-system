@@ -28,11 +28,11 @@ class EdmingleBatchResource extends JsonResource
 
     private function getBatchName($batchId)
     {
-        return CourseBatch::where('id',$batchId)->pluck('batch_date');
+        return CourseBatch::where('id',$batchId)->value('batch_date');
     }
 
     private function getCourseName($courseId)
     {
-        return Course::where('id',$courseId)->pluck('course_name');
+        return Course::where('id',$courseId)->value('course_name');
     }
 }
