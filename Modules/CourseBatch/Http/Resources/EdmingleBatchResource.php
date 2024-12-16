@@ -19,8 +19,8 @@ class EdmingleBatchResource extends JsonResource
     {
         return [
            'id'=>$this->id,
-           'batchName'=>$this->getBatchName($this->batch_id),
-           'courseName'=>$this->getCourseName($this->course_id),
+           'batch_date'=>$this->getBatchName($this->batch_id),
+           'course_name'=>$this->getCourseName($this->course_id),
            'tutorName'=>$this->tutor_name,
            'edmingleBatchName'=>$this->edmingle_batch_name
         ];
@@ -28,11 +28,11 @@ class EdmingleBatchResource extends JsonResource
 
     private function getBatchName($batchId)
     {
-        return CourseBatch::where('id',$batchId)->get('batch_date');
+        return CourseBatch::where('id',$batchId)->pluck('batch_date');
     }
 
     private function getCourseName($courseId)
     {
-        return Course::where('id',$courseId)->get('course_name');
+        return Course::where('id',$courseId)->pluck('course_name');
     }
 }
