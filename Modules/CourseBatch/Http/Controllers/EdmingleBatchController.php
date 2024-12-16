@@ -31,7 +31,7 @@ class EdmingleBatchController extends Controller
         return EdmingleBatchResource::collection(
             $this->edmingleBatchRepo->allWithSearch(
                 columns: ['*'],
-                relations: ['enrollments','edminlgeBatch'],
+                relations: ['enrollments'],
                 count: $rows
             )
         )->additional([

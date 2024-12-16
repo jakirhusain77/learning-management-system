@@ -14,7 +14,7 @@ class EdmingleBatchRepository extends BaseRepository implements
 /**
      * UserRepository constructor.
      *
-     * @param CourseBatch $model
+     * @param EdmingleBatch $model
      */
     public function __construct(EdmingleBatch $model)
     {
