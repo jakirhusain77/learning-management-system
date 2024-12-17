@@ -872,12 +872,12 @@ class StudentPerformanceCoachController extends Controller
             if ($request->has('data')) {
                 StudentWeekDayAvailability::query()->insert(
                     collect($request['data'])
-                        ->map(function ($item) use ($student) {
+                        ->map(function ($item) use ($student, $request) {
                             return [
                                 'student_id' => $student->id,
                                 'weekday_id' => $item['weekDayId'],
                                 'range_id' => $item['rangeId'],
-                                'timezone' => $item->timeZone,
+                                'timezone' => $request->timeZone,
                             ];
                         })
                         ->toArray()
