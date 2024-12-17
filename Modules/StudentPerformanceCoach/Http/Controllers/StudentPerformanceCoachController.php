@@ -876,7 +876,8 @@ class StudentPerformanceCoachController extends Controller
                             return [
                                 'student_id' => $student->id,
                                 'weekday_id' => $item['weekDayId'],
-                                'range_id' => $item['rangeId']
+                                'range_id' => $item['rangeId'],
+                                'timezone' => $item->timeZone,
                             ];
                         })
                         ->toArray()
@@ -1348,21 +1349,29 @@ class StudentPerformanceCoachController extends Controller
             ' IST';
     }
 
-    public function generalRangeSlots(): JsonResponse
+    public function generalRangeSlots(Request $request): JsonResponse
     {
+        $studentTimezone = $request->input('timeZone', 'Asia/Kolkata');
+
         $performanceCoachRanges = PerformanceCoachRange::all();
         $student = auth('student')->user();
         $availabilities = $student->weekdayAvailability;
+       
+        // get current time in student timezone
+        $currentTime = Carbon::now($studentTimezone);
+
+        // Fetch the timezone abbreviation
+        $timezoneAbbreviation = $currentTime->format('T');
 
         $modifiedCollection = $performanceCoachRanges->map(function (
             $item
-        ) use ($availabilities) {
+        ) use ($availabilities, $timezoneAbbreviation) {
             return [
                 'rangeId' => $item->id,
                 'slot' =>
                     'After ' .
-                    Carbon::parse($item->range_time)->format('g:i A') .
-                    ' IST',
+                    Carbon::parse($item->range_time)->format('g:i A') . ' ' . $timezoneAbbreviation,
+                    
                 'matchFor' => $availabilities
                     ->where('range_id', '=', $item->id)
                     ->unique('weekday_id')
