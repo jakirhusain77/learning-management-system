@@ -5,8 +5,11 @@ namespace Modules\CourseBatch\Http\Controllers;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Auth;
+use Modules\CourseBatch\Entities\EdmingleBatch;
 use Modules\CourseBatch\Http\Resources\EdmingleBatchResource;
 use Modules\CourseBatch\Repositories\Interfaces\EdmingleBatchRepositoryInterface;
+use Spatie\Activitylog\Models\Activity;
 
 class EdmingleBatchController extends Controller
 {
@@ -59,7 +62,28 @@ class EdmingleBatchController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $edmingleBatch = new EdmingleBatch();
+        $edmingleBatch->batch_id = $request->batch_id;
+        $edmingleBatch->course_id = $request->course_id;
+        $edmingleBatch->edmingle_batch_id = $request->edmingle_batch_id;
+        $edmingleBatch->tutor_id = $request->tutor_id;
+        $edmingleBatch->tutor_name = $request->tutor_name;
+        $edmingleBatch->edmingle_batch_name = $request->edmingle_batch_name;
+        $edmingleBatch->created_by = Auth::user()->id;
+
+        $edmingleBatch->save();
+
+        Activity::create([
+            'log_name' => 'EdmingleBatch  creation',
+            'description' => 'EdmingleBatch is Stored',
+            'subject_type' => EdmingleBatch::class,
+            'event' =>  'EdmingleBatch is created',
+            'subject_id' => $edmingleBatch->id,
+            'causer_type' => null,
+            'causer_id' =>  auth()->user()->id,
+            'properties' => null,
+        ]);
+        return apiResponse([], 'Edmingle Batch Added Successfully');
     }
 
     /**
@@ -100,7 +124,16 @@ class EdmingleBatchController extends Controller
      */
     public function destroy($id)
     {
-        //
+        if (!($edmingleBatch = $this->edmingleBatchRepo->findById($id))) {
+            return apiResponse(
+                [],
+                'Edmingle Batch Not Found',
+                'error',
+                404
+            );
+        }
+        $this->edmingleBatchRepo->delete($id);
+        return apiResponse([], 'Edmingle Batch deleted successfully');
     }
 
     public function calculateRangeForCursor($rows): array
@@ -138,5 +171,16 @@ class EdmingleBatchController extends Controller
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+    public function activity($id): mixed
+    {
+        if (!$this->edmingleBatchRepo->findById($id)) {
+            return apiResponse([], 'EdmingleBatch Not Found', 'error', 404);
+        }
+        return $this->logOfEdmingleBatch(
+            $id,
+            ['id', 'description', 'causer_id', 'event', 'created_at']
+        );
     }
 }
