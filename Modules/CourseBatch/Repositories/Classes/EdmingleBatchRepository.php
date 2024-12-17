@@ -67,7 +67,10 @@ class EdmingleBatchRepository extends BaseRepository implements
                             'tutor_name',
                             'like',
                             '%' . request('search') . '%'
-                        );
+                        )
+                        ->orWhereHas('courses', function ($query) {
+                            $query->where('course_name', 'like','%' . request('search') . '%');
+                        });
                 })
             )
             ->with($relations)
