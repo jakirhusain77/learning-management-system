@@ -10,9 +10,11 @@ use Modules\CourseBatch\Entities\EdmingleBatch;
 use Modules\CourseBatch\Http\Resources\EdmingleBatchResource;
 use Modules\CourseBatch\Repositories\Interfaces\EdmingleBatchRepositoryInterface;
 use Spatie\Activitylog\Models\Activity;
+use App\Http\Traits\ActivityLog;
 
 class EdmingleBatchController extends Controller
 {
+    use ActivityLog;
     private EdmingleBatchRepositoryInterface $edmingleBatchRepo;
 
     public function __construct(
