@@ -128,7 +128,10 @@ class EdmingleBatchController extends Controller
      */
     public function destroy($id)
     {
-        $edmingleBatch = $this->edmingleBatchRepo->findById($id);
+        $edmingleBatch = EdmingleBatch::withTrashed()->find($id);
+        if (!$edmingleBatch) {
+            return apiResponse([], 'Edmingle Batch not found', 404);
+        }
         Activity::create([
             'log_name' => 'EdmingleBatch  Delete',
             'description' => 'EdmingleBatch is Deleted',
