@@ -136,18 +136,19 @@ class EdmingleBatchController extends Controller
                 404
             );
         }
-        $edmingleBatch->update(['status' => EdmingleBatch::DEACTIVE]);
-        $this->edmingleBatchRepo->delete($edmingleBatch->id);
         Activity::create([
             'log_name' => 'EdmingleBatch  Delete',
             'description' => 'EdmingleBatch is Deleted',
             'subject_type' => EdmingleBatch::class,
             'event' =>  'EdmingleBatch is Deleted',
-            'subject_id' => null,
+            'subject_id' => $edmingleBatch->id,
             'causer_type' => null,
             'causer_id' =>  auth()->user()->id,
             'properties' => null,
         ]);
+        $edmingleBatch->update(['status' => EdmingleBatch::DEACTIVE]);
+        $this->edmingleBatchRepo->delete($edmingleBatch->id);
+        
         return apiResponse([], 'Edmingle Batch deleted successfully');
     }
 
