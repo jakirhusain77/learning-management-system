@@ -59,4 +59,16 @@ interface EdmingleBatchRepositoryInterface
      * @return mixed
      */
     public function total_edmingle_batch(array $relations = []): mixed;
+
+     /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_active_edmingle_batch(array $relations = []): mixed;
+
+     /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_deactive_edmingle_batch(array $relations = []): mixed;
 }

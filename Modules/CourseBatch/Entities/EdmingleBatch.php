@@ -17,8 +17,9 @@ use Modules\CourseBatch\Entities\CourseBatch;
 
 class EdmingleBatch extends Model
 {
-    use HasFactory;
-
+    use HasFactory,SoftDeletes;
+    public const ACTIVE = 1;
+    public const DEACTIVE = 0;
 
     protected $guarded = [];
 

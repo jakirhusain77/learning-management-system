@@ -127,6 +127,28 @@ class EdmingleBatchRepository extends BaseRepository implements
      */
     public function total_edmingle_batch(array $relations = []): mixed
     {
-        return $this->searchQuery($relations)->count();
+        return $this->searchQuery($relations)->withTrashed()->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_active_edmingle_batch(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+        ->whereNull('deleted_at')
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_deactive_edmingle_batch(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->whereNotNull('deleted_at')
+            ->count();
     }
 }
