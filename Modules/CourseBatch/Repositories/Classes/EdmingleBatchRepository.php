@@ -69,7 +69,7 @@ class EdmingleBatchRepository extends BaseRepository implements
                             '%' . request('search') . '%'
                         )
                         ->orWhereHas('courses', function ($query) {
-                            $query->where('course_name', 'like','%' . request('search') . '%');
+                            $query->where('course_name', 'like', '%' . request('search') . '%');
                         });
                 })
             )
@@ -137,7 +137,7 @@ class EdmingleBatchRepository extends BaseRepository implements
     public function total_active_edmingle_batch(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-        ->whereNull('deleted_at')
+            ->where('status', '=', EdmingleBatch::ACTIVE)
             ->count();
     }
 
@@ -148,7 +148,7 @@ class EdmingleBatchRepository extends BaseRepository implements
     public function total_deactive_edmingle_batch(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-            ->whereNotNull('deleted_at')
+            ->where('status', '=', EdmingleBatch::DEACTIVE)
             ->count();
     }
 }

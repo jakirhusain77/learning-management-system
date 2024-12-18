@@ -136,6 +136,7 @@ class EdmingleBatchController extends Controller
                 404
             );
         }
+        $edmingleBatch->update(['status' => EdmingleBatch::DEACTIVE]);
         $this->edmingleBatchRepo->delete($edmingleBatch->id);
         Activity::create([
             'log_name' => 'EdmingleBatch  Delete',
