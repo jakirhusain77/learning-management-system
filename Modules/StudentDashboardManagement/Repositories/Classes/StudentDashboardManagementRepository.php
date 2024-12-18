@@ -75,8 +75,9 @@ class StudentDashboardManagementRepository extends BaseRepository implements
     {
         return $this->studentDashboardJourneyStepsMappingModel
         ->query()
-        ->select('id', 'student_id', 'status', 'subject_type', 'subject_id', 'step_id', 'enrollment_id')
+        ->selectRaw('MAX(id) as id, student_id, status, subject_type, subject_id, step_id, enrollment_id')
         ->groupBy('student_id', 'subject_type', 'subject_id')
+        // ->distinct('student_id')
         ->searchandFilter(request()->all())
         ->with($relations)
         ->latest('id');
@@ -85,21 +86,42 @@ class StudentDashboardManagementRepository extends BaseRepository implements
      * @param array $relations
      * @return mixed
      */
-    public function allWithSerchTotal(array $relations = []): mixed
+    // public function allWithSerchTotal(array $relations = []): mixed
+    // {
+    //      return $this->searchQuery($relations)->count();
+    // }
+
+    public function allWithSerchTotal(array $relations = []): int
     {
-        return $this->searchQuery($relations)->count();
+        return DB::table(DB::raw("({$this->searchQuery($relations)->toSql()}) as grouped"))
+            ->mergeBindings($this->searchQuery($relations)->getQuery())
+            ->count();
     }
+
+    // public function allWithSerchTotal(array $relations = []): mixed
+    // {
+    //     // Clone the query and remove groupBy for counting
+    //     $query = $this->searchQuery($relations);
+    //     return $query->getQuery()->getCountForPagination(); // Avoids the groupBy in count
+    // }
 
        /**
      * @param array $columns
      * @param array $relations
      * @return int
      */
+    // public function allWithSearchWithOutPaginationCount(
+    //     array $columns = ['*'],
+    //     array $relations = []
+    // ): int {
+    //     return $this->searchQuery($relations)->count($columns);
+    // }
+
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
     ): int {
-        return $this->searchQuery($relations)->count($columns);
+        return $this->searchQuery($relations)->get()->count();
     }
 
 
@@ -109,14 +131,25 @@ class StudentDashboardManagementRepository extends BaseRepository implements
      * @param array $relations
      * @return int
      */
+    // public function allWithSearchCountWithNextPageCursor(
+    //     int $id,
+    //     array $columns = ['*'],
+    //     array $relations = []
+    // ): int {
+    //     return $this->searchQuery($relations)
+    //         ->where('id', '>=', $id)
+    //         ->count($columns);
+    // }
+
     public function allWithSearchCountWithNextPageCursor(
         int $id,
         array $columns = ['*'],
         array $relations = []
     ): int {
         return $this->searchQuery($relations)
-            ->where('id', '>=', $id)
-            ->count($columns);
+            ->havingRaw('MAX(id) >= ?', [$id]) // Use HAVING for grouped queries
+            ->get()
+            ->count();
     }
 
      /**
@@ -125,14 +158,25 @@ class StudentDashboardManagementRepository extends BaseRepository implements
      * @param array $relations
      * @return int
      */
+    // public function allWithSearchCountWithPreviousPageCursor(
+    //     int $id,
+    //     array $columns = ['*'],
+    //     array $relations = []
+    // ): int {
+    //     return $this->searchQuery($relations)
+    //         ->where('id', '<=', $id)
+    //         ->count($columns);
+    // }
+
     public function allWithSearchCountWithPreviousPageCursor(
         int $id,
         array $columns = ['*'],
         array $relations = []
     ): int {
         return $this->searchQuery($relations)
-            ->where('id', '<=', $id)
-            ->count($columns);
+            ->havingRaw('MAX(id) <= ?', [$id]) // Use HAVING for grouped queries
+            ->get()
+            ->count();
     }
 
 
