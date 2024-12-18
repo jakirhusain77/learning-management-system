@@ -143,7 +143,7 @@ class EdmingleBatchController extends Controller
             'description' => 'EdmingleBatch is Deleted',
             'subject_type' => EdmingleBatch::class,
             'event' =>  'EdmingleBatch is Deleted',
-            'subject_id' => $edmingleBatch->edmingle_batch_id,
+            'subject_id' => null,
             'causer_type' => null,
             'causer_id' =>  auth()->user()->id,
             'properties' => null,
