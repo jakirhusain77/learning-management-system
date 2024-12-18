@@ -59,7 +59,7 @@ class StudentDashboardManagementController extends Controller
 
             return StudentDashboardResource::collection($data)->additional([
             'meta' => [
-                'total' => $this->allWithSerchTotal(),
+                'total' => $this->studentDashboardManagementRepo->allWithSerchTotal(),
                 // 'range' => $this->calculateRangeForCursor($rows)
             ]
             ]);
