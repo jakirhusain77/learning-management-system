@@ -38,7 +38,7 @@ class EdmingleBatchRepository extends BaseRepository implements
     private function searchQuery($relations)
     {
         return $this->model
-            ::query()
+            ::query()->withTrashed()
             ->when(
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereIn(
@@ -127,7 +127,7 @@ class EdmingleBatchRepository extends BaseRepository implements
      */
     public function total_edmingle_batch(array $relations = []): mixed
     {
-        return $this->searchQuery($relations)->withTrashed()->count();
+        return $this->searchQuery($relations)->count();
     }
 
     /**
