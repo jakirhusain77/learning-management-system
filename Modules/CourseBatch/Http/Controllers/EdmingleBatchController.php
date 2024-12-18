@@ -129,7 +129,6 @@ class EdmingleBatchController extends Controller
     public function destroy($id)
     {
         $edmingleBatch = EdmingleBatch::withTrashed()->find($id);
-        // dd($edmingleBatch);
         if (!$edmingleBatch) {
             return apiResponse([], 'Edmingle Batch not found', 404);
         }
@@ -187,7 +186,7 @@ class EdmingleBatchController extends Controller
 
     public function activity($id): mixed
     {
-        if (!$this->edmingleBatchRepo->findById($id)) {
+        if (!EdmingleBatch::withTrashed()->find($id)) {
             return apiResponse([], 'EdmingleBatch Not Found', 'error', 404);
         }
         return $this->logOfEdmingleBatch(
