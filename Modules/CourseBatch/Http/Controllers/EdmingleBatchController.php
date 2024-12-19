@@ -66,6 +66,16 @@ class EdmingleBatchController extends Controller
      */
     public function store(Request $request)
     {
+        $check = EdmingleBatch::query()
+                ->where('course_id', $request->course_id)
+                ->where('batch_id', $request->batch_id)
+                ->first();
+            if ($check) {
+                return response()->json([
+                    'message' => 'Same Course Batch Already Exists, Please Try With Another Batch',
+                    'status' => 'error',
+                ], 422);
+            }
         $edmingleBatch = new EdmingleBatch();
         $edmingleBatch->batch_id = $request->batch_id;
         $edmingleBatch->course_id = $request->course_id;
