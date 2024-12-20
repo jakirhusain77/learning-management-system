@@ -1358,19 +1358,19 @@ class StudentPerformanceCoachController extends Controller
         $availabilities = $student->weekdayAvailability;
        
         // get current time in student timezone
-        $currentTime = Carbon::now($studentTimezone);
+        // $currentTime = Carbon::now($studentTimezone);
 
         // Fetch the timezone abbreviation
-        $timezoneAbbreviation = $currentTime->format('T');
+        // $timezoneAbbreviation = $currentTime->format('T');
 
         $modifiedCollection = $performanceCoachRanges->map(function (
             $item
-        ) use ($availabilities, $timezoneAbbreviation) {
+        ) use ($availabilities, $studentTimezone) {
             return [
                 'rangeId' => $item->id,
                 'slot' =>
                     'After ' .
-                    Carbon::parse($item->range_time)->format('g:i A') . ' ' . $timezoneAbbreviation,
+                    Carbon::parse($item->range_time)->format('g:i A') . ' ' . $studentTimezone,
                     
                 'matchFor' => $availabilities
                     ->where('range_id', '=', $item->id)
