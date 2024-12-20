@@ -114,7 +114,7 @@ if (!function_exists('getStudentWeeklyAvailability')) {
                 return Carbon::parse($item->weekDay->name)->format('D') .
                     ' After ' .
                     Carbon::parse($item->range->range_time)->format('h:i A') .
-                    ' ' .$timeZone;
+                    ' ' . $timeZone;
             })
             ->implode('; ');
     }
