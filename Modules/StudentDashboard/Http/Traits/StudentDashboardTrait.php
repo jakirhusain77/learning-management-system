@@ -625,7 +625,9 @@ trait StudentDashboardTrait
 
     public function topperlist_logged_student()
     {
-        $enrollment = Enrollment::where('student_id', auth('student')->user()->id)->where('bootcamp_id', null)->orderBy('id', 'DESC')->first();
+        $enrollment = Enrollment::where('student_id', auth('student')->user()->id)
+        ->where('bootcamp_id', null)
+        ->orderBy('id', 'DESC')->first();
         // check if enrollment found for logged in user
         if(empty($enrollment)){
             $res = [
