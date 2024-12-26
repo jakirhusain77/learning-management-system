@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\CourseBatch\Http\Controllers\CourseBatchController;
+use Modules\CourseBatch\Http\Controllers\EdmingleBatchController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
@@ -10,6 +11,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseBatchController::class,
             'activityLogs'
         ])->name('course-batches.logs');
+        Route::get('/edmingle-batches/{edmingleBatch}/activity', [
+            EdmingleBatchController::class,
+            'activity'
+        ])->name('edmingleBatch.activity');
+        Route::apiResource('edmingle-batches','EdmingleBatchController');
         Route::apiResource('course-batches', 'CourseBatchController');
         Route::post('/course-batches/status/change', [
             CourseBatchController::class,

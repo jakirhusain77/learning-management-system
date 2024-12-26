@@ -33,6 +33,7 @@ use Illuminate\Support\Collection;
 use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Entities\BookACallMeeting;
 use Illuminate\Support\Facades\Cache;
+use Modules\CourseBatch\Entities\EdmingleBatch;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 
@@ -342,6 +343,16 @@ class Course extends Model
         return $this->hasMany(MockQuestion::class);
     }
 
+     /**
+     * @return HasMany
+     */
+    public function edmingleCourse(): HasMany
+    {
+        return $this->hasMany(
+            EdmingleBatch::class,
+            'course_id'
+        );
+    }
 
     public function scopeWithSearchAndFilters(
         Builder $query,

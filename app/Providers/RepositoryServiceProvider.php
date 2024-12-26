@@ -45,8 +45,11 @@ use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInter
 use Modules\Course\Repositories\Interfaces\CourseInstructorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
+use Modules\CourseBatch\Entities\EdmingleBatch;
 use Modules\CourseBatch\Repositories\Classes\CourseBatchesRepository;
+use Modules\CourseBatch\Repositories\Classes\EdmingleBatchRepository;
 use Modules\CourseBatch\Repositories\Interfaces\CourseBatchesRepositoryInterface;
+use Modules\CourseBatch\Repositories\Interfaces\EdmingleBatchRepositoryInterface;
 use Modules\CourseCategory\Repositories\Classes\CourseCategoryRepository;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
 use Modules\CourseCategoryCriteria\Repositories\Classes\CourseCategoryCriteriaRepository;
@@ -612,6 +615,11 @@ class RepositoryServiceProvider extends ServiceProvider
          $this->app->bind(
             StudentTeamRepositoryInterface::class,
             StudentTeamRepository::class
+        );
+
+        $this->app->bind(
+            EdmingleBatchRepositoryInterface::class,
+            EdmingleBatchRepository::class
         );
     }
 
