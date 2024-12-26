@@ -22,7 +22,8 @@ class EdmingleBatchResource extends JsonResource
            'batch_date'=>$this->getBatchName($this->batch_id),
            'course_name'=>$this->getCourseName($this->course_id),
            'tutorName'=>$this->tutor_name,
-           'edmingleBatchName'=>$this->edmingle_batch_name
+           'edmingleBatchName'=>$this->edmingle_batch_name,
+           'status'=>$this->status
         ];
     }
 
