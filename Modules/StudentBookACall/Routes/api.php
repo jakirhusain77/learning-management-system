@@ -205,5 +205,7 @@ Route::middleware(['auth:student', 'json.response'])
             Route::put('meeting/add-rating/{meeting_id}', [StudentMeetingController::class, 'addMeetingRating']);
 
             Route::get('student/packages/name', [BookACallCourseController::class, 'getPackageNameForStudent']);
+
+            Route::get('student-dashboard-meetings', [StudentMeetingController::class, 'studentDashboardMeetings']);
         }
     );

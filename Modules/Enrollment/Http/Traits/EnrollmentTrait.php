@@ -232,8 +232,9 @@ trait EnrollmentTrait
             if($studentsCountInBatch > 99 && $studentsCountInBatch < 104) {
                 $batchName = CourseBatch::where('id', $request['batch_id'])->value('batch_date');
                 $courseName = Course::where('id', $request['course_id'])->value('course_name');
+                $emails = json_decode(env('SUPPORT_MAIL'), true);
 
-                Mail::to(ENV('SUPPORT_MAIL'))->queue(
+                Mail::to($emails)->queue(
                     new SendMailForStudentsCountInBatch($batchName, $courseName, $studentsCountInBatch)
                 );
             }
@@ -1073,7 +1074,8 @@ trait EnrollmentTrait
             DB::commit();
 
             if($studentsCountInBatch > 99 && $studentsCountInBatch < 104) {
-                Mail::to(ENV('SUPPORT_MAIL'))->queue(
+                $emails = json_decode(env('SUPPORT_MAIL'), true);
+                Mail::to($emails)->queue(
                     new SendMailForStudentsCountInBatch($batch_name, $course_name, $studentsCountInBatch)
                 );
             }
@@ -1807,8 +1809,8 @@ trait EnrollmentTrait
             if($studentsCountInBatch > 99 && $studentsCountInBatch < 104) {
                 $batchName = CourseBatch::where('id', $validated['batch_id'])->value('batch_date');
                 $courseName = Course::where('id', $enrollment->course_id)->value('course_name');
-
-                Mail::to(ENV('SUPPORT_MAIL'))->queue(
+                $emails = json_decode(env('SUPPORT_MAIL'), true);
+                Mail::to($emails)->queue(
                     new SendMailForStudentsCountInBatch($batchName, $courseName, $studentsCountInBatch)
                 );
             }
