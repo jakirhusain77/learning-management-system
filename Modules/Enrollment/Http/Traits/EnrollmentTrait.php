@@ -730,15 +730,21 @@ trait EnrollmentTrait
 
         // STORE WHO IS DEACTIVATING THE ENROLLMENT WITH COMMENT
         foreach ($data['ids'] as $value) {
-
-            DeactivatingComment::query()->create([
-                'comment' => $data['comment'],
-                'status' => DeactivatingComment::DEACTIVE,
-                'created_by' => auth()->user()->id,
-                'commentable_type' => Enrollment::class,
-                'commentable_id' => $value
+            Activity::create([
+                'log_name' => 'Enrollment Deactivated',
+                'description' => $data['comment'],
+                'subject_type' => 'Modules\Enrollment\Entities\Enrollment',
+                'event' => 'Enrollment Deactivated',
+                'subject_id' => $value,
+                'causer_type' => 'Modules\User\Entities\User',
+                'causer_id' => auth()->user()->id,
+                'properties' => json_encode($value)
             ]);
         }
+
+        
+
+
 
         // get all the enrollments with the ids
 
