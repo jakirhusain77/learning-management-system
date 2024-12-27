@@ -1530,10 +1530,10 @@ class EnrollmentController extends Controller
         );
 
         // DEACTIVATING COMMENT
-        $this->deactivate_comment(
-            $enrollment->id,
-            $request->only('status', 'comment', 'updated_by')
-        );
+        // $this->deactivate_comment(
+        //     $enrollment->id,
+        //     $request->only('status', 'comment', 'updated_by')
+        // );
 
         // ACTIVITY
         if ($request->status == Enrollment::ACTIVE) {
