@@ -687,10 +687,10 @@ trait EnrollmentTrait
         // STORE WHO IS ACTIVATING THE ENROLLMENT WITH COMMENT
         foreach ($data['ids'] as $value) {
             Activity::create([
-                'log_name' => 'Enrollment Deactivated',
+                'log_name' => 'Enrollments Activated',
                 'description' => $data['comment'],
                 'subject_type' => 'Modules\Enrollment\Entities\Enrollment',
-                'event' => 'Enrollment Deactivated',
+                'event' => 'Enrollment Activated',
                 'subject_id' => $value,
                 'causer_type' => 'Modules\User\Entities\User',
                 'causer_id' => auth()->user()->id,
