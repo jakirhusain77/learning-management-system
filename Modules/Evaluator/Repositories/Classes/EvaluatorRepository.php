@@ -45,7 +45,7 @@ class EvaluatorRepository extends BaseRepository implements
             ->when(
                 !is_null(request('evaluator_id')),
                 fn(Builder $builder) => $builder->where(function ($query) {
-                    $query->WhereIn('id', request('evaluator_id'));
+                    $query->WhereIn('id', (array) request('evaluator_id'));
                 })
             )
             ->when(
@@ -60,7 +60,7 @@ class EvaluatorRepository extends BaseRepository implements
                                 $query->whereHas('course', function ($query) {
                                     $query->whereIn(
                                         'id',
-                                        request('course_id')
+                                        (array) request('course_id')
                                     );
                                 });
                             });
