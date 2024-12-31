@@ -60,7 +60,6 @@ class EvaluatorRepository extends BaseRepository implements
                                 $query->whereHas('course', function ($query) {
                                     $query->whereIn(
                                         'id',
-                                        '=',
                                         request('course_id')
                                     );
                                 });
