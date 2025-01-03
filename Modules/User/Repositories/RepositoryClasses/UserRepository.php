@@ -184,18 +184,10 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                     request('type') === 'placements-team',
                 fn (Builder $builder) => $builder->role('placements team')
             )
-            // ->when(
-            //     !is_null(request('type')) &&
-            //         request('type') === 'freelancing-team',
-            //     fn (Builder $builder) => $builder->role('freelancing team')
-            // )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'freelancing-team',
-                fn (Builder $builder) => $builder->when(
-                    \Spatie\Permission\Models\Role::where('name', 'freelancing team')->exists(),
-                    fn (Builder $query) => $query->role('freelancing team')
-                )
+                fn (Builder $builder) => $builder->role('freelancing team')
             )
             ->offset($offset)
             ->limit($limit)
@@ -251,18 +243,10 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                     request('type') === 'placements-team',
                 fn (Builder $builder) => $builder->role('placements team')
             )
-            // ->when(
-            //     !is_null(request('type')) &&
-            //         request('type') === 'freelancing-team',
-            //     fn (Builder $builder) => $builder->role('freelancing team')
-            // )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'freelancing-team',
-                fn (Builder $builder) => $builder->when(
-                    \Spatie\Permission\Models\Role::where('name', 'freelancing team')->exists(),
-                    fn (Builder $query) => $query->role('freelancing team')
-                )
+                fn (Builder $builder) => $builder->role('freelancing team')
             )
             ->count();
     }
