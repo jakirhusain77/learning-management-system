@@ -193,7 +193,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 !is_null(request('type')) &&
                     request('type') === 'freelancing-team',
                 fn (Builder $builder) => $builder->when(
-                    \Spatie\Permission\Models\Role::where('name', 'freelancing-team')->exists(),
+                    \Spatie\Permission\Models\Role::where('name', 'freelancing team')->exists(),
                     fn (Builder $query) => $query->role('freelancing team')
                 )
             )
@@ -260,7 +260,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 !is_null(request('type')) &&
                     request('type') === 'freelancing-team',
                 fn (Builder $builder) => $builder->when(
-                    \Spatie\Permission\Models\Role::where('name', 'freelancing-team')->exists(),
+                    \Spatie\Permission\Models\Role::where('name', 'freelancing team')->exists(),
                     fn (Builder $query) => $query->role('freelancing team')
                 )
             )
