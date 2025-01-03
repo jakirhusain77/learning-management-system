@@ -224,7 +224,7 @@ trait EnrollmentTrait
                     $this->studentToEdmingleBatch($request?->all(), $edmingleBatch_id->edmingle_batch_id, $enrollment);
                 }
             }
-
+            $studentsCountInBatch = 0;
             if($request['batch_status'] == 1 || $request['batch_status'] == 2){
                 $studentsCountInBatch = countBatchStudents($request['batch_id'], $request['course_id']);
             }
@@ -1035,6 +1035,7 @@ trait EnrollmentTrait
                     }
                 }
             }
+            $studentsCountInBatch = 0;
             if($request['status'] == 1 || $request['status'] == 2) {
                 $studentsCountInBatch = countBatchStudents($request['batch_id'], $dbEnrollment->course_id);
 
@@ -1670,7 +1671,7 @@ trait EnrollmentTrait
                 ->first();
 
             $expiry_date = Carbon::now()->addDays($course?->duration_days);
-
+            $studentsCountInBatch = 0;
             if($request['status'] == 1 || $request['status'] == 2) {
                 $studentsCountInBatch = countBatchStudents($request['batch_id'], $enrollment->course_id);
             }
