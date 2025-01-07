@@ -20,56 +20,41 @@ class BookACallCourseController extends Controller
      * Display a listing of the courses for specific instructor.
      * @return Renderable
      */
+
+
     public function getInstructorsOfCourse($courseOrPackageId)
     {
         $studentId = Auth::user()->id;
 
-        // Fetch all active enrollments for the student
+        // Fetch active enrollments for the student and course
         $enrollments = Enrollment::where('student_id', $studentId)
             ->where('status', Enrollment::ACTIVE)
+            ->where('course_id', $courseOrPackageId)
             ->get();
 
-        $courseInPackage = false;
-        $courseInEnrollment = null;
+        // Check for course enrollment directly
+        $courseInEnrollment = $this->checkCourseInEnrollment($enrollments, $courseOrPackageId);
 
-        foreach ($enrollments as $enrollment) {
-
-            // Check if the passed ID matches with package_id
-            if ($enrollment->package_id == $courseOrPackageId) {
-                $courseInPackage = true;
-                break;
-            }
-
-            // Check if courseId is in the course_id column of the enrollment and package_id is null
-            if ($enrollment->course_id == $courseOrPackageId && is_null($enrollment->package_id)) {
-                $courseInEnrollment = $enrollment;
-                break;
-            }
-        }
-
-        // First scenario: Course is in course_id with a null package_id but has a null batch_id
+        // If course is directly enrolled, return instructors
         if ($courseInEnrollment) {
-            return $this->getInstructors($courseOrPackageId);
+            return $this->getInstructors([$courseOrPackageId]);
         }
 
-        // Second scenario: Course is in package_id
+        // Check if course is part of a package, and return instructors
+        $courseInPackage = $this->checkCourseInPackage($enrollments, $courseOrPackageId);
         if ($courseInPackage) {
-            // Fetch courses related to the package
-            $courseIds = PackageCourseMapping::where('package_id', $courseOrPackageId)
-                ->pluck('course_id')
-                ->toArray();
-
-            // Get instructors for these courses
-            return $this->getInstructorsForCourses($courseIds);
+            return $this->getInstructors([$courseOrPackageId]);
         }
 
-        // If neither condition is met, return an empty response
+        // Return empty response if no relevant enrollments found
         return response()->json([
             'status' => 'success',
             'instructors' => [],
             'message' => 'No enrollment found for this course or package'
         ], 200);
     }
+
+
 
     private function getInstructors($courseId)
     {
@@ -91,23 +76,27 @@ class BookACallCourseController extends Controller
         ], 200);
     }
 
-    private function getInstructorsForCourses(array $courseIds)
+    private function checkCourseInEnrollment($enrollments, $courseOrPackageId)
     {
-        // Fetch instructors for the courses related to the package
-        $instructorIds = CourseInstructorMapping::whereIn('course_id', $courseIds)
-            ->pluck('instructor_id')
-            ->toArray();
+        foreach ($enrollments as $enrollment) {
+            if ($enrollment->course_id == $courseOrPackageId && is_null($enrollment->package_id)) {
+                return true;  // Course found in standalone enrollment
+            }
+        }
 
-        // Get the instructor details from the user table
-        $instructors = User::whereIn('id', $instructorIds)
-            ->where('status', User::USER_APPROVED)
-            ->get();
+        return false;  // Course not found in standalone enrollment
+    }
 
-        return response()->json([
-            'status' => 'success',
-            'instrucors' => $instructors,
-            'message' => 'Instructors fetched successfully'
-        ], 200);
+    // Method to check if course is in a package
+    private function checkCourseInPackage($enrollments, $courseOrPackageId)
+    {
+        foreach ($enrollments as $enrollment) {
+            if ($enrollment->package_id !== null && $enrollment->course_id == $courseOrPackageId) {
+                return true;  // Course found in package
+            }
+        }
+
+        return false;  // Course not found in any package
     }
 
 
