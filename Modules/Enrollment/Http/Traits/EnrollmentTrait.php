@@ -1804,7 +1804,7 @@ trait EnrollmentTrait
                     $response = $this->createEdmingleBatch($request?->all(), $newEnrollment, null, migrate: 1,);
 
                     // Check if the response is an error and return it as the main API response.
-                    if ($response && $response['code'] !== 200) {
+                    if ($response && isset($response['code']) && $response['code'] !== 200) {
                         return apiResponse(
                             '',
                             'Batch is not added at edmingle, Please try again',
