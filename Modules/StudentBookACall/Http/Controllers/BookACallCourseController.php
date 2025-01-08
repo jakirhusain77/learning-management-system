@@ -24,34 +24,28 @@ class BookACallCourseController extends Controller
 
     public function getInstructorsOfCourse($courseOrPackageId)
     {
-        $studentId = Auth::user()->id;
+        $studentId = Auth::id();
 
-        // Fetch active enrollments for the student and course
+        // Fetch active enrollments for the student and course or package
         $enrollments = Enrollment::where('student_id', $studentId)
             ->where('status', Enrollment::ACTIVE)
             ->where('course_id', $courseOrPackageId)
             ->get();
 
-        // Check for course enrollment directly
-        $courseInEnrollment = $this->checkCourseInEnrollment($enrollments, $courseOrPackageId);
-
-        // If course is directly enrolled, return instructors
-        if ($courseInEnrollment) {
+        // Check if the course is directly enrolled or part of a package
+        if ($this->isCourseEnrolled($enrollments, $courseOrPackageId)) {
             return $this->getInstructors([$courseOrPackageId]);
         }
 
-        // Check if course is part of a package, and return instructors
-        $courseInPackage = $this->checkCourseInPackage($enrollments, $courseOrPackageId);
-        if ($courseInPackage) {
-            return $this->getInstructors([$courseOrPackageId]);
-        }
-
-        // Return empty response if no relevant enrollments found
-        return response()->json([
-            'status' => 'success',
-            'instructors' => [],
-            'message' => 'No enrollment found for this course or package'
-        ], 200);
+        // Return an empty response if no relevant enrollments are found
+        return response()->json(
+            [
+                'status' => 'success',
+                'instructors' => [],
+                'message' => 'No enrollment found for this course or package',
+            ],
+            200
+        );
     }
 
 
@@ -76,27 +70,18 @@ class BookACallCourseController extends Controller
         ], 200);
     }
 
-    private function checkCourseInEnrollment($enrollments, $courseOrPackageId)
+    private function isCourseEnrolled($enrollments, $courseOrPackageId)
     {
         foreach ($enrollments as $enrollment) {
-            if ($enrollment->course_id == $courseOrPackageId && is_null($enrollment->package_id)) {
-                return true;  // Course found in standalone enrollment
+            if ($enrollment->course_id == $courseOrPackageId) {
+                // Check if it is a standalone course or part of a package
+                if (is_null($enrollment->package_id) || !is_null($enrollment->package_id)) {
+                    return true;
+                }
             }
         }
 
-        return false;  // Course not found in standalone enrollment
-    }
-
-    // Method to check if course is in a package
-    private function checkCourseInPackage($enrollments, $courseOrPackageId)
-    {
-        foreach ($enrollments as $enrollment) {
-            if ($enrollment->package_id !== null && $enrollment->course_id == $courseOrPackageId) {
-                return true;  // Course found in package
-            }
-        }
-
-        return false;  // Course not found in any package
+        return false;
     }
 
 
