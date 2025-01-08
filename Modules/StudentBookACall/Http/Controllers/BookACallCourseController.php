@@ -24,7 +24,7 @@ class BookACallCourseController extends Controller
 
     public function getInstructorsOfCourse($courseOrPackageId)
     {
-        $studentId = Auth::id();
+        $studentId = Auth::user()->id;
 
         // Fetch active enrollments for the student and course or package
         $enrollments = Enrollment::where('student_id', $studentId)
