@@ -1579,9 +1579,10 @@ class EnrollmentController extends Controller
                     // if doing enrollment active then addStuden else remove student
                     $response =  ($request->status == Enrollment::ACTIVE && $student->status == Student::ACTIVE) ? $this->assignStudentToEdmingleBatch($request, $edmingleBatchId->edmingle_batch_id, $enrollment, studentId: $studentLmsId) : $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
                     //return $response;
-                    if ($response && $response['status'] === 'error') {
+                    $responseData = $response instanceof JsonResponse ? $response->getData(true) : $response;
+                    if ($responseData && isset($responseData['status']) && $responseData['status'] === 'error') {
                         return $this->apiResponse(
-                            ['error' => 'studnet is not added or removed at edmingle'],
+                            ['error' => 'Student is not added or removed at Edmingle'],
                             400
                         );
                     }
