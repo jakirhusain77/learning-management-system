@@ -36,6 +36,7 @@ class StudentLmsController extends Controller
     
         $month = $validated['month'];
         $response = $this->getStudentCalendars($month);
+        $data = collect();
         if (isset($response['classes']) && is_array($response['classes'])) {
             $data = CalendarResourse::collection($response['classes']);
         }
