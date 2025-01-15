@@ -1581,7 +1581,7 @@ class EnrollmentController extends Controller
                     //return $response;
                     if ($response && $response['status'] === 'error') {
                         return $this->apiResponse(
-                            ['error' => 'studnet is not added or removed at edmingle'],
+                            ['error' => 'Student is not added or removed at Edmingle'],
                             400
                         );
                     }
