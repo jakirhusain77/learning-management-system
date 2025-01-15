@@ -56,5 +56,6 @@
     "RevenueAPI": true,
     "ReferralSystem": true,
     "StudentBookACall": true,
-    "StudentDashboardManagement": true
+    "StudentDashboardManagement": true,
+    "Webhook": true
 }

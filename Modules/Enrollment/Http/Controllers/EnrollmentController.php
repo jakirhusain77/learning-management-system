@@ -4,6 +4,7 @@ namespace Modules\Enrollment\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
+use Illuminate\Console\Scheduling\Event;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -28,8 +29,7 @@ use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Throwable;
 use Modules\CourseBatch\Entities\EdmingleBatch;
 use Modules\CourseBatch\Entities\CourseBatch;
-
-
+use Modules\Webhook\Events\WebhookTriggered;
 
 class EnrollmentController extends Controller
 {
@@ -330,6 +330,12 @@ class EnrollmentController extends Controller
                 });
             }
 
+
+            event(new WebhookTriggered('Batch.add', [
+                'student_id' => $student->id,
+                'course_id' => $request->course_id,
+            ]));
+            
             return $this->apiResponse(
                 [
                     'enrollment' => EnrollmentResource::make(
@@ -486,6 +492,12 @@ class EnrollmentController extends Controller
             });
         }
 
+        event(new WebhookTriggered('Batch.add', [
+            // 'student_id' => $student->id,
+            'course_id' => $request->course_id,
+            'batch_id' => $request->batch_id,
+            'created_by' => $request->created_by
+        ]));
         return $this->apiResponse(
             [
                 'enrollment' => EnrollmentResource::make($enrollment->fresh())

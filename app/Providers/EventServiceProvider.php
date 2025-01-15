@@ -9,7 +9,8 @@ use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 use Modules\Package\Events\PackageUpdateStudentCompleted;
 use Modules\Package\Listeners\SendPackageUpdateEmailNotification;
-
+use Modules\Webhook\Events\WebhookTriggered;
+use Modules\Webhook\Listeners\HandleWebhook;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -26,6 +27,10 @@ class EventServiceProvider extends ServiceProvider
         PackageUpdateStudentCompleted::class => [
             SendPackageUpdateEmailNotification::class,
         ],
+        WebhookTriggered::class => [
+            HandleWebhook::class
+        ]
+
     ];
 
     /**
