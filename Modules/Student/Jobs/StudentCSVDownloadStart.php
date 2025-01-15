@@ -144,7 +144,7 @@ class StudentCSVDownloadStart implements ShouldQueue
                 $student->address,
                 $student->city,
                 $student->pin_code,
-                $student->status,
+                $student->status == 1 ? 'Active' : 'Inactive',
 
                 $Courses,
                 $Packages,
