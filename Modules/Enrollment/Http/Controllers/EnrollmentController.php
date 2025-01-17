@@ -331,7 +331,7 @@ class EnrollmentController extends Controller
             }
 
 
-            event(new WebhookTriggered('Batch.add', [
+            event(new WebhookTriggered('Batch.Add', [
                 'student_id' => $student->id,
                 'course_id' => $request->course_id,
             ]));
@@ -492,7 +492,7 @@ class EnrollmentController extends Controller
             });
         }
 
-        event(new WebhookTriggered('Batch.add', [
+        event(new WebhookTriggered('Batch.Add', [
             // 'student_id' => $student->id,
             'course_id' => $request->course_id,
             'batch_id' => $request->batch_id,
