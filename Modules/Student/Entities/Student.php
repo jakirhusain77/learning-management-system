@@ -888,7 +888,7 @@ class Student extends Authenticatable
                         $builder->where(
                             fn(Builder $query) => $query
                                 ->where('status', Enrollment::ACTIVE)
-                                ->whereNull('package_id')
+                                // ->whereNull('package_id')
                                 ->whereIn('course_id', $filters['course_id'])
                         );
                     }
@@ -916,7 +916,7 @@ class Student extends Authenticatable
                         $builder->where(
                             fn(Builder $query) => $query
                                 ->where('status', Enrollment::ACTIVE)
-                                ->whereNull('package_id')
+                                // ->whereNull('package_id')
                                 ->whereIn('course_id', $filters['course_id'])
                                 ->whereIn('batch_id', $filters['batch_id'])
                         );
@@ -932,7 +932,7 @@ class Student extends Authenticatable
                         $builder->where(
                             fn(Builder $query) => $query
                                 ->where('status', Enrollment::ACTIVE)
-                                ->whereNull('package_id')
+                                // ->whereNull('package_id')
                                 ->whereIn('batch_id', $filters['batch_id'])
                         );
                     }
