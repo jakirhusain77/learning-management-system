@@ -35,12 +35,12 @@ trait WebhookTrait
         $jobs = [];
         foreach($webhooks as $webhook) {
             \Log::info('job dispatched', ['webhook' => $webhook]);
-            $jobs = new SendWebhookJob($event, $payload, $webhook);
-            // SendWebhookJob::dispatch($event, $payload, $webhook);
+            // $jobs = new SendWebhookJob($event, $payload, $webhook);
+            SendWebhookJob::dispatch($event, $payload, $webhook);
         }
 
             // Dispatch jobs in a batch
-            Bus::batch($jobs)->dispatch();        
+            // Bus::batch($jobs)->dispatch();        
     }
    
 }

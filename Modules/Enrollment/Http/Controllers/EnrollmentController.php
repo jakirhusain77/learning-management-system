@@ -332,7 +332,7 @@ class EnrollmentController extends Controller
 
 
             event(new WebhookTriggered('Batch.Add', [
-                'student_id' => $student->id,
+                'student_id' => $student->email,
                 'course_id' => $request->course_id,
             ]));
             
@@ -463,6 +463,12 @@ class EnrollmentController extends Controller
                 Mail::to($student->email)->queue(
                     new EnrollmentCreated($courseEnrollment)
                 );
+                event(new WebhookTriggered('Batch.Add', [
+                    'student_id' => $student->email,
+                    'course_id' => $request->course_id,
+                    'batch_id' => $request->batch_id,
+                    'created_by' => $request->created_by
+                ]));
                 return $courseEnrollment;
             });
         }
@@ -492,12 +498,6 @@ class EnrollmentController extends Controller
             });
         }
 
-        event(new WebhookTriggered('Batch.Add', [
-            // 'student_id' => $student->id,
-            'course_id' => $request->course_id,
-            'batch_id' => $request->batch_id,
-            'created_by' => $request->created_by
-        ]));
         return $this->apiResponse(
             [
                 'enrollment' => EnrollmentResource::make($enrollment->fresh())
