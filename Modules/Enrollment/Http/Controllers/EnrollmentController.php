@@ -29,8 +29,6 @@ use Throwable;
 use Modules\CourseBatch\Entities\EdmingleBatch;
 use Modules\CourseBatch\Entities\CourseBatch;
 
-
-
 class EnrollmentController extends Controller
 {
     use EnrollmentTrait;
