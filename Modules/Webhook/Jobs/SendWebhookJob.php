@@ -56,14 +56,13 @@ class SendWebhookJob implements ShouldQueue
 
         \Log::info('sucess ' . $isSuccessful);
 
-        $Log = WebhookLog::create([
+        WebhookLog::create([
             'webhook_id' => $this->webhook->id,
             'status' => $isSuccessful ? 'success' : 'failed',
             'status_code'=> $response->status(),
             'payload'=>json_encode($this->payload),
             'response'=>$response->body()
         ]);
-        \Log::info('Log ', ['Log' => $Log]);
 
 
         // Handle failure
