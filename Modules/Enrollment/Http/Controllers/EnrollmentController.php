@@ -28,6 +28,7 @@ use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Throwable;
 use Modules\CourseBatch\Entities\EdmingleBatch;
 use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\Webhook\Events\WebhookTriggered;
 
 class EnrollmentController extends Controller
 {
@@ -296,6 +297,14 @@ class EnrollmentController extends Controller
                     Mail::to($student->email)->queue(
                         new EnrollmentCreated($courseEnrollment)
                     );
+                    event(new WebhookTriggered('Course.Enrollment.AP', [
+                        $actions = [
+                            'actionType' => 'Course.Enrollment.AP',
+                            'actionDescription' => 'Create course enrollment on assignment portal manually by ' . auth()->user()->full_name,
+                        ],
+                        'student' => $student,
+                        'enrollmentId' => $courseEnrollment->id
+                    ]));
                     return $courseEnrollment;
                 });
             }
@@ -455,6 +464,14 @@ class EnrollmentController extends Controller
                 Mail::to($student->email)->queue(
                     new EnrollmentCreated($courseEnrollment)
                 );
+                event(new WebhookTriggered('Course.Enrollment.AP', [
+                    $actions = [
+                        'actionType' => 'Course.Enrollment.AP',
+                        'actionDescription' => 'Create course enrollment on assignment portal manually by ' . auth()->user()->full_name,
+                    ],
+                    'student' => $student,
+                    'enrollmentId' => $courseEnrollment->id
+                ]));
                 return $courseEnrollment;
             });
         }
