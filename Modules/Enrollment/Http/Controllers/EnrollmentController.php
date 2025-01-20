@@ -297,14 +297,8 @@ class EnrollmentController extends Controller
                     Mail::to($student->email)->queue(
                         new EnrollmentCreated($courseEnrollment)
                     );
-                    event(new WebhookTriggered('Course.Enrollment.AP', [
-                        $actions = [
-                            'actionType' => 'Course.Enrollment.AP',
-                            'actionDescription' => 'Create course enrollment on assignment portal manually by ' . auth()->user()->full_name,
-                        ],
-                        'student' => $student,
-                        'enrollmentId' => $courseEnrollment->id
-                    ]));
+                    // call method to trigger event for send data to student journey
+                    $this->triggerCourseEnrollmentEvent($student, $courseEnrollment);
                     return $courseEnrollment;
                 });
             }
@@ -464,14 +458,8 @@ class EnrollmentController extends Controller
                 Mail::to($student->email)->queue(
                     new EnrollmentCreated($courseEnrollment)
                 );
-                event(new WebhookTriggered('Course.Enrollment.AP', [
-                    $actions = [
-                        'actionType' => 'Course.Enrollment.AP',
-                        'actionDescription' => 'Create course enrollment on assignment portal manually by ' . auth()->user()->full_name,
-                    ],
-                    'student' => $student,
-                    'enrollmentId' => $courseEnrollment->id
-                ]));
+                    // call method to trigger event for send data to student journey
+                    $this->triggerCourseEnrollmentEvent($student, $courseEnrollment);
                 return $courseEnrollment;
             });
         }

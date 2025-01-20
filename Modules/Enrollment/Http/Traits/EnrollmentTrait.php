@@ -59,6 +59,7 @@ use Modules\Enrollment\Emails\SendMailForStudentsCountInBatch;
 use Modules\Enrollment\Jobs\MultipleEnrollmentBatchMigration;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
+use Modules\Webhook\Events\WebhookTriggered;
 
 trait EnrollmentTrait
 {
@@ -3149,5 +3150,16 @@ trait EnrollmentTrait
 
             Log::error($e->getMessage());
         }
+    }
+
+    public function triggerCourseEnrollmentEvent($student, $courseEnrollment)
+    {
+        event(new WebhookTriggered('Course.Enrollment.AP', [
+            'actionType' => 'Course.Enrollment.AP',
+            'actionDescription' => 'Create course enrollment on assignment portal manually by ' . auth()->user()->full_name,
+            'student' => $student,
+            'enrollmentId' => $courseEnrollment->id,
+            'timestamp' => now(),
+        ]));
     }
 }

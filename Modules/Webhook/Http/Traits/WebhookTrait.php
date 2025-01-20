@@ -48,15 +48,13 @@ trait WebhookTrait
                 'primaryEmail' => null,
                 'email' => $enrollmentData->student->email,
                 'phone' => [
-                    'code' => $enrollmentData->student->phone_code,
-                    'phoneNo' => '1231231230'
-                    // 'phoneNo' => $enrollmentData->student->phone_number,
+                    'code' => $enrollmentData->student?->phone_code,
+                    'phoneNo' => $enrollmentData?->student?->phone_number ?? 'student does not have phone number',
                 ],
             ],
             'actions' => [
-                'actionType' => 'Course.Enrollment.AP',
-                'actionDescription' => 'Create course enrollment on assignment portal manually by', 
-               
+                'actionType' => $payload['actionType'],
+                'actionDescription' => $payload['actionDescription'] . 'with course : ' . $enrollmentData->course->course_name . 'and batch : ' . $enrollmentData->batch->batch_name
             ],
             'payload' => [
                 'enrollmentId' => $enrollmentData->id,
@@ -77,5 +75,4 @@ trait WebhookTrait
             // Dispatch jobs in a batch
             // Bus::batch($jobs)->dispatch();        
     }
-   
 }
