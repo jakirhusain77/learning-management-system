@@ -47,6 +47,8 @@ class SendWebhookJob implements ShouldQueue
             'Content-Type' => 'application/json',
             'X-Webhook-Secret' => $this->webhook->webhook_secret,
         ])->post($this->webhook->webhook_url, $this->payload);
+
+        \Log::info('response ', ['responsedfsdfsd' => $response]);
         
 
         \Log::info($response);
@@ -54,13 +56,15 @@ class SendWebhookJob implements ShouldQueue
 
         \Log::info('sucess ' . $isSuccessful);
 
-        WebhookLog::create([
+        $Log = WebhookLog::create([
             'webhook_id' => $this->webhook->id,
             'status' => $isSuccessful ? 'success' : 'failed',
             'status_code'=> $response->status(),
             'payload'=>json_encode($this->payload),
             'response'=>$response->body()
         ]);
+        \Log::info('Log ', ['Log' => $Log]);
+
 
         // Handle failure
         if (!$isSuccessful) {

@@ -298,6 +298,14 @@ class EnrollmentController extends Controller
                     Mail::to($student->email)->queue(
                         new EnrollmentCreated($courseEnrollment)
                     );
+                    event(new WebhookTriggered('Course.Enrollment.AP', [
+                        $actions = [
+                            'actionType' => 'Course.Enrollment.AP',
+                            'actionDescription' => 'Create course enrollment on assignment portal manually by ' . auth()->user()->full_name,
+                        ],
+                        'student' => $student,
+                        'enrollmentId' => $courseEnrollment->id
+                    ]));
                     return $courseEnrollment;
                 });
             }
@@ -330,12 +338,6 @@ class EnrollmentController extends Controller
                 });
             }
 
-
-            event(new WebhookTriggered('Batch.Add', [
-                'student_id' => $student->email,
-                'course_id' => $request->course_id,
-            ]));
-            
             return $this->apiResponse(
                 [
                     'enrollment' => EnrollmentResource::make(
@@ -463,11 +465,13 @@ class EnrollmentController extends Controller
                 Mail::to($student->email)->queue(
                     new EnrollmentCreated($courseEnrollment)
                 );
-                event(new WebhookTriggered('Batch.Add', [
-                    'student_id' => $student->email,
-                    'course_id' => $request->course_id,
-                    'batch_id' => $request->batch_id,
-                    'created_by' => $request->created_by
+                event(new WebhookTriggered('Course.Enrollment.AP', [
+                    $actions = [
+                        'actionType' => 'Course.Enrollment.AP',
+                        'actionDescription' => 'Create course enrollment on assignment portal manually by ' . auth()->user()->full_name,
+                    ],
+                    'student' => $student,
+                    'enrollmentId' => $courseEnrollment->id
                 ]));
                 return $courseEnrollment;
             });
