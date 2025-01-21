@@ -3152,11 +3152,11 @@ trait EnrollmentTrait
         }
     }
 
-    public function triggerCourseEnrollmentEvent($student, $courseEnrollment)
+    public function triggerCourseEnrollmentEvent($student, $courseEnrollment, $event)
     {
-        event(new WebhookTriggered('Course.Enrollment.AP', [
-            'actionType' => 'Course.Enrollment.AP',
-            'actionDescription' => 'Create course enrollment on assignment portal manually by ' . auth()->user()->full_name,
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => '',
             'student' => $student,
             'enrollmentId' => $courseEnrollment->id,
             'timestamp' => now(),

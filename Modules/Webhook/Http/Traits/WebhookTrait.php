@@ -54,7 +54,7 @@ trait WebhookTrait
             ],
             'actions' => [
                 'actionType' => $payload['actionType'],
-                'actionDescription' => $payload['actionDescription'] . 'with course : ' . $enrollmentData->course->course_name . 'and batch : ' . $enrollmentData->batch->batch_name
+                'actionDescription' => $this->getActionDescription($payload['actionType'], $enrollmentData),
             ],
             'payload' => [
                 'enrollmentId' => $enrollmentData->id,
@@ -62,8 +62,7 @@ trait WebhookTrait
             ]
             ];
 
-        // $payload = json_encode($payload);
-        
+        \Log::info('payload ', ['payload' => $payload]);        
         $jobs = [];
         \Log::info('webhooks ', ['webhooks' => $webhooks]);
         foreach($webhooks as $webhook) {
@@ -74,5 +73,16 @@ trait WebhookTrait
 
             // Dispatch jobs in a batch
             // Bus::batch($jobs)->dispatch();        
+    }
+
+
+    protected function getActionDescription($actionType, $enrollmentData)
+    {
+        switch ($actionType) {
+            case 'Course.Enrollment.AP':
+                return 'You are enrolled in course enrollment on assignment portal manuallay by ' . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData->batch->batch_date;
+                return 'Unknown action type: ' . $actionType;
+        }
+
     }
 }
