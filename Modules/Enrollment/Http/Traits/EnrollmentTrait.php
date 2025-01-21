@@ -3174,12 +3174,16 @@ trait EnrollmentTrait
 
     public function triggerBootcampEnrollmentEvent($student, $courseEnrollment, $event, $bootcampName = null)
     {
-        $enrollmentData = Enrollment::with('batch', 'bootcamp')->find($courseEnrollment->id);
+        if($event == 'Bootcamp.Enrollment.AP'){
+            $bootcampName = $bootcampName;
+        }else{
+        $bootcampName = $courseEnrollment->bootcamp_name;
+        }
         event(new WebhookTriggered($event, [
             'actionType' => $event,
             'actionDescription' => $event == 'Bootcamp.Enrollment.AP' 
-            ? 'You are enrolled in bootcamp enrollment on assignment portal manullay by ' . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData->batch->batch_date 
-            : 'You have purchased Bootcamp from lawsikho with Bootcamp : ' . $enrollmentData->bootcamp->name . ' and batch : ' . $enrollmentData?->batch?->batch_date,
+            ? 'You are enrolled in bootcamp enrollment on assignment portal manullay by ' . auth()->user()->full_name .' with bootcamp : ' . $bootcampName
+            : 'You have purchased Bootcamp from lawsikho with bootcamp : ' . $bootcampName,
             'student' => $student,
             'enrollmentId' => $courseEnrollment->id,
             'timestamp' => now(),
