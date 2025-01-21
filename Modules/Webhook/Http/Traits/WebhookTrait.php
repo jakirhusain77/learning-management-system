@@ -34,7 +34,7 @@ trait WebhookTrait
             \Log::info('No webhooks found for event: ' . $event);
             return;
         }
-        if($payload['enrollmentId']){
+        if(isset($payload['enrollmentId']) && $payload['enrollmentId'] != null) {
         $enrollmentData = Enrollment::with('course', 'batch', 'student', 'studentAssignments', 'bootcamp', 'package')->find($payload['enrollmentId']);
         } else{
             
@@ -42,14 +42,14 @@ trait WebhookTrait
         $payload = [
             'channel' => 'Lawsikho',
             'site' => env('APP_URL'),
-            'refId' => $enrollmentData->student->id,
+            'refId' => $payload['student']['id'],
             'studentDetails' => [
-                'name' => $enrollmentData->student->full_name,
+                'name' => $payload['student']['full_name'],
                 'primaryEmail' => null,
-                'email' => $enrollmentData->student->email,
+                'email' => $payload['student']['email'],
                 'phone' => [
-                    'code' => $enrollmentData->student?->phone_code,
-                    'phoneNo' => $enrollmentData?->student?->phone_number ?? 'student does not have phone number',
+                    'code' => $payload['student']['phone_code'] ?? null,
+                    'phoneNo' => $payload['student']['phone']  ?? 'student does not have phone number',
                 ],
             ],
             'actions' => [
@@ -57,7 +57,7 @@ trait WebhookTrait
                 'actionDescription' => $payload['actionDescription'],
             ],
             'payload' => [
-                'enrollmentId' => $enrollmentData->id,
+                'enrollmentId' => $enrollmentData->id ?? null,
                 'timestamp' => now()->format('Y-m-d H:i:s'),
             ]
             ];

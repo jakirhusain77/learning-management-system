@@ -1295,14 +1295,14 @@ trait EnrollmentTrait
                 );
 
                 // creating written course enrollments
-                $enrollment = $this->createEnrollmentsForBootcamp(
+                $writtenCourseEnrollment = $this->createEnrollmentsForBootcamp(
                     $writtenCourses,
                     $request,
                     $student
                 );
 
                 // trigger the bootcamp enrollment created event
-                $this->triggerBootcampEnrollmentEvent($student, $enrollment, 'Bootcamp.Enrollment.AP', $bootcamp->name);
+                $this->triggerBootcampEnrollmentEvent($student, $enrollment, 'Bootcamp.Enrollment.AP', $bootcamp->name, $writtenCourseEnrollment);
 
                 return $this->apiResponse(
                     [],
@@ -1373,14 +1373,14 @@ trait EnrollmentTrait
                 );
 
                 // creating written course enrollments
-                $enrollment = $this->createEnrollmentsForBootcamp(
+                $writtenCourseEnrollment = $this->createEnrollmentsForBootcamp(
                     $writtenCourses,
                     $request,
                     $student
                 );
 
                 // trigger the bootcamp enrollment created event
-                $this->triggerBootcampEnrollmentEvent($student, $enrollment, 'Bootcamp.Enrollment.AP', $bootcamp->name);
+                $this->triggerBootcampEnrollmentEvent($student, $enrollment, 'Bootcamp.Enrollment.AP', $bootcamp->name, $writtenCourseEnrollment);
                 
                 return $this->apiResponse(
                     [],
@@ -3172,12 +3172,14 @@ trait EnrollmentTrait
         ]));
     }
 
-    public function triggerBootcampEnrollmentEvent($student, $courseEnrollment, $event, $bootcampName = null)
+    public function triggerBootcampEnrollmentEvent($student, $courseEnrollment, $event, $bootcampName = null, $writtenCourseEnrollment = null)
     {
+        $enrollmentId = null;
         if($event == 'Bootcamp.Enrollment.AP'){
             $bootcampName = $bootcampName;
         }else{
         $bootcampName = $courseEnrollment->bootcamp_name;
+        $enrollmentId = $courseEnrollment->id;
         }
         event(new WebhookTriggered($event, [
             'actionType' => $event,
@@ -3185,7 +3187,7 @@ trait EnrollmentTrait
             ? 'You are enrolled in bootcamp enrollment on assignment portal manullay by ' . auth()->user()->full_name .' with bootcamp : ' . $bootcampName
             : 'You have purchased Bootcamp from lawsikho with bootcamp : ' . $bootcampName,
             'student' => $student,
-            'enrollmentId' => $courseEnrollment->id,
+            'enrollmentId' => $enrollmentId ?? null,
             'timestamp' => now(),
         ]));
 
