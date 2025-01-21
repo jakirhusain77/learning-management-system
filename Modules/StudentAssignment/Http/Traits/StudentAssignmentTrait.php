@@ -35,6 +35,8 @@ use Modules\StudentAssignment\Jobs\StudentAssignmentCsvImport;
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 use Throwable;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
+use Modules\Topic\Entities\Topic;
+use Modules\Webhook\Events\WebhookTriggered;
 use Spatie\Activitylog\Contracts\Activity;
 use Spatie\Activitylog\Models\Activity as ModelsActivity;
 
@@ -192,7 +194,6 @@ trait StudentAssignmentTrait
         } catch (ValidationException $e) {
             return $e->failures();
         }
-
         return apiResponse('', 'Assignments created by import file');
     }
 
@@ -602,6 +603,7 @@ trait StudentAssignmentTrait
                                 $assignment->updated_at=date('Y-m-d H:i:s');
                                 $assignment->save();
                             }
+                            $this->triggerAssignmentSubmitEvent($assignment, $studentAssignment->enrollment, 'Assignment.Submit.AP');
                         } else {
                             $postArr1['status'] = Result::ACTIVE;
                         }
@@ -677,6 +679,7 @@ trait StudentAssignmentTrait
                         $assignment->updated_at=date('Y-m-d H:i:s');
                         $assignment->save();
                     }
+                    $this->triggerAssignmentSubmitEvent($assignment, $studentAssignment->enrollment, 'Assignment.Submit.AP');
 
                     $res = [
                         'status' => 1,
@@ -1109,4 +1112,48 @@ trait StudentAssignmentTrait
             ['id', 'description', 'causer_id', 'event', 'created_at']
         );
     }
+
+    public function triggerStudentAssignmentEvent($assignment,$enrollment,$event)
+    {
+        // $studentAssignments = Enrollment::with('studentAssignments.assignment')->find($enrollment->id)->studentassignments;
+        $topicId = $assignment->topic_id;
+        // foreach($studentAssignments as $studentAssignment)
+        // {
+        //     $assignmentId[] = $studentAssignment->assignment_id;
+        // }
+        // $topicId[] = Assignment::whereIn('id',$assignmentId)->get('topic_id')->toArray();
+        // dd($topicId);
+        // $topicIds = array_merge(...array_map(function ($item) {
+        //     return array_column($item, 'topic_id');
+        // }, $topicId));
+        // dd($topicIds);
+        $topicName = Topic::where('id',$topicId)->pluck('title')->toArray();
+        
+        $topic = implode(', ', $topicName);
+        // dd($topic);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' =>"You are assigned with a new assignment on the assignment portal by " . auth()->user()->full_name . " with topic name: " . $topic,
+            'student' => $enrollment->student,
+            'enrollmentId' => $enrollment->id,
+            'timestamp' => now(),
+        ]));
+    }
+
+    public function triggerAssignmentSubmitEvent($assignment, $enrollment,$event)
+    {
+        // dd($assignment);
+        $topicId = Assignment::where('id',$assignment->assignment_id)->get('topic_id');
+        // dd($topicId);
+        $topicName = Topic::whereIn('id',$topicId)->pluck('title')->implode(', ');
+        // dd($topicName);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Assignment Submitted on the assignment portal with Assignment Id " . $assignment->assignment_id . " and topic name: " . $topicName,
+            'student' => $enrollment->student,
+            'enrollmentId' => $enrollment->id,
+            'timestamp' => now(),
+        ]));
+    }
+    
 }

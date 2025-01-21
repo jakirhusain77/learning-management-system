@@ -59,6 +59,7 @@ use Modules\Enrollment\Emails\SendMailForStudentsCountInBatch;
 use Modules\Enrollment\Jobs\MultipleEnrollmentBatchMigration;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
+use Modules\Webhook\Events\WebhookTriggered;
 
 trait EnrollmentTrait
 {
@@ -1496,7 +1497,7 @@ trait EnrollmentTrait
                 $request['package_id']
             );
         }
-
+        
         if (count($packageCourses) > 0) {
             // get enrollment data
             $enrollment = Enrollment::query()
@@ -1508,7 +1509,7 @@ trait EnrollmentTrait
                 ->whereNull('bootcamp_name')
                 ->orderBy('id', 'DESC')
                 ->first();
-
+                $this->triggerPackageEnrollmentEvent($request,$enrollment, 'Package.Enrollment.Lawsikho');
             if ($enrollment) {
                 Mail::to($enrollment->fresh()->student->email)->queue(
                     new PackageEnrollmentCreated($enrollment?->fresh())
@@ -3149,5 +3150,19 @@ trait EnrollmentTrait
 
             Log::error($e->getMessage());
         }
+    }
+
+    public function triggerPackageEnrollmentEvent($request,$enrollment,$event)
+    {
+        // dd($packageCourses);
+        $packageName = Package::where('id',$request->package_id)->pluck('name')->implode(', ');
+        // dd($packageName);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Package Purchased From Lawsikho with Package Name : " . $packageName,
+            'student' => $enrollment->student,
+            'enrollmentId' => $enrollment->id,
+            'timestamp' => now(),
+        ]));
     }
 }

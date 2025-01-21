@@ -35,7 +35,7 @@ trait WebhookTrait
             return;
         }
         if($payload['enrollmentId']){
-        $enrollmentData = Enrollment::with('course', 'batch', 'student', 'studentAssignments', 'bootcamp', 'package')->find($payload['enrollmentId']);
+        $enrollmentData = Enrollment::with('course', 'batch', 'student', 'studentAssignments', 'bootcamp', 'package','studentAssignments.assignment')->find($payload['enrollmentId']);
         } else{
             
         }
@@ -54,8 +54,8 @@ trait WebhookTrait
                 ],
             ],
             'actions' => [
-                'actionType' => 'Course.Enrollment.AP',
-                'actionDescription' => 'Create course enrollment on assignment portal manually by', 
+                'actionType' => $payload['actionType'],
+                'actionDescription' => $payload['actionDescription'], 
                
             ],
             'payload' => [
