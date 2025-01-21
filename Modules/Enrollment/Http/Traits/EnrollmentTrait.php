@@ -1283,7 +1283,7 @@ trait EnrollmentTrait
                     );
                 }
 
-                $this->createEnrollmentsForBootcamp(
+                $enrollment = $this->createEnrollmentsForBootcamp(
                     $courses,
                     $request,
                     $student
@@ -1295,11 +1295,14 @@ trait EnrollmentTrait
                 );
 
                 // creating written course enrollments
-                $this->createEnrollmentsForBootcamp(
+                $enrollment = $this->createEnrollmentsForBootcamp(
                     $writtenCourses,
                     $request,
                     $student
                 );
+
+                // trigger the bootcamp enrollment created event
+                $this->triggerBootcampEnrollmentEvent($student, $enrollment, 'Bootcamp.Lawsikho.AP', $bootcamp->name);
 
                 return $this->apiResponse(
                     [],
@@ -1358,7 +1361,7 @@ trait EnrollmentTrait
                     );
                 }
 
-                $this->createEnrollmentsForBootcamp(
+                $enrollment =  $this->createEnrollmentsForBootcamp(
                     $courses,
                     $request,
                     $student
@@ -1370,12 +1373,15 @@ trait EnrollmentTrait
                 );
 
                 // creating written course enrollments
-                $this->createEnrollmentsForBootcamp(
+                $enrollment = $this->createEnrollmentsForBootcamp(
                     $writtenCourses,
                     $request,
                     $student
                 );
 
+                // trigger the bootcamp enrollment created event
+                $this->triggerBootcampEnrollmentEvent($student, $enrollment, 'Bootcamp.Lawsikho.AP', $bootcamp->name);
+                
                 return $this->apiResponse(
                     [],
                     $this->enrollmentCreated,
@@ -3154,12 +3160,30 @@ trait EnrollmentTrait
 
     public function triggerCourseEnrollmentEvent($student, $courseEnrollment, $event)
     {
+        $enrollmentData = Enrollment::with('course', 'batch')->find($courseEnrollment->id);
         event(new WebhookTriggered($event, [
             'actionType' => $event,
-            'actionDescription' => '',
+            'actionDescription' => $event == 'Course.Enrollment.AP' 
+            ? 'You are enrolled in course enrollment on assignment portal manuallay by ' . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData->batch->batch_date 
+            : 'You have purchased Course from lawsikho with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData?->batch?->batch_date, 
             'student' => $student,
             'enrollmentId' => $courseEnrollment->id,
             'timestamp' => now(),
         ]));
+    }
+
+    public function triggerBootcampEnrollmentEvent($student, $courseEnrollment, $event, $bootcampName = null)
+    {
+        $enrollmentData = Enrollment::with('batch', 'bootcamp')->find($courseEnrollment->id);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => $event == 'Bootcamp.Enrollment.AP' 
+            ? 'You are enrolled in bootcamp enrollment on assignment portal manullay by ' . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData->batch->batch_date 
+            : 'You have purchased Bootcamp from lawsikho with Bootcamp : ' . $enrollmentData->bootcamp->name . ' and batch : ' . $enrollmentData?->batch?->batch_date,
+            'student' => $student,
+            'enrollmentId' => $courseEnrollment->id,
+            'timestamp' => now(),
+        ]));
+
     }
 }

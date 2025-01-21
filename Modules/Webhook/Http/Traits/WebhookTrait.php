@@ -54,7 +54,7 @@ trait WebhookTrait
             ],
             'actions' => [
                 'actionType' => $payload['actionType'],
-                'actionDescription' => $this->getActionDescription($payload['actionType'], $enrollmentData),
+                'actionDescription' => $payload['actionDescription'],
             ],
             'payload' => [
                 'enrollmentId' => $enrollmentData->id,
