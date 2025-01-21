@@ -1302,7 +1302,7 @@ trait EnrollmentTrait
                 );
 
                 // trigger the bootcamp enrollment created event
-                $this->triggerBootcampEnrollmentEvent($student, $enrollment, 'Bootcamp.Lawsikho.AP', $bootcamp->name);
+                $this->triggerBootcampEnrollmentEvent($student, $enrollment, 'Bootcamp.Enrollment.AP', $bootcamp->name);
 
                 return $this->apiResponse(
                     [],
@@ -1380,7 +1380,7 @@ trait EnrollmentTrait
                 );
 
                 // trigger the bootcamp enrollment created event
-                $this->triggerBootcampEnrollmentEvent($student, $enrollment, 'Bootcamp.Lawsikho.AP', $bootcamp->name);
+                $this->triggerBootcampEnrollmentEvent($student, $enrollment, 'Bootcamp.Enrollment.AP', $bootcamp->name);
                 
                 return $this->apiResponse(
                     [],
