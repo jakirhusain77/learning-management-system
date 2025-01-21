@@ -62,7 +62,7 @@ trait WebhookTrait
             ]
             ];
 
-        \Log::info('payload ', ['payload' => $payload]);        
+        \Log::info('payload ', ['payload' => json_encode($payload)]);        
         $jobs = [];
         \Log::info('webhooks ', ['webhooks' => $webhooks]);
         foreach($webhooks as $webhook) {
@@ -81,7 +81,12 @@ trait WebhookTrait
         switch ($actionType) {
             case 'Course.Enrollment.AP':
                 return 'You are enrolled in course enrollment on assignment portal manuallay by ' . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData->batch->batch_date;
-                return 'Unknown action type: ' . $actionType;
+            case 'Course.Enrollment.Lawsikho':
+                return 'You have purchased Course from lawsikho with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData?->batch?->batch_date;
+            case 'Bootcamp.Enrollment.Lawsikho':
+                return 'You have purchased Bootcamp from lawsikho with Bootcamp : ' . $enrollmentData->bootcamp->bootcamp_name . ' and batch : ' . $enrollmentData?->batch?->batch_date;
+            default:
+             return 'no event found';
         }
 
     }
