@@ -35,7 +35,7 @@ trait WebhookTrait
             return;
         }
         if($payload['enrollmentId']){
-        $enrollmentData = Enrollment::with('course', 'batch', 'student', 'studentAssignments', 'bootcamp', 'package','studentAssignments.assignment')->find($payload['enrollmentId']);
+        $enrollmentData = Enrollment::with('course', 'batch', 'student', 'studentAssignments', 'bootcamp', 'package')->find($payload['enrollmentId']);
         } else{
             
         }
