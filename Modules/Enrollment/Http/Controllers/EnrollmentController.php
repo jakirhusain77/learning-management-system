@@ -749,6 +749,8 @@ class EnrollmentController extends Controller
                             Mail::to($student->email)->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
+                            // trigger event to send course data to student log
+                            $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.Lawsikho');
                             return $courseEnrollment;
                         } else {
                             // Attach Tags to Student model
