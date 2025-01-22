@@ -1082,6 +1082,8 @@ trait EnrollmentTrait
                     }
                 }
             }
+
+            $this->triggerEventForBatch($dbEnrollment, 'Batch.Add');
             DB::commit();
 
             if($studentsCountInBatch > 99 && $studentsCountInBatch < 104) {
@@ -1209,7 +1211,10 @@ trait EnrollmentTrait
                     new PackageEnrollmentCreated($enrollment?->fresh())
                 );
             }
+            $this->triggerEventForPackage($enrollment, 'Package.Enrollment.AP');
         }
+
+        
 
         return $this->apiResponse(
             [],
@@ -1820,6 +1825,8 @@ trait EnrollmentTrait
                         );
                     }
                 }
+                // trigger event to send batch migrate data to student journey
+                $this->triggerEventForBatch($newEnrollment, 'Batch.Migrated', $secondLatestEnrollment); 
                 DB::commit();
             });
 
@@ -3191,5 +3198,34 @@ trait EnrollmentTrait
             'timestamp' => now(),
         ]));
 
+    }
+
+    public function triggerEventForBatch($enrollment, $event, $oldEnrollment = null)
+    {
+        $enrollmentData = Enrollment::with('batch','course', 'student')->find($enrollment->id);
+        if($oldEnrollment){
+            $oldBatch = CourseBatch::where('id', $oldEnrollment->batch_id)->value('batch_date');
+        }
+
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => $event == 'Batch.Add' 
+            ? 'You are assigned in new batch : ' . $enrollmentData->batch->batch_date . ' for this course : ' . $enrollmentData->course->name
+            : 'Your are migrated from : '. $oldBatch . ' to ' . $enrollmentData->batch->batch_date . ' by ' . auth()->user()->full_name,
+            'student' => $enrollmentData->student,
+            'enrollmentId' => $enrollment->id,
+        ]));
+    }
+
+    public function triggerEventForPackage($enrollment, $event)
+    {
+        $enrollmentData = Enrollment::with('package','student')->find($enrollment->id);
+         
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => 'You are assigned in package : ' . $enrollmentData->package->name,
+            'student' => $enrollmentData->student,
+            'enrollmentId' => $enrollment->id,
+        ]));
     }
 }
