@@ -1935,7 +1935,7 @@ trait EnrollmentTrait
                 'dashboard_journey_steps' => $dashboardJourneyStep ?? null,
                 'created_by' => auth()->user()->id,
             ]);
-
+            $this->triggerCourseMigrateEvent($request,$enrollment,$newEnrollment, 'Course.Migrate.AP');
             if (array_key_exists('batch_id', $validated)) {
                 $enrollmentCode = $this->generateEnrollmentCodeForCourse(
                     $newEnrollment->id,
@@ -3162,6 +3162,21 @@ trait EnrollmentTrait
             'actionDescription' => "Package Purchased From Lawsikho with Package Name : " . $packageName,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
+            'timestamp' => now(),
+        ]));
+    }
+
+    public function triggerCourseMigrateEvent($validated,$enrollment,$newEnrollment,$event)
+    {
+        // dd($enrollment->course_id);
+        $courseName = Course::where('id',$validated['course_id'])->pluck('course_name')->implode(', ');
+        $oldCourseName = Course::where('id',$enrollment->course_id)->pluck('course_name')->implode(', ');
+        // dd($courseName);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Course Migrated in Lawsikho assignment Portal from Course Name : " . $oldCourseName . " to " . $courseName,
+            'student' => $newEnrollment->student,
+            'enrollmentId' => $newEnrollment->id,
             'timestamp' => now(),
         ]));
     }

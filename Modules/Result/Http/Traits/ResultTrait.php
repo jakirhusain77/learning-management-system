@@ -23,6 +23,7 @@ use Modules\Result\Jobs\ResultCSVExport;
 use Modules\Result\Jobs\ResultZipDownloadJob;
 use Modules\Result\Notifications\ResultEvaluated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\Webhook\Events\WebhookTriggered;
 use Response;
 use Spatie\Activitylog\Models\Activity;
 
@@ -594,7 +595,7 @@ trait ResultTrait
             'status' => Result::EVALUATED,
             'evaluation_date' => now()
         ]);
-
+        $this->triggerResultEvaluationEvent($result,'Result.Evaluation.AP');
         $result->student_assignment->update([
             'status' => StudentAssignment::STATUS_EVALUATED
         ]);
@@ -602,7 +603,6 @@ trait ResultTrait
         app(CourseCompletionMasterController::class)->marksheetCalculation(
             $result->student_assignment->enrollment
         );
-
         return apiResponse('', 'Mail Send Successfully');
     }
 
@@ -615,5 +615,16 @@ trait ResultTrait
             $id,
             ['id', 'description', 'causer_id', 'event', 'created_at']
         );
+    }
+
+    public function triggerResultEvaluationEvent($result,$event)
+    {
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Result Evaluated For Assignment Id : " . $result->assignment_id . " and Topic Name " . $result->student_assignment->assignment->topic->title,
+            'student' => $result->student,
+            'enrollmentId' => $result->student_assignment->enrollment->id,
+            'timestamp' => now(),
+        ]));
     }
 }

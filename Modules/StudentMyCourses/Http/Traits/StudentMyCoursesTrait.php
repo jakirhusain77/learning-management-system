@@ -42,7 +42,9 @@ use Modules\StudentMyCourses\Http\Resources\StandAloneEnrollmentResource;
 use Modules\StudentMyCourses\Http\Resources\StudentResultPreviewResource;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
 use Modules\Topic\Entities\StudentAssignmentVideoMapping;
+use Modules\Topic\Entities\Topic;
 use Modules\Topic\Entities\TopicDocDetail;
+use Modules\Webhook\Events\WebhookTriggered;
 use Spatie\Activitylog\Models\Activity;
 
 use function PHPUnit\Framework\isEmpty;
@@ -271,7 +273,7 @@ trait StudentMyCoursesTrait
             ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
             ->when(
                 !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function (Builder $query) {
+                fn(Builder $builder) => $builder->where(function (Builder $query) {
                     $query
                         ->orWhereRelation(
                             'package',
@@ -303,7 +305,7 @@ trait StudentMyCoursesTrait
             ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
             ->when(
                 !is_null(request('search')),
-                fn (Builder $builder) => $builder->where(function ($queryy) {
+                fn(Builder $builder) => $builder->where(function ($queryy) {
                     $queryy
                         ->where(
                             'bootcamp_id',
@@ -572,7 +574,7 @@ trait StudentMyCoursesTrait
                     },
                     'results.resultExerciseScores',
                     'results.courseFeaturedAssignmentMapping',
-                    'creator' => fn ($builder) => $builder->select([
+                    'creator' => fn($builder) => $builder->select([
                         'id',
                         'full_name'
                     ]),
@@ -1271,6 +1273,7 @@ trait StudentMyCoursesTrait
                                 $studentAssignment->id,
                                 $arrUpdateAssignment
                             );
+                            // $this->triggerAssignmentResubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Assignment.Resubmit.AP');
                         } elseif (!is_null($pragPer) && $pragPer < 40) {
                             $postArr1['status'] = Result::ACTIVE;
 
@@ -1351,7 +1354,7 @@ trait StudentMyCoursesTrait
                         $studentAssignment->id,
                         $arrUpdateAssignment
                     );
-
+                    $this->triggerAssignmentSubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Assignment.Submit.AP');
                     $res = [
                         'status' => 1,
                         'msg' => 'success'
@@ -1436,19 +1439,19 @@ trait StudentMyCoursesTrait
 
                 return $res;
             });
-            if($request->has('adminId')){
-                $id=$request->adminId;
-                $user=User::where('id',$id)->select('full_name','email')->first();
-             Activity::create([
-            'log_name' => 'Student Assignment Submission',
-            'description' => $user->full_name.' has submitted student assignment successfully on behalf of student  for this enrollment with assignment id '. $studentAssignment->id,
-            'subject_type' => Enrollment::class,
-            'event' =>  'Assignment Submitted',
-            'subject_id' => $studentAssignment->enrollment->id,
-            'causer_type' => User::class,
-            'causer_id' =>  $id,
-            'properties' => null,
-                             ]);
+            if ($request->has('adminId')) {
+                $id = $request->adminId;
+                $user = User::where('id', $id)->select('full_name', 'email')->first();
+                Activity::create([
+                    'log_name' => 'Student Assignment Submission',
+                    'description' => $user->full_name . ' has submitted student assignment successfully on behalf of student  for this enrollment with assignment id ' . $studentAssignment->id,
+                    'subject_type' => Enrollment::class,
+                    'event' =>  'Assignment Submitted',
+                    'subject_id' => $studentAssignment->enrollment->id,
+                    'causer_type' => User::class,
+                    'causer_id' =>  $id,
+                    'properties' => null,
+                ]);
             }
             $response = $submit;
             if ($response['status'] == 1) {
@@ -1556,21 +1559,21 @@ trait StudentMyCoursesTrait
     {
         $answer = [];
         $questions = [];
-        $enrollment = Enrollment::where('id', $enrollment_id)->first(['course_id','student_id']);
+        $enrollment = Enrollment::where('id', $enrollment_id)->first(['course_id', 'student_id']);
         $questions = MockQuestion::where('course_id', $enrollment['course_id'])
-        ->where('status',1)->pluck('question');
-        if (count($questions)>0) {
+            ->where('status', 1)->pluck('question');
+        if (count($questions) > 0) {
             foreach ($questions as $question) {
                 $answer[] = MockAnswer::where('question', $question)
-                ->where('student_id',$enrollment['student_id'])
-                ->pluck('id');
+                    ->where('student_id', $enrollment['student_id'])
+                    ->pluck('id');
             }
             if (count($answer[0]) == 0) {
                 $response = [
-                    'data' =>$questions,
+                    'data' => $questions,
                     'message' => 'success'
-                           ];
-        
+                ];
+
                 return response()->json($response, 200);
             } else {
                 return apiResponse(
@@ -1596,38 +1599,37 @@ trait StudentMyCoursesTrait
             'answer.*' => 'required|string',
             'enrollment_id' => 'required|integer|exists:enrollments,id',
         ]);
-    
+
         if ($validator->fails()) {
             return response()->json(['error' => $validator->errors()], 400);
         }
-    
+
         // Retrieve the validated data
         $questions = $request->question;
         $answerText = $request->answer;
         $enrollment_id = $request->enrollment_id;
-        $enrollmentExists=MockAnswer::where('enrollment_id',$enrollment_id)->first();
-        if($enrollmentExists){
+        $enrollmentExists = MockAnswer::where('enrollment_id', $enrollment_id)->first();
+        if ($enrollmentExists) {
             return 'Question answer already submitted for this enrollment';
-        }
-        else{
-        // Fetch the enrollment record once
-        $enrollment = Enrollment::findOrFail($enrollment_id);
-    
-        // Prepare the data for bulk insert
-        $data = [];
-        foreach ($questions as $key => $question) {
-            $data[] = [
-                'enrollment_id' => $enrollment_id,
-                'student_id' => $enrollment->student_id,
-                'question' => $question,
-                'answer' => $answerText[$key],
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-        }
-    
-        // Perform the bulk insert
-        MockAnswer::insert($data);
+        } else {
+            // Fetch the enrollment record once
+            $enrollment = Enrollment::findOrFail($enrollment_id);
+
+            // Prepare the data for bulk insert
+            $data = [];
+            foreach ($questions as $key => $question) {
+                $data[] = [
+                    'enrollment_id' => $enrollment_id,
+                    'student_id' => $enrollment->student_id,
+                    'question' => $question,
+                    'answer' => $answerText[$key],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+
+            // Perform the bulk insert
+            MockAnswer::insert($data);
         }
         return apiResponse(
             [],
@@ -1636,4 +1638,3 @@ trait StudentMyCoursesTrait
         );
     }
 }
-

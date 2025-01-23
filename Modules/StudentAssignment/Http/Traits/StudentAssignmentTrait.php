@@ -833,7 +833,7 @@ trait StudentAssignmentTrait
                     $updateArr['submit_counter'] =
                         $studentAssignment->submit_counter + 1;
                 }
-
+                $this->triggerAssignmentResubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Assignment.Resubmit.AP');
                 return $studentAssignment->update($updateArr);
             });
             //    $studentId=Result::pluck('student_id','id');
@@ -1156,4 +1156,19 @@ trait StudentAssignmentTrait
         ]));
     }
     
+    public function triggerAssignmentResubmitEvent($assignment, $enrollment, $event)
+    {
+        // dd($assignment);
+        $topicId = $assignment->topic_id;
+        // dd($topicId);
+        $topicName = Topic::where('id', $topicId)->pluck('title')->implode(', ');
+        // dd($topicName);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Assignment Resubmitted on the assignment portal with Assignment Id " . $assignment->id . " and topic name: " . $topicName,
+            'student' => $enrollment->student,
+            'enrollmentId' => $enrollment->id,
+            'timestamp' => now(),
+        ]));
+    }
 }
