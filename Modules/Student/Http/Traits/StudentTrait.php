@@ -1528,7 +1528,7 @@ trait StudentTrait
 
         $this->updateRevenueProfile($student, $validatedData);
         
-        $this->triggerEventForEmailUpdate($student, 'Email.Updated', $validatedData['emai']);
+        $this->triggerEventForEmailUpdate($student, 'Email.Updated', $validatedData['email']);
 
         // Student Record Update
         $student->update([
