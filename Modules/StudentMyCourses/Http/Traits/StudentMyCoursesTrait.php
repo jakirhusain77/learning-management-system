@@ -1354,7 +1354,7 @@ trait StudentMyCoursesTrait
                         $studentAssignment->id,
                         $arrUpdateAssignment
                     );
-                    $this->triggerAssignmentSubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Assignment.Submit.AP');
+                    // $this->triggerAssignmentSubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Assignment.Submit.AP');
                     $res = [
                         'status' => 1,
                         'msg' => 'success'
