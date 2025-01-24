@@ -14,6 +14,7 @@ use Modules\NPS\Transformers\NPSFormReasonResource;
 use Modules\Student\Entities\Student;
 use Modules\StudentFrontendEnrollment\Http\Requests\SubmitStudentNpsRequest;
 use Modules\StudentFrontendEnrollment\Http\Traits\NPSTrait;
+use Modules\Webhook\Events\WebhookTriggered;
 use Throwable;
 
 class NPSController extends Controller
@@ -393,6 +394,7 @@ class NPSController extends Controller
             // Create NPS
             if ($this->createNewNps($request)) {
                 // Return Success Response
+                $this->triggerNPSSubmitEvent($request,'NPS.Submitted.AP');
                 return response()->json([
                     'status' => 'success',
                     'message' => 'Thank you for your responses.'
@@ -453,5 +455,16 @@ class NPSController extends Controller
                 'message' => $e->getMessage()
             ]);
         }
+    }
+
+    public function triggerNPSSubmitEvent($request,$event)
+    {
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "NPS Submitted for Survey Type : " . $request['type'] . "days",
+            'student' => auth('student')->user(),
+            'enrollmentId' => " ",
+            'timestamp' => now(),
+        ]));
     }
 }
