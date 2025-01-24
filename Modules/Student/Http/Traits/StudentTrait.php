@@ -56,6 +56,7 @@ use Modules\Student\Emails\UpdateRevenueError;
 use Modules\Student\Http\Resources\SearchCityResource;
 use Modules\Student\Jobs\SendStudentSubscriberTokenToFCM;
 use Modules\Student\Jobs\SendStudentSubscriberTokenToScheduleApp;
+use Modules\Webhook\Events\WebhookTriggered;
 
 trait StudentTrait
 {
@@ -1729,5 +1730,16 @@ trait StudentTrait
                 422
             );
         }
+    }
+
+    public function triggerEventForEmailUpdate($student, $event, $email)
+    {
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => auth()->user()->full_name .'have updated your email from ' . $student->email . ' to ' . $email,
+            'student' => $student,
+            'newEmail' => $email
+        ]));
+
     }
 }

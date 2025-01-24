@@ -36,8 +36,9 @@ trait WebhookTrait
         }
         if(isset($payload['enrollmentId']) && $payload['enrollmentId'] != null) {
         $enrollmentData = Enrollment::with('course', 'batch', 'student', 'studentAssignments', 'bootcamp', 'package')->find($payload['enrollmentId']);
-        } else{
-            
+        } else if(isset($payload['newEmail']) && $payload['newEmail'] != null){
+            $oldEmail = $payload['student']['email'];
+            $payload['student']['email'] = $payload['newEmail'];
         }
         $payload = [
             'channel' => 'Lawsikho',
@@ -45,7 +46,7 @@ trait WebhookTrait
             'refId' => $payload['student']['id'],
             'studentDetails' => [
                 'name' => $payload['student']['full_name'],
-                'primaryEmail' => null,
+                'primaryEmail' => $oldEmail ?? null,
                 'email' => $payload['student']['email'],
                 'phone' => [
                     'code' => $payload['student']['phone_code'] ?? null,
