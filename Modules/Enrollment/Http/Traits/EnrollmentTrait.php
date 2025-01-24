@@ -1935,7 +1935,7 @@ trait EnrollmentTrait
                 'dashboard_journey_steps' => $dashboardJourneyStep ?? null,
                 'created_by' => auth()->user()->id,
             ]);
-            $this->triggerCourseMigrateEvent($request,$enrollment,$newEnrollment, 'Course.Migrate.AP');
+            $this->triggerCourseMigrateEvent($validated,$enrollment,$newEnrollment, 'Course.Migrate.AP');
             if (array_key_exists('batch_id', $validated)) {
                 $enrollmentCode = $this->generateEnrollmentCodeForCourse(
                     $newEnrollment->id,
