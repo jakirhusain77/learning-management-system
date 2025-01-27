@@ -18,13 +18,11 @@ use Modules\StudentAuth\Http\Requests\ChangePasswordRequest;
 use Modules\StudentAuth\Emails\StudentPasswordChange;
 use Modules\StudentAuth\Emails\StudentChangePasswordMail;
 use Illuminate\Support\Facades\Mail;
-
-
-
-
+use Modules\Student\Http\Traits\StudentTrait;
 
 class NewPasswordController extends Controller
 {
+    use StudentTrait;
 
     private StudentRepositoryInterface $studentRepo;
 
