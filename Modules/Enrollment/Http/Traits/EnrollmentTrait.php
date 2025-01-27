@@ -797,6 +797,8 @@ trait EnrollmentTrait
             auth()->user()->id
         );
 
+        $this->triggerEnrollmentCertifyEvent($data['enrollment_ids'], 'Enrollment.Certified');
+
         return $this->apiResponse([], 'Enrollments certified successfully');
     }
 
@@ -3227,5 +3229,20 @@ trait EnrollmentTrait
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollment->id,
         ]));
+    }
+
+
+    public function triggerEnrollmentCertifyEvent($enrollmentIds, $event)
+    {
+        if(count($enrollmentIds) == 1){
+            $enrollment = Enrollment::with('student')->find($enrollmentIds[0]);
+
+            event (new WebhookTriggered($event, [
+                'actionType' => $event,
+                'actionDescription' => 'Your enrollment is certified by ' . auth()->user()->full_nam . '(' . auth()->user()->email . ')',
+                'student' => $enrollment->student,
+                'enrollmentId' => $enrollment->id
+            ]));
+        }
     }
 }

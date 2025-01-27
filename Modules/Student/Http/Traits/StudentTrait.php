@@ -57,6 +57,7 @@ use Modules\Student\Http\Resources\SearchCityResource;
 use Modules\Student\Jobs\SendStudentSubscriberTokenToFCM;
 use Modules\Student\Jobs\SendStudentSubscriberTokenToScheduleApp;
 use Modules\Webhook\Events\WebhookTriggered;
+use PhpOffice\PhpSpreadsheet\Calculation\Web;
 
 trait StudentTrait
 {
@@ -1740,6 +1741,15 @@ trait StudentTrait
             'student' => $student,
             'newEmail' => $email
         ]));
+    }
 
+
+    public function triggerEventForPasswordChange($student, $event)
+    {
+        event(new WebhookTriggered($event, [
+             'actionType' => $event,
+             'actionDescription' => 'You have changed your password',
+             'student' => $student
+        ]));
     }
 }

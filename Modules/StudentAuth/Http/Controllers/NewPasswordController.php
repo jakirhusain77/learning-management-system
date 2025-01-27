@@ -167,7 +167,8 @@ class NewPasswordController extends Controller
         $this->studentRepo->update($student['id'],['password' => $hash_password]);
         $studentName = $student['full_name'];
         Mail::to($student['email'])->send(new StudentChangePasswordMail($studentName));
-
+        
+        $this->triggerEventForPasswordChange($student, 'Password.Change');
 
         return [
             "status" => 'success',
