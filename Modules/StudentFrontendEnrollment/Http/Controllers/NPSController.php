@@ -464,7 +464,7 @@ class NPSController extends Controller
         event(new WebhookTriggered($event, [
             'actionType' => $event,
             'actionDescription' => "NPS Submitted for Survey Type : " . $request['type'] . "days",
-            'student' => $student,
+            'student' => $student->first(),
             'enrollmentId' => " ",
             'timestamp' => now(),
         ]));
