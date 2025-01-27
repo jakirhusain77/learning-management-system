@@ -531,7 +531,7 @@ trait CourseCompletionMasterTrait
             "uploads/enrollments/certificates/{$fileName}"
         );
 
-        $enrollment = Enrollment::query()
+        $enrollments = Enrollment::query()
             ->where('id', $enrollment->id)
             ->update([
                 'certificate_file' => $uploaded_file,
@@ -540,7 +540,7 @@ trait CourseCompletionMasterTrait
                 'certified_datetime' => now()
             ]);
 
-        $this->triggerEventForGenerateCertificate($enrollment, 'Certificate.Generate');
+        $this->triggerEventForGenerateCertificate($enrollment->id, 'Certificate.Generate');
 
         return [
             'data' => [
@@ -619,15 +619,15 @@ trait CourseCompletionMasterTrait
         return apiResponse([], 'Certificate Removed Successfully');
     }
 
-    public function triggerEventForGenerateCertificate($enrollment, $event)
+    public function triggerEventForGenerateCertificate($enrollmentId, $event)
     {
-        $enrollmentData = Enrollment::with('course', 'student', 'batch')->find($enrollment->id);
+        $enrollmentData = Enrollment::with('course', 'student', 'batch')->find($enrollmentId);
 
         event(new WebhookTriggered($event, [
             'actionType' => $event,
             'actionDescription' => 'Certificate is generated for course ' . $enrollmentData->course->name,
             'student' => $enrollmentData->student,
-            'enrollmentId' => $enrollment->id,
+            'enrollmentId' => $enrollmentId,
         ]));
     }
 }
