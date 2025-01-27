@@ -23,6 +23,7 @@ use Modules\Student\Entities\Student;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
+use Modules\Webhook\Events\WebhookTriggered;
 use Str;
 use Throwable;
 
@@ -37,9 +38,12 @@ trait EnrollmentTrait
 
     public function store_enrollment_form(Request $request)
     {
-        return DB::transaction(function() use($request){
+        // dd($request->email);
+        // return DB::transaction(function() use($request){
             // insert student data
+            
             $student = Student::where('email', $request->email)->first();
+            
             if($student){
                 $gender = null;
                 if($request->gender == 0){
@@ -82,6 +86,7 @@ trait EnrollmentTrait
                 }
             }
             $response = $request->response;
+            // dd($response);
             $data = [];
             $number = '';
             $number2 = '';
@@ -164,12 +169,13 @@ trait EnrollmentTrait
                     // array_push($data, [$key=>gettype($value)]);
                 }
             }
+            $this->triggerSubmitEnrollmentFormEvent($student,'Submit.Enrollmentform');
             return [
                 'status' => 'success',
                 'error' => null,
                 'data' => 'Data Submitted'
             ];
-        });
+        // });
         
     }
 
@@ -241,4 +247,17 @@ trait EnrollmentTrait
         ], 422);
     }
 
+    public function triggerSubmitEnrollmentFormEvent($student,$event)
+    {
+        // dd($packageCourses);
+        // $packageName = Package::where('id',$request->package_id)->pluck('name')->implode(', ');
+        // dd($packageName);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' =>  $student->full_name . " has filled Enrollment Form: ",
+            'student' => $student,
+            'enrollmentId' => " ",
+            'timestamp' => now(),
+        ]));
+    }
 }

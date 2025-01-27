@@ -3180,4 +3180,19 @@ trait EnrollmentTrait
             'timestamp' => now(),
         ]));
     }
+
+    public function triggerEnrollmentUpdateEvent($status,$enrollment,$event)
+    {
+        // dd($packageCourses);
+        // $enrollmentStatus = 
+        // dd($packageName);
+        // dd($request);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Enrollment Status is Changed to : " . (($status == 1) ? 'Active' : 'Inactive'),
+            'student' => $enrollment->student,
+            'enrollmentId' => $enrollment->id,
+            'timestamp' => now(),
+        ]));
+    }
 }

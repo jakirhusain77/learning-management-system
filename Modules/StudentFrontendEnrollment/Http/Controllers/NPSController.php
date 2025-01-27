@@ -459,10 +459,12 @@ class NPSController extends Controller
 
     public function triggerNPSSubmitEvent($request,$event)
     {
+        $studentId = auth('student')->user()->id;
+        $student = Student::where('id',$studentId)->get();
         event(new WebhookTriggered($event, [
             'actionType' => $event,
             'actionDescription' => "NPS Submitted for Survey Type : " . $request['type'] . "days",
-            'student' => auth('student')->user(),
+            'student' => $student,
             'enrollmentId' => " ",
             'timestamp' => now(),
         ]));

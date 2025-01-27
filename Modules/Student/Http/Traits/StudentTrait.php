@@ -56,6 +56,7 @@ use Modules\Student\Emails\UpdateRevenueError;
 use Modules\Student\Http\Resources\SearchCityResource;
 use Modules\Student\Jobs\SendStudentSubscriberTokenToFCM;
 use Modules\Student\Jobs\SendStudentSubscriberTokenToScheduleApp;
+use Modules\Webhook\Events\WebhookTriggered;
 
 trait StudentTrait
 {
@@ -1093,7 +1094,7 @@ trait StudentTrait
 
         // Activate Students
         $data = $this->studentRepo->activate($request['student_ids']);
-
+        $this->triggerStudentActivateEvent($request,'Student.Activate.AP');
         $this->addActivityLogsAndComments(
             $studentIds,
             $request,
@@ -1102,6 +1103,7 @@ trait StudentTrait
             'student activated',
             1
         );
+
         $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
         foreach ($emails as $email) {
             Mail::to($email)->queue(
@@ -1128,7 +1130,7 @@ trait StudentTrait
 
         // Deactivate Student
         $data = $this->studentRepo->deactivate($studentIds);
-
+        $this->triggerStudentDeactivateEvent($request,'Student.Deactivate.AP');
         $this->addActivityLogsAndComments(
             $studentIds,
             $request,
@@ -1727,5 +1729,55 @@ trait StudentTrait
                 422
             );
         }
+    }
+
+    public function triggerStudentActivateEvent($request,$event)
+    {
+        // dd($packageCourses);
+        $students = Student::whereIn('id', $request['student_ids'])->get();
+
+        // Create a collection of payloads for each student
+        $studentPayloads = $students->map(function ($student) use ($event) {
+            return [
+                'actionType' => $event,
+                'actionDescription' => "Student Activated with student Id: " . $student->id,
+                'student' => $student,
+                'enrollmentId' => " ",
+                'timestamp' => now(),
+            ];
+        });
+        
+        // Dispatch the events
+        $studentPayloads->each(function ($payload) use ($event) {  // Add use ($event) here to make it available in the closure
+            event(new WebhookTriggered($event, $payload));
+        });
+        
+
+        
+    }
+
+    public function triggerStudentDeactivateEvent($request,$event)
+    {
+        // dd($packageCourses);
+        $students = Student::whereIn('id', $request['student_ids'])->get();
+
+        // Create a collection of payloads for each student
+        $studentPayloads = $students->map(function ($student) use ($event) {
+            return [
+                'actionType' => $event,
+                'actionDescription' => "Student Deactivated with student Id: " . $student->id,
+                'student' => $student,
+                'enrollmentId' => " ",
+                'timestamp' => now(),
+            ];
+        });
+        
+        // Dispatch the events
+        $studentPayloads->each(function ($payload) use ($event) {  // Add use ($event) here to make it available in the closure
+            event(new WebhookTriggered($event, $payload));
+        });
+        
+
+        
     }
 }
