@@ -32,6 +32,7 @@ use Modules\Student\Entities\Student;
 use Modules\Student\Entities\StudentWeekDayAvailability;
 use Modules\StudentPerformanceCoach\Http\Resources\CallLogResource;
 use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
+use Modules\Webhook\Events\WebhookTriggered;
 use Spatie\Activitylog\Models\Activity;
 use Throwable;
 
@@ -877,14 +878,17 @@ class StudentPerformanceCoachController extends Controller
                                 'student_id' => $student->id,
                                 'weekday_id' => $item['weekDayId'],
                                 'range_id' => $item['rangeId'],
-                                'timezone' => $request->timeZone,
+                                // 'timezone' => $request->timeZone,
                             ];
+                            
                         })
                         ->toArray()
                 );
+                  
+                
             }
         });
-
+        $this->triggerWeekdayAvailabilityEvent($student,$request,'Weekday.availability.AP');
         return response()->json([
             'status' => 'success',
             'message' => 'Successfully availability marked'
@@ -1499,5 +1503,27 @@ Your comment: {$comment}"
             return 'pending_resume_request';
         }
         return 'pause';
+    }
+
+    public function triggerWeekdayAvailabilityEvent($student,$request,$event)
+    {
+        // dd($packageCourses);
+        // $enrollmentStatus = 
+        // dd($packageName);
+        $data = $request->input('data');
+        foreach($data as $request)
+        {
+            $rangeId[] = $request['rangeId'];
+            $weekdayId[] = $request['weekDayId'];
+        }
+        // dd($student->full_name);
+        // dd($studentAssignment->assignment->id);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => $student->full_name ." has marked availability with weekdayId ".implode(',',$weekdayId)."and rangeId".implode(',',$rangeId),
+            'student' => $student,
+            'enrollmentId' => " ",
+            'timestamp' => now(),
+        ]));
     }
 }

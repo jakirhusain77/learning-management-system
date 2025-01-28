@@ -1648,7 +1648,7 @@ trait StudentMyCoursesTrait
         event(new WebhookTriggered($event, [
             'actionType' => $event,
             'actionDescription' => $user->full_name ."has submitted student assignment on behalf of student with assignment id ".$studentAssignment->id,
-            'student' => $studentAssignment->student,
+            'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
             'timestamp' => now(),
         ]));
