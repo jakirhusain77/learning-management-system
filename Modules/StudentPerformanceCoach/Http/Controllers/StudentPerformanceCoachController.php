@@ -878,7 +878,7 @@ class StudentPerformanceCoachController extends Controller
                                 'student_id' => $student->id,
                                 'weekday_id' => $item['weekDayId'],
                                 'range_id' => $item['rangeId'],
-                                // 'timezone' => $request->timeZone,
+                                'timezone' => $request->timeZone,
                             ];
                             
                         })
