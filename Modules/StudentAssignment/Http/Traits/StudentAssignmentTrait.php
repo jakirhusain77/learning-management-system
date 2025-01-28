@@ -1171,4 +1171,36 @@ trait StudentAssignmentTrait
             'timestamp' => now(),
         ]));
     }
+
+    public function triggerDeleteAssignmentEvent($studentAssignment,$event)
+    {
+        // dd($packageCourses);
+        // $enrollmentStatus = 
+        // dd($packageName);
+        // dd($request);
+        // dd($studentAssignment->assignment->id);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Assignment Deleted with assignment Id ". $studentAssignment->assignment->id,
+            'student' => $studentAssignment->enrollment->student,
+            'enrollmentId' => $studentAssignment->enrollment->id,
+            'timestamp' => now(),
+        ]));
+    }
+
+    public function triggerUpdateAssignmentEvent($studentAssignment,$event)
+    {
+        // dd($packageCourses);
+        // $enrollmentStatus = 
+        // dd($packageName);
+        // dd($request);
+        // dd($studentAssignment->assignment->id);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Assignment Updated with assignment Id ". $studentAssignment->assignment->id,
+            'student' => $studentAssignment->enrollment->student,
+            'enrollmentId' => $studentAssignment->enrollment->id,
+            'timestamp' => now(),
+        ]));
+    }
 }

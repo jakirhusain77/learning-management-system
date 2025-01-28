@@ -1442,6 +1442,7 @@ trait StudentMyCoursesTrait
             if ($request->has('adminId')) {
                 $id = $request->adminId;
                 $user = User::where('id', $id)->select('full_name', 'email')->first();
+                $this->triggerAdminAssignmentSubmitEvent($user,$studentAssignment, 'Admin.Assignment.Submit.AP');
                 Activity::create([
                     'log_name' => 'Student Assignment Submission',
                     'description' => $user->full_name . ' has submitted student assignment successfully on behalf of student  for this enrollment with assignment id ' . $studentAssignment->id,
@@ -1636,5 +1637,20 @@ trait StudentMyCoursesTrait
             'Answer saved successfully',
             statusCode: 200
         );
+    }
+
+    public function triggerAdminAssignmentSubmitEvent($user,$studentAssignment,$event)
+    {
+        // dd($packageCourses);
+        // $enrollmentStatus = 
+        // dd($packageName);
+        // dd($request);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => $user->full_name ."has submitted student assignment on behalf of student with assignment id ".$studentAssignment->id,
+            'student' => $studentAssignment->student,
+            'enrollmentId' => $studentAssignment->enrollment->id,
+            'timestamp' => now(),
+        ]));
     }
 }
