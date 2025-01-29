@@ -1079,7 +1079,7 @@ trait EnrollmentTrait
                 }
             }
 
-            $this->triggerEventForBatch($dbEnrollment, 'Batch.Add');
+            $this->triggerEventForBatch($dbEnrollment, 'Batch.Add', null, $request->comment);
             DB::commit();
 
             if($studentsCountInBatch > 99 && $studentsCountInBatch < 104) {
@@ -1823,7 +1823,7 @@ trait EnrollmentTrait
                     }
                 }
                 // trigger event to send batch migrate data to student journey
-                $this->triggerEventForBatch($newEnrollment, 'Batch.Migrated', $secondLatestEnrollment); 
+                $this->triggerEventForBatch($newEnrollment, 'Batch.Migrated', $secondLatestEnrollment, $validated['comment']); 
                 DB::commit();
             });
 
@@ -3198,7 +3198,7 @@ trait EnrollmentTrait
 
     }
 
-    public function triggerEventForBatch($enrollment, $event, $oldEnrollment = null)
+    public function triggerEventForBatch($enrollment, $event, $oldEnrollment = null, $comment)
     {
         $enrollmentData = Enrollment::with('batch','course', 'student')->find($enrollment->id);
         if($oldEnrollment){
@@ -3210,8 +3210,8 @@ trait EnrollmentTrait
             ? 'You are assigned in new batch'
             : 'You are migrated from old batch to new batch',
             'actionDescription' => $event == 'Batch.Add' 
-            ? 'You are assigned in new batch : ' . $enrollmentData->batch->batch_date . ' for this course : ' . $enrollmentData->course->name
-            : 'Your are migrated from : '. $oldBatch . ' to ' . $enrollmentData->batch->batch_date . ' by ' . auth()->user()->full_name,
+            ? 'You are assigned in new batch : ' . $enrollmentData->batch->batch_date . ' for this course : ' . $enrollmentData->course->name . ' by ' . auth()->user()->full_name . '(' . auth()->user()->email . ') with comment : ' . $comment
+            : 'Your are migrated from : '. $oldBatch . ' to ' . $enrollmentData->batch->batch_date . ' by ' . auth()->user()->full_name . '(' . auth()->user()->email . ') with comment : ' . $comment,
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollment->id,
         ]));
