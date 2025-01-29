@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-class AddCommentsToEnrollmentsTable extends Migration
+class AddCommentToEnrollmentsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -14,7 +14,7 @@ class AddCommentsToEnrollmentsTable extends Migration
     public function up()
     {
         Schema::table('enrollments', function (Blueprint $table) {
-            $table->text('comments')->nullable();
+            $table->text('comment')->nullable();
         });
     }
 

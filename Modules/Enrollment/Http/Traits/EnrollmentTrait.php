@@ -931,7 +931,7 @@ trait EnrollmentTrait
                             'enrollment_expire_at' => $expiry_date,
                             'enrollment_code_created_at' => now(),
                             'created_by' => auth()->user()->id,
-                            'comments' => $request->comment,
+                            'comment' => $request->comment,
                         ]);
                         //updating New enrollment's enrollment_code
                         $this->enrollmentRepo->update($newEnrollment->id, [
@@ -977,7 +977,7 @@ trait EnrollmentTrait
                         } else {
                             $this->enrollmentRepo->update($enrollment, [
                                 'batch_id' => $request['batch_id'],
-                                'comments' => $request['comment'],
+                                'comment' => $request['comment'],
                                 'batch_assigned_by' => auth()->user()->id,
                                 'enrollment_expire_at' => $expiry_date,
                                 'enrollment_code' => $this->generateEnrollmentCodeForCourse(
@@ -1712,7 +1712,7 @@ trait EnrollmentTrait
                     'created_by' => auth()->user()->id,
                     'package_id' => $enrollment->package_id,
                     'dashboard_journey_steps' => $enrollment->dashboard_journey_steps,
-                    'comments' => $validated['comment']
+                    'comment' => $validated['comment']
                 ]);
 
                 $apiData = Enrollment::where('batch_id', $validated['batch_id'])
