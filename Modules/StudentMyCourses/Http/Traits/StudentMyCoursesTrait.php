@@ -1273,7 +1273,7 @@ trait StudentMyCoursesTrait
                                 $studentAssignment->id,
                                 $arrUpdateAssignment
                             );
-                            // $this->triggerAssignmentResubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Assignment.Resubmit.AP');
+                            
                         } elseif (!is_null($pragPer) && $pragPer < 40) {
                             $postArr1['status'] = Result::ACTIVE;
 
@@ -1288,6 +1288,7 @@ trait StudentMyCoursesTrait
                                 $studentAssignment->id,
                                 $arrUpdateAssignment
                             );
+                            $this->triggerStudentAssignmentSubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Student.Assignment.Submit.AP');
                         } else {
                             $postArr1['status'] = Result::ACTIVE;
                         }
@@ -1354,7 +1355,7 @@ trait StudentMyCoursesTrait
                         $studentAssignment->id,
                         $arrUpdateAssignment
                     );
-                    // $this->triggerAssignmentSubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Assignment.Submit.AP');
+                    $this->triggerStudentAssignmentSubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Student.Assignment.Submit.AP');
                     $res = [
                         'status' => 1,
                         'msg' => 'success'
@@ -1650,6 +1651,21 @@ trait StudentMyCoursesTrait
             'actionDescription' => $user->full_name ."has submitted student assignment on behalf of student with assignment id ".$studentAssignment->id,
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
+            'timestamp' => now(),
+        ]));
+    }
+
+    public function triggerStudentAssignmentSubmitEvent($assignment,$enrollment,$event)
+    {
+        // dd($packageCourses);
+        // $enrollmentStatus = 
+        // dd($packageName);
+        // dd($request);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => $enrollment->student->full_name ."has submitted assignment with assignment id ".$assignment->id,
+            'student' => $enrollment->student,
+            'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
         ]));
     }

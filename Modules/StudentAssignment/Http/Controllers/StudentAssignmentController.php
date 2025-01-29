@@ -361,7 +361,7 @@ class StudentAssignmentController extends Controller
                                 $enrollment
                             );
                            
-                            $this->triggerStudentAssignmentEvent($assignment,$enrollment,'Assignment.Create.AP');
+                            // $this->triggerStudentAssignmentEvent($assignment,$enrollment,'Assignment.Create.AP');
                             // Attach Tags to Assignment
                             $this->attachTags($request, $assignment);
 
@@ -472,7 +472,7 @@ class StudentAssignmentController extends Controller
                         $topic->id,
                         $enrollment
                     );
-                    $this->triggerStudentAssignmentEvent($assignment,$enrollment,'Assignment.Create.AP');
+                    // $this->triggerStudentAssignmentEvent($assignment,$enrollment,'Assignment.Create.AP');
                     // Attach Tags to Assignment
                     $this->attachTags($request, $assignment);
 
