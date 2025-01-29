@@ -1752,4 +1752,13 @@ trait StudentTrait
              'student' => $student
         ]));
     }
+
+    public function triggerEventforUpdate($student, $event)
+    {
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => auth()->user()->full_name .'have updated your profile',
+            'student' => $student
+        ]));
+    }
 }

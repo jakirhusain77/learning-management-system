@@ -252,6 +252,8 @@ class StudentController extends Controller
             }
         });
 
+        $this->triggerEventforUpdate($student, 'Profile.Update.By.Admin');
+
         // Return response
         return apiResponse(
             [
