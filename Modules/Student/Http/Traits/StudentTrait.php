@@ -1736,7 +1736,7 @@ trait StudentTrait
     public function triggerEventForEmailUpdate($student, $event, $email)
     {
         event(new WebhookTriggered($event, [
-            'actionType' => $event,
+            'actionType' => 'Your email has been updated',
             'actionDescription' => auth()->user()->full_name .'have updated your email from ' . $student->email . ' to ' . $email,
             'student' => $student,
             'newEmail' => $email
@@ -1747,7 +1747,7 @@ trait StudentTrait
     public function triggerEventForPasswordChange($student, $event)
     {
         event(new WebhookTriggered($event, [
-             'actionType' => $event,
+             'actionType' => 'Your password has been changed',
              'actionDescription' => 'You have changed your password',
              'student' => $student
         ]));
@@ -1756,7 +1756,7 @@ trait StudentTrait
     public function triggerEventforUpdate($student, $event)
     {
         event(new WebhookTriggered($event, [
-            'actionType' => $event,
+            'actionType' => 'Your profile has been updated',
             'actionDescription' => auth()->user()->full_name .'have updated your profile',
             'student' => $student
         ]));
