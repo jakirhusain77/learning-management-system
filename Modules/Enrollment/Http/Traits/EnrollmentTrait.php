@@ -886,7 +886,6 @@ trait EnrollmentTrait
                     $expiry_date = Carbon::now()->addDays(
                         $duration_days_count?->duration_days
                     );
-                    \Log::info('yes');
                     if ($dbEnrollment->package_id) {
                         //check if Package is eligable for adding batch
                         if (
@@ -913,7 +912,6 @@ trait EnrollmentTrait
                                 422
                             );
                         }
-                        \Log::info('yes3');
                         $newEnrollment = $this->enrollmentRepo->create([
                             'course_id' => $dbEnrollment->course_id,
                             'batch_id' => $request->batch_id,
@@ -932,9 +930,9 @@ trait EnrollmentTrait
                             'course_expiry_date' => $expiry_date,
                             'enrollment_expire_at' => $expiry_date,
                             'enrollment_code_created_at' => now(),
-                            'created_by' => auth()->user()->id
+                            'created_by' => auth()->user()->id,
+                            'comments' => $request->comment,
                         ]);
-                        \Log::info('yes2');
                         //updating New enrollment's enrollment_code
                         $this->enrollmentRepo->update($newEnrollment->id, [
                             'enrollment_code' => $this->generateEnrollmentCodeForPackageBatch(
@@ -956,7 +954,6 @@ trait EnrollmentTrait
                         // return $newEnrollment;
                         // });
                     } else {
-                        \Log::info('yes4');
                         // check if same course, batch exist
                         $enrollment_data = Enrollment::where(
                             'course_id',
@@ -966,7 +963,6 @@ trait EnrollmentTrait
                             ->where('student_id', $dbEnrollment->student_id)
                             ->where('status', '!=', Enrollment::PENDING)
                             ->first();
-                        \Log::info($enrollment_data);
                         if ($enrollment_data) {
                             if ($count_enrollment == 1) {
                                 return $this->apiResponse(
@@ -979,9 +975,9 @@ trait EnrollmentTrait
                                 $batchNotAddedForFewEnrollment = true;
                             }
                         } else {
-                            \Log::info('yes5');
                             $this->enrollmentRepo->update($enrollment, [
                                 'batch_id' => $request['batch_id'],
+                                'comments' => $request['comment'],
                                 'batch_assigned_by' => auth()->user()->id,
                                 'enrollment_expire_at' => $expiry_date,
                                 'enrollment_code' => $this->generateEnrollmentCodeForCourse(
@@ -992,9 +988,7 @@ trait EnrollmentTrait
                                 'enrollment_code_created_at' => now()
                             ]);
                         }
-                        \Log::info('yes6');
                     }
-                    \Log::info('yes1');
                 }
 
                 // update data in revenue api for batch assign proces
@@ -1718,6 +1712,7 @@ trait EnrollmentTrait
                     'created_by' => auth()->user()->id,
                     'package_id' => $enrollment->package_id,
                     'dashboard_journey_steps' => $enrollment->dashboard_journey_steps,
+                    'comments' => $validated['comment']
                 ]);
 
                 $apiData = Enrollment::where('batch_id', $validated['batch_id'])
@@ -1949,6 +1944,7 @@ trait EnrollmentTrait
                 'ls_order_id' => $enrollment->ls_order_id,
                 'dashboard_journey_steps' => $dashboardJourneyStep ?? null,
                 'created_by' => auth()->user()->id,
+                'comment' => $validated['comment']
             ]);
 
             if (array_key_exists('batch_id', $validated)) {
