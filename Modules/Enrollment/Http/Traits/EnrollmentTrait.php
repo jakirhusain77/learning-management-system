@@ -3171,7 +3171,7 @@ trait EnrollmentTrait
     {
         $enrollmentData = Enrollment::with('course', 'batch')->find($courseEnrollment->id);
         event(new WebhookTriggered($event, [
-            'actionType' => $event,
+            'actionType' => 'You are enrolled in course',
             'actionDescription' => $event == 'Course.Enrollment.AP' 
             ? 'You are enrolled in course enrollment on assignment portal manuallay by ' . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData->batch->batch_date 
             : 'You have purchased Course from lawsikho with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData?->batch?->batch_date, 
@@ -3191,7 +3191,7 @@ trait EnrollmentTrait
         $enrollmentId = $courseEnrollment->id;
         }
         event(new WebhookTriggered($event, [
-            'actionType' => $event,
+            'actionType' => 'You are enrolled in bootcamp',
             'actionDescription' => $event == 'Bootcamp.Enrollment.AP' 
             ? 'You are enrolled in bootcamp enrollment on assignment portal manullay by ' . auth()->user()->full_name .' with bootcamp : ' . $bootcampName
             : 'You have purchased Bootcamp from lawsikho with bootcamp : ' . $bootcampName,
@@ -3210,7 +3210,9 @@ trait EnrollmentTrait
         }
 
         event(new WebhookTriggered($event, [
-            'actionType' => $event,
+            'actionType' => $event == 'Batch.Add' 
+            ? 'You are assigned in new batch'
+            : 'You are migrated from old batch to new batch',
             'actionDescription' => $event == 'Batch.Add' 
             ? 'You are assigned in new batch : ' . $enrollmentData->batch->batch_date . ' for this course : ' . $enrollmentData->course->name
             : 'Your are migrated from : '. $oldBatch . ' to ' . $enrollmentData->batch->batch_date . ' by ' . auth()->user()->full_name,
@@ -3224,7 +3226,7 @@ trait EnrollmentTrait
         $enrollmentData = Enrollment::with('package','student')->find($enrollment->id);
          
         event(new WebhookTriggered($event, [
-            'actionType' => $event,
+            'actionType' => 'You are enrolled in package',
             'actionDescription' => 'You are assigned in package : ' . $enrollmentData->package->name,
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollment->id,
@@ -3238,7 +3240,7 @@ trait EnrollmentTrait
             $enrollment = Enrollment::with('student')->find($enrollmentIds[0]);
 
             event (new WebhookTriggered($event, [
-                'actionType' => $event,
+                'actionType' => 'Your enrollment is certified',
                 'actionDescription' => 'Your enrollment is certified by ' . auth()->user()->full_nam . '(' . auth()->user()->email . ')',
                 'student' => $enrollment->student,
                 'enrollmentId' => $enrollment->id
