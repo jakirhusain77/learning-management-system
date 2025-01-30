@@ -142,7 +142,7 @@ class EnrollmentCsvImport implements ShouldQueue
 
 
         // sending the mail
-        Mail::to($student->email)->send(
+        Mail::to($student->email,env('ADMIN_EMAIL_ID'))->send(
             new EnrollmentCreated($enrollment->fresh())
         );
     }

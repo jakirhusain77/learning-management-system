@@ -39,7 +39,7 @@ class PasswordResetController extends Controller
         ]);
 
         // Send the otp mail to the student
-        Mail::to($student->email)->queue(
+        Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
             new StudentForgetPasswordOTPMail($student)
         );
 
@@ -135,7 +135,7 @@ class PasswordResetController extends Controller
 
         // Send password changed email to student
         $studentName = $student->full_name;
-        Mail::to($student->email)->queue(new StudentPasswordChange($studentName));
+        Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(new StudentPasswordChange($studentName));
 
         return apiResponse([], 'Password created successfully');
     }
