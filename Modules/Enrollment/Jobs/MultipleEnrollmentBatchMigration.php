@@ -241,7 +241,7 @@ class MultipleEnrollmentBatchMigration implements ShouldQueue
                     $student = Student::find($dbEnrollment->student_id);
                     $studentLmsId = $student->lms_id;
                     $edmingleBatchId = EdmingleBatch::where('id', $dbEnrollment->edmingle_batch_id)->first();
-                    if ($edmingleBatchId->edmingle_batch_id) {
+                    if ($edmingleBatchId && $edmingleBatchId->edmingle_batch_id) {
                         $this->removeStudentToEdmingleBatch($edmingleBatchId->edmingle_batch_id, $studentLmsId);
                         $remove++;
                         sleep(2);
