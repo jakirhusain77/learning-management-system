@@ -577,7 +577,7 @@ trait ResultTrait
             'scores' => $scores
         ];
 
-        Mail::to($result->student->email,env('ADMIN_EMAIL_ID'))->queue(
+        Mail::to($result->student->email, env('ADMIN_EMAIL_ID'))->queue(
             new ResultSendMail(data: $data)
         );
 
@@ -595,7 +595,7 @@ trait ResultTrait
             'status' => Result::EVALUATED,
             'evaluation_date' => now()
         ]);
-        $this->triggerResultEvaluationEvent($result,'Result.Evaluation.AP');
+        $this->triggerResultEvaluationEvent($result, 'Result.Evaluation.AP');
         $result->student_assignment->update([
             'status' => StudentAssignment::STATUS_EVALUATED
         ]);
@@ -617,11 +617,13 @@ trait ResultTrait
         );
     }
 
-    public function triggerResultEvaluationEvent($result,$event)
+    public function triggerResultEvaluationEvent($result, $event)
     {
+        $resultExerciseScores = $result->resultExerciseScores->pluck('obtain_marks');
+        // dd($result->feedback_file);
         event(new WebhookTriggered($event, [
             'actionType' => $event,
-            'actionDescription' => "Result Evaluated For Assignment Id : " . $result->assignment_id . " and Topic Name " . $result->student_assignment->assignment->topic->title,
+            'actionDescription' => "Result Evaluated For Assignment Id : " . $result->assignment_id . " Topic Name : " . $result->student_assignment->assignment->topic->title . " Submitted File : " . $result->submitted_file . " Feedback File : " . $result->feedback_file . " and Result Score : " . $resultExerciseScores->implode(','),
             'student' => $result->student,
             'enrollmentId' => $result->student_assignment->enrollment->id,
             'timestamp' => now(),
