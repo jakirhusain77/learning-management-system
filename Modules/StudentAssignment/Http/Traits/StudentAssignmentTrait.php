@@ -1148,11 +1148,17 @@ trait StudentAssignmentTrait
         $topicName = Topic::whereIn('id',$topicId)->pluck('title')->implode(', ');
         // dd($topicName);
         event(new WebhookTriggered($event, [
+            'type' => 'ap_assignment',
             'actionType' => $event,
             'actionDescription' => "Assignment Submitted on the assignment portal with Assignment Id " . $assignment->assignment_id . " and topic name: " . $topicName,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "topic_name" => $topicName,
+                "type" => $assignment->assignment_type,
+                "exercise" => $assignment->number_of_exercises
+            ]
         ]));
     }
     
@@ -1164,11 +1170,18 @@ trait StudentAssignmentTrait
         $topicName = Topic::where('id', $topicId)->pluck('title')->implode(', ');
         // dd($topicName);
         event(new WebhookTriggered($event, [
+            'type' => 'ap_assignment',
             'actionType' => $event,
             'actionDescription' => "Assignment Resubmitted on the assignment portal with Assignment Id " . $assignment->id . " and topic name: " . $topicName,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "topic_name" => $topicName,
+                "type" => $assignment->assignment_type,
+                "exercise" => $assignment->number_of_exercises
+            ]
+
         ]));
     }
 

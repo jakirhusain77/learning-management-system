@@ -41,9 +41,9 @@ trait WebhookTrait
             $payload['student']['email'] = $payload['newEmail'];
         }
         $payload = [
-            'channel' => 'Lawsikho',
+            'channel' => 'LawSikho',
             'site' => env('APP_URL'),
-            'refId' => $payload['student']['id'],
+            'refId' => $payload['student']['id']."-LS",
             'studentDetails' => [
                 'name' => $payload['student']['full_name'],
                 'primaryEmail' => $oldEmail ?? null,
@@ -54,16 +54,21 @@ trait WebhookTrait
                 ],
             ],
             'actions' => [
-                'actionType' => $payload['actionType'],
-                'actionDescription' => $payload['actionDescription'],
+                'type' => $payload['type'] ?? null,
+                'actionType' => $payload['actionType'] ?? null,
+                'actionDescription' => $payload['actionDescription'] ?? null,
             ],
             'payload' => [
                 'enrollmentId' => $enrollmentData->id ?? null,
-                'timestamp' => now()->format('Y-m-d H:i:s'),
-            ]
-            ];
+                'timestamp' => now()->timezone('UTC')->format('Y-m-d H:i:s'),
+            ],
+            'emailContentHTML' => $payload['emailContentHTML'] ?? null,
+            'emailContentEML' => $payload['emailContentEML'] ?? null,
+            'attachments' => $payload['attachments'] ?? [],
+            'display_json' => json_encode($payload['display_json']) ?? [],
+        ];
 
-        \Log::info('payload ', ['payload' => json_encode($payload)]);        
+        \Log::info('payload ', ['payload' => json_encode($payload)]);
         $jobs = [];
         \Log::info('webhooks ', ['webhooks' => $webhooks]);
         foreach($webhooks as $webhook) {
@@ -73,7 +78,7 @@ trait WebhookTrait
         }
 
             // Dispatch jobs in a batch
-            // Bus::batch($jobs)->dispatch();        
+            // Bus::batch($jobs)->dispatch();
     }
 
 

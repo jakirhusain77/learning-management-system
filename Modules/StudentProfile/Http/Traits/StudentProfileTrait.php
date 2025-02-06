@@ -587,6 +587,16 @@ trait StudentProfileTrait
         if ($request->has('state')) {
             $student->update(['state' => $request->state]);
         }
+        // Student Record Update
+        $student->update([
+            'full_name' => $request->name,
+            'phone' => $request->phone,
+            'address' => $request->address,
+            'country' => $request->country,
+            'country_id' => $request->country_id,
+            'city' => $request->city,
+            'pin_code' => $request->pincode
+        ]);
 
         activity()
             ->on($student)
@@ -608,16 +618,6 @@ trait StudentProfileTrait
 
         $this->updateRevenueProfile($student, $request, 1);
         $this->triggerProfileUpdateEvent($request,$student, 'Profile.Update.AP');
-        // Student Record Update
-        $student->update([
-            'full_name' => $request->name,
-            'phone' => $request->phone,
-            'address' => $request->address,
-            'country' => $request->country,
-            'country_id' => $request->country_id,
-            'city' => $request->city,
-            'pin_code' => $request->pincode
-        ]);
 
         
         /**** Update LMS */
@@ -765,11 +765,17 @@ trait StudentProfileTrait
         }
         // dd($updatedArray);
         event(new WebhookTriggered($event, [
+            'type' => 'ap_profile_update',
             'actionType' => $event,
             'actionDescription' => "Student Profile Updated with Updated data: " . json_encode($updatedArray),
             'student' => $student,
             'enrollmentId' => " ",
             'timestamp' => now(),
+            'display_json' => [
+                "topic_name" => $topicName,
+                "type" => $assignment->assignment_type,
+                "exercise" => $assignment->number_of_exercises
+            ]
         ]));
     }
 }

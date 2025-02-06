@@ -1867,10 +1867,12 @@ trait EnrollmentTrait
 
         $validated = $request->validate([
             'course_id' => 'required|exists:courses,id|integer',
-            'batch_id' => 'nullable|exists:course_batches,id|integer'
+            'batch_id' => 'nullable|exists:course_batches,id|integer',
+            'comment' => 'required|string'
         ]);
 
 
+        // return $validated;
         // check if same course, batch exist for same student
         $check = Enrollment::query()
             ->where('course_id', $validated['course_id'])
@@ -3219,6 +3221,7 @@ trait EnrollmentTrait
         }
 
         event(new WebhookTriggered($event, [
+            'type' => 'ap_batch_migrate',
             'actionType' => $event == 'Batch.Add' 
             ? 'You are assigned in new batch'
             : 'You are migrated from old batch to new batch',
@@ -3227,6 +3230,11 @@ trait EnrollmentTrait
             : 'Your are migrated from : '. $oldBatch . ' to ' . $enrollmentData->batch->batch_date . ' by ' . auth()->user()->full_name . '(' . auth()->user()->email . ') with comment : ' . $comment,
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollment->id,
+            'display_json' => [
+                "course_name" => $enrollmentData->course->name,
+                "old_batch" => $oldBatch ?? null,
+                "new_batch" => $enrollmentData->batch->batch_date
+            ]
         ]));
     }
 
@@ -3250,7 +3258,7 @@ trait EnrollmentTrait
 
             event (new WebhookTriggered($event, [
                 'actionType' => 'Your enrollment is certified',
-                'actionDescription' => 'Your enrollment is certified by ' . auth()->user()->full_nam . '(' . auth()->user()->email . ')',
+                'actionDescription' => 'Your enrollment is certified by ' . auth()->user()->full_name . '(' . auth()->user()->email . ')',
                 'student' => $enrollment->student,
                 'enrollmentId' => $enrollment->id
             ]));
@@ -3263,11 +3271,16 @@ trait EnrollmentTrait
         $oldCourseName = Course::where('id',$enrollment->course_id)->pluck('course_name')->implode(', ');
         // dd($courseName);
         event(new WebhookTriggered($event, [
+            'type' => 'ap_course_migrate',
             'actionType' => $event,
             'actionDescription' => "Course Migrated in Lawsikho assignment Portal from Course Name : " . $oldCourseName . " to " . $courseName,
             'student' => $newEnrollment->student,
             'enrollmentId' => $newEnrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "old_course_name" => $oldCourseName,
+                "new_course_name" => $courseName
+            ]
         ]));
     }
 
