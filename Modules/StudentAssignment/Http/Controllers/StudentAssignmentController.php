@@ -360,7 +360,8 @@ class StudentAssignmentController extends Controller
                                 $topic->id,
                                 $enrollment
                             );
-
+                           
+                            // $this->triggerStudentAssignmentEvent($assignment,$enrollment,'Assignment.Create.AP');
                             // Attach Tags to Assignment
                             $this->attachTags($request, $assignment);
 
@@ -370,7 +371,7 @@ class StudentAssignmentController extends Controller
                                 $id,
                                 $assignment->id
                             );
-
+                            $this->triggerStudentAssignmentEvent($assignment,$enrollment,'Assignment.Create.AP');
                             $assignmentLogMapping = new AssignmentLogMapping();
                             $assignmentLogMapping->assignment_log_id =
                                 $assignmentLog->id;
@@ -426,9 +427,10 @@ class StudentAssignmentController extends Controller
                             }
                         }
                     }
+                    
                 });
 
-
+                
                 return apiResponse(
                     [],
                     'Student Assignments created successfully',
@@ -470,7 +472,7 @@ class StudentAssignmentController extends Controller
                         $topic->id,
                         $enrollment
                     );
-
+                    // $this->triggerStudentAssignmentEvent($assignment,$enrollment,'Assignment.Create.AP');
                     // Attach Tags to Assignment
                     $this->attachTags($request, $assignment);
 
@@ -481,7 +483,7 @@ class StudentAssignmentController extends Controller
                         $id,
                         $assignment->id
                     );
-
+                    $this->triggerStudentAssignmentEvent($assignment,$enrollment,'Assignment.Create.AP');
                     $assignmentLogMapping = new AssignmentLogMapping();
                     $assignmentLogMapping->assignment_log_id =
                         $assignmentLog->id;
@@ -595,7 +597,7 @@ class StudentAssignmentController extends Controller
                 ])
             );
             $this->syncTags($request, $studentAssignment->assignment);
-
+            $this->triggerUpdateAssignmentEvent($studentAssignment,'Assignment.Updated.AP');
             // Send the Mail to Student
             Mail::to($studentAssignment->enrollment->student->email)->queue(
                 new StudentAssignmentUpdated($studentAssignment)
@@ -645,7 +647,7 @@ class StudentAssignmentController extends Controller
             ->log('Student Assignment Deleted');
 
         $studentAssignment->delete();
-
+        $this->triggerDeleteAssignmentEvent($studentAssignment,'Assignment.Deleted.AP');
         $this->deleteCorespondingResults($studentAssignment->id);
         return apiResponse([], 'Student Assignment deleted successfully');
     }

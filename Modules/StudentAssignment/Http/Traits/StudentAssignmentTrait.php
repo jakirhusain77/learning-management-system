@@ -35,6 +35,8 @@ use Modules\StudentAssignment\Jobs\StudentAssignmentCsvImport;
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 use Throwable;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
+use Modules\Topic\Entities\Topic;
+use Modules\Webhook\Events\WebhookTriggered;
 use Spatie\Activitylog\Contracts\Activity;
 use Spatie\Activitylog\Models\Activity as ModelsActivity;
 
@@ -192,7 +194,6 @@ trait StudentAssignmentTrait
         } catch (ValidationException $e) {
             return $e->failures();
         }
-
         return apiResponse('', 'Assignments created by import file');
     }
 
@@ -423,7 +424,7 @@ trait StudentAssignmentTrait
         ]);
         $studentName = $studentAssignment->enrollment->student->full_name;
         $course_name = $studentAssignment->enrollment->course->course_name;
-        Mail::to($studentAssignment->enrollment->student->email)->queue(
+        Mail::to($studentAssignment->enrollment->student->email,env('ADMIN_EMAIL_ID'))->queue(
             new StudentAssignmentCreated($studentAssignment,$studentName,$course_name)
         );
         auth()
@@ -602,6 +603,7 @@ trait StudentAssignmentTrait
                                 $assignment->updated_at=date('Y-m-d H:i:s');
                                 $assignment->save();
                             }
+                            $this->triggerAssignmentSubmitEvent($assignment, $studentAssignment->enrollment, 'Assignment.Submit.AP');
                         } else {
                             $postArr1['status'] = Result::ACTIVE;
                         }
@@ -677,6 +679,7 @@ trait StudentAssignmentTrait
                         $assignment->updated_at=date('Y-m-d H:i:s');
                         $assignment->save();
                     }
+                    $this->triggerAssignmentSubmitEvent($assignment, $studentAssignment->enrollment, 'Assignment.Submit.AP');
 
                     $res = [
                         'status' => 1,
@@ -830,14 +833,14 @@ trait StudentAssignmentTrait
                     $updateArr['submit_counter'] =
                         $studentAssignment->submit_counter + 1;
                 }
-
+                $this->triggerAssignmentResubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Assignment.Resubmit.AP');
                 return $studentAssignment->update($updateArr);
             });
             //    $studentId=Result::pluck('student_id','id');
             //    $email = Student::where('id',  $studentId)->value('email');
             $assignmentCode = $studentAssignment->assignment->assignment_code;
             $studentName = $studentAssignment->enrollment->student->full_name;
-            Mail::to($studentAssignment->enrollment->student->email)->queue(
+            Mail::to($studentAssignment->enrollment->student->email,env('ADMIN_EMAIL_ID'))->queue(
                 new AssignmentResubmit($assignmentCode,$studentName)
             );
             $userId=auth()->user()->id;
@@ -1108,5 +1111,96 @@ trait StudentAssignmentTrait
             $id,
             ['id', 'description', 'causer_id', 'event', 'created_at']
         );
+    }
+
+    public function triggerStudentAssignmentEvent($assignment,$enrollment,$event)
+    {
+        // $studentAssignments = Enrollment::with('studentAssignments.assignment')->find($enrollment->id)->studentassignments;
+        $topicId = $assignment->topic_id;
+        // foreach($studentAssignments as $studentAssignment)
+        // {
+        //     $assignmentId[] = $studentAssignment->assignment_id;
+        // }
+        // $topicId[] = Assignment::whereIn('id',$assignmentId)->get('topic_id')->toArray();
+        // dd($topicId);
+        // $topicIds = array_merge(...array_map(function ($item) {
+        //     return array_column($item, 'topic_id');
+        // }, $topicId));
+        // dd($topicIds);
+        $topicName = Topic::where('id',$topicId)->pluck('title')->toArray();
+        
+        $topic = implode(', ', $topicName);
+        // dd($topic);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' =>"You are assigned with a new assignment on the assignment portal by " . auth()->user()->full_name . " with topic name: " . $topic,
+            'student' => $enrollment->student,
+            'enrollmentId' => $enrollment->id,
+            'timestamp' => now(),
+        ]));
+    }
+
+    public function triggerAssignmentSubmitEvent($assignment, $enrollment,$event)
+    {
+        // dd($assignment);
+        $topicId = Assignment::where('id',$assignment->assignment_id)->get('topic_id');
+        // dd($topicId);
+        $topicName = Topic::whereIn('id',$topicId)->pluck('title')->implode(', ');
+        // dd($topicName);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Assignment Submitted on the assignment portal with Assignment Id " . $assignment->assignment_id . " and topic name: " . $topicName,
+            'student' => $enrollment->student,
+            'enrollmentId' => $enrollment->id,
+            'timestamp' => now(),
+        ]));
+    }
+    
+    public function triggerAssignmentResubmitEvent($assignment, $enrollment, $event)
+    {
+        // dd($assignment);
+        $topicId = $assignment->topic_id;
+        // dd($topicId);
+        $topicName = Topic::where('id', $topicId)->pluck('title')->implode(', ');
+        // dd($topicName);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Assignment Resubmitted on the assignment portal with Assignment Id " . $assignment->id . " and topic name: " . $topicName,
+            'student' => $enrollment->student,
+            'enrollmentId' => $enrollment->id,
+            'timestamp' => now(),
+        ]));
+    }
+
+    public function triggerDeleteAssignmentEvent($studentAssignment,$event)
+    {
+        // dd($packageCourses);
+        // $enrollmentStatus = 
+        // dd($packageName);
+        // dd($request);
+        // dd($studentAssignment->assignment->id);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Assignment Deleted with assignment Id ". $studentAssignment->assignment->id,
+            'student' => $studentAssignment->enrollment->student,
+            'enrollmentId' => $studentAssignment->enrollment->id,
+            'timestamp' => now(),
+        ]));
+    }
+
+    public function triggerUpdateAssignmentEvent($studentAssignment,$event)
+    {
+        // dd($packageCourses);
+        // $enrollmentStatus = 
+        // dd($packageName);
+        // dd($request);
+        // dd($studentAssignment->assignment->id);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Assignment Updated with assignment Id ". $studentAssignment->assignment->id,
+            'student' => $studentAssignment->enrollment->student,
+            'enrollmentId' => $studentAssignment->enrollment->id,
+            'timestamp' => now(),
+        ]));
     }
 }

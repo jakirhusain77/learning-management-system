@@ -22,8 +22,7 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use Illuminate\Support\Facades\Http;
 use Modules\Student\Http\Traits\StudentTrait;
-
-
+use Modules\Webhook\Events\WebhookTriggered;
 
 trait StudentProfileTrait
 {
@@ -608,7 +607,7 @@ trait StudentProfileTrait
         $this->updateLawsikhoProfile($student, $request, 1);
 
         $this->updateRevenueProfile($student, $request, 1);
-
+        $this->triggerProfileUpdateEvent($request,$student, 'Profile.Update.AP');
         // Student Record Update
         $student->update([
             'full_name' => $request->name,
@@ -620,7 +619,7 @@ trait StudentProfileTrait
             'pin_code' => $request->pincode
         ]);
 
-
+        
         /**** Update LMS */
         return response()->json([
             'message' => 'Profile updated successful',
@@ -753,5 +752,24 @@ trait StudentProfileTrait
             ];
         }
         return $res;
+    }
+
+    public function triggerProfileUpdateEvent($request,$student,$event)
+    {
+        // dd($enrollment->course_id);
+        $updatedData = array_filter($request->all(), function ($value, $key) use ($student) {
+            return isset($student[$key]) && $student[$key] !== $value;
+        }, ARRAY_FILTER_USE_BOTH);
+        foreach ($updatedData as $key => $value) {
+            $updatedArray[$key] = $value;
+        }
+        // dd($updatedArray);
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Student Profile Updated with Updated data: " . json_encode($updatedArray),
+            'student' => $student,
+            'enrollmentId' => " ",
+            'timestamp' => now(),
+        ]));
     }
 }
