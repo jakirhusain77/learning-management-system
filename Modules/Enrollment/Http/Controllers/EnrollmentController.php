@@ -28,6 +28,7 @@ use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Throwable;
 use Modules\CourseBatch\Entities\EdmingleBatch;
 use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\Webhook\Events\WebhookTriggered;
 
 class EnrollmentController extends Controller
 {
@@ -296,6 +297,8 @@ class EnrollmentController extends Controller
                     Mail::to($student->email)->queue(
                         new EnrollmentCreated($courseEnrollment)
                     );
+                    // call method to trigger event for send data to student journey
+                    $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.AP');
                     return $courseEnrollment;
                 });
             }
@@ -455,6 +458,8 @@ class EnrollmentController extends Controller
                 Mail::to($student->email)->queue(
                     new EnrollmentCreated($courseEnrollment)
                 );
+                    // call method to trigger event for send data to student journey
+                    $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.AP');
                 return $courseEnrollment;
             });
         }
@@ -556,6 +561,8 @@ class EnrollmentController extends Controller
                                 new EnrollmentCreated($courseEnrollment)
                             );
                         }
+                        // trigger event for send bootcamp purchased data to student log
+                        $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                         return $courseEnrollment;
                     } else {
                         foreach ($request->course_id as $value) {
@@ -599,6 +606,8 @@ class EnrollmentController extends Controller
                                 Mail::to($student->email)->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
+                                // trigger event for send bootcamp purchased data to student log
+                                $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                                 return $courseEnrollment;
                             });
                         }
@@ -629,6 +638,8 @@ class EnrollmentController extends Controller
                                 Mail::to($student->email)->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
+                                // trigger event for send bootcamp purchased data to student log
+                                $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                                 return $courseEnrollment;
                             });
                         }
@@ -673,6 +684,8 @@ class EnrollmentController extends Controller
                             Mail::to($student->email)->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
+                            // trigger event for send bootcamp purchased data to student log
+                            $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                             return $courseEnrollment;
                         });
                     }
@@ -704,6 +717,8 @@ class EnrollmentController extends Controller
                             Mail::to($student->email)->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
+                            // trigger event for send bootcamp purchased data to student log
+                            $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                             return $courseEnrollment;
                         });
                     }
@@ -734,6 +749,8 @@ class EnrollmentController extends Controller
                             Mail::to($student->email)->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
+                            // trigger event to send course data to student log
+                            $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.Lawsikho');
                             return $courseEnrollment;
                         } else {
                             // Attach Tags to Student model
@@ -748,6 +765,7 @@ class EnrollmentController extends Controller
                             Mail::to($student->email)->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
+                            $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.Lawsikho');
                             return $courseEnrollment;
                         }
                     }
@@ -763,6 +781,7 @@ class EnrollmentController extends Controller
                     Mail::to($student->email)->queue(
                         new EnrollmentCreated($courseEnrollment)
                     );
+                    $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.Lawsikho');
                     return $courseEnrollment;
                 });
             }
@@ -835,6 +854,8 @@ class EnrollmentController extends Controller
                                 new EnrollmentCreated($courseEnrollment)
                             );
                         }
+                        // trigger event for bootcamp enrollment to send data to student journey
+                        $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                         return $courseEnrollment;
                     } else {
                         foreach ($request->course_id as $value) {
@@ -877,6 +898,8 @@ class EnrollmentController extends Controller
                                 Mail::to($student->email)->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
+                                // trigger event for bootcamp enrollment to send data to student journey
+                                $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                                 return $courseEnrollment;
                             });
                         }
@@ -907,6 +930,8 @@ class EnrollmentController extends Controller
                                 Mail::to($student->email)->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
+                                // trigger event for bootcamp enrollment to send data to student journey
+                                $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                                 return $courseEnrollment;
                             });
                         }
@@ -955,6 +980,11 @@ class EnrollmentController extends Controller
                         Mail::to($student->email)->queue(
                             new EnrollmentCreated($courseEnrollment)
                         );
+                        $this->triggerCourseEnrollmentEvent(
+                            $student,
+                            $courseEnrollment,
+                            'Course.Enrollment.Lawsikho'
+                        );
                         return $courseEnrollment;
                     } else {
                         // Attach Tags to Student model
@@ -968,6 +998,11 @@ class EnrollmentController extends Controller
                         // sending the mail
                         Mail::to($student->email)->queue(
                             new EnrollmentCreated($courseEnrollment)
+                        );
+                        $this->triggerCourseEnrollmentEvent(
+                            $student,
+                            $courseEnrollment,
+                            'Course.Enrollment.Lawsikho'
                         );
                         return $courseEnrollment;
                     }
@@ -984,6 +1019,11 @@ class EnrollmentController extends Controller
                 // sending the mail
                 Mail::to($student->email)->queue(
                     new EnrollmentCreated($courseEnrollment)
+                );
+                $this->triggerCourseEnrollmentEvent(
+                    $student,
+                    $courseEnrollment,
+                    'Course.Enrollment.Lawsikho'
                 );
                 return $courseEnrollment;
             });
@@ -1043,6 +1083,8 @@ class EnrollmentController extends Controller
                                 new EnrollmentCreated($courseEnrollment)
                             );
                         }
+                        // trigger event for bootcamp enrollment to send data to student log
+                        $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                         return $courseEnrollment;
                     } else {
                         foreach ($request->course_id as $value) {
@@ -1090,6 +1132,9 @@ class EnrollmentController extends Controller
                                 Mail::to($student->email)->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
+
+                                // trigger event for bootcamp enrollment to send data to student log
+                                $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                                 return $courseEnrollment;
                             });
                         }
@@ -1120,6 +1165,8 @@ class EnrollmentController extends Controller
                                 Mail::to($student->email)->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
+                                // trigger event for bootcamp enrollment to send data to student log
+                                $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                                 return $courseEnrollment;
                             });
                         }
@@ -1170,6 +1217,9 @@ class EnrollmentController extends Controller
                             Mail::to($student->email)->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
+
+                            // trigger event for bootcamp enrollment to send data to student log
+                            $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                             return $courseEnrollment;
                         });
                     }
@@ -1200,6 +1250,9 @@ class EnrollmentController extends Controller
                             Mail::to($student->email)->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
+
+                            // trigger event for bootcamp enrollment to send data to student log
+                            $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                             return $courseEnrollment;
                         });
                     }
@@ -1323,6 +1376,8 @@ class EnrollmentController extends Controller
                                 new EnrollmentCreated($courseEnrollment)
                             );
                         }
+                        // trigger event for bootcamp enrollment to send data to student log
+                        $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                         return $courseEnrollment;
                     } else {
                         foreach ($request->course_id as $value) {
@@ -1365,6 +1420,8 @@ class EnrollmentController extends Controller
                                 Mail::to($student->email)->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
+                                // trigger event for bootcamp enrollment to send data to student log
+                                $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                                 return $courseEnrollment;
                             });
                         }
@@ -1395,6 +1452,9 @@ class EnrollmentController extends Controller
                                 Mail::to($student->email)->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
+
+                                // trigger event for bootcamp enrollment to send data to student log
+                                $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                                 return $courseEnrollment;
                             });
                         }

@@ -34,38 +34,36 @@ trait WebhookTrait
             \Log::info('No webhooks found for event: ' . $event);
             return;
         }
-        if($payload['enrollmentId']){
+        if(isset($payload['enrollmentId']) && $payload['enrollmentId'] != null) {
         $enrollmentData = Enrollment::with('course', 'batch', 'student', 'studentAssignments', 'bootcamp', 'package')->find($payload['enrollmentId']);
-        } else{
-            
+        } else if(isset($payload['newEmail']) && $payload['newEmail'] != null){
+            $oldEmail = $payload['student']['email'];
+            $payload['student']['email'] = $payload['newEmail'];
         }
         $payload = [
             'channel' => 'Lawsikho',
             'site' => env('APP_URL'),
-            'refId' => $enrollmentData->student->id,
+            'refId' => $payload['student']['id'],
             'studentDetails' => [
-                'name' => $enrollmentData->student->full_name,
-                'primaryEmail' => null,
-                'email' => $enrollmentData->student->email,
+                'name' => $payload['student']['full_name'],
+                'primaryEmail' => $oldEmail ?? null,
+                'email' => $payload['student']['email'],
                 'phone' => [
-                    'code' => $enrollmentData->student->phone_code,
-                    'phoneNo' => '1231231230'
-                    // 'phoneNo' => $enrollmentData->student->phone_number,
+                    'code' => $payload['student']['phone_code'] ?? null,
+                    'phoneNo' => $payload['student']['phone']  ?? 'student does not have phone number',
                 ],
             ],
             'actions' => [
-                'actionType' => 'Course.Enrollment.AP',
-                'actionDescription' => 'Create course enrollment on assignment portal manually by', 
-               
+                'actionType' => $payload['actionType'],
+                'actionDescription' => $payload['actionDescription'],
             ],
             'payload' => [
-                'enrollmentId' => $enrollmentData->id,
+                'enrollmentId' => $enrollmentData->id ?? null,
                 'timestamp' => now()->format('Y-m-d H:i:s'),
             ]
             ];
 
-        // $payload = json_encode($payload);
-        
+        \Log::info('payload ', ['payload' => json_encode($payload)]);        
         $jobs = [];
         \Log::info('webhooks ', ['webhooks' => $webhooks]);
         foreach($webhooks as $webhook) {
@@ -77,5 +75,20 @@ trait WebhookTrait
             // Dispatch jobs in a batch
             // Bus::batch($jobs)->dispatch();        
     }
-   
+
+
+    protected function getActionDescription($actionType, $enrollmentData)
+    {
+        switch ($actionType) {
+            case 'Course.Enrollment.AP':
+                return 'You are enrolled in course enrollment on assignment portal manuallay by ' . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData->batch->batch_date;
+            case 'Course.Enrollment.Lawsikho':
+                return 'You have purchased Course from lawsikho with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData?->batch?->batch_date;
+            case 'Bootcamp.Enrollment.Lawsikho':
+                return 'You have purchased Bootcamp from lawsikho with Bootcamp : ' . $enrollmentData->bootcamp->bootcamp_name . ' and batch : ' . $enrollmentData?->batch?->batch_date;
+            default:
+             return 'no event found';
+        }
+
+    }
 }

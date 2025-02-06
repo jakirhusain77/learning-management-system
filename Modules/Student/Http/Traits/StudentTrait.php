@@ -56,6 +56,8 @@ use Modules\Student\Emails\UpdateRevenueError;
 use Modules\Student\Http\Resources\SearchCityResource;
 use Modules\Student\Jobs\SendStudentSubscriberTokenToFCM;
 use Modules\Student\Jobs\SendStudentSubscriberTokenToScheduleApp;
+use Modules\Webhook\Events\WebhookTriggered;
+use PhpOffice\PhpSpreadsheet\Calculation\Web;
 
 trait StudentTrait
 {
@@ -1527,6 +1529,8 @@ trait StudentTrait
         // update student profile at revenue side
 
         $this->updateRevenueProfile($student, $validatedData);
+        
+        $this->triggerEventForEmailUpdate($student, 'Email.Updated', $validatedData['email']);
 
         // Student Record Update
         $student->update([
@@ -1727,5 +1731,34 @@ trait StudentTrait
                 422
             );
         }
+    }
+
+    public function triggerEventForEmailUpdate($student, $event, $email)
+    {
+        event(new WebhookTriggered($event, [
+            'actionType' => 'Your email has been updated',
+            'actionDescription' => auth()->user()->full_name .'have updated your email from ' . $student->email . ' to ' . $email,
+            'student' => $student,
+            'newEmail' => $email
+        ]));
+    }
+
+
+    public function triggerEventForPasswordChange($student, $event)
+    {
+        event(new WebhookTriggered($event, [
+             'actionType' => 'Your password has been changed',
+             'actionDescription' => 'You have changed your password',
+             'student' => $student
+        ]));
+    }
+
+    public function triggerEventforUpdate($student, $event)
+    {
+        event(new WebhookTriggered($event, [
+            'actionType' => 'Your profile has been updated',
+            'actionDescription' => auth()->user()->full_name .'have updated your profile',
+            'student' => $student
+        ]));
     }
 }

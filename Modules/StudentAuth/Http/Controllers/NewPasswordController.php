@@ -18,13 +18,11 @@ use Modules\StudentAuth\Http\Requests\ChangePasswordRequest;
 use Modules\StudentAuth\Emails\StudentPasswordChange;
 use Modules\StudentAuth\Emails\StudentChangePasswordMail;
 use Illuminate\Support\Facades\Mail;
-
-
-
-
+use Modules\Student\Http\Traits\StudentTrait;
 
 class NewPasswordController extends Controller
 {
+    use StudentTrait;
 
     private StudentRepositoryInterface $studentRepo;
 
@@ -167,7 +165,8 @@ class NewPasswordController extends Controller
         $this->studentRepo->update($student['id'],['password' => $hash_password]);
         $studentName = $student['full_name'];
         Mail::to($student['email'])->send(new StudentChangePasswordMail($studentName));
-
+        
+        $this->triggerEventForPasswordChange($student, 'Password.Change');
 
         return [
             "status" => 'success',
