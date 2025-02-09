@@ -623,7 +623,7 @@ trait ResultTrait
         // dd($result->feedback_file);
         event(new WebhookTriggered($event, [
             'type' => 'ap_result',
-            'actionType' => $event,
+            'actionType' => 'Result Evaluated',
             'actionDescription' => "Result Evaluated For Assignment Id : " . $result->assignment_id . " Topic Name : " . $result->student_assignment->assignment->topic->title . " Submitted File : " . $result->submitted_file . " Feedback File : " . $result->feedback_file . " and Result Score : " . $resultExerciseScores->implode(','),
             'student' => $result->student,
             'enrollmentId' => $result->student_assignment->enrollment->id,
@@ -631,7 +631,7 @@ trait ResultTrait
             'display_json' => [
                 "submitted_file" => $result->submitted_file,
                 "feedback_file" => $result->feedback_file ?? null,
-                "result_exercise_score" => $resultExerciseScores->implode(',')
+                "result_exercise_score" => $resultExerciseScores->implode(',') ?? null
             ],
             'timestamp' => now(),
         ]));
