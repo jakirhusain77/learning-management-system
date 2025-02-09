@@ -3169,6 +3169,7 @@ trait EnrollmentTrait
     {
         $enrollmentData = Enrollment::with('course', 'batch')->find($courseEnrollment->id);
         event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
             'actionType' => 'You are enrolled in course',
             'actionDescription' => $event == 'Course.Enrollment.AP' 
             ? 'You are enrolled in course enrollment on assignment portal manuallay by ' . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData->batch->batch_date 
@@ -3176,6 +3177,10 @@ trait EnrollmentTrait
             'student' => $student,
             'enrollmentId' => $courseEnrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "course_name" => $enrollmentData->course->course_name
+            ]
+
         ]));
     }
     public function triggerPackageEnrollmentEvent($request,$enrollment,$event)
@@ -3203,7 +3208,7 @@ trait EnrollmentTrait
         }
         event(new WebhookTriggered($event, [
             'actionType' => 'You are enrolled in bootcamp',
-            'actionDescription' => $event == 'Bootcamp.Enrollment.AP' 
+            'actionDescription' => $event == 'Bootcamp.Enrollment.AP'
             ? 'You are enrolled in bootcamp enrollment on assignment portal manullay by ' . auth()->user()->full_name .' with bootcamp : ' . $bootcampName
             : 'You have purchased Bootcamp from lawsikho with bootcamp : ' . $bootcampName,
             'student' => $student,
