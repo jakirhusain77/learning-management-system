@@ -72,10 +72,11 @@ class SendWebhookJob implements ShouldQueue
             // Retry if failure count is less than max attempts
             if ($this->webhook->failure_count < $this->maxAttempts) {
                 self::dispatch($this->event, $this->payload,$this->webhook)->delay(now()->addMinutes(10));
-            } else {
-                // Deactivate webhook after max attempts
-                $this->webhook->update(['status' => 0]);
             }
+            //  else {
+            //     // Deactivate webhook after max attempts
+            //     $this->webhook->update(['status' => 0]);
+            // }
         } else {
             // Reset failure count on success
             $this->webhook->update(['failure_count' => 0]);
