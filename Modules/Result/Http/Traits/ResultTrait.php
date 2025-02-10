@@ -595,7 +595,7 @@ trait ResultTrait
             'status' => Result::EVALUATED,
             'evaluation_date' => now()
         ]);
-        $this->triggerResultEvaluationEvent($result, 'Result.Evaluation.AP');
+        $this->triggerResultEvaluationEvent($result, 'Result Evaluated');
         $result->student_assignment->update([
             'status' => StudentAssignment::STATUS_EVALUATED
         ]);
@@ -623,10 +623,16 @@ trait ResultTrait
         // dd($result->feedback_file);
         event(new WebhookTriggered($event, [
             'type' => 'ap_result',
-            'actionType' => $event,
+            'actionType' => 'Result Evaluated',
             'actionDescription' => "Result Evaluated For Assignment Id : " . $result->assignment_id . " Topic Name : " . $result->student_assignment->assignment->topic->title . " Submitted File : " . $result->submitted_file . " Feedback File : " . $result->feedback_file . " and Result Score : " . $resultExerciseScores->implode(','),
             'student' => $result->student,
             'enrollmentId' => $result->student_assignment->enrollment->id,
+
+            'display_json' => [
+                "submitted_file" => $result->submitted_file,
+                "feedback_file" => $result->feedback_file ?? null,
+                "result_exercise_score" => $resultExerciseScores->implode(',') ?? null
+            ],
             'timestamp' => now(),
             'display_json' => [
                 "feedback_file" => $result->feedback_file
