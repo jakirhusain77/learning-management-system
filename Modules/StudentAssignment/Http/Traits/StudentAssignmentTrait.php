@@ -1132,11 +1132,17 @@ trait StudentAssignmentTrait
         $topic = implode(', ', $topicName);
         // dd($topic);
         event(new WebhookTriggered($event, [
+            'type' => 'ap_assignment',
             'actionType' => $event,
             'actionDescription' =>"You are assigned with a new assignment on the assignment portal by " . auth()->user()->full_name . " with topic name: " . $topic,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "topic_name" => $topicName,
+                "type" => $assignment->assignment_type,
+                "exercise" => $assignment->number_of_exercises
+            ]
         ]));
     }
 
@@ -1187,33 +1193,41 @@ trait StudentAssignmentTrait
 
     public function triggerDeleteAssignmentEvent($studentAssignment,$event)
     {
-        // dd($packageCourses);
-        // $enrollmentStatus = 
-        // dd($packageName);
-        // dd($request);
-        // dd($studentAssignment->assignment->id);
+        $topicId = $studentAssignment->assignment->topic_id;
+
+        $topicName = Topic::where('id', $topicId)->pluck('title')->implode(', ');
+        
         event(new WebhookTriggered($event, [
+            'type' => 'ap_assignment',
             'actionType' => $event,
             'actionDescription' => "Assignment Deleted with assignment Id ". $studentAssignment->assignment->id,
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "topic_name" => $topicName,
+                "type" => $studentAssignment->assignment->assignment_type,
+                "exercise" => $studentAssignment->assignment->number_of_exercises
+            ]
         ]));
     }
 
     public function triggerUpdateAssignmentEvent($studentAssignment,$event)
     {
-        // dd($packageCourses);
-        // $enrollmentStatus = 
-        // dd($packageName);
-        // dd($request);
-        // dd($studentAssignment->assignment->id);
+        $topicId = $studentAssignment->assignment->topic_id;
+        $topicName = Topic::where('id', $topicId)->pluck('title')->implode(', ');
         event(new WebhookTriggered($event, [
+            'type' => 'ap_assignment',
             'actionType' => $event,
             'actionDescription' => "Assignment Updated with assignment Id ". $studentAssignment->assignment->id,
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "topic_name" => $topicName,
+                "type" => $studentAssignment->assignment->assignment_type,
+                "exercise" => $studentAssignment->assignment->number_of_exercises
+            ]
         ]));
     }
 }

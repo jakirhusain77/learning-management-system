@@ -3189,11 +3189,15 @@ trait EnrollmentTrait
         $packageName = Package::where('id',$request->package_id)->pluck('name')->implode(', ');
         // dd($packageName);
         event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
             'actionType' => $event,
             'actionDescription' => "Package Purchased From Lawsikho with Package Name : " . $packageName,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "package_name" => $packageName
+            ]
         ]));
     }
 
@@ -3207,6 +3211,7 @@ trait EnrollmentTrait
         $enrollmentId = $courseEnrollment->id;
         }
         event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
             'actionType' => 'You are enrolled in bootcamp',
             'actionDescription' => $event == 'Bootcamp.Enrollment.AP'
             ? 'You are enrolled in bootcamp enrollment on assignment portal manullay by ' . auth()->user()->full_name .' with bootcamp : ' . $bootcampName
@@ -3214,6 +3219,9 @@ trait EnrollmentTrait
             'student' => $student,
             'enrollmentId' => $enrollmentId ?? null,
             'timestamp' => now(),
+            'display_json' => [
+                "bootcamp_name" => $bootcampName
+            ]
         ]));
 
     }
@@ -3247,10 +3255,14 @@ trait EnrollmentTrait
         $enrollmentData = Enrollment::with('package','student')->find($enrollment->id);
          
         event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
             'actionType' => 'You are enrolled in package',
             'actionDescription' => 'You are assigned in package : ' . $enrollmentData->package->name,
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollment->id,
+            'display_json' => [
+                "package_name" => $enrollmentData->package->name
+            ]
         ]));
     }
 
@@ -3261,10 +3273,15 @@ trait EnrollmentTrait
             $enrollment = Enrollment::with('student')->find($enrollmentIds[0]);
 
             event (new WebhookTriggered($event, [
+                'type' => 'ap_certificate',
                 'actionType' => 'Your enrollment is certified',
                 'actionDescription' => 'Your enrollment is certified by ' . auth()->user()->full_name . '(' . auth()->user()->email . ')',
                 'student' => $enrollment->student,
-                'enrollmentId' => $enrollment->id
+                'enrollmentId' => $enrollment->id,
+                'display_json' => [
+                    "enrollment_id" => $enrollment->id,
+                    "certified_by" => auth()->user()->full_name
+                ]
             ]));
         }
     }
@@ -3290,16 +3307,17 @@ trait EnrollmentTrait
 
     public function triggerEnrollmentUpdateEvent($status,$enrollment,$event)
     {
-        // dd($packageCourses);
-        // $enrollmentStatus = 
-        // dd($packageName);
-        // dd($request);
         event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
             'actionType' => $event,
             'actionDescription' => "Enrollment Status is Changed to : " . (($status == 1) ? 'Active' : 'Inactive'),
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "enrollment_id" => $enrollment->id,
+                "status" => ($status == 1) ? 'Active' : 'Inactive'
+            ]
         ]));
     }
 }
