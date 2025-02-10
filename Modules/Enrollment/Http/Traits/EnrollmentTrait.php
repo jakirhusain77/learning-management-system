@@ -3238,14 +3238,15 @@ trait EnrollmentTrait
             'actionType' => $event == 'Batch.Add'
             ? 'Batch Allocated'
             : 'You are migrated from old batch to new batch',
-            'actionDescription' => $event == 'Batch.Add'
-            ? 'You are assigned in new batch : ' . $enrollmentData->batch->batch_date . ' for this course : ' . $enrollmentData->course->name . ' by ' . auth()->user()->full_name . '(' . auth()->user()->email . ') with comment : ' . $comment
-            : 'Your are migrated from : '. $oldBatch . ' to ' . $enrollmentData->batch->batch_date . ' by ' . auth()->user()->full_name . '(' . auth()->user()->email . ') with comment : ' . $comment,
+            'actionDescription' => $event == 'Batch.Add' 
+            ? 'You are assigned in new batch : ' . $enrollmentData->batch->batch_date . ' by ' . auth()->user()->full_name . '(' . auth()->user()->email . ')'
+            : 'Your are migrated from : '. $oldBatch . ' to ' . $enrollmentData->batch->batch_date . ' by ' . auth()->user()->full_name . '(' . auth()->user()->email . ')',
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollment->id,
             'display_json' => [
                "comment" => $comment,
-               "commented_by" => auth()->user()->full_name
+               "commented_by" => auth()->user()->full_name,
+               "commented_at" => now()
             ]
         ]));
     }
