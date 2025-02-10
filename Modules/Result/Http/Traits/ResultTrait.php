@@ -622,11 +622,15 @@ trait ResultTrait
         $resultExerciseScores = $result->resultExerciseScores->pluck('obtain_marks');
         // dd($result->feedback_file);
         event(new WebhookTriggered($event, [
+            'type' => 'ap_result',
             'actionType' => $event,
             'actionDescription' => "Result Evaluated For Assignment Id : " . $result->assignment_id . " Topic Name : " . $result->student_assignment->assignment->topic->title . " Submitted File : " . $result->submitted_file . " Feedback File : " . $result->feedback_file . " and Result Score : " . $resultExerciseScores->implode(','),
             'student' => $result->student,
             'enrollmentId' => $result->student_assignment->enrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "feedback_file" => $result->feedback_file
+            ]
         ]));
     }
 }

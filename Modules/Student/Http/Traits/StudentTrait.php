@@ -1766,9 +1766,13 @@ trait StudentTrait
     public function triggerEventforUpdate($student, $event)
     {
         event(new WebhookTriggered($event, [
+            'type' => 'ap_profile_update',
             'actionType' => 'Your profile has been updated',
             'actionDescription' => auth()->user()->full_name .'have updated your profile',
-            'student' => $student
+            'student' => $student,
+            'display_json' => [
+                "student_name" => $student->full_name
+            ]
         ]));
     }
     public function triggerStudentActivateEvent($request,$event)
@@ -1779,11 +1783,15 @@ trait StudentTrait
         // Create a collection of payloads for each student
         $studentPayloads = $students->map(function ($student) use ($event) {
             return [
+                'type' => 'ap_profile_update',
                 'actionType' => $event,
                 'actionDescription' => "Student Activated with student Id: " . $student->id,
                 'student' => $student,
                 'enrollmentId' => " ",
                 'timestamp' => now(),
+                'display_json' => [
+                    "student_name" => $student->full_name
+                ]
             ];
         });
         
@@ -1804,11 +1812,15 @@ trait StudentTrait
         // Create a collection of payloads for each student
         $studentPayloads = $students->map(function ($student) use ($event) {
             return [
+                'type' => 'ap_profile_update',
                 'actionType' => $event,
                 'actionDescription' => "Student Deactivated with student Id: " . $student->id,
                 'student' => $student,
                 'enrollmentId' => " ",
                 'timestamp' => now(),
+                'display_json' => [
+                    "student_name" => $student->full_name
+                ]
             ];
         });
         
