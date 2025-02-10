@@ -1667,7 +1667,7 @@ trait StudentMyCoursesTrait
         
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
-            'actionType' => $event,
+            'actionType' => 'Assignment Submitted',
             'actionDescription' => $enrollment->student->full_name ."has submitted assignment with assignment id ".$assignment->id,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
@@ -1675,7 +1675,7 @@ trait StudentMyCoursesTrait
             'display_json' => [
                 "topic_name" => $topicName,
                 "type" => $assignment->assignment_type,
-                "exercise" => $assignment->number_of_exercises
+                'assignment_file' => $assignment->assignment_file
             ]
         ]));
     }
