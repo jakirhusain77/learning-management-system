@@ -1140,8 +1140,9 @@ trait StudentAssignmentTrait
             'timestamp' => now(),
             'display_json' => [
                 "topic_name" => $topicName,
-                "type" => $assignment->assignment_type,
-                "exercise" => $assignment->number_of_exercises
+                "type" => $assignment?->assignment_type,
+                "exercise" => $assignment?->number_of_exercises,
+                'submission_last_date' => $assignment?->submission_last_date
             ]
         ]));
     }
