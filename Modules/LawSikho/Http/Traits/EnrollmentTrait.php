@@ -253,11 +253,15 @@ trait EnrollmentTrait
         // $packageName = Package::where('id',$request->package_id)->pluck('name')->implode(', ');
         // dd($packageName);
         event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
             'actionType' => $event,
             'actionDescription' =>  $student->full_name . " has filled Enrollment Form: ",
             'student' => $student,
             'enrollmentId' => " ",
             'timestamp' => now(),
+            'display_json' => [
+                "student_name" => $student->full_name
+            ]
         ]));
     }
 }

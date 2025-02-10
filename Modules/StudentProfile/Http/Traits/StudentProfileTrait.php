@@ -772,9 +772,7 @@ trait StudentProfileTrait
             'enrollmentId' => " ",
             'timestamp' => now(),
             'display_json' => [
-                "topic_name" => $topicName,
-                "type" => $assignment->assignment_type,
-                "exercise" => $assignment->number_of_exercises
+                "student_name" => $student->full_name
             ]
         ]));
     }

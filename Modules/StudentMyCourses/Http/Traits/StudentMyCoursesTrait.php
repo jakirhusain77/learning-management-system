@@ -1642,31 +1642,41 @@ trait StudentMyCoursesTrait
 
     public function triggerAdminAssignmentSubmitEvent($user,$studentAssignment,$event)
     {
-        // dd($packageCourses);
-        // $enrollmentStatus = 
-        // dd($packageName);
-        // dd($request);
+        $topicId = $studentAssignment->assignment->topic_id;
+        $topicName = Topic::where('id', $topicId)->pluck('title')->implode(', ');
+        
         event(new WebhookTriggered($event, [
+            'type' => 'ap_assignment',
             'actionType' => $event,
             'actionDescription' => $user->full_name ."has submitted student assignment on behalf of student with assignment id ".$studentAssignment->id,
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "topic_name" => $topicName,
+                "type" => $studentAssignment->assignment->assignment_type,
+                "exercise" => $studentAssignment->assignment->number_of_exercises
+            ]
         ]));
     }
 
     public function triggerStudentAssignmentSubmitEvent($assignment,$enrollment,$event)
     {
-        // dd($packageCourses);
-        // $enrollmentStatus = 
-        // dd($packageName);
-        // dd($request);
+        $topicId = $assignment->topic_id;
+        $topicName = Topic::where('id', $topicId)->pluck('title')->implode(', ');
+        
         event(new WebhookTriggered($event, [
+            'type' => 'ap_assignment',
             'actionType' => $event,
             'actionDescription' => $enrollment->student->full_name ."has submitted assignment with assignment id ".$assignment->id,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "topic_name" => $topicName,
+                "type" => $assignment->assignment_type,
+                "exercise" => $assignment->number_of_exercises
+            ]
         ]));
     }
 }

@@ -624,10 +624,14 @@ trait CourseCompletionMasterTrait
         $enrollmentData = Enrollment::with('course', 'student', 'batch')->find($enrollmentId);
 
         event(new WebhookTriggered($event, [
+            'type' => 'ap_certificate',
             'actionType' => $event,
-            'actionDescription' => 'Certificate is generated for course ' . $enrollmentData->course->name,
+            'actionDescription' => 'Certificate is generated for course ' . $enrollmentData->course->course_name,
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollmentId,
+            'display_json' => [
+                "course_name" => $enrollmentData->course->course_name
+            ]
         ]));
     }
 }

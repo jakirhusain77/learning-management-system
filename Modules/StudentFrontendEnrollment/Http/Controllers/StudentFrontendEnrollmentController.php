@@ -772,11 +772,15 @@ class StudentFrontendEnrollmentController extends Controller
         $courseName = Course::where('id',$courseId)->pluck('course_name')->implode(' ',);
         // dd($courseName);
         event(new WebhookTriggered($event, [
+            'type' => 'ap_certificate',
             'actionType' => $event,
             'actionDescription' => "Student Requested Certificate for course  : " . $courseName,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
+            'display_json' => [
+                "course_name" => $courseName
+            ]
         ]));
     }
 }

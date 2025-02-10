@@ -86,7 +86,7 @@ trait WebhookTrait
     {
         switch ($actionType) {
             case 'Course.Enrollment.AP':
-                return 'You are enrolled in course enrollment on assignment portal manuallay by ' . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData->batch->batch_date;
+                return 'You are enrolled in course enrollment on assignment portal manually by ' . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData->batch->batch_date;
             case 'Course.Enrollment.Lawsikho':
                 return 'You have purchased Course from lawsikho with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData?->batch?->batch_date;
             case 'Bootcamp.Enrollment.Lawsikho':
