@@ -3190,7 +3190,7 @@ trait EnrollmentTrait
         // dd($packageName);
         event(new WebhookTriggered($event, [
             'type' => 'ap_enrollment',
-            'actionType' => $event,
+            'actionType' => 'You are enrolled in package',
             'actionDescription' => "Package Purchased From Lawsikho with Package Name : " . $packageName,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
@@ -3237,7 +3237,7 @@ trait EnrollmentTrait
             'type' => 'ap_batch',
             'actionType' => $event == 'Batch.Add'
             ? 'Batch Allocated'
-            : 'You are migrated from old batch to new batch',
+            : 'Batch Migrated',
             'actionDescription' => $event == 'Batch.Add' 
             ? 'You are assigned in new batch : ' . $enrollmentData->batch->batch_date . ' by ' . auth()->user()->full_name . '(' . auth()->user()->email . ')'
             : 'Your are migrated from : '. $oldBatch . ' to ' . $enrollmentData->batch->batch_date . ' by ' . auth()->user()->full_name . '(' . auth()->user()->email . ')',
@@ -3294,7 +3294,7 @@ trait EnrollmentTrait
         // dd($courseName);
         event(new WebhookTriggered($event, [
             'type' => 'ap_course_migrate',
-            'actionType' => $event,
+            'actionType' => 'Course Migrated',
             'actionDescription' => "Course Migrated in Lawsikho assignment Portal from Course Name : " . $oldCourseName . " to " . $courseName,
             'student' => $newEnrollment->student,
             'enrollmentId' => $newEnrollment->id,
@@ -3310,7 +3310,7 @@ trait EnrollmentTrait
     {
         event(new WebhookTriggered($event, [
             'type' => 'ap_enrollment',
-            'actionType' => $event,
+            'actionType' => 'Enrollment Status Changed',
             'actionDescription' => "Enrollment Status is Changed to : " . (($status == 1) ? 'Active' : 'Inactive'),
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,

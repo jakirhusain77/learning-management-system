@@ -1133,7 +1133,7 @@ trait StudentAssignmentTrait
         // dd($topic);
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
-            'actionType' => $event,
+            'actionType' => 'New Assignment Assigned',
             'actionDescription' =>"You are assigned with a new assignment on the assignment portal by " . auth()->user()->full_name . " with topic name: " . $topic,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
@@ -1155,7 +1155,7 @@ trait StudentAssignmentTrait
         // dd($topicName);
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
-            'actionType' => $event,
+            'actionType' => 'Assignment Submitted',
             'actionDescription' => "Assignment Submitted on the assignment portal with Assignment Id " . $assignment->assignment_id . " and topic name: " . $topicName,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
@@ -1177,7 +1177,7 @@ trait StudentAssignmentTrait
         // dd($topicName);
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
-            'actionType' => $event,
+            'actionType' => 'Assignment Resubmitted',
             'actionDescription' => "Assignment Resubmitted on the assignment portal with Assignment Id " . $assignment->id . " and topic name: " . $topicName,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
@@ -1199,7 +1199,7 @@ trait StudentAssignmentTrait
         
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
-            'actionType' => $event,
+            'actionType' => 'Assignment Deleted',
             'actionDescription' => "Assignment Deleted with assignment Id ". $studentAssignment->assignment->id,
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
@@ -1218,7 +1218,7 @@ trait StudentAssignmentTrait
         $topicName = Topic::where('id', $topicId)->pluck('title')->implode(', ');
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
-            'actionType' => $event,
+            'actionType' => 'Assignment Updated',
             'actionDescription' => "Assignment Updated with assignment Id ". $studentAssignment->assignment->id,
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
