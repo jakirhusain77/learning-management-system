@@ -773,7 +773,7 @@ class StudentFrontendEnrollmentController extends Controller
         // dd($courseName);
         event(new WebhookTriggered($event, [
             'type' => 'ap_certificate',
-            'actionType' => $event,
+            'actionType' => "Certificate Requested",
             'actionDescription' => "Student Requested Certificate for course  : " . $courseName,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,

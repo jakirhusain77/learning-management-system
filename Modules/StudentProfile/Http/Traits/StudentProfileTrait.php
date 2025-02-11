@@ -766,7 +766,7 @@ trait StudentProfileTrait
         // dd($updatedArray);
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
-            'actionType' => $event,
+            'actionType' => "Student Profile Updated",
             'actionDescription' => "Student Profile Updated with Updated data: " . json_encode($updatedArray),
             'student' => $student,
             'enrollmentId' => " ",

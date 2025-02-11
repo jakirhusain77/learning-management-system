@@ -625,7 +625,7 @@ trait CourseCompletionMasterTrait
 
         event(new WebhookTriggered($event, [
             'type' => 'ap_certificate',
-            'actionType' => $event,
+            'actionType' => "Certificate Generated",
             'actionDescription' => 'Certificate is generated for course ' . $enrollmentData->course->course_name,
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollmentId,

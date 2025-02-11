@@ -1784,7 +1784,7 @@ trait StudentTrait
         $studentPayloads = $students->map(function ($student) use ($event) {
             return [
                 'type' => 'ap_profile_update',
-                'actionType' => $event,
+                'actionType' => "Student Activated",
                 'actionDescription' => "Student Activated with student Id: " . $student->id,
                 'student' => $student,
                 'enrollmentId' => " ",
@@ -1813,7 +1813,7 @@ trait StudentTrait
         $studentPayloads = $students->map(function ($student) use ($event) {
             return [
                 'type' => 'ap_profile_update',
-                'actionType' => $event,
+                'actionType' => "Student Deactivated",
                 'actionDescription' => "Student Deactivated with student Id: " . $student->id,
                 'student' => $student,
                 'enrollmentId' => " ",
