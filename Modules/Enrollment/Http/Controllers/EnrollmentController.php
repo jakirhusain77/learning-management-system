@@ -565,6 +565,7 @@ class EnrollmentController extends Controller
                         $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                         return $courseEnrollment;
                     } else {
+                        $lastEnrollment = null;
                         foreach ($request->course_id as $value) {
                             $newRequest = new StoreEnrollmentRequest();
                             $newRequest = $request;
@@ -607,10 +608,11 @@ class EnrollmentController extends Controller
                                     new EnrollmentCreated($courseEnrollment)
                                 );
                                 // trigger event for send bootcamp purchased data to student log
-                                $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                                 return $courseEnrollment;
                             });
+                            $lastEnrollment = $enrollment;
                         }
+                        $this->triggerBootcampEnrollmentEvent($student, $lastEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                         // check for offer from old server
                         if (
                             isset($request->writtenassignment_id) &&
@@ -645,6 +647,7 @@ class EnrollmentController extends Controller
                         }
                     }
                 } else {
+                    $lastEnrollment = null;
                     foreach ($request->course_id as $value) {
                         $newRequest = new StoreEnrollmentRequest();
                         $newRequest = $request;
@@ -685,10 +688,11 @@ class EnrollmentController extends Controller
                                 new EnrollmentCreated($courseEnrollment)
                             );
                             // trigger event for send bootcamp purchased data to student log
-                            $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                             return $courseEnrollment;
                         });
+                        $lastEnrollment = $enrollment;
                     }
+                    $this->triggerBootcampEnrollmentEvent($student, $lastEnrollment, 'Bootcamp.Enrollment.Lawsikho');
 
                     // check for offer from old server
                     if (
@@ -858,6 +862,7 @@ class EnrollmentController extends Controller
                         $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                         return $courseEnrollment;
                     } else {
+                        $lastEnrollment = null;
                         foreach ($request->course_id as $value) {
                             $newRequest = new StoreEnrollmentRequest();
                             $newRequest = $request;
@@ -899,10 +904,11 @@ class EnrollmentController extends Controller
                                     new EnrollmentCreated($courseEnrollment)
                                 );
                                 // trigger event for bootcamp enrollment to send data to student journey
-                                $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                                 return $courseEnrollment;
                             });
+                            $lastEnrollment = $enrollment;
                         }
+                        $this->triggerBootcampEnrollmentEvent($student, $lastEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                         // check for offer from old server
                         if (
                             isset($request->writtenassignment_id) &&
