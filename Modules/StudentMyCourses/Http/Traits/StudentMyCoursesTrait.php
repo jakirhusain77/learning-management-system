@@ -1648,7 +1648,7 @@ trait StudentMyCoursesTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Submitted By Admin',
-            'actionDescription' => $user->full_name ." has submitted student assignment on behalf of student with assignment id ".$studentAssignment->id." and Topic Name : ".$topicName,
+            'actionDescription' => $user->full_name ." has submitted student assignment on behalf of student with assignment id ".$studentAssignment->id." and Topic Name : ".$topicName. " for Course: " . $studentAssignment->enrollment?->course->course_name . " and Batch: " . $studentAssignment->enrollment?->batch->batch_date,
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
             'timestamp' => now(),
@@ -1668,7 +1668,7 @@ trait StudentMyCoursesTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Submitted By Student',
-            'actionDescription' => "Student has submitted assignment with assignment id ".$assignment->id." and Topic Name : ".$topicName,
+            'actionDescription' => "Student has submitted assignment with assignment id ".$assignment->id." and Topic Name : ".$topicName. " for Course: " . $enrollment?->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),

@@ -1124,7 +1124,7 @@ trait StudentAssignmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'New Assignment Assigned',
-            'actionDescription' =>"You have been assigned a new assignment on the Assignment Portal by " . auth()->user()->full_name . " with topic name: " . $topic . " for Course: " . $enrollment->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
+            'actionDescription' =>"You have been assigned a new assignment on the Assignment Portal by " . auth()->user()->full_name . " with topic name: " . $topic . " for Course: " . $enrollment?->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
