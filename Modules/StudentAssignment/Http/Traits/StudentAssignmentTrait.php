@@ -849,7 +849,7 @@ trait StudentAssignmentTrait
                'log_name' => 'Student Assignment Resubmission',
                'description' => $user->full_name.' has resubmitted student assignment successfully for this enrollment with assignment id '. $studentAssignment->id,
                'subject_type' => Enrollment::class,
-               'event' =>  'Assignment Resubmitted',
+               'event' =>  'Assignment Resubmitted By Admin',
                'subject_id' => $studentAssignment->enrollment->id,
                'causer_type' => User::class,
                'causer_id' =>  $userId,
@@ -1169,7 +1169,7 @@ trait StudentAssignmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Resubmitted',
-            'actionDescription' => "Assignment Resubmitted on the assignment portal with Assignment Id " . $assignment->id . " and topic name: " . $topicName . " for Course: " . $enrollment?->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
+            'actionDescription' => "Assignment Resubmitted on the assignment portal with topic name: " . $topicName . " for Course: " . $enrollment?->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),

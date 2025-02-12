@@ -767,12 +767,12 @@ trait StudentProfileTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
             'actionType' => "Student Profile Updated",
-            'actionDescription' => "Student Profile Updated with Updated data: " . json_encode($updatedArray),
+            'actionDescription' => "Student Profile Updated with Updated data",
             'student' => $student,
             'enrollmentId' => " ",
             'timestamp' => now(),
             'display_json' => [
-                "student_name" => $student->full_name
+                
             ]
         ]));
     }

@@ -624,7 +624,7 @@ trait ResultTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_result',
             'actionType' => 'Result Evaluated',
-            'actionDescription' => "Result Evaluated For Assignment Id : " . $result->assignment_id . " Topic Name : " . $result->student_assignment->assignment->topic->title . " for Course: " . $result->student_assignment->enrollment->course->course_name . " and Batch: " . $result->student_assignment->enrollment->batch->batch_date,
+            'actionDescription' => "Result Evaluated For  Topic Name : " . $result->student_assignment->assignment->topic->title . " for Course: " . $result->student_assignment->enrollment->course->course_name . " and Batch: " . $result->student_assignment->enrollment->batch->batch_date,
             'student' => $result->student,
             'enrollmentId' => $result->student_assignment->enrollment->id,
             'display_json' => [
