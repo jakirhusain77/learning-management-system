@@ -557,7 +557,7 @@ class EnrollmentController extends Controller
 
                         if ($changeStudentID) {
                             // sending the mail
-                            Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
                         }
@@ -604,7 +604,7 @@ class EnrollmentController extends Controller
                                 $newRequest = null;
 
                                 // sending the mail
-                                Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                                Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
                                 // trigger event for send bootcamp purchased data to student log
@@ -637,7 +637,7 @@ class EnrollmentController extends Controller
                                 );
 
                                 // sending the mail
-                                Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                                Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
                                 // trigger event for send bootcamp purchased data to student log
@@ -684,7 +684,7 @@ class EnrollmentController extends Controller
                             $newRequest = null;
 
                             // sending the mail
-                            Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
                             // trigger event for send bootcamp purchased data to student log
@@ -718,7 +718,7 @@ class EnrollmentController extends Controller
                             );
 
                             // sending the mail
-                            Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
                             // trigger event for send bootcamp purchased data to student log
@@ -750,7 +750,7 @@ class EnrollmentController extends Controller
                             );
 
                             // sending the mail
-                            Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
                             // trigger event to send course data to student log
@@ -766,7 +766,7 @@ class EnrollmentController extends Controller
                             );
 
                             // sending the mail
-                            Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
                             $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.Lawsikho');
@@ -782,7 +782,7 @@ class EnrollmentController extends Controller
                     );
 
                     // sending the mail
-                    Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                    Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                         new EnrollmentCreated($courseEnrollment)
                     );
                     $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.Lawsikho');
@@ -854,7 +854,7 @@ class EnrollmentController extends Controller
 
                         if ($changeStudentID) {
                             // sending the mail
-                            Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
                         }
@@ -900,7 +900,7 @@ class EnrollmentController extends Controller
                                 $newRequest = null;
 
                                 // sending the mail
-                                Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                                Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
                                 // trigger event for bootcamp enrollment to send data to student journey
@@ -933,7 +933,7 @@ class EnrollmentController extends Controller
                                 );
 
                                 // sending the mail
-                                Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                                Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
                                 // trigger event for bootcamp enrollment to send data to student journey
@@ -983,7 +983,7 @@ class EnrollmentController extends Controller
                         );
 
                         // sending the mail
-                        Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                        Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                             new EnrollmentCreated($courseEnrollment)
                         );
                         $this->triggerCourseEnrollmentEvent(
@@ -1002,7 +1002,7 @@ class EnrollmentController extends Controller
                         );
 
                         // sending the mail
-                        Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                        Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                             new EnrollmentCreated($courseEnrollment)
                         );
                         $this->triggerCourseEnrollmentEvent(
@@ -1023,7 +1023,7 @@ class EnrollmentController extends Controller
                 );
 
                 // sending the mail
-                Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                     new EnrollmentCreated($courseEnrollment)
                 );
                 $this->triggerCourseEnrollmentEvent(
@@ -1085,7 +1085,7 @@ class EnrollmentController extends Controller
 
                         if ($changeStudentID) {
                             // sending the mail
-                            Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
                         }
@@ -1168,7 +1168,7 @@ class EnrollmentController extends Controller
                                 );
 
                                 // sending the mail
-                                Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                                Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
                                 // trigger event for bootcamp enrollment to send data to student log
@@ -1220,7 +1220,7 @@ class EnrollmentController extends Controller
                             $newRequest = null;
 
                             // sending the mail
-                            Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
 
@@ -1253,7 +1253,7 @@ class EnrollmentController extends Controller
                             );
 
                             // sending the mail
-                            Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
 
@@ -1286,7 +1286,7 @@ class EnrollmentController extends Controller
                             );
 
                             // sending the mail
-                            Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
                             return $courseEnrollment;
@@ -1300,7 +1300,7 @@ class EnrollmentController extends Controller
                             );
 
                             // sending the mail
-                            Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
                             return $courseEnrollment;
@@ -1315,7 +1315,7 @@ class EnrollmentController extends Controller
                     );
 
                     // sending the mail
-                    Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                    Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                         new EnrollmentCreated($courseEnrollment)
                     );
                     return $courseEnrollment;
@@ -1378,7 +1378,7 @@ class EnrollmentController extends Controller
 
                         if ($changeStudentID) {
                             // sending the mail
-                            Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
                         }
@@ -1423,7 +1423,7 @@ class EnrollmentController extends Controller
                                 $newRequest = null;
 
                                 // sending the mail
-                                Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                                Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
                                 // trigger event for bootcamp enrollment to send data to student log
@@ -1455,7 +1455,7 @@ class EnrollmentController extends Controller
                                 );
 
                                 // sending the mail
-                                Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                                Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
 
@@ -1505,7 +1505,7 @@ class EnrollmentController extends Controller
                         );
 
                         // sending the mail
-                        Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                        Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                             new EnrollmentCreated($courseEnrollment)
                         );
                         return $courseEnrollment;
@@ -1519,7 +1519,7 @@ class EnrollmentController extends Controller
                         );
 
                         // sending the mail
-                        Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                        Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                             new EnrollmentCreated($courseEnrollment)
                         );
                         return $courseEnrollment;
@@ -1535,7 +1535,7 @@ class EnrollmentController extends Controller
                 );
 
                 // sending the mail
-                Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                     new EnrollmentCreated($courseEnrollment)
                 );
                 return $courseEnrollment;
@@ -1627,7 +1627,7 @@ class EnrollmentController extends Controller
             ->event($event ?? 'Enrollment Deactivated')
             ->log($request->comment);
 
-        Mail::to($enrollment->student->email,env('ADMIN_EMAIL_ID'))->queue(
+        Mail::to([$enrollment->student->email,env('ADMIN_EMAIL_ID')])->queue(
             new EnrollmentUpdated($request->get('status'))
         );
 

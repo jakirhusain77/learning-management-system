@@ -92,7 +92,7 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
                     $notification_user->user_id = $student->id;
                     $notification_user->save();
 
-                    Mail::to($student->email,env('ADMIN_EMAIL_ID'))->send(
+                    Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->send(
                         new CreateNotificationMail(
                             data: [
                                 'title' => $this->requestData['title'],

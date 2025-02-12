@@ -424,7 +424,7 @@ trait StudentAssignmentTrait
         ]);
         $studentName = $studentAssignment->enrollment->student->full_name;
         $course_name = $studentAssignment->enrollment->course->course_name;
-        Mail::to($studentAssignment->enrollment->student->email,env('ADMIN_EMAIL_ID'))->queue(
+        Mail::to([$studentAssignment->enrollment->student->email,env('ADMIN_EMAIL_ID')])->queue(
             new StudentAssignmentCreated($studentAssignment,$studentName,$course_name)
         );
         auth()
@@ -840,7 +840,7 @@ trait StudentAssignmentTrait
             //    $email = Student::where('id',  $studentId)->value('email');
             $assignmentCode = $studentAssignment->assignment->assignment_code;
             $studentName = $studentAssignment->enrollment->student->full_name;
-            Mail::to($studentAssignment->enrollment->student->email,env('ADMIN_EMAIL_ID'))->queue(
+            Mail::to([$studentAssignment->enrollment->student->email,env('ADMIN_EMAIL_ID')])->queue(
                 new AssignmentResubmit($assignmentCode,$studentName)
             );
             $userId=auth()->user()->id;
