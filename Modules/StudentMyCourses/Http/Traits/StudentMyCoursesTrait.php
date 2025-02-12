@@ -1288,7 +1288,9 @@ trait StudentMyCoursesTrait
                                 $studentAssignment->id,
                                 $arrUpdateAssignment
                             );
-                            $this->triggerStudentAssignmentSubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Student.Assignment.Submit.AP');
+                            if(!request()->has('adminId')){
+                                $this->triggerStudentAssignmentSubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Student.Assignment.Submit.AP');
+                            }
                         } else {
                             $postArr1['status'] = Result::ACTIVE;
                         }
@@ -1355,7 +1357,9 @@ trait StudentMyCoursesTrait
                         $studentAssignment->id,
                         $arrUpdateAssignment
                     );
-                    $this->triggerStudentAssignmentSubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Student.Assignment.Submit.AP');
+                    if(!request()->has('adminId')){
+                        $this->triggerStudentAssignmentSubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Student.Assignment.Submit.AP');
+                    }
                     $res = [
                         'status' => 1,
                         'msg' => 'success'
