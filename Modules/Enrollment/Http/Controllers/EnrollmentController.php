@@ -641,7 +641,7 @@ class EnrollmentController extends Controller
                                     new EnrollmentCreated($courseEnrollment)
                                 );
                                 // trigger event for send bootcamp purchased data to student log
-                                $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
+                                // $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                                 return $courseEnrollment;
                             });
                         }
@@ -722,7 +722,7 @@ class EnrollmentController extends Controller
                                 new EnrollmentCreated($courseEnrollment)
                             );
                             // trigger event for send bootcamp purchased data to student log
-                            $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
+                            // $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                             return $courseEnrollment;
                         });
                     }
@@ -937,7 +937,7 @@ class EnrollmentController extends Controller
                                     new EnrollmentCreated($courseEnrollment)
                                 );
                                 // trigger event for bootcamp enrollment to send data to student journey
-                                $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
+                                // $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
                                 return $courseEnrollment;
                             });
                         }
