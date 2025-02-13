@@ -1146,8 +1146,9 @@ trait StudentAssignmentTrait
         // dd($topicName);
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
-            'actionType' => 'Assignment Submitted',
-            'actionDescription' => "Assignment Submitted on the assignment portal with Assignment Id " . $assignment->assignment_id . " and topic name: " . $topicName . " for Course: " . $enrollment?->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
+            'actionType' => 'Assignment Submitted By Admin',
+            // 'actionDescription' => "Assignment Submitted on the assignment portal with Assignment Id " . $assignment->assignment_id . " and topic name: " . $topicName . " for Course: " . $enrollment?->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
+            'actionDescription' => auth()->user()->name ." has submitted student assignment on behalf of student with assignment id ".$assignment->id." and topic name: " . $topicName . " for Course: " . $enrollment?->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
