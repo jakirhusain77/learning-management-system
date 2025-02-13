@@ -3274,7 +3274,7 @@ trait EnrollmentTrait
             $enrollment = Enrollment::with('student')->find($enrollmentIds[0]);
 
             event (new WebhookTriggered($event, [
-                'type' => 'ap_certificate',
+                'type' => 'ap_enrollment',
                 'actionType' => 'Your enrollment is certified',
                 'actionDescription' => 'Your enrollment is certified by ' . auth()->user()->full_name . '(' . auth()->user()->email . ')',
                 'student' => $enrollment->student,
