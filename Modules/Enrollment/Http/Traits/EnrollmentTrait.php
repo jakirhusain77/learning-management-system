@@ -1649,7 +1649,8 @@ trait EnrollmentTrait
             $enrollment->load('student');
 
             $validated = $request->validate([
-                'batch_id' => 'required|exists:course_batches,id|integer'
+                'batch_id' => 'required|exists:course_batches,id|integer',
+                'comment' => 'required|string'
             ]);
 
             // check if same course, batch exist for same student
