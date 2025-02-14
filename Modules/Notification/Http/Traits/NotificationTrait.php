@@ -83,7 +83,7 @@ public function create_notification_for_specific_range(
             $request->all(),
             auth()->user()
         )->onQueue('default_medium');
-        $this->triggerCreateNotificationEvent($request, 'Create.Notification.AP');
+        // $this->triggerCreateNotificationEvent($request, 'Create.Notification.AP');
         // Return a success response
         return apiResponse([], 'Notification Created');
     } else {
@@ -102,7 +102,7 @@ public function create_notification_for_specific_range(
                 auth()->user()
             )->onQueue('default_medium')
              ->delay(now()->addSecond($delay));
-             $this->triggerCreateNotificationEvent($request,'Create.Notification.AP');
+            //  $this->triggerCreateNotificationEvent($request,'Create.Notification.AP');
             // Return a success response
             return apiResponse([], 'Notification Created');
         } catch (\Exception $e) {
