@@ -1742,7 +1742,7 @@ trait StudentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
             'actionType' => 'Your email has been updated',
-            'actionDescription' => auth()->user()->full_name .'have updated your email from ' . $student->email . ' to ' . $email,
+            'actionDescription' => '"' . auth()->user()->full_name . '" have updated your email from "' . $student->email . '" to "' . $email . '"',
             'student' => $student,
             'newEmail' => $email,
             'display_json' => [
@@ -1771,7 +1771,7 @@ trait StudentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
             'actionType' => 'Your profile has been updated',
-            'actionDescription' => auth()->user()->full_name .'have updated your profile',
+            'actionDescription' => '"' . auth()->user()->full_name . '" have updated your profile',
             'student' => $student,
             'display_json' => [
                 "student_name" => $student->full_name
@@ -1788,7 +1788,7 @@ trait StudentTrait
             return [
                 'type' => 'ap_profile_update',
                 'actionType' => "Student Activated",
-                'actionDescription' => "Student Activated with student Id: " . $student->id,
+                'actionDescription' => 'Student Activated and student name is "' . $student->full_name . '"',
                 'student' => $student,
                 'enrollmentId' => " ",
                 'timestamp' => now(),
@@ -1817,7 +1817,7 @@ trait StudentTrait
             return [
                 'type' => 'ap_profile_update',
                 'actionType' => "Student Deactivated",
-                'actionDescription' => "Student Deactivated with student Id: " . $student->id,
+                'actionDescription' => '"' . $student->full_name . '" is Deactivated',
                 'student' => $student,
                 'enrollmentId' => " ",
                 'timestamp' => now(),

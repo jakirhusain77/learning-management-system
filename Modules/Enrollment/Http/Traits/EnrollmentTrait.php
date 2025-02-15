@@ -3173,8 +3173,8 @@ trait EnrollmentTrait
             'type' => 'ap_enrollment',
             'actionType' => 'You are enrolled in course',
             'actionDescription' => $event == 'Course.Enrollment.AP' 
-            ? 'You are enrolled in course enrollment on assignment portal manually by ' . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData->batch->batch_date 
-            : 'You have purchased Course from lawsikho with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData?->batch?->batch_date, 
+            ? 'You are enrolled in course enrollment on assignment portal manually by "' . auth()->user()->full_name .'" with course : "' . $enrollmentData->course->course_name . '" and batch : "' . $enrollmentData->batch->batch_date . '"'
+            : 'You have purchased Course from lawsikho with course : "' . $enrollmentData->course->course_name . '" and batch : "' . $enrollmentData?->batch?->batch_date . '"' , 
             'student' => $student,
             'enrollmentId' => $courseEnrollment->id,
             'timestamp' => now(),
@@ -3215,8 +3215,8 @@ trait EnrollmentTrait
             'type' => 'ap_enrollment',
             'actionType' => 'You are enrolled in bootcamp',
             'actionDescription' => $event == 'Bootcamp.Enrollment.AP'
-            ? 'You are enrolled in bootcamp enrollment on assignment portal manullay by ' . auth()->user()->full_name .' with bootcamp : ' . $bootcampName
-            : 'You have purchased Bootcamp from lawsikho with bootcamp : ' . $bootcampName,
+            ? 'You are enrolled in bootcamp enrollment on assignment portal manullay by "' . auth()->user()->full_name .'" with bootcamp : "' . $bootcampName . '"'
+            : 'You have purchased Bootcamp from lawsikho with bootcamp : "' . $bootcampName . '"',
             'student' => $student,
             'enrollmentId' => $enrollmentId ?? null,
             'timestamp' => now(),
@@ -3240,8 +3240,8 @@ trait EnrollmentTrait
             ? 'Batch Allocated'
             : 'Batch Migrated',
             'actionDescription' => $event == 'Batch.Add' 
-            ? 'You are assigned in new batch : ' . $enrollmentData->batch->batch_date . ' by ' . auth()->user()->full_name . '(' . auth()->user()->email . ')'
-            : 'You are migrated from : '. $oldBatch . ' to ' . $enrollmentData->batch->batch_date . ' by ' . auth()->user()->full_name . '(' . auth()->user()->email . ')',
+            ? 'You are assigned in new batch : "' . $enrollmentData->batch->batch_date . '" by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')'
+            : 'You are migrated from : "' . $oldBatch . '" to "' . $enrollmentData->batch->batch_date . '" by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')',
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollment->id,
             'display_json' => [
@@ -3259,7 +3259,7 @@ trait EnrollmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_enrollment',
             'actionType' => 'You are enrolled in package',
-            'actionDescription' => 'You are assigned in package : ' . $enrollmentData->package->name,
+            'actionDescription' => 'You are assigned in package : "' . $enrollmentData->package->name . '"',
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollment->id,
             'display_json' => [
@@ -3277,7 +3277,7 @@ trait EnrollmentTrait
             event (new WebhookTriggered($event, [
                 'type' => 'ap_enrollment',
                 'actionType' => 'Your enrollment is certified',
-                'actionDescription' => 'Your enrollment is certified by ' . auth()->user()->full_name . '(' . auth()->user()->email . ')',
+                'actionDescription' => 'Your enrollment is certified by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')',
                 'student' => $enrollment->student,
                 'enrollmentId' => $enrollment->id,
                 'display_json' => [
@@ -3296,7 +3296,7 @@ trait EnrollmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_course_migrate',
             'actionType' => 'Course Migrated',
-            'actionDescription' => "Course Migrated in Lawsikho assignment Portal from Course Name : " . $oldCourseName . " to " . $courseName,
+            'actionDescription' => 'Course Migrated in Lawsikho assignment Portal from Course Name : "' . $oldCourseName . '" to "' . $courseName . '"',
             'student' => $newEnrollment->student,
             'enrollmentId' => $newEnrollment->id,
             'timestamp' => now(),
@@ -3312,7 +3312,7 @@ trait EnrollmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_enrollment',
             'actionType' => 'Enrollment Status Changed',
-            'actionDescription' => "Enrollment Status is Changed to : " . (($status == 1) ? 'Active' : 'Inactive'),
+            'actionDescription' => 'Enrollment Status is Changed to : "' . (($status == 1) ? 'Active' : 'Inactive') . '"',
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
