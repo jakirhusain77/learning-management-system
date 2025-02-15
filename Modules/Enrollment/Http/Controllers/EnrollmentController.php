@@ -265,7 +265,8 @@ class EnrollmentController extends Controller
                             );
 
                             // sending the mail
-                            Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
+                            // Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
+                                Mail::to([$student->email,'chhandak@lawsikho.in'])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
                             return $courseEnrollment;
