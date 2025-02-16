@@ -112,7 +112,7 @@ class EvaluatorCSATController extends Controller
             }
         });
 
-        $this->triggerResultEvaluationCsatEvent($result, 'evaluator_csat_submitted',$cast['comment']);
+        $this->triggerResultEvaluationCsatEvent($result, 'evaluator_csat_submitted',$request->input('comment'));
 
         return response()->json([
             'status' => 'success',
