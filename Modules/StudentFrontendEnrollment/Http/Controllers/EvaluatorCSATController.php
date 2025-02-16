@@ -9,6 +9,7 @@ use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATFormReason;
 use Modules\Result\Entities\Result;
 use Modules\StudentFrontendEnrollment\Http\Requests\SubmitStudentEvaluatorCSATRequest;
+use Modules\Webhook\Events\WebhookTriggered;
 use Throwable;
 
 class EvaluatorCSATController extends Controller
@@ -111,9 +112,28 @@ class EvaluatorCSATController extends Controller
             }
         });
 
+        $this->triggerResultEvaluationCsatEvent($result, 'evaluator_csat_submitted');
+
         return response()->json([
             'status' => 'success',
             'message' => 'Evaluator Rating successfully'
         ]);
+    }
+
+    public function triggerResultEvaluationCsatEvent(Result $result, $event)
+    {
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_result',
+            'actionType' => 'Evaluator CSAT Submitted',
+            'actionDescription' => 'Evaluator CSAT Submitted For "' . $result->student_assignment->assignment->topic->title . '" for Course: "' . $result->student_assignment->enrollment->course->course_name . '" and Batch: "' . $result->student_assignment->enrollment->batch->batch_date . '"',
+            'student' => $result->student,
+            'enrollmentId' => $result->student_assignment->enrollment->id,
+            'display_json' => [
+                "submitted_file" => $result?->submitted_file,
+                "feedback_file" => $result->feedback_file ?? null,
+                'submitted_date' => $result->submitted_date ?? null
+            ],
+            'timestamp' => now(),
+        ]));
     }
 }
