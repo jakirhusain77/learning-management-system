@@ -3303,7 +3303,10 @@ trait EnrollmentTrait
             'timestamp' => now(),
             'display_json' => [
                 "old_course_name" => $oldCourseName,
-                "new_course_name" => $courseName
+                "new_course_name" => $courseName,
+                "comment" => $validated['comment'],
+                "commented_by" => auth()->user()->full_name,
+                "commented_at" => now()
             ]
         ]));
     }
