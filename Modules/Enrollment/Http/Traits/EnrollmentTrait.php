@@ -1079,7 +1079,7 @@ trait EnrollmentTrait
                 }
             }
 
-            $this->triggerEventForBatch($dbEnrollment, 'Batch.Add', null, $request->comment);
+            $this->triggerEventForBatch($dbEnrollment, 'Batch.Add', null, $request->comment,$request);
             DB::commit();
 
             if($studentsCountInBatch > 99 && $studentsCountInBatch < 104) {
@@ -1824,7 +1824,7 @@ trait EnrollmentTrait
                     }
                 }
                 // trigger event to send batch migrate data to student journey
-                $this->triggerEventForBatch($newEnrollment, 'Batch.Migrated', $secondLatestEnrollment, $validated['comment']); 
+                $this->triggerEventForBatch($newEnrollment, 'Batch.Migrated', $secondLatestEnrollment, $validated['comment'],$request); 
                 DB::commit();
             });
 
@@ -3228,16 +3228,21 @@ trait EnrollmentTrait
 
     }
 
-    public function triggerEventForBatch($enrollment, $event, $oldEnrollment = null, $comment)
+    public function triggerEventForBatch($enrollment, $event, $oldEnrollment = null, $comment,$request)
     {
         $enrollmentData = Enrollment::with('batch','course', 'student')->find($enrollment->id);
         if($oldEnrollment){
             $oldBatch = CourseBatch::where('id', $oldEnrollment->batch_id)->value('batch_date');
         }
 
-        $actionDescription = $event == 'Batch.Add'
-            ? 'You are assigned in new batch : "' . $enrollmentData->batch->batch_date . '" for Course "'.$enrollmentData->course->course_name .'" by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')'
-            : 'You are migrated from : "' . $oldBatch . '" to "' . $enrollmentData->batch->batch_date .'" for Course "'.$enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')';
+        $assignmentText = $request->shift_assignment == 1
+    ? ' with this batch all assignments are assigned to you'
+    : ' with previous batch all assignments remain with you';
+
+    $actionDescription = $event == 'Batch.Add'
+    ? 'You are assigned in new batch: "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ')'
+    : 'You are migrated from: "' . $oldBatch . '" to "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name . '"' . $assignmentText . ' by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ')';
+
 
         event(new WebhookTriggered($event, [
             'type' => 'ap_batch',
