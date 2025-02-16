@@ -48,7 +48,6 @@ class AssignmentCSATController extends Controller
                 422
             );
         }
-        $cast = null;
         DB::transaction(static function () use ($request, $studentAssignment) {
             $cast = $studentAssignment->assignmentCsatForm()->create([
                 'student_id' => $studentAssignment->enrollment->student_id, //needs to be dynamic
@@ -68,7 +67,7 @@ class AssignmentCSATController extends Controller
             }
             
         });
-        $this->triggerAssignmentCsatEvent($studentAssignment,'assignment_csat_submitted',$cast['comment']);
+        $this->triggerAssignmentCsatEvent($studentAssignment,'assignment_csat_submitted',$request->input('comment'));
         return response()->json([
             'status' => 'success',
             'message' => 'Assignment Rating Successfully'
