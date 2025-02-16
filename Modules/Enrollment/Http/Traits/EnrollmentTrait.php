@@ -3297,7 +3297,7 @@ trait EnrollmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_course_migrate',
             'actionType' => 'Course Migrated',
-            'actionDescription' => 'Course Migrated in Lawsikho assignment Portal from Course Name : "' . $oldCourseName . '" to "' . $courseName . '"',
+            'actionDescription' => 'Course Migrated in Lawsikho assignment Portal from Course Name : "' . $oldCourseName . '" to "' . $courseName . '"  " by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')',
             'student' => $newEnrollment->student,
             'enrollmentId' => $newEnrollment->id,
             'timestamp' => now(),
