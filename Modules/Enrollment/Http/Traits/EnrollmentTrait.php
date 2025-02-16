@@ -3235,18 +3235,21 @@ trait EnrollmentTrait
             $oldBatch = CourseBatch::where('id', $oldEnrollment->batch_id)->value('batch_date');
         }
 
+        $actionDescription = $event == 'Batch.Add'
+            ? 'You are assigned in new batch : "' . $enrollmentData->batch->batch_date . '" for Course "'.$enrollmentData->course->course_name .'" by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')'
+            : 'You are migrated from : "' . $oldBatch . '" to "' . $enrollmentData->batch->batch_date .'" for Course "'.$enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')';
+
         event(new WebhookTriggered($event, [
             'type' => 'ap_batch',
             'actionType' => $event == 'Batch.Add'
             ? 'Batch Allocated'
             : 'Batch Migrated',
-            'actionDescription' => $event == 'Batch.Add' 
-            ? 'You are assigned in new batch : "' . $enrollmentData->batch->batch_date . '" for Course "'.$enrollmentData->course->course_name .'" by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')'
-            : 'You are migrated from : "' . $oldBatch . '" to "' . $enrollmentData->batch->batch_date .'" for Course "'.$enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')',
+            'actionDescription' => $actionDescription,
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollment->id,
             'display_json' => [
                "comment" => $comment,
+               "description" => $actionDescription,
                "commented_by" => auth()->user()->full_name,
                "commented_at" => now()
             ]

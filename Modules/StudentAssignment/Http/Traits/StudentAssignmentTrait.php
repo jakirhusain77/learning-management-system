@@ -1170,7 +1170,7 @@ trait StudentAssignmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Resubmitted',
-            'actionDescription' => '"' . auth()->user()->full_name . '" has resubmitted student assignment on behalf of student with assignment id "' . $assignment->id . '" and topic name: "' . $topicName . '" for Course: "' . $enrollment?->course->course_name . '" and Batch: "' . $enrollment?->batch->batch_date . '"',
+            'actionDescription' => '"' . auth()->user()->full_name . '" has changed the assignment status to resubmit for assignment id "' . $assignment->id . '" with topic name: "' . $topicName . '" for Course: "' . $enrollment?->course->course_name . '" and Batch: "' . $enrollment?->batch->batch_date . '"',
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
