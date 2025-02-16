@@ -3234,7 +3234,7 @@ trait EnrollmentTrait
         if($oldEnrollment){
             $oldBatch = CourseBatch::where('id', $oldEnrollment->batch_id)->value('batch_date');
         }
-        $assignmentTextBatchAdd = ($event == 'Batch.Add' && $request->shift_assignment == 1) 
+        $assignmentTextBatchAdd = ($event == 'Batch.Add' && $request->shift_batch == 1) 
     ? ' with this batch all assignments are assigned to you.' 
     : '';
 
