@@ -80,7 +80,7 @@ class AssignmentCSATController extends Controller
             'type' => 'ap_assignment',
             'actionType' => 'Assignment CSAT Submitted',
             'actionDescription' => 'Assignment CSAT Submitted For "' . $studentAssignment->assignment->topic->title . '" for Course: "' . $studentAssignment->enrollment->course->course_name . '" and Batch: "' . $studentAssignment->enrollment->batch->batch_date . '"',
-            'student' => $studentAssignment->student,
+            'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
         ]));
     }
