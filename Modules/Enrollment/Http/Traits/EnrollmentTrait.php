@@ -3174,8 +3174,8 @@ trait EnrollmentTrait
             'type' => 'ap_enrollment',
             'actionType' => 'You are enrolled in course',
             'actionDescription' => $event == 'Course.Enrollment.AP'
-            ? 'You are enrolled in "' . $enrollmentData->course->course_name . '" With Batch"' . $enrollmentData->batch->batch_date . '" on assignment portal manually by "' . auth()->user()->full_name. '"'
-            : 'You have purchased Course from lawsikho, with course name : "' . $enrollmentData->course->course_name.'"',
+            ? 'You are enrolled in "' . $enrollmentData->course->course_name . '" with Batch"' . $enrollmentData->batch->batch_date . '" on assignment portal manually by "' . auth()->user()->full_name. '"'
+            : 'You have purchased course from lawsikho, with course name : "' . $enrollmentData->course->course_name.'"',
             'student' => $student,
             'enrollmentId' => $courseEnrollment->id,
             'timestamp' => now(),
@@ -3193,7 +3193,7 @@ trait EnrollmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_enrollment',
             'actionType' => 'You are enrolled in package',
-            'actionDescription' => "Package Purchased From Lawsikho with Package Name : " . $packageName,
+            'actionDescription' => "Package purchased from Lawsikho with package name : " . $packageName,
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
@@ -3216,8 +3216,8 @@ trait EnrollmentTrait
             'type' => 'ap_enrollment',
             'actionType' => 'You are enrolled in bootcamp',
             'actionDescription' => $event == 'Bootcamp.Enrollment.AP'
-            ? 'You are enrolled in bootcamp enrollment on assignment portal manullay by "' . auth()->user()->full_name .'" with bootcamp : "' . $bootcampName . '"'
-            : 'You have purchased Bootcamp from lawsikho with bootcamp : "' . $bootcampName . '"',
+            ? 'You are enrolled in bootcamp enrollment on assignment portal manually by "' . auth()->user()->full_name .'" with bootcamp : "' . $bootcampName . '"'
+            : 'You have purchased bootcamp from lawsikho with bootcamp : "' . $bootcampName . '"',
             'student' => $student,
             'enrollmentId' => $enrollmentId ?? null,
             'timestamp' => now(),
@@ -3239,9 +3239,9 @@ trait EnrollmentTrait
     : '';
 
 $assignmentTextBatchMigrate = ($event != 'Batch.Add') 
-    ? ($request->shift_assignment == 0
-        ? ' with this batch all assignments are assigned to you.' 
-        : ' All the assignment of previous batch is assigned to you.')
+    ? ($request->shift_assignment == 1
+        ?' All the assignment of previous batch is assigned to you.' 
+        : ' All the assignment of this batch are assigned to you.' )
     : '';
 
 $actionDescription = $event == 'Batch.Add'
@@ -3312,7 +3312,7 @@ $actionDescription = $event == 'Batch.Add'
         event(new WebhookTriggered($event, [
             'type' => 'ap_course_migrate',
             'actionType' => 'Course Migrated',
-            'actionDescription' => 'Course Migrated in Lawsikho assignment Portal from Course Name : "' . $oldCourseName . '" to "' . $courseName . '"  " by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')',
+            'actionDescription' => 'Course migrated in Lawsikho Assignment Portal from Course  : "' . $oldCourseName . '" to "' . $courseName . '"  " by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')',
             'student' => $newEnrollment->student,
             'enrollmentId' => $newEnrollment->id,
             'timestamp' => now(),
@@ -3331,7 +3331,7 @@ $actionDescription = $event == 'Batch.Add'
         event(new WebhookTriggered($event, [
             'type' => 'ap_enrollment',
             'actionType' => 'Enrollment Status Changed',
-            'actionDescription' => 'Enrollment Status is Changed to : "' . (($status == 1) ? 'Active' : 'Inactive') . '" By "'.auth()->user()->full_name.'"',
+            'actionDescription' => 'Enrollment status is changed to : "' . (($status == 1) ? 'Active' : 'Inactive') . '" By "'.auth()->user()->full_name.'"',
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
