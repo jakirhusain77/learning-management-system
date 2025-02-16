@@ -1531,9 +1531,9 @@ trait StudentTrait
 
         $this->updateRevenueProfile($student, $validatedData);
         if($validatedData['email'] != $student->email){
-            $this->triggerEventForEmailUpdate($student, 'Email.Updated', $validatedData['email']);
+            $this->triggerEventForEmailUpdate($student, 'Email.Updated', $validatedData['email'], $validatedData['comment']);
         }else{
-            $this->triggerEventforUpdate($student, 'Student.Profile.Updated');
+            $this->triggerEventforUpdate($student, 'Student.Profile.Updated', $validatedData['comment']);
         }
 
         // Student Record Update
@@ -1737,17 +1737,20 @@ trait StudentTrait
         }
     }
 
-    public function triggerEventForEmailUpdate($student, $event, $email)
+    public function triggerEventForEmailUpdate($student, $event, $email, $comment)
     {
+        $actionDescription = '"' . auth()->user()->full_name . '" have updated your email from "' . $student->email . '" to "' . $email . '"';
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
             'actionType' => 'Your email has been updated',
-            'actionDescription' => '"' . auth()->user()->full_name . '" have updated your email from "' . $student->email . '" to "' . $email . '"',
+            'actionDescription' => $actionDescription,
             'student' => $student,
             'newEmail' => $email,
             'display_json' => [
-                "old_email" => $student->email,
-                "new_email" => $email
+                "comment" => $comment,
+                "description" => $actionDescription,
+                "commented_by" => auth()->user()->full_name,
+                "commented_at" => now()
             ]
         ]));
     }
@@ -1766,15 +1769,19 @@ trait StudentTrait
         ]));
     }
 
-    public function triggerEventforUpdate($student, $event)
+    public function triggerEventforUpdate($student, $event, $comment)
     {
+        $actionDescription = '"' . auth()->user()->full_name . '" have updated your profile';
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
             'actionType' => 'Your profile has been updated',
-            'actionDescription' => '"' . auth()->user()->full_name . '" have updated your profile',
+            'actionDescription' => $actionDescription,
             'student' => $student,
             'display_json' => [
-                "student_name" => $student->full_name
+               "comment" => $comment,
+                "description" => $actionDescription,
+                "commented_by" => auth()->user()->full_name,
+                "commented_at" => now()
             ]
         ]));
     }
