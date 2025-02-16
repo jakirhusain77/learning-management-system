@@ -3174,7 +3174,7 @@ trait EnrollmentTrait
             'type' => 'ap_enrollment',
             'actionType' => 'You are enrolled in course',
             'actionDescription' => $event == 'Course.Enrollment.AP'
-            ? 'You are enrolled in course enrollment on assignment portal manually by "' . auth()->user()->full_name .'" with course : "' . $enrollmentData->course->course_name . '" and batch : "' . $enrollmentData->batch->batch_date . '"'
+            ? 'You are enrolled in "' . $enrollmentData->course->course_name . '" With Batch"' . $enrollmentData->batch->batch_date . '" on assignment portal manually by "' . auth()->user()->full_name. '"'
             : 'You have purchased Course from lawsikho, with course name : "' . $enrollmentData->course->course_name.'"',
             'student' => $student,
             'enrollmentId' => $courseEnrollment->id,
@@ -3241,8 +3241,8 @@ trait EnrollmentTrait
             ? 'Batch Allocated'
             : 'Batch Migrated',
             'actionDescription' => $event == 'Batch.Add' 
-            ? 'You are assigned in new batch : "' . $enrollmentData->batch->batch_date . '" by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')'
-            : 'You are migrated from : "' . $oldBatch . '" to "' . $enrollmentData->batch->batch_date . '" by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')',
+            ? 'You are assigned in new batch : "' . $enrollmentData->batch->batch_date . '" for Course "'.$enrollmentData->course->course_name .'" by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')'
+            : 'You are migrated from : "' . $oldBatch . '" to "' . $enrollmentData->batch->batch_date .'" for Course "'.$enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')',
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollment->id,
             'display_json' => [
@@ -3308,18 +3308,21 @@ trait EnrollmentTrait
         ]));
     }
 
-    public function triggerEnrollmentUpdateEvent($status,$enrollment,$event)
+    public function triggerEnrollmentUpdateEvent($status,$comment,$enrollment,$event)
     {
         event(new WebhookTriggered($event, [
             'type' => 'ap_enrollment',
             'actionType' => 'Enrollment Status Changed',
-            'actionDescription' => 'Enrollment Status is Changed to : "' . (($status == 1) ? 'Active' : 'Inactive') . '"',
+            'actionDescription' => 'Enrollment Status is Changed to : "' . (($status == 1) ? 'Active' : 'Inactive') . '" By "'.auth()->user()->full_name.'"',
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
             'display_json' => [
                 "enrollment_id" => $enrollment->id,
-                "status" => ($status == 1) ? 'Active' : 'Inactive'
+                "status" => ($status == 1) ? 'Active' : 'Inactive',
+                "comment" > $comment ?? null,
+                "changed_by" => auth()->user()->full_name,
+                "changed_at" => now()
             ]
         ]));
     }

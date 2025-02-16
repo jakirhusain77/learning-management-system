@@ -1592,7 +1592,7 @@ class EnrollmentController extends Controller
             $enrollment->id,
             $request->only('status', 'updated_by')
         );
-        $this->triggerEnrollmentUpdateEvent($request->status,$enrollment, 'Enrollment.Updated.AP');
+        $this->triggerEnrollmentUpdateEvent($request->status,$request->comment,$enrollment, 'Enrollment.Updated.AP');
         // DEACTIVATING COMMENT
         // $this->deactivate_comment(
         //     $enrollment->id,
