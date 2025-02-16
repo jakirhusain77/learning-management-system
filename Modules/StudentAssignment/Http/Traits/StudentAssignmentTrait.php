@@ -833,7 +833,12 @@ trait StudentAssignmentTrait
                     $updateArr['submit_counter'] =
                         $studentAssignment->submit_counter + 1;
                 }
+                if($request['feedback']){
+                $this->triggerAssignmentResubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Assignment.Resubmit.AP',$request['feedback']);
+                } else{
                 $this->triggerAssignmentResubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Assignment.Resubmit.AP');
+
+                }
                 return $studentAssignment->update($updateArr);
             });
             //    $studentId=Result::pluck('student_id','id');
@@ -1160,13 +1165,31 @@ trait StudentAssignmentTrait
         ]));
     }
     
-    public function triggerAssignmentResubmitEvent($assignment, $enrollment, $event)
+    public function triggerAssignmentResubmitEvent($assignment, $enrollment, $event,$feedback = null)
     {
         // dd($assignment);
         $topicId = $assignment->topic_id;
         // dd($topicId);
         $topicName = Topic::where('id', $topicId)->pluck('title')->implode(', ');
         // dd($topicName);
+        if($feedback == null)
+        {
+            $displayJson = [
+                "topic_name" => $topicName,
+                "type" => $assignment->assignment_type,
+                "exercise" => $assignment->number_of_exercises,
+            ];
+        }
+        else{
+            $displayJson = [
+                "topic_name" => $topicName,
+                "type" => $assignment->assignment_type,
+                "exercise" => $assignment->number_of_exercises,
+                "comment" => $feedback,
+                "commented_by" => auth()->user()->full_name,
+                "commented_at" => now()
+            ];
+        }
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Resubmitted',
@@ -1174,11 +1197,7 @@ trait StudentAssignmentTrait
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
-            'display_json' => [
-                "topic_name" => $topicName,
-                "type" => $assignment->assignment_type,
-                "exercise" => $assignment->number_of_exercises
-            ]
+            'display_json' => $displayJson
 
         ]));
     }

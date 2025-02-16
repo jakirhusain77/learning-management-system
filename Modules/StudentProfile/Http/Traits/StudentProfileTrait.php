@@ -767,7 +767,7 @@ trait StudentProfileTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
             'actionType' => "Student Profile Updated",
-            'actionDescription' => "Student Profile Updated with Updated data",
+            'actionDescription' => "Student have updated their profile",
             'student' => $student,
             'enrollmentId' => " ",
             'timestamp' => now(),
