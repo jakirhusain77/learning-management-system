@@ -3239,7 +3239,7 @@ trait EnrollmentTrait
     : '';
 
 $assignmentTextBatchMigrate = ($event != 'Batch.Add') 
-    ? ($request->shift_assignment == 'true'
+    ? ($request->shift_assignment == 1
         ?' All the assignment of previous batch is assigned to you.' 
         : ' All the assignment of this batch is assigned to you.' )
     : '';
