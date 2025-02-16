@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentFrontendEnrollment\Http\Requests\SubmitStudentEvaluatorCSATRequest;
 use Modules\StudentFrontendEnrollment\Http\Traits\AssignmentCSATTrait;
+use Modules\Webhook\Events\WebhookTriggered;
 use Throwable;
 
 class AssignmentCSATController extends Controller
@@ -60,17 +61,27 @@ class AssignmentCSATController extends Controller
                 'rating' => $request->input('rating'),
                 'comment' => $request->input('comment')
             ]);
-
             foreach ($request->input('reasons') as $reason) {
                 $cast
                     ?->assignmentCSATFormReasonsMapping()
                     ->create(['reason_id' => $reason]);
             }
         });
-
+        $this->triggerAssignmentCsatEvent($studentAssignment,'assignment_csat_submitted');
         return response()->json([
             'status' => 'success',
             'message' => 'Assignment Rating Successfully'
         ]);
+    }
+
+    public function triggerAssignmentCsatEvent($studentAssignment,$event)
+    {
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_assignment',
+            'actionType' => 'Assignment CSAT Submitted',
+            'actionDescription' => 'Assignment CSAT Submitted For "' . $studentAssignment->assignment->topic->title . '" for Course: "' . $studentAssignment->enrollment->course->course_name . '" and Batch: "' . $studentAssignment->enrollment->batch->batch_date . '"',
+            'student' => $studentAssignment->student,
+            'enrollmentId' => $studentAssignment->enrollment->id,
+        ]));
     }
 }
