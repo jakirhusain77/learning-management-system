@@ -3236,8 +3236,8 @@ trait EnrollmentTrait
         }
 
         $assignmentText = $request->shift_assignment == 1
-    ? ' with this batch all assignments are assigned to you'
-    : ' with previous batch all assignments remain with you';
+    ? ' with previous batch all assignments remain with you'
+    : ' with this batch all assignments are assigned to you';
 
     $actionDescription = $event == 'Batch.Add'
     ? 'You are assigned in new batch: "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ')'
