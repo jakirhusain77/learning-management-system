@@ -1124,7 +1124,7 @@ trait StudentAssignmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'New Assignment Assigned',
-            'actionDescription' =>"You have been assigned a new assignment on the Assignment Portal by " . auth()->user()->full_name . " with topic name: " . $topic . " for Course: " . $enrollment?->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
+            'actionDescription' =>'You have been assigned a new assignment on the Assignment Portal by "' . auth()->user()->full_name . '" with topic name: "' . $topic . '" for Course: "' . $enrollment?->course->course_name . '" and Batch: "' . $enrollment?->batch->batch_date . '"',
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
@@ -1148,7 +1148,7 @@ trait StudentAssignmentTrait
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Submitted By Admin',
             // 'actionDescription' => "Assignment Submitted on the assignment portal with Assignment Id " . $assignment->assignment_id . " and topic name: " . $topicName . " for Course: " . $enrollment?->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
-            'actionDescription' => auth()->user()->name ." has submitted student assignment on behalf of student with assignment id ".$assignment->id." and topic name: " . $topicName . " for Course: " . $enrollment?->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
+            'actionDescription' => '"' .auth()->user()->full_name .'" has submitted student assignment on behalf of student with assignment id "' . $assignment->id . '" and topic name: "' . $topicName . '" for Course: "' . $enrollment?->course->course_name . '" and Batch: "' . $enrollment?->batch->batch_date . '"',
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
@@ -1170,7 +1170,7 @@ trait StudentAssignmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Resubmitted',
-            'actionDescription' => "Assignment Resubmitted on the assignment portal with topic name: " . $topicName . " for Course: " . $enrollment?->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
+            'actionDescription' => '"' . auth()->user()->full_name . '" has resubmitted student assignment on behalf of student with assignment id "' . $assignment->id . '" and topic name: "' . $topicName . '" for Course: "' . $enrollment?->course->course_name . '" and Batch: "' . $enrollment?->batch->batch_date . '"',
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
@@ -1192,7 +1192,7 @@ trait StudentAssignmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Deleted',
-            'actionDescription' => "Assignment Deleted with assignment Id ". $studentAssignment->assignment->id . " and topic name: " . $topicName . " for Course: " . $studentAssignment->enrollment->course->course_name . " and Batch: " . $studentAssignment->enrollment->batch->batch_date,
+            'actionDescription' => '"' . auth()->user()->full_name . '" has deleted assignment with assignment id "' . $studentAssignment->assignment->id . '" and topic name: "' . $topicName . '" for Course: "' . $studentAssignment->enrollment->course->course_name . '" and Batch: "' . $studentAssignment->enrollment->batch->batch_date . '"',
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
             'timestamp' => now(),
@@ -1211,7 +1211,7 @@ trait StudentAssignmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Updated',
-            'actionDescription' => "Assignment Updated with assignment Id ". $studentAssignment->assignment->id . " and topic name: " . $topicName . " for Course: " . $studentAssignment->enrollment->course->course_name . " and Batch: " . $studentAssignment->enrollment->batch->batch_date,
+            'actionDescription' => '"' . auth()->user()->full_name . '" has updated assignment with assignment id "' . $studentAssignment->assignment->id . '" and topic name: "' . $topicName . '" for Course: "' . $studentAssignment->enrollment->course->course_name . '" and Batch: "' . $studentAssignment->enrollment->batch->batch_date . '"',
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
             'timestamp' => now(),
