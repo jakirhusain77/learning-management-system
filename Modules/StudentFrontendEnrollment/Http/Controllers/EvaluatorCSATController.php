@@ -93,7 +93,7 @@ class EvaluatorCSATController extends Controller
                 422
             );
         }
-
+        $cast = [];
         DB::transaction(static function () use ($request, $result) {
             $cast = $result->evaluatorcsatform()->create([
                 'student_id' => $result->student_id,
@@ -112,7 +112,7 @@ class EvaluatorCSATController extends Controller
             }
         });
 
-        $this->triggerResultEvaluationCsatEvent($result, 'evaluator_csat_submitted');
+        $this->triggerResultEvaluationCsatEvent($result, 'evaluator_csat_submitted',$cast['comment']);
 
         return response()->json([
             'status' => 'success',
@@ -120,7 +120,7 @@ class EvaluatorCSATController extends Controller
         ]);
     }
 
-    public function triggerResultEvaluationCsatEvent(Result $result, $event)
+    public function triggerResultEvaluationCsatEvent(Result $result, $event,$comment)
     {
         event(new WebhookTriggered($event, [
             'type' => 'evaluator_csat',
@@ -131,7 +131,10 @@ class EvaluatorCSATController extends Controller
             'display_json' => [
                 "submitted_file" => $result?->submitted_file,
                 "feedback_file" => $result->feedback_file ?? null,
-                'submitted_date' => $result->submitted_date ?? null
+                'submitted_date' => $result->submitted_date ?? null,
+                "comment" => $comment,
+                "commented_by" => auth()->user()->full_name,
+                "commented_at" => now()
             ],
             'timestamp' => now(),
         ]));

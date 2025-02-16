@@ -48,7 +48,7 @@ class AssignmentCSATController extends Controller
                 422
             );
         }
-
+        $cast = null;
         DB::transaction(static function () use ($request, $studentAssignment) {
             $cast = $studentAssignment->assignmentCsatForm()->create([
                 'student_id' => $studentAssignment->enrollment->student_id, //needs to be dynamic
@@ -66,15 +66,16 @@ class AssignmentCSATController extends Controller
                     ?->assignmentCSATFormReasonsMapping()
                     ->create(['reason_id' => $reason]);
             }
+            
         });
-        $this->triggerAssignmentCsatEvent($studentAssignment,'assignment_csat_submitted');
+        $this->triggerAssignmentCsatEvent($studentAssignment,'assignment_csat_submitted',$cast['comment']);
         return response()->json([
             'status' => 'success',
             'message' => 'Assignment Rating Successfully'
         ]);
     }
 
-    public function triggerAssignmentCsatEvent($studentAssignment,$event)
+    public function triggerAssignmentCsatEvent($studentAssignment,$event,$comment)
     {
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
@@ -83,7 +84,9 @@ class AssignmentCSATController extends Controller
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
             'display_json' => [
-                
+                "comment" => $comment,
+                "commented_by" => auth()->user()->full_name,
+                "commented_at" => now()
             ],
         ]));
     }
