@@ -3332,8 +3332,8 @@ trait EnrollmentTrait
                 "enrollment_id" => $enrollment->id,
                 "status" => ($status == 1) ? 'Active' : 'Inactive',
                 "comment" => $comment ?? null,
-                "changed_by" => auth()->user()->full_name,
-                "changed_at" => now()
+                "commented_by" => auth()->user()->full_name,
+                "commented_at" => now()
             ]
         ]));
     }
