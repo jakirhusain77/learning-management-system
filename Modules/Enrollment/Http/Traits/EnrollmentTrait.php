@@ -3234,14 +3234,18 @@ trait EnrollmentTrait
         if($oldEnrollment){
             $oldBatch = CourseBatch::where('id', $oldEnrollment->batch_id)->value('batch_date');
         }
-
-        $assignmentText = $request->shift_assignment == 1
-    ? ' with previous batch all assignments remain with you'
-    : ' with this batch all assignments are assigned to you';
-
+        $assignmentTextBatchAdd = ($event == 'Batch.Add' && $request->shift_assignment == 1) 
+        ? ' with this batch all assignments are assigned to you.' 
+        : '';
+    
+    $assignmentTextBatchMigrate = ($event != 'Batch.Add' && $request->shift_assignment == 1) 
+        ? ' with previous batch all assignments remain with you.' 
+        : '';
+    
     $actionDescription = $event == 'Batch.Add'
-    ? 'You are assigned in new batch: "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ')'
-    : 'You are migrated from: "' . $oldBatch . '" to "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name .   '" by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ')' . $assignmentText;
+        ? 'You are assigned in new batch: "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ').' . $assignmentTextBatchAdd
+        : 'You are migrated from: "' . $oldBatch . '" to "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ').' . $assignmentTextBatchMigrate;
+    
 
 
         event(new WebhookTriggered($event, [
