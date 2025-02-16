@@ -123,7 +123,7 @@ class EvaluatorCSATController extends Controller
     public function triggerResultEvaluationCsatEvent(Result $result, $event)
     {
         event(new WebhookTriggered($event, [
-            'type' => 'ap_result',
+            'type' => 'evaluator-csat',
             'actionType' => 'Evaluator CSAT Submitted',
             'actionDescription' => 'Evaluator CSAT Submitted For "' . $result->student_assignment->assignment->topic->title . '" for Course: "' . $result->student_assignment->enrollment->course->course_name . '" and Batch: "' . $result->student_assignment->enrollment->batch->batch_date . '"',
             'student' => $result->student,
