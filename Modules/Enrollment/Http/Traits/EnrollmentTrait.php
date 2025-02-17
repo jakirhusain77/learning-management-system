@@ -1078,8 +1078,12 @@ trait EnrollmentTrait
                     }
                 }
             }
-
-            $this->triggerEventForBatch($dbEnrollment, 'Batch.Add', null, $request->comment,$request);
+            if($dbEnrollment->package_id){
+                $this->triggerEventForBatch($newEnrollment, 'Batch.Add', null, $request->comment,$request);
+            }else{
+                $this->triggerEventForBatch($dbEnrollment, 'Batch.Add', null, $request->comment,$request);
+            }
+            // $this->triggerEventForBatch($dbEnrollment, 'Batch.Add', null, $request->comment,$request);
             DB::commit();
 
             if($studentsCountInBatch > 99 && $studentsCountInBatch < 104) {
@@ -3235,7 +3239,7 @@ trait EnrollmentTrait
             $oldBatch = CourseBatch::where('id', $oldEnrollment->batch_id)->value('batch_date');
         }
         $assignmentTextBatchAdd = ($event == 'Batch.Add' && $request->shift_batch == 'true') 
-    ? ' with this batch all assignments are assigned to you.' 
+    ? ' With this batch`s all assignments are assigned to you.' 
     : '';
 
 $assignmentTextBatchMigrate = ($event != 'Batch.Add') 
