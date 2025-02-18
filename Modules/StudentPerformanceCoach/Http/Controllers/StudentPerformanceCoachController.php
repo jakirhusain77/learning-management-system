@@ -3,6 +3,7 @@
 namespace Modules\StudentPerformanceCoach\Http\Controllers;
 
 use App\Models\User;
+use App\Models\WeekDay;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -895,6 +896,38 @@ class StudentPerformanceCoachController extends Controller
         ]);
     }
 
+    public function triggerWeekdayAvailabilityEvent($student, $request, $event)
+    {
+        $timeZone = $request->timeZone;
+        $data = $request['data'];
+        $weekDayWithRange = [];
+
+        foreach ($data as $item) {
+            // Retrieve weekday name and range time
+            $weekDay = WeekDay::where('id', $item['weekDayId'])->value('name');
+            $time = PerformanceCoachRange::where('id', $item['rangeId'])->value('range_time');
+
+            // Append formatted string to array
+            $weekDayWithRange[] = "$weekDay at $time";
+        }
+
+        // Create a formatted string of availability
+        $availabilityDesc = implode(', ', $weekDayWithRange) . "($timeZone)";
+
+        // Trigger the event with formatted data
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_profile_update',
+            'actionType' => 'Mark Availability',
+            'actionDescription' => "{$student->full_name} has marked availability on {$availabilityDesc}.",
+            'student' => $student,
+            'enrollmentId' => " ",
+            'display_json' => [
+                "student_name" => $student->full_name
+            ],
+            'timestamp' => now(),
+        ]));
+    }
+
     public function performanceCoachingUpdateStatus(): JsonResponse
     {
         $student = auth('student')->user();
@@ -1505,29 +1538,4 @@ Your comment: {$comment}"
         return 'pause';
     }
 
-    public function triggerWeekdayAvailabilityEvent($student,$request,$event)
-    {
-        // dd($packageCourses);
-        // $enrollmentStatus = 
-        // dd($packageName);
-        $data = $request->input('data');
-        foreach($data as $request)
-        {
-            $rangeId[] = $request['rangeId'];
-            $weekdayId[] = $request['weekDayId'];
-        }
-        // dd($student->full_name);
-        // dd($studentAssignment->assignment->id);
-        event(new WebhookTriggered($event, [
-            'type' => 'ap_profile_update',
-            'actionType' => 'Mark Availabilty',
-            'actionDescription' => $student->full_name ." has marked availability.",
-            'student' => $student,
-            'enrollmentId' => " ",
-            'display_json' => [
-                "student_name" => $student->full_name
-            ],
-            'timestamp' => now(),
-        ]));
-    }
 }
