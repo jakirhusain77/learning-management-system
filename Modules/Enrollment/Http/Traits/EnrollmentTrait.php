@@ -3173,7 +3173,7 @@ trait EnrollmentTrait
     public function triggerCourseEnrollmentEvent($student, $courseEnrollment, $event,$request)
     {
         $enrollmentData = Enrollment::with('course', 'batch')->find($courseEnrollment->id);
-        $assignmentTextBatchAdd = ($event == 'Course.Enrollment.AP' && $request->shift_batch == 'true') 
+        $assignmentTextBatchAdd = ($event == 'Course.Enrollment.AP' && $request->shift_assignments == 'true') 
     ? ' With this batch`s all assignments are assigned to you.' 
     : '';
         event(new WebhookTriggered($event, [
