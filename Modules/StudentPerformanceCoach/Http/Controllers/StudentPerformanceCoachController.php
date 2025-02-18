@@ -888,7 +888,7 @@ class StudentPerformanceCoachController extends Controller
                 
             }
         });
-        // $this->triggerWeekdayAvailabilityEvent($student,$request,'Weekday.availability.AP');
+        $this->triggerWeekdayAvailabilityEvent($student,$request,'Weekday.availability.AP');
         return response()->json([
             'status' => 'success',
             'message' => 'Successfully availability marked'
@@ -1519,10 +1519,14 @@ Your comment: {$comment}"
         // dd($student->full_name);
         // dd($studentAssignment->assignment->id);
         event(new WebhookTriggered($event, [
-            'actionType' => $event,
-            'actionDescription' => $student->full_name ." has marked availability with weekdayId ".implode(',',$weekdayId)."and rangeId".implode(',',$rangeId),
+            'type' => 'ap_profile_update',
+            'actionType' => 'Mark Availabilty',
+            'actionDescription' => $student->full_name ." has marked availability.",
             'student' => $student,
             'enrollmentId' => " ",
+            'display_json' => [
+                "student_name" => $student->full_name
+            ],
             'timestamp' => now(),
         ]));
     }

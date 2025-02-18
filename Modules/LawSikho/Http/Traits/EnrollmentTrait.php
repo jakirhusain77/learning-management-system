@@ -255,7 +255,7 @@ trait EnrollmentTrait
         event(new WebhookTriggered($event, [
             'type' => 'ap_enrollment',
             'actionType' => "Enrollment Form Submitted",
-            'actionDescription' =>  $student->full_name . " has filled Enrollment Form: ",
+            'actionDescription' =>  $student->full_name . " has filled enrollment form.",
             'student' => $student,
             'enrollmentId' => " ",
             'timestamp' => now(),
