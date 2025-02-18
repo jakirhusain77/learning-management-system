@@ -3180,7 +3180,7 @@ trait EnrollmentTrait
             'type' => 'ap_enrollment',
             'actionType' => 'Student is enrolled in course',
             'actionDescription' => $event == 'Course.Enrollment.AP'
-            ? 'Student has enrolled in "' . $enrollmentData->course->course_name . '" with Batch"' . $enrollmentData->batch->batch_date . '" on assignment portal manually by "' . auth()->user()->full_name. '"'.$assignmentTextBatchAdd.
+            ? 'Student has enrolled in "' . $enrollmentData->course->course_name . '" with Batch"' . $enrollmentData->batch->batch_date . '" on assignment portal manually by "' . auth()->user()->full_name. '"'.$assignmentTextBatchAdd
             : 'Student has purchased course from lawsikho, with course name : "' . $enrollmentData->course->course_name.'"',
             'student' => $student,
             'enrollmentId' => $courseEnrollment->id,
