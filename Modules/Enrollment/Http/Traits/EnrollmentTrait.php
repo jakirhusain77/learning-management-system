@@ -3170,15 +3170,17 @@ trait EnrollmentTrait
         }
     }
 
-    public function triggerCourseEnrollmentEvent($student, $courseEnrollment, $event)
+    public function triggerCourseEnrollmentEvent($student, $courseEnrollment, $event,$request)
     {
         $enrollmentData = Enrollment::with('course', 'batch')->find($courseEnrollment->id);
-        
+        $assignmentTextBatchAdd = ($event == 'Course.Enrollment.AP' && $request->shift_batch == 'true') 
+    ? ' With this batch`s all assignments are assigned to you.' 
+    : '';
         event(new WebhookTriggered($event, [
             'type' => 'ap_enrollment',
             'actionType' => 'Student is enrolled in course',
             'actionDescription' => $event == 'Course.Enrollment.AP'
-            ? 'Student has enrolled in "' . $enrollmentData->course->course_name . '" with Batch"' . $enrollmentData->batch->batch_date . '" on assignment portal manually by "' . auth()->user()->full_name. '"'
+            ? 'Student has enrolled in "' . $enrollmentData->course->course_name . '" with Batch"' . $enrollmentData->batch->batch_date . '" on assignment portal manually by "' . auth()->user()->full_name. $assignmentTextBatchAdd.'"'
             : 'Student has purchased course from lawsikho, with course name : "' . $enrollmentData->course->course_name.'"',
             'student' => $student,
             'enrollmentId' => $courseEnrollment->id,
