@@ -298,7 +298,7 @@ class EnrollmentController extends Controller
                         new EnrollmentCreated($courseEnrollment)
                     );
                     // call method to trigger event for send data to student journey
-                    $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.AP');
+                    $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.AP',$request);
                     return $courseEnrollment;
                 });
             }
@@ -459,7 +459,7 @@ class EnrollmentController extends Controller
                     new EnrollmentCreated($courseEnrollment)
                 );
                     // call method to trigger event for send data to student journey
-                    $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.AP');
+                    $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.AP',$request);
                 return $courseEnrollment;
             });
         }
@@ -754,7 +754,7 @@ class EnrollmentController extends Controller
                                 new EnrollmentCreated($courseEnrollment)
                             );
                             // trigger event to send course data to student log
-                            $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.Lawsikho');
+                            $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.Lawsikho',$request);
                             return $courseEnrollment;
                         } else {
                             // Attach Tags to Student model
@@ -769,7 +769,7 @@ class EnrollmentController extends Controller
                             Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                                 new EnrollmentCreated($courseEnrollment)
                             );
-                            $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.Lawsikho');
+                            $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.Lawsikho',$request);
                             return $courseEnrollment;
                         }
                     }
@@ -785,7 +785,7 @@ class EnrollmentController extends Controller
                     Mail::to([$student->email,env('ADMIN_EMAIL_ID')])->queue(
                         new EnrollmentCreated($courseEnrollment)
                     );
-                    $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.Lawsikho');
+                    $this->triggerCourseEnrollmentEvent($student, $courseEnrollment, 'Course.Enrollment.Lawsikho',$request);
                     return $courseEnrollment;
                 });
             }
@@ -989,7 +989,7 @@ class EnrollmentController extends Controller
                         $this->triggerCourseEnrollmentEvent(
                             $student,
                             $courseEnrollment,
-                            'Course.Enrollment.Lawsikho'
+                            'Course.Enrollment.Lawsikho',$request
                         );
                         return $courseEnrollment;
                     } else {
@@ -1008,7 +1008,7 @@ class EnrollmentController extends Controller
                         $this->triggerCourseEnrollmentEvent(
                             $student,
                             $courseEnrollment,
-                            'Course.Enrollment.Lawsikho'
+                            'Course.Enrollment.Lawsikho',$request
                         );
                         return $courseEnrollment;
                     }
@@ -1029,7 +1029,7 @@ class EnrollmentController extends Controller
                 $this->triggerCourseEnrollmentEvent(
                     $student,
                     $courseEnrollment,
-                    'Course.Enrollment.Lawsikho'
+                    'Course.Enrollment.Lawsikho',$request
                 );
                 return $courseEnrollment;
             });
