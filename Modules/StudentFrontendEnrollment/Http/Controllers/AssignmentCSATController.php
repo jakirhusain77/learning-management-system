@@ -78,12 +78,18 @@ class AssignmentCSATController extends Controller
 
     public function triggerAssignmentCsatEvent($studentAssignment,$event,$comment, $ratting)
     {
-        $csatId = $studentAssignment->assignmentCsatForm->first()->id;
-        $reasons = AssignmentCSATFormReasonsMapping::find($csatId);
-        $reasonsIds = $reasons->pluck('reason_id')->toArray();
-        foreach($reasonsIds as $reason){
-            $reasonName[] = AssignmentCSATFormReasons::find($reason)->question;
-        }
+        // $csatForm = $studentAssignment->assignmentCsatForm;
+        // if ($csatForm) {
+        //     $reasons = AssignmentCSATFormReasonsMapping::where('csat_id', $csatForm->id)->get();
+        // } else {
+        //     $reasons = collect(); // Return an empty collection if no related csat form exists
+        // }
+
+
+        // $reasonsIds = $reasons->pluck('reason_id')->toArray();
+        // foreach($reasonsIds as $reason){
+        //     $reasonName[] = AssignmentCSATFormReasons::find($reason)->question;
+        // }
         // $reasons = implode(',', $reasonName);
 
         event(new WebhookTriggered($event, [
@@ -97,7 +103,7 @@ class AssignmentCSATController extends Controller
                 "commented_by" => auth()->user()->full_name,
                 "commented_at" => now(),
                 "rating" => $ratting,
-                'reasons' => $reasons
+                // 'reasons' => $reasons
             ],
         ]));
     }
