@@ -7,6 +7,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasons;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasonsMapping;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentFrontendEnrollment\Http\Requests\SubmitStudentEvaluatorCSATRequest;
 use Modules\StudentFrontendEnrollment\Http\Traits\AssignmentCSATTrait;
@@ -67,15 +69,23 @@ class AssignmentCSATController extends Controller
             }
             
         });
-        $this->triggerAssignmentCsatEvent($studentAssignment,'assignment_csat_submitted',$request->input('comment'));
+        $this->triggerAssignmentCsatEvent($studentAssignment,'assignment_csat_submitted',$request->input('comment'), $request->input('rating'));
         return response()->json([
             'status' => 'success',
             'message' => 'Assignment Rating Successfully'
         ]);
     }
 
-    public function triggerAssignmentCsatEvent($studentAssignment,$event,$comment)
+    public function triggerAssignmentCsatEvent($studentAssignment,$event,$comment, $ratting)
     {
+        $csatId = $studentAssignment->assignmentCsatForm->first()->id;
+        $reasons = AssignmentCSATFormReasonsMapping::find($csatId);
+        $reasonsIds = $reasons->pluck('reason_id')->toArray();
+        foreach($reasonsIds as $reason){
+            $reasonName[] = AssignmentCSATFormReasons::find($reason)->question;
+        }
+        // $reasons = implode(',', $reasonName);
+
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment CSAT Submitted',
@@ -85,7 +95,9 @@ class AssignmentCSATController extends Controller
             'display_json' => [
                 "comment" => $comment,
                 "commented_by" => auth()->user()->full_name,
-                "commented_at" => now()
+                "commented_at" => now(),
+                "rating" => $ratting,
+                'reasons' => $reasons
             ],
         ]));
     }
