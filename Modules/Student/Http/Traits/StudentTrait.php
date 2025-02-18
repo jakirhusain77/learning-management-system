@@ -1760,8 +1760,8 @@ trait StudentTrait
     {
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
-            'actionType' => 'Your password has been changed',
-            'actionDescription' => 'You have changed your password',
+            'actionType' => 'Student`s password has been changed',
+            'actionDescription' => 'Password has been changed',
             'student' => $student,
             'display_json' => [
                 "student_name" => $student->full_name
@@ -1771,10 +1771,10 @@ trait StudentTrait
 
     public function triggerEventforUpdate($student, $event, $comment)
     {
-        $actionDescription = '"' . auth()->user()->full_name . '" have updated your profile';
+        $actionDescription = '"' . auth()->user()->full_name . '" have updated student profile';
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
-            'actionType' => 'Your profile has been updated',
+            'actionType' => 'Student profile has been updated',
             'actionDescription' => $actionDescription,
             'student' => $student,
             'display_json' => [
