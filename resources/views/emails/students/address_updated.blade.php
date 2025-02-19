@@ -424,8 +424,8 @@
     ">support@lawsikho.in
                                                             </a> | <a target="_blank"
                                                                       style="text-decoration:none;color:#EC1C24;"
-                                                                      href="tel:+91 96672 88524">+91
-                                                                96672 88524
+                                                                      href="tel:+91 9818678383">+91
+                                                                9818678383
                                                             </a>
 
 
