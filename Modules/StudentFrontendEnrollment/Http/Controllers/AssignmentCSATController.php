@@ -78,19 +78,19 @@ class AssignmentCSATController extends Controller
 
     public function triggerAssignmentCsatEvent($studentAssignment,$event,$comment, $ratting)
     {
-        // $csatForm = $studentAssignment->assignmentCsatForm;
-        // if ($csatForm) {
-        //     $reasons = AssignmentCSATFormReasonsMapping::where('csat_id', $csatForm->id)->get();
-        // } else {
-        //     $reasons = collect(); // Return an empty collection if no related csat form exists
-        // }
+        $csatForm = $studentAssignment->assignmentCsatForm;
+        if ($csatForm) {
+            $reasons = AssignmentCSATFormReasonsMapping::where('csat_id', $csatForm->id)->get();
+        } else {
+            $reasons = collect(); // Return an empty collection if no related csat form exists
+        }
 
 
-        // $reasonsIds = $reasons->pluck('reason_id')->toArray();
-        // foreach($reasonsIds as $reason){
-        //     $reasonName[] = AssignmentCSATFormReasons::find($reason)->question;
-        // }
-        // $reasons = implode(',', $reasonName);
+        $reasonsIds = $reasons->pluck('reason_id')->toArray();
+        foreach($reasonsIds as $reason){
+            $reasonName[] = AssignmentCSATFormReasons::find($reason)->question;
+        }
+        $reasons = implode(',', $reasonName);
 
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
@@ -103,7 +103,8 @@ class AssignmentCSATController extends Controller
                 "commented_by" => auth()->user()->full_name,
                 "commented_at" => now(),
                 "rating" => $ratting,
-                // 'reasons' => $reasons
+                'reasons' => $reasons,
+                'reasonsArray' => $reasonName
             ],
         ]));
     }
