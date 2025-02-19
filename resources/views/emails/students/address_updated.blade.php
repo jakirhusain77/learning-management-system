@@ -415,15 +415,15 @@
                                                             feedback.
                                                             <br>
                                                             <a target="_blank"
-                                                               style="text-decoration:none;color:#3d7afc;"
+                                                               style="text-decoration:none;color:#EC1C24;"
                                                                href="https://lawsikho.com/">lawsikho.com</a>
                                                             |
                                                             <a target="_blank"
-                                                               style="text-decoration:none;color:#3d7afc;"
+                                                               style="text-decoration:none;color:#EC1C24;"
                                                                href="mailto:support@lawsikho.in
     ">support@lawsikho.in
                                                             </a> | <a target="_blank"
-                                                                      style="text-decoration:none;color:#3d7afc;"
+                                                                      style="text-decoration:none;color:#EC1C24;"
                                                                       href="tel:+91 96672 88524">+91
                                                                 96672 88524
                                                             </a>
@@ -460,7 +460,7 @@
 
 
                             <tr>
-                                <td bgcolor="#3d7afc" style="border-radius:0px 0px 5px 5px;">
+                                <td bgcolor="#EC1C24" style="border-radius:0px 0px 5px 5px;">
                                     <table width="100%" border="0" cellspacing="0" cellpadding="0">
                                         <tbody>
                                         <tr>
