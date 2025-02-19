@@ -436,7 +436,7 @@
                                                         <td class="em_grey_txt"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:14px;text-align:center;color:#ffffff;line-height:24px;">
 
-                                                            © 2011 - 2023 ADDICTIVE LEARNING TECHNOLOGY PRIVATE LIMITED.
+                                                            © <?= date('Y') ?> ADDICTIVE LEARNING TECHNOLOGY LIMITED.
                                                             All rights reserved.
 
                                                         </td>
