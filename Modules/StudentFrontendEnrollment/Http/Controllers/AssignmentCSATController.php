@@ -90,7 +90,7 @@ class AssignmentCSATController extends Controller
         foreach($reasonsIds as $reason){
             $reasonName[] = AssignmentCSATFormReasons::find($reason)->question;
         }
-        $reasons = implode(',', $reasonName);
+        // $reasons = implode(',', $reasonName);
 
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
@@ -103,8 +103,7 @@ class AssignmentCSATController extends Controller
                 "commented_by" => auth()->user()->full_name,
                 "commented_at" => now(),
                 "rating" => $ratting,
-                'reasons' => $reasons,
-                'reasonsArray' => $reasonName
+                'reasons' => $reasonName
             ],
         ]));
     }
