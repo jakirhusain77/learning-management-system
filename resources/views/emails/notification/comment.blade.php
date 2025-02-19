@@ -440,7 +440,7 @@
                                                         <td class="em_grey_txt"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:14px;text-align:center;color:#ffffff;line-height:24px;">
 
-                                                            © 2022 Addictive Learning Technologies Private Limited.
+                                                            ©  Addictive Learning Technologies Limited.
                                                             All rights reserved.
 
                                                         </td>
