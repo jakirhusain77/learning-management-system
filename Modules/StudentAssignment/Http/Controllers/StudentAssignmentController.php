@@ -599,7 +599,7 @@ class StudentAssignmentController extends Controller
             $this->syncTags($request, $studentAssignment->assignment);
             $this->triggerUpdateAssignmentEvent($studentAssignment,'Assignment.Updated.AP');
             // Send the Mail to Student
-            Mail::to($studentAssignment->enrollment->student->email)->queue(
+            Mail::to($studentAssignment->enrollment->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
                 new StudentAssignmentUpdated($studentAssignment)
             );
         });

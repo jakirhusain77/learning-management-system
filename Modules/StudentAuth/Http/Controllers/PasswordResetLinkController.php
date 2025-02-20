@@ -74,7 +74,7 @@ class PasswordResetLinkController extends Controller
         ];
         // return ($student['password']);
 
-        $mail = Mail::to([$student['email'],env('ADMIN_EMAIL_ID')])->queue(new ForgetPasswordMail(data: $data));
+        $mail = Mail::to($student['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(new ForgetPasswordMail(data: $data));
         return [
             "status" => 1,
             "message" => ''

@@ -8,7 +8,7 @@ use Hash;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Mail;
+use Illuminate\Support\Facades\Hash as FacadesHash;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Country\Entities\Country;
 use Modules\Course\Entities\Course;
@@ -23,6 +23,8 @@ use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Str;
 use Throwable;
+use Illuminate\Support\Facades\Mail;
+
 
 trait StudentTrait
 {
@@ -142,7 +144,7 @@ trait StudentTrait
     public function generatePassword($request): string
     {
         $password = Str::random(8);
-        Mail::to([$request['email'],env('ADMIN_EMAIL_ID')])->queue(
+        Mail::to($request['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
             // WE'VE CHANGED THIS BECAUSE REQUEST IS COMING AS AN ARRAY
             new StudentPasswordGeneration([
                 'full_name' => $request['full_name'],

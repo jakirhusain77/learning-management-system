@@ -159,7 +159,7 @@ class EnrollmentImport implements
         // }
 
         // sending the mail
-        Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+        Mail::to($student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
             new EnrollmentCreated($enrollment->fresh())
         );
     }

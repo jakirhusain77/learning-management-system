@@ -148,7 +148,7 @@ trait StudentTrait
     public function generatePassword(array $request): string
     {
         $password = Str::random(8);
-        Mail::to([$request['email'],env('ADMIN_EMAIL_ID')])->queue(
+        Mail::to($request['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
             new StudentPasswordGeneration([
                 'full_name' => $request['full_name'],
                 'password' => $password,
@@ -1107,7 +1107,7 @@ trait StudentTrait
 
         $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
         foreach ($emails as $email) {
-            Mail::to([$email,env('ADMIN_EMAIL_ID')])->queue(
+            Mail::to($email)->cc(env('ADMIN_EMAIL_ID'))->queue(
                 new StatusActivated($request->get('status'))
             );
         }
@@ -1149,7 +1149,7 @@ trait StudentTrait
 
         $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
         foreach ($emails as $email) {
-            Mail::to([$email,env('ADMIN_EMAIL_ID')])->queue(
+            Mail::to($email)->cc(env('ADMIN_EMAIL_ID'))->queue(
                 new StatusDeactivated($request->get('status'))
             );
         }

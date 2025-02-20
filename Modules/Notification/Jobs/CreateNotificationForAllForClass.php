@@ -76,7 +76,7 @@ class CreateNotificationForAllForClass implements ShouldQueue
                 $notification_user->user_id = $student->id;
                 $notification_user->save();
 
-                Mail::to($student->email,env('ADMIN_EMAIL_ID'))->queue(
+                Mail::to($student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
                     new CreateNotificationMail(
                         data: [
                             'title' => $this->data['title'],
