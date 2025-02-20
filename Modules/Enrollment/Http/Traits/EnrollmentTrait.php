@@ -1041,7 +1041,7 @@ trait EnrollmentTrait
             $batch_name = $batchDate->batch_date;
             $course_name = $dbEnrollment->course->course_name;
             $studentName = $dbEnrollment->student->full_name;
-            Mail::to($dbEnrollment->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
+            Mail::to([$dbEnrollment->student->email,env('ADMIN_EMAIL_ID')])->cc(env('ADMIN_EMAIL_ID'))->queue(
                 new BatchAdded($batch_name, $course_name, $studentName) //we might nee to add course and enrollment code here
             );
             // dispatch job to create batch at endmingle side
