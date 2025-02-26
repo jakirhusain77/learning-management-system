@@ -889,7 +889,7 @@ class StudentPerformanceCoachController extends Controller
                 
             }
         });
-        $this->triggerWeekdayAvailabilityEvent($student,$request,'Weekday.availability.AP');
+        // $this->triggerWeekdayAvailabilityEvent($student,$request,'Weekday.availability.AP');
         return response()->json([
             'status' => 'success',
             'message' => 'Successfully availability marked'
