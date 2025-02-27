@@ -335,7 +335,7 @@
                             </tr>
 
 
-                            <tr>
+                            <!-- <tr>
                                 <td>
                                     <table bgcolor="#070707" width="100%" border="0" cellspacing="0"
                                            cellpadding="0">
@@ -455,8 +455,9 @@
                                         </tbody>
                                     </table>
                                 </td>
-                            </tr>
+                            </tr> -->
 
+                            @include('emails.includes.footer')
 
                             </tbody>
                         </table>
