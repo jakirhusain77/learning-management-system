@@ -32,8 +32,8 @@
                                         <a target="_blank" style="text-decoration:none;color:#EC1C24;" href="https://lawsikho.com/">lawsikho.com</a>
                                         |
                                         <a target="_blank" style="text-decoration:none;color:#EC1C24;" href="mailto:support@lawsikho.in">support@lawsikho.in</a>
-                                        | <a target="_blank" style="text-decoration:none;color:#EC1C24;" href="tel:+91 80474 86192">+91 80474 86192
-                                        </a>
+                                        |
+                                        <a target="_blank" style="text-decoration:none;color:#EC1C24;" href="tel:+91 80474 86192">+91 80474 86192</a>
 
 
                                     </td>

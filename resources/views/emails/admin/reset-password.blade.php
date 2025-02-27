@@ -404,7 +404,7 @@
                             </tr>
 
 
-                            <tr>
+                            <!-- <tr>
                                 <td>
                                     <table bgcolor="#070707" width="100%" border="0" cellspacing="0"
                                            cellpadding="0">
@@ -447,9 +447,9 @@
                                                             |
                                                             <a target="_blank"
                                                                style="text-decoration:none;color:#EC1C24;"
-                                                               href="mailto:support@lawsikho.in
-    ">support@lawsikho.in
-                                                            </a> | <a target="_blank"
+                                                               href="mailto:support@lawsikho.in">support@lawsikho.in</a>
+                                                            |
+                                                            <a target="_blank"
                                                                       style="text-decoration:none;color:#EC1C24;"
                                                                       href="tel:+91 98186 78383">+91 98186 78383
                                                             </a>
@@ -525,9 +525,9 @@
                                         </tbody>
                                     </table>
                                 </td>
-                            </tr>
+                            </tr> -->
 
-
+                            @include('emails.includes.footer')
                             </tbody>
                         </table>
                     </td>
