@@ -3268,7 +3268,7 @@ $actionDescription = $event == 'Batch.Add'
             'display_json' => [
                "comment" => $comment,
                "description" => $actionDescription,
-               "commented_by" => auth()->user()->full_name,
+               "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
                "commented_at" => now()
             ]
         ]));
@@ -3326,7 +3326,7 @@ $actionDescription = $event == 'Batch.Add'
                 "old_course_name" => $oldCourseName,
                 "new_course_name" => $courseName,
                 "comment" => $validated['comment'],
-                "commented_by" => auth()->user()->full_name,
+                "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
                 "commented_at" => now()
             ]
         ]));
@@ -3345,7 +3345,7 @@ $actionDescription = $event == 'Batch.Add'
                 "enrollment_id" => $enrollment->id,
                 "status" => ($status == 1) ? 'Active' : 'Inactive',
                 "comment" => $comment ?? null,
-                "commented_by" => auth()->user()->full_name,
+                "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
                 "commented_at" => now()
             ]
         ]));
