@@ -1186,7 +1186,7 @@ trait StudentAssignmentTrait
                 "type" => $assignment->assignment_type,
                 "exercise" => $assignment->number_of_exercises,
                 "comment" => $feedback,
-                "commented_by" => auth()->user()->full_name,
+                "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
                 "commented_at" => now()
             ];
         }

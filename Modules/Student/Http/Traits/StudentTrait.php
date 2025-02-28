@@ -1749,7 +1749,7 @@ trait StudentTrait
             'display_json' => [
                 "comment" => $comment,
                 "description" => $actionDescription,
-                "commented_by" => auth()->user()->full_name,
+                "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
                 "commented_at" => now()
             ]
         ]));
@@ -1771,7 +1771,7 @@ trait StudentTrait
 
     public function triggerEventforUpdate($student, $event, $comment)
     {
-        $actionDescription = '"' . auth()->user()->full_name . '" have updated student profile';
+        $actionDescription = '"' . auth()->user()->full_name . ' (' . auth()->user()->email . ')' . '" have updated student profile';
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
             'actionType' => 'Student profile has been updated',
@@ -1780,7 +1780,7 @@ trait StudentTrait
             'display_json' => [
                "comment" => $comment,
                 "description" => $actionDescription,
-                "commented_by" => auth()->user()->full_name,
+                "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
                 "commented_at" => now()
             ]
         ]));
