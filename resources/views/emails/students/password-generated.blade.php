@@ -202,7 +202,40 @@
                                                             &nbsp;
                                                         </td>
                                                     </tr>
-                                                    
+                                                    <tr>
+                                                        <td>
+                                                            <table width="100%" border="0"
+                                                                   cellspacing="0" cellpadding="0"
+                                                                   align="center">
+
+                                                                <tbody>
+                                                                <tr>
+                                                                    <td width="180">
+                                                                        <a target="_blank"
+                                                                           style="text-decoration: none;color: #425d74;"
+                                                                           href="#">
+                                                                            <img alt="logo"
+                                                                                 src="https://assignment-portal.s3.ap-south-1.amazonaws.com/logo/LS_red.png"
+                                                                                 width="180"
+                                                                                 height="60"
+                                                                                 style="max-width:180px;">
+                                                                        </a>
+                                                                    </td>
+
+                                                                    <td> &nbsp;</td>
+                                                                    <td width="46">
+                                                                        <!-- <img alt="logo"
+                                                                            src=""
+                                                                            width="46"
+                                                                            height="40"
+                                                                            style="max-width:46px;"> -->
+                                                                    </td>
+                                                                </tr>
+
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
                                                     <tr>
                                                         <td height="20"
                                                             style="line-height:1px;font-size:1px;">
