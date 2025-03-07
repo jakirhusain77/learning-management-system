@@ -60,12 +60,16 @@ class EvaluatorCSATFormResource extends JsonResource
     }
 
     private function getBootcamp($enrollment){
-        $data = Enrollment::where('id', $enrollment->id)->select(['bootcamp_id', 'bootcamp_name'])->first();
-        if($data->bootcamp_id != 0 || $data->bootcamp_id != null){
-            return $data;
-        } else{
-            return null;
-        }
+       if($enrollment && $enrollment?->id){
+            $data = Enrollment::where('id', $enrollment->id)->select(['bootcamp_id', 'bootcamp_name'])->first();
+            if($data->bootcamp_id != 0 || $data->bootcamp_id != null){
+                return $data;
+            } else{
+                return null;
+            }
+       }
+
+       return null;
     }
 
     // get submitted date
