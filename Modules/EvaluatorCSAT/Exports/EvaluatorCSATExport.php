@@ -178,7 +178,8 @@ class EvaluatorCSATExport implements
             'Comments',
             'Other Opinion',
             'Reasons',
-            'Student’s availability for taking calls'
+            'Student’s availability for taking calls',
+            'Created At'
         ];
     }
 
@@ -205,7 +206,8 @@ class EvaluatorCSATExport implements
             $evaluatorCSAT->comment,
             $evaluatorCSAT->other_option,
             $data1,
-            getStudentWeeklyAvailability($evaluatorCSAT->student->weekdayAvailability)
+            getStudentWeeklyAvailability($evaluatorCSAT->student->weekdayAvailability),
+            $evaluatorCSAT->created_at
         ];
     }
 }
