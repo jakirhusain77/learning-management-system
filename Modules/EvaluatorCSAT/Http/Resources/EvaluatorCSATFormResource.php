@@ -26,20 +26,20 @@ class EvaluatorCSATFormResource extends JsonResource
             $this->merge(
                 Arr::only(parent::toArray($request), ['rating', 'other_option', 'comment', 'status'])
             ),
-            'batch' => $this->result->student_assignment->enrollment->batch
+            'batch' => $this->result?->student_assignment?->enrollment?->batch
                 ?->only('id', 'batch_date'),
-            'course' => $this->result->student_assignment->enrollment->course
+            'course' => $this->result?->student_assignment?->enrollment?->course
                 ?->only('id', 'course_name'),
-            'package' => $this->result->student_assignment->enrollment->package
+            'package' => $this->result?->student_assignment?->enrollment?->package
                 ?->only('id', 'name'),
             // 'assignment' => $this->result->student_assignment->assignment
             //     ?->only('id', 'assignment_code'),
             // 'student' => $this->student?->only('full_name', 'email'),
             'student' => [
-                'full_name' => $this->student->full_name,
-                'email' => $this->student->email,
+                'full_name' => $this->student?->full_name,
+                'email' => $this->student?->email,
                 'country_code' => $this->student?->countryRelation?->phone_code,
-                'phone' => $this->student->phone,
+                'phone' => $this->student?->phone,
             ],
             'evaluator' => $this->evaluator?->only('id', 'full_name'),
             'question' => app(
@@ -53,19 +53,23 @@ class EvaluatorCSATFormResource extends JsonResource
             ),
             'assignment_id' => $this->getAssignment($this->result),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
-            'bootcamp' => $this->getBootcamp($this->result->student_assignment->enrollment),
+            'bootcamp' => $this->getBootcamp($this->result?->student_assignment?->enrollment),
             'edmingle_batch_name' => $this->result?->student_assignment?->enrollment?->edmingleBatch?->edmingle_batch_name
             // 'submitted_date' => $this->getDate($this->result),
         ];
     }
 
     private function getBootcamp($enrollment){
-        $data = Enrollment::where('id', $enrollment->id)->select(['bootcamp_id', 'bootcamp_name'])->first();
-        if($data->bootcamp_id != 0 || $data->bootcamp_id != null){
-            return $data;
-        } else{
-            return null;
-        }
+       if($enrollment && $enrollment?->id){
+            $data = Enrollment::where('id', $enrollment->id)->select(['bootcamp_id', 'bootcamp_name'])->first();
+            if($data->bootcamp_id != 0 || $data->bootcamp_id != null){
+                return $data;
+            } else{
+                return null;
+            }
+       }
+
+       return null;
     }
 
     // get submitted date
@@ -75,7 +79,7 @@ class EvaluatorCSATFormResource extends JsonResource
 
     // get assignment id
     private function getAssignment($result){
-        return $result->assignment_id;
+        return $result?->assignment_id;
     }
 
     private function getReason($evaluatorCSATFormReasonMaping){

@@ -123,7 +123,7 @@ trait EvaluatorCSATTrait
                 new EvaluatorCSATExport(),
                 "exports/tmp/evaluator-csat/{$filename}",
                 's3'
-            )
+            )->onQueue('default_high')
             ->chain([new EvaluatorCSATCSVDownload(request()?->user(), $data)]);
         return apiResponse(
             '',
