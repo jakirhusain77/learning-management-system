@@ -75,7 +75,7 @@ class EvaluatorCSATFormResource extends JsonResource
 
     // get assignment id
     private function getAssignment($result){
-        return $result->assignment_id;
+        return $result?->assignment_id;
     }
 
     private function getReason($evaluatorCSATFormReasonMaping){
