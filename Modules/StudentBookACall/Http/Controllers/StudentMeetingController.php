@@ -2,6 +2,7 @@
 
 namespace Modules\StudentBookACall\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -101,5 +102,35 @@ class StudentMeetingController extends Controller
 
         // Return the third-party API's response JSON if successful
         return $bookACallResponse;
+    }
+
+    /**
+     * Remove MeetingId
+     */
+
+    public function RemoveMeetingId(Request $request, $meetingId)
+    {
+        // Find the user with the given meeting_id
+        $user = User::where('meeting_id', $meetingId)->first();
+
+        // If user not found, return error response
+        if (!$user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'User not found',
+            ], 404);
+        }
+
+        // Update the meeting_id to null
+        $user->update([
+            'meeting_id' => null,
+            'meeting_status' => null
+        ]);
+
+        // Return success response
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Meeting ID removed successfully',
+        ], 200);
     }
 }
