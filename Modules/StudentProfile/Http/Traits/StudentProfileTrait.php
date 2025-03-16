@@ -22,8 +22,7 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use Illuminate\Support\Facades\Http;
 use Modules\Student\Http\Traits\StudentTrait;
-
-
+use Modules\Webhook\Events\WebhookTriggered;
 
 trait StudentProfileTrait
 {
@@ -588,6 +587,16 @@ trait StudentProfileTrait
         if ($request->has('state')) {
             $student->update(['state' => $request->state]);
         }
+        // Student Record Update
+        $student->update([
+            'full_name' => $request->name,
+            'phone' => $request->phone,
+            'address' => $request->address,
+            'country' => $request->country,
+            'country_id' => $request->country_id,
+            'city' => $request->city,
+            'pin_code' => $request->pincode
+        ]);
 
         activity()
             ->on($student)
@@ -608,19 +617,9 @@ trait StudentProfileTrait
         $this->updateLawsikhoProfile($student, $request, 1);
 
         $this->updateRevenueProfile($student, $request, 1);
+        $this->triggerProfileUpdateEvent($request,$student, 'Profile.Update.AP');
 
-        // Student Record Update
-        $student->update([
-            'full_name' => $request->name,
-            'phone' => $request->phone,
-            'address' => $request->address,
-            'country' => $request->country,
-            'country_id' => $request->country_id,
-            'city' => $request->city,
-            'pin_code' => $request->pincode
-        ]);
-
-
+        
         /**** Update LMS */
         return response()->json([
             'message' => 'Profile updated successful',
@@ -753,5 +752,28 @@ trait StudentProfileTrait
             ];
         }
         return $res;
+    }
+
+    public function triggerProfileUpdateEvent($request,$student,$event)
+    {
+        // dd($enrollment->course_id);
+        $updatedData = array_filter($request->all(), function ($value, $key) use ($student) {
+            return isset($student[$key]) && $student[$key] !== $value;
+        }, ARRAY_FILTER_USE_BOTH);
+        foreach ($updatedData as $key => $value) {
+            $updatedArray[$key] = $value;
+        }
+        // dd($updatedArray);
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_profile_update',
+            'actionType' => "Student Profile Updated",
+            'actionDescription' => "Student have updated their profile",
+            'student' => $student,
+            'enrollmentId' => " ",
+            'timestamp' => now(),
+            'display_json' => [
+                
+            ]
+        ]));
     }
 }

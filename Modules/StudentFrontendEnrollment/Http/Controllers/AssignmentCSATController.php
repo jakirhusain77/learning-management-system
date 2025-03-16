@@ -7,9 +7,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasons;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasonsMapping;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentFrontendEnrollment\Http\Requests\SubmitStudentEvaluatorCSATRequest;
 use Modules\StudentFrontendEnrollment\Http\Traits\AssignmentCSATTrait;
+use Modules\Webhook\Events\WebhookTriggered;
 use Throwable;
 
 class AssignmentCSATController extends Controller
@@ -47,7 +50,6 @@ class AssignmentCSATController extends Controller
                 422
             );
         }
-
         DB::transaction(static function () use ($request, $studentAssignment) {
             $cast = $studentAssignment->assignmentCsatForm()->create([
                 'student_id' => $studentAssignment->enrollment->student_id, //needs to be dynamic
@@ -60,17 +62,49 @@ class AssignmentCSATController extends Controller
                 'rating' => $request->input('rating'),
                 'comment' => $request->input('comment')
             ]);
-
             foreach ($request->input('reasons') as $reason) {
                 $cast
                     ?->assignmentCSATFormReasonsMapping()
                     ->create(['reason_id' => $reason]);
             }
+            
         });
-
+        $this->triggerAssignmentCsatEvent($studentAssignment,'assignment_csat_submitted',$request->input('comment'), $request->input('rating'));
         return response()->json([
             'status' => 'success',
             'message' => 'Assignment Rating Successfully'
         ]);
+    }
+
+    public function triggerAssignmentCsatEvent($studentAssignment,$event,$comment, $ratting)
+    {
+        $csatForm = $studentAssignment->assignmentCsatForm;
+        if ($csatForm) {
+            $reasons = AssignmentCSATFormReasonsMapping::where('csat_id', $csatForm->id)->get();
+        } else {
+            $reasons = collect(); // Return an empty collection if no related csat form exists
+        }
+
+
+        $reasonsIds = $reasons->pluck('reason_id')->toArray();
+        foreach($reasonsIds as $reason){
+            $reasonName[] = AssignmentCSATFormReasons::find($reason)->question;
+        }
+        // $reasons = implode(',', $reasonName);
+
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_assignment',
+            'actionType' => 'Assignment CSAT Submitted',
+            'actionDescription' => 'Assignment CSAT submitted for topic name "' . $studentAssignment?->assignment->topic->title . '" for Course: "' . $studentAssignment?->enrollment?->course?->course_name . '" and Batch: "' . $studentAssignment?->enrollment?->batch?->batch_date . '"',
+            'student' => $studentAssignment->enrollment->student,
+            'enrollmentId' => $studentAssignment->enrollment->id,
+            'display_json' => [
+                "comment" => $comment,
+                "commented_by" => auth()->user()->full_name,
+                "commented_at" => now(),
+                "rating" => $ratting,
+                'reasons' => $reasonName
+            ],
+        ]));
     }
 }

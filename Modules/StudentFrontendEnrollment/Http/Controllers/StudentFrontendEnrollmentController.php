@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\Assignment\Entities\Assignment;
+use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
@@ -27,6 +28,7 @@ use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\PackageEnrollmentsResource;
 use Modules\StudentFrontendEnrollment\Http\Traits\CourseAssignmentTrait;
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
+use Modules\Webhook\Events\WebhookTriggered;
 
 class StudentFrontendEnrollmentController extends Controller
 {
@@ -424,7 +426,7 @@ class StudentFrontendEnrollmentController extends Controller
         // $user = auth()->user();
         $student=$enrollment->student;
          $enrollment->update(['request_for_certificate' => 1]);
-        
+         $this->triggerCertificateRequestEvent($enrollment, 'Certificate.Request.AP');
         activity()
         ->causedBy($student)
         ->performedOn($student)
@@ -444,7 +446,7 @@ class StudentFrontendEnrollmentController extends Controller
         $country_code=$student->countryRelation?->phone_code;
         $phone_no=$country_code.$phone;
         $name=$student->full_name;
-        Mail::to($enrollment->student->email)->queue(
+        Mail::to($enrollment->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
             new CertificateGenerate($course_name)
         );
         Mail::to("support@lawsikho.in")->queue(new CertificateGenerateAdmin($course_name,$batch,$email,$phone_no,$name));
@@ -760,5 +762,25 @@ class StudentFrontendEnrollmentController extends Controller
         return response()->json([
             'message' => 'Student Campaign Stat updated successfully.',
         ], 201);
+    }
+
+    public function triggerCertificateRequestEvent($enrollment,$event)
+    {
+        // dd($enrollment->course_id);
+        $courseId = $enrollment->course_id;
+        
+        $courseName = Course::where('id',$courseId)->pluck('course_name')->implode(' ',);
+        // dd($courseName);
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
+            'actionType' => "Certificate Requested",
+            'actionDescription' => "Student Requested Certificate for course  : " . $courseName,
+            'student' => $enrollment->student,
+            'enrollmentId' => $enrollment->id,
+            'timestamp' => now(),
+            'display_json' => [
+                "course_name" => $courseName
+            ]
+        ]));
     }
 }

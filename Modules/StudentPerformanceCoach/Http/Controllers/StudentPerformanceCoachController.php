@@ -3,6 +3,7 @@
 namespace Modules\StudentPerformanceCoach\Http\Controllers;
 
 use App\Models\User;
+use App\Models\WeekDay;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,7 @@ use Modules\Student\Entities\Student;
 use Modules\Student\Entities\StudentWeekDayAvailability;
 use Modules\StudentPerformanceCoach\Http\Resources\CallLogResource;
 use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
+use Modules\Webhook\Events\WebhookTriggered;
 use Spatie\Activitylog\Models\Activity;
 use Throwable;
 
@@ -879,16 +881,51 @@ class StudentPerformanceCoachController extends Controller
                                 'range_id' => $item['rangeId'],
                                 'timezone' => $request->timeZone,
                             ];
+                            
                         })
                         ->toArray()
                 );
+                  
+                
             }
         });
-
+        // $this->triggerWeekdayAvailabilityEvent($student,$request,'Weekday.availability.AP');
         return response()->json([
             'status' => 'success',
             'message' => 'Successfully availability marked'
         ]);
+    }
+
+    public function triggerWeekdayAvailabilityEvent($student, $request, $event)
+    {
+        $timeZone = $request->timeZone;
+        $data = $request['data'];
+        $weekDayWithRange = [];
+
+        foreach ($data as $item) {
+            // Retrieve weekday name and range time
+            $weekDay = WeekDay::where('id', $item['weekDayId'])->value('name');
+            $time = PerformanceCoachRange::where('id', $item['rangeId'])->value('range_time');
+
+            // Append formatted string to array
+            $weekDayWithRange[] = "$weekDay at $time";
+        }
+
+        // Create a formatted string of availability
+        $availabilityDesc = implode(', ', $weekDayWithRange) . "($timeZone)";
+
+        // Trigger the event with formatted data
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_profile_update',
+            'actionType' => 'Mark Availability',
+            'actionDescription' => "{$student->full_name} has marked availability on {$availabilityDesc}.",
+            'student' => $student,
+            'enrollmentId' => " ",
+            'display_json' => [
+                "student_name" => $student->full_name
+            ],
+            'timestamp' => now(),
+        ]));
     }
 
     public function performanceCoachingUpdateStatus(): JsonResponse
@@ -1500,4 +1537,5 @@ Your comment: {$comment}"
         }
         return 'pause';
     }
+
 }

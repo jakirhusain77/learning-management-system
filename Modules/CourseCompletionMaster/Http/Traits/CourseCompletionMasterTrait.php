@@ -15,6 +15,7 @@ use Modules\CourseCompletionMaster\Repositories\Interfaces\CourseCompletionMaste
 use Modules\CourseCriteria\Repositories\Interfaces\CourseCriteriaRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Webhook\Events\WebhookTriggered;
 use PDF;
 
 trait CourseCompletionMasterTrait
@@ -439,7 +440,7 @@ trait CourseCompletionMasterTrait
             'batch_name' => $enrollment?->batch?->batch_date,
             'enrollment_code' => $enrollment->enrollment_code
         ];
-        Mail::to($enrollment->student->email)->queue(
+        Mail::to([$enrollment->student->email])->cc(env('ADMIN_EMAIL_ID'))->queue(
             new CourseCompletionEmail(
                 bodyData: $bodyData,
                 mailBody: $request->mail_body
@@ -530,7 +531,7 @@ trait CourseCompletionMasterTrait
             "uploads/enrollments/certificates/{$fileName}"
         );
 
-        $enrollment = Enrollment::query()
+        $enrollments = Enrollment::query()
             ->where('id', $enrollment->id)
             ->update([
                 'certificate_file' => $uploaded_file,
@@ -538,6 +539,8 @@ trait CourseCompletionMasterTrait
                 'certified_by' => auth()->user()->id,
                 'certified_datetime' => now()
             ]);
+
+        $this->triggerEventForGenerateCertificate($enrollment->id, 'Certificate.Generate');
 
         return [
             'data' => [
@@ -614,5 +617,21 @@ trait CourseCompletionMasterTrait
         ]);
 
         return apiResponse([], 'Certificate Removed Successfully');
-      }
+    }
+
+    public function triggerEventForGenerateCertificate($enrollmentId, $event)
+    {
+        $enrollmentData = Enrollment::with('course', 'student', 'batch')->find($enrollmentId);
+
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
+            'actionType' => "Certificate Generated",
+            'actionDescription' => 'Certificate is generated for course ' . $enrollmentData->course->course_name,
+            'student' => $enrollmentData->student,
+            'enrollmentId' => $enrollmentId,
+            'display_json' => [
+                "course_name" => $enrollmentData->course->course_name
+            ]
+        ]));
+    }
 }

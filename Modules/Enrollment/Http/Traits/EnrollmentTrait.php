@@ -59,6 +59,7 @@ use Modules\Enrollment\Emails\SendMailForStudentsCountInBatch;
 use Modules\Enrollment\Jobs\MultipleEnrollmentBatchMigration;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
+use Modules\Webhook\Events\WebhookTriggered;
 
 trait EnrollmentTrait
 {
@@ -796,6 +797,8 @@ trait EnrollmentTrait
             auth()->user()->id
         );
 
+        $this->triggerEnrollmentCertifyEvent($data['enrollment_ids'], 'Enrollment.Certified');
+
         return $this->apiResponse([], 'Enrollments certified successfully');
     }
 
@@ -883,7 +886,6 @@ trait EnrollmentTrait
                     $expiry_date = Carbon::now()->addDays(
                         $duration_days_count?->duration_days
                     );
-                    \Log::info('yes');
                     if ($dbEnrollment->package_id) {
                         //check if Package is eligable for adding batch
                         if (
@@ -910,7 +912,6 @@ trait EnrollmentTrait
                                 422
                             );
                         }
-                        \Log::info('yes3');
                         $newEnrollment = $this->enrollmentRepo->create([
                             'course_id' => $dbEnrollment->course_id,
                             'batch_id' => $request->batch_id,
@@ -929,9 +930,9 @@ trait EnrollmentTrait
                             'course_expiry_date' => $expiry_date,
                             'enrollment_expire_at' => $expiry_date,
                             'enrollment_code_created_at' => now(),
-                            'created_by' => auth()->user()->id
+                            'created_by' => auth()->user()->id,
+                            'comment' => $request->comment,
                         ]);
-                        \Log::info('yes2');
                         //updating New enrollment's enrollment_code
                         $this->enrollmentRepo->update($newEnrollment->id, [
                             'enrollment_code' => $this->generateEnrollmentCodeForPackageBatch(
@@ -953,7 +954,6 @@ trait EnrollmentTrait
                         // return $newEnrollment;
                         // });
                     } else {
-                        \Log::info('yes4');
                         // check if same course, batch exist
                         $enrollment_data = Enrollment::where(
                             'course_id',
@@ -963,7 +963,6 @@ trait EnrollmentTrait
                             ->where('student_id', $dbEnrollment->student_id)
                             ->where('status', '!=', Enrollment::PENDING)
                             ->first();
-                        \Log::info($enrollment_data);
                         if ($enrollment_data) {
                             if ($count_enrollment == 1) {
                                 return $this->apiResponse(
@@ -976,9 +975,9 @@ trait EnrollmentTrait
                                 $batchNotAddedForFewEnrollment = true;
                             }
                         } else {
-                            \Log::info('yes5');
                             $this->enrollmentRepo->update($enrollment, [
                                 'batch_id' => $request['batch_id'],
+                                'comment' => $request['comment'],
                                 'batch_assigned_by' => auth()->user()->id,
                                 'enrollment_expire_at' => $expiry_date,
                                 'enrollment_code' => $this->generateEnrollmentCodeForCourse(
@@ -989,9 +988,7 @@ trait EnrollmentTrait
                                 'enrollment_code_created_at' => now()
                             ]);
                         }
-                        \Log::info('yes6');
                     }
-                    \Log::info('yes1');
                 }
 
                 // update data in revenue api for batch assign proces
@@ -1044,7 +1041,7 @@ trait EnrollmentTrait
             $batch_name = $batchDate->batch_date;
             $course_name = $dbEnrollment->course->course_name;
             $studentName = $dbEnrollment->student->full_name;
-            Mail::to($dbEnrollment->student->email)->queue(
+            Mail::to([$dbEnrollment->student->email])->cc(env('ADMIN_EMAIL_ID'))->queue(
                 new BatchAdded($batch_name, $course_name, $studentName) //we might nee to add course and enrollment code here
             );
             // dispatch job to create batch at endmingle side
@@ -1081,6 +1078,12 @@ trait EnrollmentTrait
                     }
                 }
             }
+            if($dbEnrollment->package_id){
+                $this->triggerEventForBatch($newEnrollment, 'Batch.Add', null, $request->comment,$request);
+            }else{
+                $this->triggerEventForBatch($dbEnrollment, 'Batch.Add', null, $request->comment,$request);
+            }
+            // $this->triggerEventForBatch($dbEnrollment, 'Batch.Add', null, $request->comment,$request);
             DB::commit();
 
             if($studentsCountInBatch > 99 && $studentsCountInBatch < 104) {
@@ -1204,11 +1207,14 @@ trait EnrollmentTrait
                 ->first();
 
             if ($enrollment) {
-                Mail::to($enrollment->fresh()->student->email)->queue(
+                Mail::to($enrollment->fresh()->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
                     new PackageEnrollmentCreated($enrollment?->fresh())
                 );
             }
+            $this->triggerEventForPackage($enrollment, 'Package.Enrollment.AP');
         }
+
+        
 
         return $this->apiResponse(
             [],
@@ -1282,23 +1288,26 @@ trait EnrollmentTrait
                     );
                 }
 
-                $this->createEnrollmentsForBootcamp(
+                $enrollment = $this->createEnrollmentsForBootcamp(
                     $courses,
                     $request,
                     $student
                 );
 
                 // sending the mail
-                Mail::to($student->email)->queue(
+                Mail::to($student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
                     new BootcampEnrollmentCreated($bootcamp->name, $student)
                 );
 
                 // creating written course enrollments
-                $this->createEnrollmentsForBootcamp(
+                $writtenCourseEnrollment = $this->createEnrollmentsForBootcamp(
                     $writtenCourses,
                     $request,
                     $student
                 );
+
+                // trigger the bootcamp enrollment created event
+                $this->triggerBootcampEnrollmentEvent($student, $enrollment, 'Bootcamp.Enrollment.AP', $bootcamp->name, $writtenCourseEnrollment);
 
                 return $this->apiResponse(
                     [],
@@ -1357,24 +1366,27 @@ trait EnrollmentTrait
                     );
                 }
 
-                $this->createEnrollmentsForBootcamp(
+                $enrollment =  $this->createEnrollmentsForBootcamp(
                     $courses,
                     $request,
                     $student
                 );
 
                 // sending the mail
-                Mail::to($student->email)->queue(
+                Mail::to($student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
                     new BootcampEnrollmentCreated($bootcamp->name, $student)
                 );
 
                 // creating written course enrollments
-                $this->createEnrollmentsForBootcamp(
+                $writtenCourseEnrollment = $this->createEnrollmentsForBootcamp(
                     $writtenCourses,
                     $request,
                     $student
                 );
 
+                // trigger the bootcamp enrollment created event
+                $this->triggerBootcampEnrollmentEvent($student, $enrollment, 'Bootcamp.Enrollment.AP', $bootcamp->name, $writtenCourseEnrollment);
+                
                 return $this->apiResponse(
                     [],
                     $this->enrollmentCreated,
@@ -1496,7 +1508,7 @@ trait EnrollmentTrait
                 $request['package_id']
             );
         }
-
+        
         if (count($packageCourses) > 0) {
             // get enrollment data
             $enrollment = Enrollment::query()
@@ -1508,9 +1520,9 @@ trait EnrollmentTrait
                 ->whereNull('bootcamp_name')
                 ->orderBy('id', 'DESC')
                 ->first();
-
+                $this->triggerPackageEnrollmentEvent($request,$enrollment, 'Package.Enrollment.Lawsikho');
             if ($enrollment) {
-                Mail::to($enrollment->fresh()->student->email)->queue(
+                Mail::to($enrollment->fresh()->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
                     new PackageEnrollmentCreated($enrollment?->fresh())
                 );
             }
@@ -1641,7 +1653,8 @@ trait EnrollmentTrait
             $enrollment->load('student');
 
             $validated = $request->validate([
-                'batch_id' => 'required|exists:course_batches,id|integer'
+                'batch_id' => 'required|exists:course_batches,id|integer',
+                'comment' => 'required|string'
             ]);
 
             // check if same course, batch exist for same student
@@ -1704,6 +1717,7 @@ trait EnrollmentTrait
                     'created_by' => auth()->user()->id,
                     'package_id' => $enrollment->package_id,
                     'dashboard_journey_steps' => $enrollment->dashboard_journey_steps,
+                    'comment' => $validated['comment']
                 ]);
 
                 $apiData = Enrollment::where('batch_id', $validated['batch_id'])
@@ -1813,6 +1827,8 @@ trait EnrollmentTrait
                         );
                     }
                 }
+                // trigger event to send batch migrate data to student journey
+                $this->triggerEventForBatch($newEnrollment, 'Batch.Migrated', $secondLatestEnrollment, $validated['comment'],$request); 
                 DB::commit();
             });
 
@@ -1856,10 +1872,12 @@ trait EnrollmentTrait
 
         $validated = $request->validate([
             'course_id' => 'required|exists:courses,id|integer',
-            'batch_id' => 'nullable|exists:course_batches,id|integer'
+            'batch_id' => 'nullable|exists:course_batches,id|integer',
+            'comment' => 'required|string'
         ]);
 
 
+        // return $validated;
         // check if same course, batch exist for same student
         $check = Enrollment::query()
             ->where('course_id', $validated['course_id'])
@@ -1933,8 +1951,9 @@ trait EnrollmentTrait
                 'ls_order_id' => $enrollment->ls_order_id,
                 'dashboard_journey_steps' => $dashboardJourneyStep ?? null,
                 'created_by' => auth()->user()->id,
+                'comment' => $validated['comment']
             ]);
-
+            $this->triggerCourseMigrateEvent($validated,$enrollment,$newEnrollment, 'Course.Migrate.AP');
             if (array_key_exists('batch_id', $validated)) {
                 $enrollmentCode = $this->generateEnrollmentCodeForCourse(
                     $newEnrollment->id,
@@ -3149,5 +3168,186 @@ trait EnrollmentTrait
 
             Log::error($e->getMessage());
         }
+    }
+
+    public function triggerCourseEnrollmentEvent($student, $courseEnrollment, $event,$request)
+    {
+        $enrollmentData = Enrollment::with('course', 'batch')->find($courseEnrollment->id);
+        $assignmentTextBatchAdd = ($event == 'Course.Enrollment.AP' && $request->shift_assignments == 'true') 
+    ? ' With this batch`s all assignments are assigned to you.' 
+    : '';
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
+            'actionType' => 'Student is enrolled in course',
+            'actionDescription' => $event == 'Course.Enrollment.AP'
+            ? 'Student has enrolled in "' . $enrollmentData->course->course_name . '" with Batch"' . $enrollmentData->batch->batch_date . '" on assignment portal manually by "' . auth()->user()->full_name. '"'.$assignmentTextBatchAdd
+            : 'Student has purchased course from lawsikho, with course name : "' . $enrollmentData->course->course_name.'"',
+            'student' => $student,
+            'enrollmentId' => $courseEnrollment->id,
+            'timestamp' => now(),
+            'display_json' => [
+                "course_name" => $enrollmentData->course->course_name
+            ]
+
+        ]));
+    }
+    public function triggerPackageEnrollmentEvent($request,$enrollment,$event)
+    {
+        // dd($packageCourses);
+        $packageName = Package::where('id',$request->package_id)->pluck('name')->implode(', ');
+        // dd($packageName);
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
+            'actionType' => 'Student is enrolled in package',
+            'actionDescription' => "Package purchased from Lawsikho with package name : " . $packageName,
+            'student' => $enrollment->student,
+            'enrollmentId' => $enrollment->id,
+            'timestamp' => now(),
+            'display_json' => [
+                "package_name" => $packageName
+            ]
+        ]));
+    }
+
+    public function triggerBootcampEnrollmentEvent($student, $courseEnrollment, $event, $bootcampName = null, $writtenCourseEnrollment = null)
+    {
+        $enrollmentId = null;
+        if($event == 'Bootcamp.Enrollment.AP'){
+            $bootcampName = $bootcampName;
+        }else{
+        $bootcampName = $courseEnrollment->bootcamp_name;
+        $enrollmentId = $courseEnrollment->id;
+        }
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
+            'actionType' => 'Student is enrolled in bootcamp',
+            'actionDescription' => $event == 'Bootcamp.Enrollment.AP'
+            ? 'Student has enrolled in bootcamp enrollment on assignment portal manually by "' . auth()->user()->full_name .'" with bootcamp : "' . $bootcampName . '"'
+            : 'Student has purchased bootcamp from lawsikho with bootcamp : "' . $bootcampName . '"',
+            'student' => $student,
+            'enrollmentId' => $enrollmentId ?? null,
+            'timestamp' => now(),
+            'display_json' => [
+                "bootcamp_name" => $bootcampName
+            ]
+        ]));
+
+    }
+
+    public function triggerEventForBatch($enrollment, $event, $oldEnrollment = null, $comment,$request)
+    {
+        $enrollmentData = Enrollment::with('batch','course', 'student')->find($enrollment->id);
+        if($oldEnrollment){
+            $oldBatch = CourseBatch::where('id', $oldEnrollment->batch_id)->value('batch_date');
+        }
+        $assignmentTextBatchAdd = ($event == 'Batch.Add' && $request->shift_batch == 'true') 
+    ? ' With this batch`s all assignments are assigned to you.' 
+    : '';
+
+$assignmentTextBatchMigrate = ($event != 'Batch.Add') 
+    ? ($request->shift_assignment == 1
+        ?' All the assignments of previous batch is assigned to you.' 
+        : ' All the assignments of this batch is assigned to you.' )
+    : '';
+
+$actionDescription = $event == 'Batch.Add'
+    ? 'Student is assigned in new batch: "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ').' . $assignmentTextBatchAdd
+    : 'Student is migrated from: "' . $oldBatch . '" to "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ').' . $assignmentTextBatchMigrate;
+
+    
+
+
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_batch',
+            'actionType' => $event == 'Batch.Add'
+            ? 'Batch Allocated'
+            : 'Batch Migrated',
+            'actionDescription' => $actionDescription,
+            'student' => $enrollmentData->student,
+            'enrollmentId' => $enrollment->id,
+            'display_json' => [
+               "comment" => $comment,
+               "description" => $actionDescription,
+               "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
+               "commented_at" => now()
+            ]
+        ]));
+    }
+
+    public function triggerEventForPackage($enrollment, $event)
+    {
+        $enrollmentData = Enrollment::with('package','student')->find($enrollment->id);
+         
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
+            'actionType' => 'You are enrolled in package',
+            'actionDescription' => 'You are assigned in package : "' . $enrollmentData->package->name . '"',
+            'student' => $enrollmentData->student,
+            'enrollmentId' => $enrollment->id,
+            'display_json' => [
+                "package_name" => $enrollmentData->package->name
+            ]
+        ]));
+    }
+
+
+    public function triggerEnrollmentCertifyEvent($enrollmentIds, $event)
+    {
+        if(count($enrollmentIds) == 1){
+            $enrollment = Enrollment::with('student')->find($enrollmentIds[0]);
+
+            event (new WebhookTriggered($event, [
+                'type' => 'ap_enrollment',
+                'actionType' => 'Your enrollment is certified',
+                'actionDescription' => 'Your enrollment is certified by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')',
+                'student' => $enrollment->student,
+                'enrollmentId' => $enrollment->id,
+                'display_json' => [
+                    "enrollment_id" => $enrollment->id,
+                    "certified_by" => auth()->user()->full_name
+                ]
+            ]));
+        }
+    }
+    public function triggerCourseMigrateEvent($validated,$enrollment,$newEnrollment,$event)
+    {
+        // dd($enrollment->course_id);
+        $courseName = Course::where('id',$validated['course_id'])->pluck('course_name')->implode(', ');
+        $oldCourseName = Course::where('id',$enrollment->course_id)->pluck('course_name')->implode(', ');
+        // dd($courseName);
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_course_migrate',
+            'actionType' => 'Course Migrated',
+            'actionDescription' => 'Course migrated in Lawsikho Assignment Portal from Course  : "' . $oldCourseName . '" to "' . $courseName . '"  " by "' . auth()->user()->full_name . '"(' . auth()->user()->email . ')',
+            'student' => $newEnrollment->student,
+            'enrollmentId' => $newEnrollment->id,
+            'timestamp' => now(),
+            'display_json' => [
+                "old_course_name" => $oldCourseName,
+                "new_course_name" => $courseName,
+                "comment" => $validated['comment'],
+                "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
+                "commented_at" => now()
+            ]
+        ]));
+    }
+
+    public function triggerEnrollmentUpdateEvent($status,$comment,$enrollment,$event)
+    {
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_enrollment',
+            'actionType' => 'Enrollment Status Changed',
+            'actionDescription' => 'Enrollment status is changed to : "' . (($status == 1) ? 'Active' : 'Inactive') . '" By "'.auth()->user()->full_name.'"',
+            'student' => $enrollment->student,
+            'enrollmentId' => $enrollment->id,
+            'timestamp' => now(),
+            'display_json' => [
+                "enrollment_id" => $enrollment->id,
+                "status" => ($status == 1) ? 'Active' : 'Inactive',
+                "comment" => $comment ?? null,
+                "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
+                "commented_at" => now()
+            ]
+        ]));
     }
 }

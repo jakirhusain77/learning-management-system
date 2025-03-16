@@ -56,6 +56,8 @@ use Modules\Student\Emails\UpdateRevenueError;
 use Modules\Student\Http\Resources\SearchCityResource;
 use Modules\Student\Jobs\SendStudentSubscriberTokenToFCM;
 use Modules\Student\Jobs\SendStudentSubscriberTokenToScheduleApp;
+use Modules\Webhook\Events\WebhookTriggered;
+use PhpOffice\PhpSpreadsheet\Calculation\Web;
 
 trait StudentTrait
 {
@@ -146,7 +148,7 @@ trait StudentTrait
     public function generatePassword(array $request): string
     {
         $password = Str::random(8);
-        Mail::to($request['email'])->queue(
+        Mail::to($request['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
             new StudentPasswordGeneration([
                 'full_name' => $request['full_name'],
                 'password' => $password,
@@ -1093,7 +1095,7 @@ trait StudentTrait
 
         // Activate Students
         $data = $this->studentRepo->activate($request['student_ids']);
-
+        // $this->triggerStudentActivateEvent($request,'Student.Activate.AP');
         $this->addActivityLogsAndComments(
             $studentIds,
             $request,
@@ -1102,9 +1104,10 @@ trait StudentTrait
             'student activated',
             1
         );
+
         $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
         foreach ($emails as $email) {
-            Mail::to($email)->queue(
+            Mail::to($email)->cc(env('ADMIN_EMAIL_ID'))->queue(
                 new StatusActivated($request->get('status'))
             );
         }
@@ -1128,7 +1131,7 @@ trait StudentTrait
 
         // Deactivate Student
         $data = $this->studentRepo->deactivate($studentIds);
-
+        // $this->triggerStudentDeactivateEvent($request,'Student.Deactivate.AP');
         $this->addActivityLogsAndComments(
             $studentIds,
             $request,
@@ -1146,7 +1149,7 @@ trait StudentTrait
 
         $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
         foreach ($emails as $email) {
-            Mail::to($email)->queue(
+            Mail::to($email)->cc(env('ADMIN_EMAIL_ID'))->queue(
                 new StatusDeactivated($request->get('status'))
             );
         }
@@ -1527,6 +1530,11 @@ trait StudentTrait
         // update student profile at revenue side
 
         $this->updateRevenueProfile($student, $validatedData);
+        if($validatedData['email'] != $student->email){
+            $this->triggerEventForEmailUpdate($student, 'Email.Updated', $validatedData['email'], $validatedData['comment']);
+        }else{
+            $this->triggerEventforUpdate($student, 'Student.Profile.Updated', $validatedData['comment']);
+        }
 
         // Student Record Update
         $student->update([
@@ -1727,5 +1735,111 @@ trait StudentTrait
                 422
             );
         }
+    }
+
+    public function triggerEventForEmailUpdate($student, $event, $email, $comment)
+    {
+        $actionDescription = '"' . auth()->user()->full_name . '" have updated your email from "' . $student->email . '" to "' . $email . '"';
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_profile_update',
+            'actionType' => 'Your email has been updated',
+            'actionDescription' => $actionDescription,
+            'student' => $student,
+            'newEmail' => $email,
+            'display_json' => [
+                "comment" => $comment,
+                "description" => $actionDescription,
+                "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
+                "commented_at" => now()
+            ]
+        ]));
+    }
+
+
+    public function triggerEventForPasswordChange($student, $event)
+    {
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_profile_update',
+            'actionType' => 'Student`s password has been changed',
+            'actionDescription' => 'Password has been changed',
+            'student' => $student,
+            'display_json' => [
+                "student_name" => $student->full_name
+            ]
+        ]));
+    }
+
+    public function triggerEventforUpdate($student, $event, $comment)
+    {
+        $actionDescription = '"' . auth()->user()->full_name . ' (' . auth()->user()->email . ')' . '" have updated student profile';
+        event(new WebhookTriggered($event, [
+            'type' => 'ap_profile_update',
+            'actionType' => 'Student profile has been updated',
+            'actionDescription' => $actionDescription,
+            'student' => $student,
+            'display_json' => [
+               "comment" => $comment,
+                "description" => $actionDescription,
+                "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
+                "commented_at" => now()
+            ]
+        ]));
+    }
+    public function triggerStudentActivateEvent($request,$event)
+    {
+        // dd($packageCourses);
+        $students = Student::whereIn('id', $request['student_ids'])->get();
+
+        // Create a collection of payloads for each student
+        $studentPayloads = $students->map(function ($student) use ($event) {
+            return [
+                'type' => 'ap_profile_update',
+                'actionType' => "Student Activated",
+                'actionDescription' => 'Student Activated and student name is "' . $student->full_name . '"',
+                'student' => $student,
+                'enrollmentId' => " ",
+                'timestamp' => now(),
+                'display_json' => [
+                    "student_name" => $student->full_name
+                ]
+            ];
+        });
+        
+        // Dispatch the events
+        $studentPayloads->each(function ($payload) use ($event) {  // Add use ($event) here to make it available in the closure
+            event(new WebhookTriggered($event, $payload));
+        });
+        
+
+        
+    }
+
+    public function triggerStudentDeactivateEvent($request,$event)
+    {
+        // dd($packageCourses);
+        $students = Student::whereIn('id', $request['student_ids'])->get();
+
+        // Create a collection of payloads for each student
+        $studentPayloads = $students->map(function ($student) use ($event) {
+            return [
+                'type' => 'ap_profile_update',
+                'actionType' => "Student Deactivated",
+                'actionDescription' => '"' . $student->full_name . '" is Deactivated',
+                'student' => $student,
+                'enrollmentId' => " ",
+                'timestamp' => now(),
+                'display_json' => [
+                    "student_name" => $student->full_name
+                ]
+            ];
+        });
+        
+        // Dispatch the events
+        $studentPayloads->each(function ($payload) use ($event) {  // Add use ($event) here to make it available in the closure
+            event(new WebhookTriggered($event, $payload));
+        });
+        
+
+        
     }
 }

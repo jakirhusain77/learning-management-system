@@ -20,7 +20,7 @@ use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface
 use Modules\Student\Entities\Student;
 use Modules\Student\Http\Resources\StudentIndexResource;
 use Carbon\Carbon;
-
+use Modules\Webhook\Events\WebhookTriggered;
 
 trait NotificationTrait
 {
@@ -83,7 +83,7 @@ public function create_notification_for_specific_range(
             $request->all(),
             auth()->user()
         )->onQueue('default_medium');
-
+        // $this->triggerCreateNotificationEvent($request, 'Create.Notification.AP');
         // Return a success response
         return apiResponse([], 'Notification Created');
     } else {
@@ -102,7 +102,7 @@ public function create_notification_for_specific_range(
                 auth()->user()
             )->onQueue('default_medium')
              ->delay(now()->addSecond($delay));
-
+            //  $this->triggerCreateNotificationEvent($request,'Create.Notification.AP');
             // Return a success response
             return apiResponse([], 'Notification Created');
         } catch (\Exception $e) {
@@ -395,5 +395,23 @@ public function create_notification_for_specific_range(
                 'range' => rangeForPagination($data)
             ]
         ]);
+    }
+
+    public function triggerCreateNotificationEvent($request,$event)
+    {
+        // dd($packageCourses);
+        // $enrollmentStatus = 
+        // dd($packageName);
+        // dd($request->query('title'));
+        $studentId = implode($request->query('student_id'));
+        $student = Student::where('id',$studentId)->get();
+        $studentName = implode(($student->pluck('full_name')->toArray()));
+        event(new WebhookTriggered($event, [
+            'actionType' => $event,
+            'actionDescription' => "Notification Send to " . $studentName,
+            'student' => $student->first(),
+            'enrollmentId' => ' ',
+            'timestamp' => now(),
+        ]));
     }
 }
