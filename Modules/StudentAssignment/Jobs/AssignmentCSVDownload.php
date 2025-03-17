@@ -12,6 +12,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\StudentAssignment\Emails\StudentAssignmentCSVCompletedMail;
@@ -33,17 +34,20 @@ class AssignmentCSVDownload implements ShouldQueue
     public function __construct(protected User $user, protected array $request)
     {
         //
+      //  dd($request);
+      Log::info('AssignmentCSVDownload job is running.');
     }
 
     public function handle()
     {
+        Log::info('gettting in handle');
         $filename =
             'assignments-' .
             time() .
             uniqid('ass', false) .
             $this->user->id .
             '.csv';
-
+            Log::info($filename);
         $fileS3Path = 'exports/tmp/assignments';
 
         $data = [
@@ -63,7 +67,7 @@ class AssignmentCSVDownload implements ShouldQueue
         $localFileName = storage_path("tmp/{$filename}");
 
         $handle = fopen($localFileName, 'w');
-
+     
         fputcsv($handle, [
             'Enrollment Code',
             'Student Name',
@@ -78,29 +82,30 @@ class AssignmentCSVDownload implements ShouldQueue
             'Status',
             'Student’s availability for taking calls'
         ]);
+        Log::info('5');
+        $this->getAssignments()->chunk(100, function ($assignments) use ($handle) {
+            foreach ($assignments as $assignment) {
+                $status = $this->checkTheStatus(
+                    $assignment->status,
+                    $assignment->submit_counter,
+                    $assignment->submission_last_date
+                );
 
-        $this->getAssignments()->each(function ($assignment) use ($handle) {
-            $status = $this->checkTheStatus(
-                $assignment->status,
-                $assignment->submit_counter,
-                $assignment->submission_last_date
-            );
-
-            fputcsv($handle, [
-                $assignment->enrollment->enrollment_code,
-                $assignment->enrollment->student->full_name,
-                $assignment->enrollment->student->email,
-                $assignment->enrollment->student?->countryRelation?->phone_code,
-                $assignment->enrollment->student->phone,
-                $assignment->enrollment->course->course_name,
-                $assignment->assignment->topic->title,
-                $assignment->enrollment->batch?->batch_date,
-                $assignment->created_at,
-                $assignment->results->first()->submitted_date ?? '',
-                $status,
-                getStudentWeeklyAvailability($assignment->enrollment->student->weekdayAvailability)
-
-            ]);
+                fputcsv($handle, [
+                    $assignment->enrollment->enrollment_code,
+                    $assignment->enrollment->student->full_name,
+                    $assignment->enrollment->student->email,
+                    $assignment->enrollment->student?->countryRelation?->phone_code,
+                    $assignment->enrollment->student->phone,
+                    $assignment->enrollment->course->course_name,
+                    $assignment->assignment->topic->title,
+                    $assignment->enrollment->batch?->batch_date,
+                    $assignment->created_at,
+                    $assignment->results->first()->submitted_date ?? '',
+                    $status,
+                    getStudentWeeklyAvailability($assignment->enrollment->student->weekdayAvailability)
+                ]);
+            }
         });
 
         $storageInstance->putFileAs(
@@ -111,7 +116,7 @@ class AssignmentCSVDownload implements ShouldQueue
 
         $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
         $data['path'] = $s3FileUrl;
-
+        Log::info($s3FileUrl);
         File::delete($localFileName);
 
         $this->user->notifyNow(
@@ -247,11 +252,8 @@ class AssignmentCSVDownload implements ShouldQueue
                 'results' => fn ($query) => $query
                     ->select(['id', 'assignment_id', 'submitted_date'])->with(['student.weekdayAvailability.weekDay', 'student.weekdayAvailability.range'])
                     ->latest('id'),
-
-
             ])
-            ->latest('id')
-            ->lazy();
+            ->latest('id');
     }
 
     private function checkTheStatus(

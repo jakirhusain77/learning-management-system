@@ -206,7 +206,7 @@ trait StudentAssignmentTrait
         AssignmentCSVDownload::dispatch(
             auth()?->user(),
             $request->all()
-        )->onQueue('default_medium');
+        );
         return apiResponse('', 'Assignment Csv file exporting started');
     }
 
