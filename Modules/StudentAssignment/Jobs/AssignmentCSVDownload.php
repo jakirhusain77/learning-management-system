@@ -83,7 +83,7 @@ class AssignmentCSVDownload implements ShouldQueue
             'Student’s availability for taking calls'
         ]);
         Log::info('5');
-        $this->getAssignments()->chunk(100, function ($assignments) use ($handle) {
+        $this->getAssignments()->chunk(5000, function ($assignments) use ($handle) {
             foreach ($assignments as $assignment) {
                 $status = $this->checkTheStatus(
                     $assignment->status,
