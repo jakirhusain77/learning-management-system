@@ -86,7 +86,8 @@ class StudentCSVDownloadStart implements ShouldQueue
             
         ]);
 
-        $this->getStudents()->each(function ($student) use ($handle) {
+        $this->getStudents()->chunk(5000)->each(function ($students) use ($handle) {
+            foreach ($students as $student) {
             $courseArr = [];
             $packageArr = [];
             $bootcampArr = [];
@@ -97,7 +98,7 @@ class StudentCSVDownloadStart implements ShouldQueue
             foreach ($courses as $val) {
                 $courseArr[] = $val;
             }
-            $Courses = implode(',', $courseArr);
+            $courses = implode(',', $courseArr);
 
             $packages = $student->enrollments->map(
                 fn ($enrollment) => $enrollment?->package?->name
@@ -105,31 +106,31 @@ class StudentCSVDownloadStart implements ShouldQueue
             foreach ($packages as $val) {
                 $packageArr[] = $val;
             }
-            $Packages = implode(',', $packageArr);
+            $packages = implode(',', $packageArr);
             $bootcamps = $student->enrollments->map(
                 fn ($enrollment) => $enrollment?->bootcamp_name
             );
             foreach ($bootcamps as $val) {
                 $bootcampArr[] = $val;
             }
-            $Bootcamp = implode(',', $bootcampArr);
+            $bootcamp = implode(',', $bootcampArr);
             $enrollment_form_filled =
                 $student->enrollment_form_filled_at != null ? 'Y' : 'N';
 
             // CHECK FOR SPECIFIC COURSE
             if (Arr::has($this->request, 'course_id')) {
                 $courseArr = [];
-                $Courses = '';
+                $courses = '';
                 foreach ($this->request['course_id'] as $value) {
-                    $course = Course::where('id', $value)->first();
-                    $enrollment = Enrollment::where('course_id', $value)
-                        ->where('student_id', $student->id)
-                        ->first();
-                    if ($enrollment) {
-                        $courseArr[] = $course->course_name;
-                    }
+                $course = Course::where('id', $value)->first();
+                $enrollment = Enrollment::where('course_id', $value)
+                    ->where('student_id', $student->id)
+                    ->first();
+                if ($enrollment) {
+                    $courseArr[] = $course->course_name;
                 }
-                $Courses = implode(',', $courseArr);
+                }
+                $courses = implode(',', $courseArr);
             }
 
             fputcsv($handle, [
@@ -146,15 +147,14 @@ class StudentCSVDownloadStart implements ShouldQueue
                 $student->pin_code,
                 $student->status == 1 ? 'Active' : 'Inactive',
 
-                $Courses,
-                $Packages,
-                $Bootcamp,
+                $courses,
+                $packages,
+                $bootcamp,
                 $enrollment_form_filled,
                 getStudentWeeklyAvailability($student->weekdayAvailability),
-
             ]);
+            }
         });
-
         $storageInstance->putFileAs(
             $fileS3Path,
             new \Illuminate\Http\File($localFileName),

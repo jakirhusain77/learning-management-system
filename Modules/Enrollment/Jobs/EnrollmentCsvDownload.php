@@ -84,9 +84,10 @@ class EnrollmentCsvDownload implements ShouldQueue
 
                 
 
-        $this->getEnrollments()->each(function ($enrollment) use ($handle) {
-            $questionAnswer=$enrollment->courseOptionalQuestionAnswers->pluck('answer','question');
-            
+        $this->getEnrollments()->chunk(5000)->each(function ($chunk) use ($handle) {
+            $chunk->each(function ($enrollment) use ($handle) {
+            $questionAnswer = $enrollment->courseOptionalQuestionAnswers->pluck('answer', 'question');
+
             fputcsv($handle, [
                 $enrollment->enrollment_code,
                 $enrollment->student->full_name,
@@ -96,13 +97,12 @@ class EnrollmentCsvDownload implements ShouldQueue
                 $enrollment->course->course_name,
                 $enrollment->batch->batch_date ?? null,
                 $questionAnswer,
-                $enrollment->status === Enrollment::ACTIVE
-                    ? 'ACTIVE'
-                    : 'DEACTIVE',
+                $enrollment->status === Enrollment::ACTIVE ? 'ACTIVE' : 'DEACTIVE',
                 getStudentWeeklyAvailability($enrollment->student->weekdayAvailability),
                 $this->getBootcampName($enrollment),
-                $enrollment->is_batch_migrated == Enrollment::BATCH_MIGRATED ? 'Yes':'No',
+                $enrollment->is_batch_migrated == Enrollment::BATCH_MIGRATED ? 'Yes' : 'No',
             ]);
+            });
         });
 
       
