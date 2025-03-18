@@ -264,13 +264,7 @@
                                                                     </td>
 
                                                                     <td> &nbsp;</td>
-                                                                    <td width="46">
-                                                                        <!-- <img alt="logo"
-                                                                            src=""
-                                                                            width="46"
-                                                                            height="40"
-                                                                            style="max-width:46px;"> -->
-                                                                    </td>
+                                                                    
                                                                 </tr>
 
                                                                 </tbody>
@@ -333,7 +327,7 @@
                                                         <td class="nopad"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
 
-                                                            Please Find the {{/**  $data['csv_from_listing']*/ }} csv file
+                                                          
                                                             download
                                                             button below. Click on the button to download the file
 
@@ -405,7 +399,7 @@
                                                             If you're having trouble clicking the "Download CSV File"
                                                             button, copy and paste the URL below into your web browser:
                                                             <a
-                                                                href="{{ $data['path'] }}">{{ $data['path'] }}</a>
+                                                               
 
                                                         </td>
                                                     </tr> -->
