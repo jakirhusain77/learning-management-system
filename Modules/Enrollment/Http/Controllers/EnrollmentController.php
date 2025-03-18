@@ -1657,7 +1657,7 @@ class EnrollmentController extends Controller
         // if admin want to add missed assingment of period between from enrollment deactivation to activation
         if ($request->status == Enrollment::ACTIVE && $request->add_missed_assignments) {
             // Dispatch job to handle missed assignments
-            dispatch(new HandleMissedAssignments($enrollment, $request->all(), $actionBy));
+            dispatch(new HandleMissedAssignments($enrollment, $request->all(), $actionBy->id))->onQueue('default_medium');
         }
 
         return $this->apiResponse(
