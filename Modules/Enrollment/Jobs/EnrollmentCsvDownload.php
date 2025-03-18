@@ -84,7 +84,7 @@ class EnrollmentCsvDownload implements ShouldQueue
 
                 
 
-        $this->getEnrollments()->chunk(100)->each(function ($chunk) use ($handle) {
+        $this->getEnrollments()->chunk(5000)->each(function ($chunk) use ($handle) {
             $chunk->each(function ($enrollment) use ($handle) {
             $questionAnswer = $enrollment->courseOptionalQuestionAnswers->pluck('answer', 'question');
 
