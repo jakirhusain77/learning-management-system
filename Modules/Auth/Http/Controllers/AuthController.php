@@ -114,11 +114,11 @@ class AuthController extends Controller
         }
 
         // 6. Queue the activity log instead of processing it synchronously
-        $this->dispatch(new LogUserActivity($user))->onQueue('default_medium');
+        $this->dispatch(new LogUserActivity($user));
 
         // 7. Move LMS sync to background job
         if (is_null($user->edmingle_id)) {
-            dispatch(new SyncUserWithLMS($user))->onQueue('default_medium');
+            dispatch(new SyncUserWithLMS($user));
         }
 
         // 8. Update last login time without triggering model events
