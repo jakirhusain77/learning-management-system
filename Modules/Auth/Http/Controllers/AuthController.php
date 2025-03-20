@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Modules\Auth\Http\Requests\LoginRequest;
+use Modules\Auth\Jobs\LogUserActivity;
+use Modules\Auth\Jobs\SyncUserWithLMS;
 use Spatie\Activitylog\Contracts\Activity;
 
 class AuthController extends Controller
@@ -81,68 +83,48 @@ class AuthController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        $key = env('APP_PASS_PHRASE'); // random key generated for checking with frontend & backend
-        $strg = $request->password;
-        $rawText = $this->decrypt($strg, $key);
-        $userPassword = $rawText;
-
-        $user = User::query()
+        // 1. Eager load any necessary relationships with user query
+        $user = User::select('id', 'email', 'status', 'edmingle_id', 'first_name', 'last_name', 'title', 'password')
             ->where('email', $request->email)
             ->first();
 
-        if (!$user || !Hash::check($userPassword, $user->password)) {
+        // 2. Check if user exists
+        if (!$user) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.']
             ]);
         }
 
-        // check if user is active or not
-
+        // 3. Early return for disabled users
         if ($user->status == User::USER_DISABLED) {
             throw ValidationException::withMessages([
                 'email' => ['Your account is not active.']
             ]);
         }
 
-        // activity log
-        $std = new User();
-        activity()
-            ->causedBy($std)
-            ->performedOn($std)
-            ->tap(function (Activity $activity) use ($user) {
-                $activity->causer_id = $user->id;
-            })
-            ->log('log in');
+        // 4. Move password decryption after basic validations
+        $key = env('APP_PASS_PHRASE');
+        $userPassword = $this->decrypt($request->password, $key);
 
-        if (is_null($user->edmingle_id)) {
-            try {
-                $loginLms = $this->lmsCurl(1, [
-                    'JSONString' =>
-                    '{ "username": "subhadeep@lawsikho.in", "password": "9804053550", "persistent_login": true }'
-                ]);
-                if (isset($loginLms['code']) && $loginLms['code'] == 200) {
-                    if (isset($loginLms['user']) && count($loginLms['user']) > 0) {
-                        $getUser = $this->lmsCurl(
-                            2,
-                            ['apikey:' . $loginLms['user']['apikey'], 'ORGID: 792'],
-                            $user->email
-                        );
-                        if (isset($getUser['tutors']) && count($getUser['tutors']) > 0) {
-                            $update = User::where('id', $user->id)->update([
-                                'edmingle_id' => $getUser['tutors'][0]['user_id']
-                            ]);
-                        }
-                    }
-                }
-            } catch (Exception $e) {
-                if (app()->bound('sentry')) {
-                    app('sentry')->captureException($e);
-                }
-            }
+        // 5. Check if the decrypted password matches the stored password
+        if (!Hash::check($userPassword, $user->password)) {
+            throw ValidationException::withMessages([
+                'email' => ['The provided credentials are incorrect.']
+            ]);
         }
-        // UPDATE LAST LOGIN TIME
-        $user->update(['last_login' => now()]);
 
+        // 6. Queue the activity log instead of processing it synchronously
+        $this->dispatch(new LogUserActivity($user));
+
+        // 7. Move LMS sync to background job
+        if (is_null($user->edmingle_id)) {
+            dispatch(new SyncUserWithLMS($user));
+        }
+
+        // 8. Update last login time without triggering model events
+        User::where('id', $user->id)->update(['last_login' => now()]);
+
+        // 9. Generate token and return response
         return $this->apiResponse(
             data: [
                 'id' => $user->id,
@@ -155,7 +137,7 @@ class AuthController extends Controller
                     rememberMe: $request->remember_me
                 )->plainTextToken
             ],
-            message: 'User logged in successful'
+            message: 'User logged in successfully'
         );
     }
 
