@@ -1095,7 +1095,7 @@ trait StudentTrait
 
         // Activate Students
         $data = $this->studentRepo->activate($request['student_ids']);
-        // $this->triggerStudentActivateEvent($request,'Student.Activate.AP');
+        $this->triggerStudentActivateEvent($request,'Student.Activate.AP');
         $this->addActivityLogsAndComments(
             $studentIds,
             $request,
@@ -1131,7 +1131,7 @@ trait StudentTrait
 
         // Deactivate Student
         $data = $this->studentRepo->deactivate($studentIds);
-        // $this->triggerStudentDeactivateEvent($request,'Student.Deactivate.AP');
+        $this->triggerStudentDeactivateEvent($request,'Student.Deactivate.AP');
         $this->addActivityLogsAndComments(
             $studentIds,
             $request,
