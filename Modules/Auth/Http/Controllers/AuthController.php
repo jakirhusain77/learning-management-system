@@ -84,7 +84,7 @@ class AuthController extends Controller
     public function store(Request $request): JsonResponse
     {
         // 1. Eager load any necessary relationships with user query
-        $user = User::select('id', 'email', 'status', 'edmingle_id', 'first_name', 'last_name', 'title', 'password')
+        $user = User::select('id', 'email', 'status', 'edmingle_id', 'first_name', 'last_name', 'title', 'password', 'last_login')
             ->where('email', $request->email)
             ->first();
 
