@@ -168,12 +168,22 @@
 <span class="preheader" style="font-size:1px;color:#f9f9f9;"> &nbsp;&zwnj;</span>
 
 <table class="em_full_wrap" width="100%" border="0" cellspacing="0" cellpadding="0" align="center"
-       style="background-color:#fbfbfb;">
+       style="background-color:#fbfbfb;" aria-label="Email Body">
+       <thead>
+            <tr>
+                <th scope="col" style="display:none">Content Section</th>
+            </tr>
+        </thead>
     <tbody>
     <tr>
         <td align="center" valign="top">
             <table align="center" class="em_main_table" width="650" border="0" cellspacing="0" cellpadding="0"
-                   style="table-layout:fixed;">
+                   style="table-layout:fixed;" aria-label="Email Content">
+                   <thead>
+                        <tr>
+                            <th scope="col" style="display:none">Content Section</th>
+                        </tr>
+                    </thead>
                 <tbody>
 
                 <tr>
@@ -184,18 +194,33 @@
                 <tr>
                     <td bgcolor="#ffffff"
                         style="background-color:#ffffff;border-radius:5px;box-shadow:1px 1px 10px 1px #f1f1f1;">
-                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                        <table width="100%" border="0" cellspacing="0" cellpadding="0" aria-label="Email Content">
+                            <thead>
+                                <tr>
+                                    <th scope="col" style="display:none">Content Section</th>
+                                </tr>
+                            </thead>
                             <tbody>
                             <tr>
                                 <td bgcolor="#ffffff"
                                     style="background: linear-gradient(270deg, #ffffff 0%, #ffffff 50%, #ffffff 100%); border-radius:5px 5px 0px 0px;">
-                                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                    <table width="100%" border="0" cellspacing="0" cellpadding="0" aria-label="Email Content">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col" style="display:none">Content Section</th>
+                                            </tr>
+                                        </thead>
                                         <tbody>
                                         <tr>
                                             <td width="35" class="em_hide">&nbsp;</td>
                                             <td class="em_side_space">
                                                 <table width="100%" border="0" cellspacing="0"
-                                                       cellpadding="0">
+                                                       cellpadding="0" aria-label="Email Content">
+                                                        <thead>
+                                                            <tr>
+                                                                <th scope="col" style="display:none">Content Section</th>
+                                                            </tr>
+                                                        </thead>
                                                     <tbody>
                                                     <tr>
                                                         <td height="20"
@@ -207,7 +232,12 @@
                                                         <td>
                                                             <table width="100%" border="0"
                                                                    cellspacing="0" cellpadding="0"
-                                                                   align="center">
+                                                                   align="center" aria-label="Email Content">
+                                                        <thead>
+                                                            <tr>
+                                                                <th scope="col" style="display:none">Content Section</th>
+                                                            </tr>
+                                                        </thead>
 
                                                                 <tbody>
                                                                 <tr>
