@@ -13,6 +13,7 @@ use Modules\StudentBookACall\Repositories\Interfaces\StudentMeetingRepositoryInt
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 use Modules\StudentBookACall\Jobs\StudentFeedBackJob;
+use Modules\Course\Entities\CourseInstructorMapping;
 
 class StudentMeetingController extends Controller
 {
@@ -122,15 +123,24 @@ class StudentMeetingController extends Controller
         }
 
         // Update the meeting_id to null
-        $user->update([
+        $userUpdate =  $user->update([
             'meeting_id' => null,
             'meeting_status' => null
         ]);
 
-        // Return success response
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Meeting ID removed successfully',
-        ], 200);
+        if ($userUpdate) {
+            // Return success response
+            $courseInstructorMapping = CourseInstructorMapping::where('instructor_id', $user->id)->update([
+                'deleted_at' => now()
+            ]);
+
+            if ($courseInstructorMapping) {
+                // Return success response
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Meeting ID removed successfully',
+                ], 200);
+            }
+        }
     }
 }

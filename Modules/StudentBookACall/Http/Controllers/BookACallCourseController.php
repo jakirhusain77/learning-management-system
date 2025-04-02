@@ -61,6 +61,7 @@ class BookACallCourseController extends Controller
         $instructors = User::whereIn('id', $instructorIds)
             ->where('status', User::USER_APPROVED)
             ->where('has_event', User::HAS_EVENT)
+            ->where('meeting_id', '!=', null)
             ->get();
 
         return response()->json([
