@@ -74,5 +74,10 @@ Route::middleware(['auth:student', 'json.response','last.login'])
             'generalRangeSlots'
         ]);
 
+        Route::get('/timezones-for-availability', [
+            StudentPerformanceCoachController::class,
+            'timezonesForAvailability'
+        ]);
+
        
     });
