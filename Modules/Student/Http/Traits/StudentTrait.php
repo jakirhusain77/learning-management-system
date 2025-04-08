@@ -1848,6 +1848,12 @@ trait StudentTrait
     public function getStudentAvailability(Student $student)
     {
         $availabilities = $student->weekdayAvailability;
+        if($availabilities->isEmpty()){
+            return response()->json([
+                'status' => 'error',
+                'message' => 'No availability marked by this student'
+            ], 404);
+        }
         
         $availability = $availabilities->groupBy('weekday_id')->map(function ($items){
             return $items->map(function ($item){
