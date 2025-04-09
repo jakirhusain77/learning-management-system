@@ -102,25 +102,24 @@ if (!function_exists('getBookingTime')) {
 if (!function_exists('getStudentWeeklyAvailability')) {
     function getStudentWeeklyAvailability(
         Collection $weekdayAvailability
-    ): string {
-        // return the all student week day availability with the time range
-        return $weekdayAvailability
-            ->unique('weekday_id')
-            ->map(function ($item) {
-                $timeZone = $item->timezone ?? 'Asia/Kolkata';
-                // $currentTime = Carbon::now($timeZone);
-                // $timezoneAbbreviation = $currentTime->format('T');
-
-                return Carbon::parse($item->weekDay->name)->format('D') .
-                    ' Between ' .
-                    Carbon::parse($item->start_time)->format('h:i A') .
-                    ' and ' .
-                    Carbon::parse($item->end_time)->format('h:i A') .
-                    ' for timezone ' . $timeZone;
+        ): string {
+            return $weekdayAvailability
+                ->map(function ($item) {
+                    $timeZone = $item->timezone ?? 'Asia/Kolkata';
                     
-            })
-            ->implode('; ');
-    }
+                    // Get timezone abbreviation
+                    $timezone = new DateTimeZone($timeZone);
+                    $timezoneAbbr = (new DateTime('now', $timezone))->format('T');
+        
+                    return Carbon::parse($item->weekDay->name)->format('D') .
+                        ' Between ' .
+                        Carbon::parse($item->start_time)->format('h:i A') .
+                        ' and ' .
+                        Carbon::parse($item->end_time)->format('h:i A') .
+                        ' ' . $timezoneAbbr;  // Add timezone abbreviation
+                })
+                ->implode('; ');
+        }
 }
 
 if (!function_exists('formatDiffInDays')) {
