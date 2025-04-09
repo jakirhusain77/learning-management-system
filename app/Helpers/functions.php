@@ -106,17 +106,13 @@ if (!function_exists('getStudentWeeklyAvailability')) {
             return $weekdayAvailability
                 ->map(function ($item) {
                     $timeZone = $item->timezone ?? 'Asia/Kolkata';
-                    
-                    // Get timezone abbreviation
-                    $timezone = new DateTimeZone($timeZone);
-                    $timezoneAbbr = (new DateTime('now', $timezone))->format('T');
         
                     return Carbon::parse($item->weekDay->name)->format('D') .
                         ' Between ' .
                         Carbon::parse($item->start_time)->format('h:i A') .
                         ' and ' .
                         Carbon::parse($item->end_time)->format('h:i A') .
-                        ' ' . $timezoneAbbr;  // Add timezone abbreviation
+                        ' ' . $timeZone;  // Add timezone abbreviation
                 })
                 ->implode('; ');
         }
