@@ -112,9 +112,12 @@ if (!function_exists('getStudentWeeklyAvailability')) {
                 // $timezoneAbbreviation = $currentTime->format('T');
 
                 return Carbon::parse($item->weekDay->name)->format('D') .
-                    ' After ' .
-                    Carbon::parse($item->range->range_time)->format('h:i A') .
-                    ' ' . $timeZone;
+                    ' Between ' .
+                    Carbon::parse($item->start_time)->format('h:i A') .
+                    ' and ' .
+                    Carbon::parse($item->end_time)->format('h:i A') .
+                    ' for timezone ' . $timeZone;
+                    
             })
             ->implode('; ');
     }
