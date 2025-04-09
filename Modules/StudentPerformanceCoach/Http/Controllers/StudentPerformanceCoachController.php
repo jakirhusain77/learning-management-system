@@ -886,9 +886,11 @@ class StudentPerformanceCoachController extends Controller
                     })
                     ->exists();
 
+                $weekDay = WeekDay::where('id', $weekDayId)->value('name');
+
                 if ($overlapping) {
                     return response()->json([
-                        'message' => "Time slot overlaps with existing availability on week_day_id $weekDayId"
+                        'message' => "Time slot overlaps with existing availability for $weekDay"
                     ], 422);
                 }
 
