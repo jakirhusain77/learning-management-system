@@ -31,11 +31,13 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachStudentReport;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\Student\Entities\Student;
 use Modules\Student\Entities\StudentWeekDayAvailability;
+use Modules\Student\Http\Requests\StudentAvailabilityRequest;
 use Modules\StudentPerformanceCoach\Http\Resources\CallLogResource;
 use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
 use Modules\Webhook\Events\WebhookTriggered;
 use Spatie\Activitylog\Models\Activity;
 use Throwable;
+use DateTimeZone;
 
 class StudentPerformanceCoachController extends Controller
 {
@@ -855,45 +857,84 @@ class StudentPerformanceCoachController extends Controller
     /**
      * @throws Throwable
      */
-    public function studentWeekdayAvailability(Request $request)
+    public function studentWeekdayAvailability(StudentAvailabilityRequest $request)
     {
-        $request->validate([
-            'data' => 'nullable|array',
-            'data.*.rangeId' =>
-                'required_with:data|integer|exists:performance_coach_ranges,id',
-            'data.*.weekDayId' =>
-                'required_with:data|integer|exists:week_days,id'
-        ]);
+        $studentId = auth('student')->user()->id;
+        $timezone = $request->input('timezone');
+        $availabilities = $request->input('availabilities');
+        
 
-        $student = auth('student')->user();
+        // first i have to delete the existing availability
+        StudentWeekDayAvailability::where('student_id', $studentId)->delete();
 
         // store the data in the database
-        DB::transaction(function () use ($request, $student) {
-            $student->weekdayAvailability()->delete();
+        foreach ($availabilities as $weekDayId => $timeSlots) {
+            foreach ($timeSlots as $slot) {
+            $startTime = Carbon::createFromFormat('H:i', $slot['start_time']);
+            $endTime = Carbon::createFromFormat('H:i', $slot['end_time']);
 
-            if ($request->has('data')) {
-                StudentWeekDayAvailability::query()->insert(
-                    collect($request['data'])
-                        ->map(function ($item) use ($student, $request) {
-                            return [
-                                'student_id' => $student->id,
-                                'weekday_id' => $item['weekDayId'],
-                                'range_id' => $item['rangeId'],
-                                'timezone' => $request->timeZone,
-                            ];
+             // Check for overlap
+             $overlapping = StudentWeekDayAvailability::where('student_id', $studentId)
+                    ->where('weekday_id', $weekDayId)
+                    ->where(function ($query) use ($startTime, $endTime) {
+                        $query->whereBetween('start_time', [$startTime->format('H:i'), $endTime->format('H:i')])
+                              ->orWhereBetween('end_time', [$startTime->format('H:i'), $endTime->format('H:i')])
+                              ->orWhere(function ($query) use ($startTime, $endTime) {
+                                  $query->where('start_time', '<', $startTime->format('H:i'))
+                                        ->where('end_time', '>', $endTime->format('H:i'));
+                              });
+                    })
+                    ->exists();
+
+                $weekDay = WeekDay::where('id', $weekDayId)->value('name');
+
+                if ($overlapping) {
+                    return response()->json([
+                        'message' => "Time slot overlaps with existing availability for $weekDay"
+                    ], 422);
+                }
+
+                StudentWeekDayAvailability::create([
+                    'student_id' => $studentId,
+                    'weekday_id' => $weekDayId,
+                    'start_time' => $startTime->format('H:i'),
+                    'end_time' => $endTime->format('H:i'),
+                    'timezone' => $timezone,
+                ]);
+            }
+        }
+
+        return response()->json([
+            'message' => 'Availability updated successfully',
+            'data' => [
+                'student_id' => $studentId,
+                'availabilities' => $availabilities,
+                'timezone' => $timezone
+            ]
+        ]);
+        // DB::transaction(function () use ($request, $student) {
+        //     $student->weekdayAvailability()->delete();
+
+        //     if ($request->has('data')) {
+        //         StudentWeekDayAvailability::query()->insert(
+        //             collect($request['data'])
+        //                 ->map(function ($item) use ($student, $request) {
+        //                     return [
+        //                         'student_id' => $student->id,
+        //                         'weekday_id' => $item['weekDayId'],
+        //                         'range_id' => $item['rangeId'],
+        //                         'timezone' => $request->timeZone,
+        //                     ];
                             
-                        })
-                        ->toArray()
-                );
+        //                 })
+        //                 ->toArray()
+        //         );
                   
                 
-            }
-        });
+        //     }
+        // });
         // $this->triggerWeekdayAvailabilityEvent($student,$request,'Weekday.availability.AP');
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Successfully availability marked'
-        ]);
+        
     }
 
     public function triggerWeekdayAvailabilityEvent($student, $request, $event)
@@ -1388,40 +1429,44 @@ class StudentPerformanceCoachController extends Controller
 
     public function generalRangeSlots(Request $request): JsonResponse
     {
-        $studentTimezone = $request->input('timeZone', 'Asia/Kolkata');
 
-        $performanceCoachRanges = PerformanceCoachRange::all();
-        $student = auth('student')->user();
-        $availabilities = $student->weekdayAvailability;
-       
-        // get current time in student timezone
-        // $currentTime = Carbon::now($studentTimezone);
+        $studentId = auth('student')->user()->id;
 
-        // Fetch the timezone abbreviation
-        // $timezoneAbbreviation = $currentTime->format('T');
+        // get marked availability of the student
+        $data = StudentWeekDayAvailability::where('student_id', $studentId)
+        ->select(['weekday_id', 'start_time', 'end_time', 'timezone'])
+        ->orderBy('weekday_id')
+        ->get();
 
-        $modifiedCollection = $performanceCoachRanges->map(function (
-            $item
-        ) use ($availabilities, $studentTimezone) {
-            return [
-                'rangeId' => $item->id,
-                'slot' =>
-                    'After ' .
-                    Carbon::parse($item->range_time)->format('g:i A') . ' ' . $studentTimezone,
-                    
-                'matchFor' => $availabilities
-                    ->where('range_id', '=', $item->id)
-                    ->unique('weekday_id')
-                    ->pluck('weekday_id')
-            ];
+        $availabilities = $data->groupBy('weekday_id')->map(function ($items) {
+            return $items->map(function ($item){
+                return [
+                    'start_time' => Carbon::parse($item->start_time)->format('H:i'),
+                    'end_time' => Carbon::parse($item->end_time)->format('H:i'),
+                ];
+            });
         });
+
+        $timezone = $data->first()->timezone ?? 'Asia/Kolkata';
+        
+
+
 
         return response()->json([
             'status' => 'success',
-            'range-slots' => $modifiedCollection
+            'availabilities' => $availabilities,
+            'timezones' => $timezone
         ]);
     }
 
+    public function timezonesForAvailability()
+    {
+        $timezones = DateTimeZone::listIdentifiers();
+        return response()->json([
+            'status' => 'success',
+            'timezones' => $timezones
+        ]);
+    }
     protected function generateGoogleCalenderLink(
         PerformanceCoachCallSchedule $bookedCall,
         $comment = ''

@@ -47,6 +47,7 @@ use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
+use Carbon\Carbon;
 use Modules\Student\Http\Resources\ActiveStudentResourse;
 use Illuminate\Database\QueryException;
 use Modules\Course\Entities\Course;
@@ -1841,5 +1842,34 @@ trait StudentTrait
         
 
         
+    }
+
+    // get the availability of the student
+    public function getStudentAvailability(Student $student)
+    {
+        $availabilities = $student->weekdayAvailability;
+        if($availabilities->isEmpty()){
+            return response()->json([
+                'status' => 'error',
+                'message' => 'No availability marked by this student'
+            ], 404);
+        }
+        
+        $availability = $availabilities->groupBy('weekday_id')->map(function ($items){
+            return $items->map(function ($item){
+                return [
+                    'start_time' => Carbon::parse($item->start_time)->format('H:i'),
+                    'end_time' => Carbon::parse($item->end_time)->format('H:i'),
+                ];
+            });
+        });
+
+        $timezone = $availabilities->first()->timezone ?? 'Asia/Kolkata';
+
+        return response()->json([
+            'status' => 'success',
+            'availability' => $availability,
+            'timezone' => $timezone
+        ]);
     }
 }
