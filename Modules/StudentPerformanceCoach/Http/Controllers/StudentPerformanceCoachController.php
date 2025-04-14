@@ -1447,7 +1447,7 @@ class StudentPerformanceCoachController extends Controller
             });
         });
 
-        $timezone = $data->first()->timezone ?? 'Asia/Kolkata';
+        $timezone = $data->first()->timezone ?? null;
         
 
 
