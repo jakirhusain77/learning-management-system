@@ -2936,11 +2936,19 @@ trait EnrollmentTrait
                 ->where('is_hide_for_new', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
                 ->where(function ($query) use ($bootcampId) {
-                    $query->where('stepable_id', $bootcampId)
-                        ->orWhereNull('stepable_id');
+                    $query->where('stepable_id', $bootcampId);
                 });
         })->get();
 
+        // if steps are not found for particular bootcamp then get all steps for all bootcamps
+        if ($dashboardJourneyStep->isEmpty()) {
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
+                ->where('is_for_new', 1)
+                ->where('is_hide_for_new', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
+                ->get();
+        }
+        
         if ($dashboardJourneyStep->isEmpty()) {
             $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
             ->where('is_for_new', 1)
@@ -2960,10 +2968,18 @@ trait EnrollmentTrait
                 ->where('is_hide_for_new', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
                 ->where(function ($query) use ($packageId) {
-                    $query->where('stepable_id', $packageId)
-                        ->orWhereNull('stepable_id');
+                    $query->where('stepable_id', $packageId);
                 });
         })->get();
+
+        // if steps are not found for particular package then get all steps for all packages
+        if ($dashboardJourneyStep->isEmpty()) {
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
+                ->where('is_for_new', 1)
+                ->where('is_hide_for_new', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
+                ->get();
+        }
 
         if ($dashboardJourneyStep->isEmpty()) {
             $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
