@@ -110,7 +110,7 @@ class NewPasswordController extends Controller
 
         // send mail to student for password changed
         $studentName = $student['full_name'];
-        Mail::to($student['email'])->cc(env('ADMIN_EMAIL_ID'))->send(new StudentChangePasswordMail($studentName));
+        Mail::to($student['email'])->send(new StudentChangePasswordMail($studentName));
 
 
         return [
@@ -165,7 +165,7 @@ class NewPasswordController extends Controller
         $this->studentRepo->update($student['id'],['password' => $hash_password]);
         $studentName = $student['full_name'];
         
-        Mail::to($student['email'])->cc(env('ADMIN_EMAIL_ID'))->send(new StudentChangePasswordMail($studentName));
+        Mail::to($student['email'])->send(new StudentChangePasswordMail($studentName));
         $this->triggerEventForPasswordChange($student, 'Password.Change');
 
 

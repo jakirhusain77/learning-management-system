@@ -599,7 +599,7 @@ class StudentAssignmentController extends Controller
             $this->syncTags($request, $studentAssignment->assignment);
             $this->triggerUpdateAssignmentEvent($studentAssignment,'Assignment.Updated.AP');
             // Send the Mail to Student
-            Mail::to($studentAssignment->enrollment->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
+            Mail::to($studentAssignment->enrollment->student->email)->queue(
                 new StudentAssignmentUpdated($studentAssignment)
             );
         });
@@ -664,7 +664,6 @@ class StudentAssignmentController extends Controller
         $admin_user = ['sultanul@lawsikho.in', 'dipanajan@lawsikho.in'];
         $admin = ['sudeep@ipleaders.in', 'sudeep@lawsikho.in'];
         Mail::to($admin_user)
-            ->cc($admin)
             ->send(new BypassLargeData(data: $data));
 
         return [
