@@ -144,7 +144,7 @@ trait StudentTrait
     public function generatePassword($request): string
     {
         $password = Str::random(8);
-        Mail::to($request['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
+        Mail::to($request['email'])->queue(
             // WE'VE CHANGED THIS BECAUSE REQUEST IS COMING AS AN ARRAY
             new StudentPasswordGeneration([
                 'full_name' => $request['full_name'],
