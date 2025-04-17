@@ -2946,6 +2946,7 @@ trait EnrollmentTrait
                 ->where('is_for_new', 1)
                 ->where('is_hide_for_new', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
+                ->whereNull('stepable_id')
                 ->get();
         }
         
