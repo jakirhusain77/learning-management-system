@@ -44,7 +44,7 @@
                                               font-family: 'Roboto', sans-serif;
                                             "
                                           >
-                                          Dear {{$body['name']}},
+                                          Dear {{$body->name}},
                                           </td>
                                         </tr>
                                         <tr>
@@ -75,7 +75,7 @@
                                             Congratulations on successfully
                                             completing the course completion
                                             criteria for the
-                                            <strong>{{$body['course_name']}}, {{$body['batch_name']}}!</strong>
+                                            <strong>{{$body->course_name}}, {{$body->batch_name}}!</strong>
                                           </td>
                                         </tr>
 
