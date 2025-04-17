@@ -17,7 +17,7 @@ class StatusActivated extends Mailable implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(private $status)
+    public function __construct(private $status,private $student)
     {
         
         // $this->data = $data;
@@ -33,7 +33,8 @@ class StatusActivated extends Mailable implements ShouldQueue
        
 
         return $this->markdown('emails.students.activated', [
-            'status' => $this->status
-        ])->subject('Student Account Reactivated');
+            'status' => $this->status,
+            'student' => $this->student
+        ])->subject(' Access Reactivated');
     }
 }

@@ -17,8 +17,7 @@ class StatusDeactivated extends Mailable implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(private $status)
-    {
+    public function __construct(private $status,private $student)    {
        
         // $this->data = $data;
     }
@@ -32,7 +31,8 @@ class StatusDeactivated extends Mailable implements ShouldQueue
     {
      
         return $this->markdown('emails.students.deactivated', [
-            'status' => $this->status
-        ])->subject('Student Account Deactivated');
+            'status' => $this->status,
+            'student' => $this->student
+        ])->subject('Access Deactivated');
     }
 }

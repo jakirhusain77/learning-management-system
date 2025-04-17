@@ -16,7 +16,7 @@ class EnrollmentActivated extends Mailable
      *
      * @return void
      */
-    public function __construct(Enrollment $enrollment)
+    public function __construct(private $status,private Enrollment $enrollment)
     {
     }
 
@@ -27,6 +27,10 @@ class EnrollmentActivated extends Mailable
      */
     public function build()
     {
-        return $this->markdown('emails.enrollment.activated');
+        return $this->subject('Batch Activated for' . $this->enrollment->course->course_name . ' & ' . $this->enrollment->batch->batch_date)
+        ->markdown('emails.enrollment.activated', [
+            'status' => $this->status,
+            'enrollment' => $this->enrollment
+        ]);
     }
 }

@@ -1106,10 +1106,10 @@ trait StudentTrait
             1
         );
 
-        $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
+        $emails = Student::whereIn('id', $studentIds)->get()->toArray();
         foreach ($emails as $email) {
-            Mail::to($email)->queue(
-                new StatusActivated($request->get('status'))
+            Mail::to($email['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
+                new StatusActivated($request->get('status'),$email)
             );
         }
         return apiResponse($data, 'Activated Successfully', statusCode: 200);
@@ -1148,10 +1148,10 @@ trait StudentTrait
         // remove students from edmingle side mapped with enrollement batches
         DeactivateStudentEdmingleBatches::dispatch($request?->all())->onQueue('default_medium');
 
-        $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
+        $emails = Student::whereIn('id', $studentIds)->get()->toArray();
         foreach ($emails as $email) {
-            Mail::to($email)->queue(
-                new StatusDeactivated($request->get('status'))
+            Mail::to($email['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
+                new StatusDeactivated($request->get('status'),$email)
             );
         }
         return apiResponse(

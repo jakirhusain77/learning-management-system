@@ -1,49 +1,170 @@
                                 @include('emails.includes.header')
 
+                                <tr>
+                          <td>
+                            <table
+                              width="100%"
+                              bgcolor="#F8F8F8"
+                              border="0"
+                              cellspacing="0"
+                              cellpadding="0"
+                            >
+                              <tbody>
+                                <tr>
+                                  <td width="25" class="em_hide">&nbsp;</td>
+                                  <td valign="top" class="em_side_space">
+                                    <table
+                                      width="100%"
+                                      border="0"
+                                      cellspacing="0"
+                                      cellpadding="0"
+                                    >
+                                      <tbody>
+                                        <tr>
+                                          <td
+                                            height="25"
+                                            style="
+                                              line-height: 1px;
+                                              font-size: 1px;
+                                            "
+                                          >
+                                            &nbsp;
+                                          </td>
+                                        </tr>
 
-                                            <tr>
-                                                <td>
-                                                    <table width="100%" bgcolor="#F8F8F8" border="0" cellspacing="0" cellpadding="0">
-                                                        <tbody>
-                                                            <tr>
-                                                                <td width="50" class="em_hide">&nbsp;</td>
-                                                                <td valign="top" class="em_side_space">
-                                                                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                        <tr>
+                                          <td
+                                            class="em_dark_grey_txt"
+                                            style="
+                                              font-size: 20px;
+                                              color: #000000;
+                                              font-weight: 700;
+                                              font-family: 'Roboto', sans-serif;
+                                            "
+                                          >
+                                            Dear <?php echo $student['full_name']; ?>,
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td
+                                            height="12"
+                                            style="
+                                              line-height: 1px;
+                                              font-size: 1px;
+                                            "
+                                          >
+                                            &nbsp;
+                                          </td>
+                                        </tr>
 
-                                                                        <tbody>
-                                                                            <tr>
-                                                                                <td height="45" style="line-height:1px;font-size:1px;">
-                                                                                    &nbsp;
-                                                                                </td>
-                                                                            </tr>
+                                        <tr>
+                                          <td
+                                            class="nopad"
+                                            style="
+                                              font-family: 'Roboto', sans-serif;
+                                              font-size: 14px;
+                                              color: #333333;
+                                              line-height: 24px;
+                                              font-weight: 400;
+                                              margin: 0;
+                                              padding: 0;
+                                            "
+                                          >
+                                            This is to inform you that your
+                                            access 
+                                            has been deactivated.
+                                          </td>
+                                        </tr>
 
+                                        <tr>
+                                          <td
+                                            height="12"
+                                            style="
+                                              line-height: 1px;
+                                              font-size: 1px;
+                                            "
+                                          >
+                                            &nbsp;
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td
+                                            class="nopad"
+                                            style="
+                                              font-family: 'Roboto', sans-serif;
+                                              font-size: 14px;
+                                              color: #333333;
+                                              line-height: 24px;
+                                              font-weight: 400;
+                                              margin: 0;
+                                              padding: 0;
+                                            "
+                                          >
+                                            If you have any questions regarding
+                                            this deactivation please reach out
+                                            to us at
+                                            <strong
+                                              ><a
+                                                href="mailto:support@lawsikho.in"
+                                                >support@lawsikho.in</a
+                                              >
+                                              or
+                                              <a href="tel:+918047486192"
+                                                >+91 80474 86192</a
+                                              ></strong
+                                            >
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td
+                                            height="25"
+                                            style="
+                                              line-height: 1px;
+                                              font-size: 1px;
+                                            "
+                                          >
+                                            &nbsp;
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td
+                                            class="nopad"
+                                            style="
+                                              font-family: 'Roboto', sans-serif;
+                                              font-size: 14px;
+                                              color: #333333;
+                                              line-height: 24px;
+                                              font-weight: 400;
+                                              margin: 0;
+                                              padding: 0;
+                                            "
+                                          >
+                                            <strong>Regards,</strong>
+                                            <br />
+                                            Team LawSikho
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td
+                                            height="25"
+                                            style="
+                                              line-height: 1px;
+                                              font-size: 1px;
+                                            "
+                                          >
+                                            &nbsp;
+                                          </td>
+                                        </tr>
+                                      </tbody>
+                                    </table>
+                                  </td>
 
-                                                                            <tr>
-                                                                                <td class="em_dark_grey_txt" style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">
-                                                                                    Your account has been Deactivated
-                                                                                    
-
-                                                                                </td>
-                                                                            </tr>
-
-                                                                            <tr>
-                                                                                <td height="50" style="line-height:1px;font-size:1px;">
-                                                                                    &nbsp;
-                                                                                </td>
-                                                                            </tr>
-
-
-                                                                        </tbody>
-                                                                    </table>
-                                                                </td>
-
-                                                                <td width="50" class="em_hide">&nbsp;</td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </td>
-                                            </tr>
-
+                                  <td width="50" class="em_hide">&nbsp;</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </td>
+                        </tr>
 
                                             <!-- <tr>
                                                 <td>

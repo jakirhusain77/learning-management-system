@@ -32,6 +32,6 @@ class StudentChangePasswordMail extends Mailable
             'emails.student_frontend.forget_password.password-change',[
                 'studentName' => $this->studentName
             ]
-        )->subject('Your password changed');
+            )->subject('Your Password Has Been Successfully Updated');
     }
 }

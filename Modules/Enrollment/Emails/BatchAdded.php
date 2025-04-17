@@ -36,6 +36,6 @@ class BatchAdded extends Mailable implements ShouldQueue
             'batch_name' => $this->batch_name,
             'course_name' => $this->course_name,
             'student_name' => $this->studentName
-        ])->subject('Student Batch Added');
+            ])->subject(' You are Successfully Enrolled in new batch '.$this->batch_name);
     }
 }
