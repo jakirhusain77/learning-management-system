@@ -17,7 +17,7 @@ class StudentAssignmentUpdated extends Mailable implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(private StudentAssignment $studentAssignment)
+    public function __construct(private StudentAssignment $studentAssignment, private string $studentName, private string $course_name, private string $topic_name)
     {
     }
 
@@ -29,7 +29,10 @@ class StudentAssignmentUpdated extends Mailable implements ShouldQueue
     public function build()
     {
         return $this->markdown('emails.student-assignments.updated', [
-            'studentAssignment' => $this->studentAssignment
-        ])->subject('Student Assignment Updated');
+            'studentAssignment' => $this->studentAssignment,
+            'studentName' => $this->studentName,
+            'course_name' => $this->course_name,
+            'topic_name' => $this->topic_name
+        ])->subject('Assignment Updated');
     }
 }

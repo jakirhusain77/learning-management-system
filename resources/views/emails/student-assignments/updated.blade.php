@@ -43,7 +43,7 @@
                                               font-family: 'Roboto', sans-serif;
                                             "
                                           >
-                                            Dear {{$data['studentName']}},
+                                            Dear {{$studentName}},
                                           </td>
                                         </tr>
                                         <tr>
@@ -75,12 +75,11 @@
                                             your student portal:
                                             <ul>
                                               <li>
-                                                <strong>Topic:</strong> (Topic
-                                                Name)
+                                                <strong>Topic:</strong> {{$topic_name}}
                                               </li>
                                               <li>
                                                 <strong>Course Name:</strong>
-                                                [course name]
+                                                {{$course_name}}
                                               </li>
                                               <li>
                                                 <strong>URL:</strong>

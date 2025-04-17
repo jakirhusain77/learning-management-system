@@ -342,7 +342,7 @@ trait StudentAssignmentTrait
 
                 // Send the Mail to Student
                 Mail::to($studentAssignment->enrollment->student->email)->queue(
-                    new StudentAssignmentUpdated($studentAssignment)
+                    new StudentAssignmentUpdated($studentAssignment, $studentAssignment->enrollment->student->full_name, $studentAssignment->enrollment->course->course_name, $request['assignment_topic'])
                 );
             }
         }
@@ -424,8 +424,9 @@ trait StudentAssignmentTrait
         ]);
         $studentName = $studentAssignment->enrollment->student->full_name;
         $course_name = $studentAssignment->enrollment->course->course_name;
+        $topic_name = $request['assignment_topic'];
         Mail::to($studentAssignment->enrollment->student->email)->queue(
-            new StudentAssignmentCreated($studentAssignment,$studentName,$course_name)
+            new StudentAssignmentCreated($studentAssignment,$studentName,$course_name,$topic_name,$topic_name)
         );
         auth()
             ->user()

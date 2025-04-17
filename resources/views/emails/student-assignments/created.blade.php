@@ -75,8 +75,7 @@
                                             your student portal:
                                             <ul>
                                               <li>
-                                                <strong>Topic:</strong> (Topic
-                                                Name)
+                                                <strong>Topic:</strong> <?php echo $topic_name ?>
                                               </li>
                                               <li>
                                                 <strong>Course Name:</strong>
