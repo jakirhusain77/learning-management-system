@@ -3,16 +3,20 @@
 namespace Modules\StudentBookACall\Http\Controllers;
 
 use App\Models\User;
+use App\Models\UserEmail;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Modules\Student\Entities\Student;
 use Modules\StudentBookACall\Http\Traits\StudentMeetingTrait;
 use Modules\StudentBookACall\Repositories\Interfaces\StudentMeetingRepositoryInterface;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 use Modules\StudentBookACall\Jobs\StudentFeedBackJob;
+use Modules\Course\Entities\CourseInstructorMapping;
 
 class StudentMeetingController extends Controller
 {
@@ -108,29 +112,48 @@ class StudentMeetingController extends Controller
      * Remove MeetingId
      */
 
-    public function RemoveMeetingId(Request $request, $meetingId)
+    public function removeMeetingId(Request $request, $meetingId)
     {
-        // Find the user with the given meeting_id
-        $user = User::where('meeting_id', $meetingId)->first();
+        try {
+            // Find the user with the given meeting_id
+            $user = User::where('meeting_id', $meetingId)->firstOrFail();
 
-        // If user not found, return error response
-        if (!$user) {
+            DB::beginTransaction();
+
+            // Update user meeting details
+            $user->update([
+                'meeting_id' => null,
+                'meeting_status' => null
+            ]);
+
+            // Soft delete course instructor mappings
+            CourseInstructorMapping::where('instructor_id', $user->id)
+                ->update(['deleted_at' => now()]);
+
+            // Soft delete associated user email
+            $userEmail = UserEmail::where('user_id', $user->id)->first();
+            if ($userEmail) {
+                $userEmail->delete();
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Meeting ID and associated data removed successfully'
+            ], 200);
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'User not found',
+                'message' => 'User not found'
             ], 404);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to remove meeting ID'
+            ], 500);
         }
-
-        // Update the meeting_id to null
-        $user->update([
-            'meeting_id' => null,
-            'meeting_status' => null
-        ]);
-
-        // Return success response
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Meeting ID removed successfully',
-        ], 200);
     }
 }

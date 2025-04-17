@@ -1041,7 +1041,7 @@ trait EnrollmentTrait
             $batch_name = $batchDate->batch_date;
             $course_name = $dbEnrollment->course->course_name;
             $studentName = $dbEnrollment->student->full_name;
-            Mail::to([$dbEnrollment->student->email])->cc(env('ADMIN_EMAIL_ID'))->queue(
+            Mail::to($dbEnrollment->student->email)->queue(
                 new BatchAdded($batch_name, $course_name, $studentName) //we might nee to add course and enrollment code here
             );
             // dispatch job to create batch at endmingle side
@@ -1207,7 +1207,7 @@ trait EnrollmentTrait
                 ->first();
 
             if ($enrollment) {
-                Mail::to($enrollment->fresh()->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
+                Mail::to($enrollment->fresh()->student->email)->queue(
                     new PackageEnrollmentCreated($enrollment?->fresh())
                 );
             }
@@ -1295,7 +1295,7 @@ trait EnrollmentTrait
                 );
 
                 // sending the mail
-                Mail::to($student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
+                Mail::to($student->email)->queue(
                     new BootcampEnrollmentCreated($bootcamp->name, $student)
                 );
 
@@ -1373,7 +1373,7 @@ trait EnrollmentTrait
                 );
 
                 // sending the mail
-                Mail::to($student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
+                Mail::to($student->email)->queue(
                     new BootcampEnrollmentCreated($bootcamp->name, $student)
                 );
 
@@ -1522,7 +1522,7 @@ trait EnrollmentTrait
                 ->first();
                 $this->triggerPackageEnrollmentEvent($request,$enrollment, 'Package.Enrollment.Lawsikho');
             if ($enrollment) {
-                Mail::to($enrollment->fresh()->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
+                Mail::to($enrollment->fresh()->student->email)->queue(
                     new PackageEnrollmentCreated($enrollment?->fresh())
                 );
             }
@@ -2936,11 +2936,19 @@ trait EnrollmentTrait
                 ->where('is_hide_for_new', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
                 ->where(function ($query) use ($bootcampId) {
-                    $query->where('stepable_id', $bootcampId)
-                        ->orWhereNull('stepable_id');
+                    $query->where('stepable_id', $bootcampId);
                 });
         })->get();
 
+        // if steps are not found for particular bootcamp then get all steps for all bootcamps
+        if ($dashboardJourneyStep->isEmpty()) {
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
+                ->where('is_for_new', 1)
+                ->where('is_hide_for_new', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
+                ->get();
+        }
+        
         if ($dashboardJourneyStep->isEmpty()) {
             $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
             ->where('is_for_new', 1)
@@ -2960,10 +2968,18 @@ trait EnrollmentTrait
                 ->where('is_hide_for_new', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
                 ->where(function ($query) use ($packageId) {
-                    $query->where('stepable_id', $packageId)
-                        ->orWhereNull('stepable_id');
+                    $query->where('stepable_id', $packageId);
                 });
         })->get();
+
+        // if steps are not found for particular package then get all steps for all packages
+        if ($dashboardJourneyStep->isEmpty()) {
+            $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
+                ->where('is_for_new', 1)
+                ->where('is_hide_for_new', 1)
+                ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
+                ->get();
+        }
 
         if ($dashboardJourneyStep->isEmpty()) {
             $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)

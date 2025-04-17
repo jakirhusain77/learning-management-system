@@ -47,6 +47,7 @@ use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 use GuzzleHttp\Client;
 use Modules\Country\Entities\Country;
 use App\Models\EdmingleCountry;
+use Carbon\Carbon;
 use Modules\Student\Http\Resources\ActiveStudentResourse;
 use Illuminate\Database\QueryException;
 use Modules\Course\Entities\Course;
@@ -148,7 +149,7 @@ trait StudentTrait
     public function generatePassword(array $request): string
     {
         $password = Str::random(8);
-        Mail::to($request['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
+        Mail::to($request['email'])->queue(
             new StudentPasswordGeneration([
                 'full_name' => $request['full_name'],
                 'password' => $password,
@@ -1095,7 +1096,7 @@ trait StudentTrait
 
         // Activate Students
         $data = $this->studentRepo->activate($request['student_ids']);
-        // $this->triggerStudentActivateEvent($request,'Student.Activate.AP');
+        $this->triggerStudentActivateEvent($request,'Student.Activate.AP');
         $this->addActivityLogsAndComments(
             $studentIds,
             $request,
@@ -1107,7 +1108,7 @@ trait StudentTrait
 
         $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
         foreach ($emails as $email) {
-            Mail::to($email)->cc(env('ADMIN_EMAIL_ID'))->queue(
+            Mail::to($email)->queue(
                 new StatusActivated($request->get('status'))
             );
         }
@@ -1131,7 +1132,7 @@ trait StudentTrait
 
         // Deactivate Student
         $data = $this->studentRepo->deactivate($studentIds);
-        // $this->triggerStudentDeactivateEvent($request,'Student.Deactivate.AP');
+        $this->triggerStudentDeactivateEvent($request,'Student.Deactivate.AP');
         $this->addActivityLogsAndComments(
             $studentIds,
             $request,
@@ -1149,7 +1150,7 @@ trait StudentTrait
 
         $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
         foreach ($emails as $email) {
-            Mail::to($email)->cc(env('ADMIN_EMAIL_ID'))->queue(
+            Mail::to($email)->queue(
                 new StatusDeactivated($request->get('status'))
             );
         }
@@ -1841,5 +1842,34 @@ trait StudentTrait
         
 
         
+    }
+
+    // get the availability of the student
+    public function getStudentAvailability(Student $student)
+    {
+        $availabilities = $student->weekdayAvailability;
+        if($availabilities->isEmpty()){
+            return response()->json([
+                'status' => 'error',
+                'message' => 'No availability marked by this student'
+            ], 404);
+        }
+        
+        $availability = $availabilities->groupBy('weekday_id')->map(function ($items){
+            return $items->map(function ($item){
+                return [
+                    'start_time' => Carbon::parse($item->start_time)->format('H:i'),
+                    'end_time' => Carbon::parse($item->end_time)->format('H:i'),
+                ];
+            });
+        });
+
+        $timezone = $availabilities->first()->timezone ?? 'Asia/Kolkata';
+
+        return response()->json([
+            'status' => 'success',
+            'availability' => $availability,
+            'timezone' => $timezone
+        ]);
     }
 }

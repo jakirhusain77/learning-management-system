@@ -206,7 +206,7 @@ trait StudentAssignmentTrait
         AssignmentCSVDownload::dispatch(
             auth()?->user(),
             $request->all()
-        )->onQueue('default_medium');
+            )->onQueue('default_medium');
         return apiResponse('', 'Assignment Csv file exporting started');
     }
 
@@ -424,7 +424,7 @@ trait StudentAssignmentTrait
         ]);
         $studentName = $studentAssignment->enrollment->student->full_name;
         $course_name = $studentAssignment->enrollment->course->course_name;
-        Mail::to($studentAssignment->enrollment->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
+        Mail::to($studentAssignment->enrollment->student->email)->queue(
             new StudentAssignmentCreated($studentAssignment,$studentName,$course_name)
         );
         auth()
@@ -845,7 +845,7 @@ trait StudentAssignmentTrait
             //    $email = Student::where('id',  $studentId)->value('email');
             $assignmentCode = $studentAssignment->assignment->assignment_code;
             $studentName = $studentAssignment->enrollment->student->full_name;
-            Mail::to($studentAssignment->enrollment->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
+            Mail::to($studentAssignment->enrollment->student->email)->queue(
                 new AssignmentResubmit($assignmentCode,$studentName)
             );
             $userId=auth()->user()->id;

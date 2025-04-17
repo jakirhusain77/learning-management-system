@@ -103,4 +103,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'activity'
         ])->name('students.activity');
+
+        // get the availability of the student
+        Route::get('/students/{student}/availability', [
+            StudentController::class,
+            'getStudentAvailability'
+        ])->name('students.availability');
     });

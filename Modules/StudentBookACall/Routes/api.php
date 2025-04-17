@@ -29,7 +29,7 @@ Route::post('users/has-event-update', [EventController::class, 'updateHasEvent']
 
 Route::post('/check-email', [EventController::class, 'checkStudentEmail']);
 
-Route::get('remove-meetingId/{meetingId}', [StudentMeetingController::class, 'RemoveMeetingId']);
+Route::get('remove-meetingId/{meetingId}', [StudentMeetingController::class, 'removeMeetingId']);
 
 Route::get('/feedback-from-email/{studentEmail}', [
     StudentMeetingController::class,

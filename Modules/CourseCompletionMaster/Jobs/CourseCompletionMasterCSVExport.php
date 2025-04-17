@@ -89,7 +89,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             'Student’s availability for taking calls'
         ]);
 
-        $this->getCourseCompletionMaster()->chunk(1000, function ($ccmChunk) use ($handle) {
+        $this->getCourseCompletionMaster()->chunk(5000, function ($ccmChunk) use ($handle) {
             foreach ($ccmChunk as $ccm) {
             fputcsv($handle, [
                 $ccm->enrollment_code,
