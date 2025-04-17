@@ -44,7 +44,7 @@
                                               font-family: 'Roboto', sans-serif;
                                             "
                                           >
-                                          Dear {{$body['student_name']}},
+                                          Dear {{$body['name']}},
                                           </td>
                                         </tr>
                                         <tr>
