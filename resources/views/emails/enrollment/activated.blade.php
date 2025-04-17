@@ -76,7 +76,7 @@
                                             for course ({{$enrollment->course->course_name}}) has
                                             been {{$status}} for the batch
                                             <strong
-                                              >{{$enrollment->batch->batch_date}}</strong
+                                              >{{$enrollment?->batch?->batch_date ?? ""}}</strong
                                             >.
                                           </td>
                                         </tr>
