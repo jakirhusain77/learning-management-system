@@ -1,38 +1,21 @@
                                             @include('emails.includes.header')
 
 
-                                  
-                        <tr>
-                          <td>
-                            <table
-                              width="100%"
-                              bgcolor="#F8F8F8"
-                              border="0"
-                              cellspacing="0"
-                              cellpadding="0"
-                            >
-                              <tbody>
-                                <tr>
-                                  <td width="25" class="em_hide">&nbsp;</td>
-                                  <td valign="top" class="em_side_space">
-                                    <table
-                                      width="100%"
-                                      border="0"
-                                      cellspacing="0"
-                                      cellpadding="0"
-                                    >
-                                      <tbody>
-                                        <tr>
-                                          <td
-                                            height="25"
-                                            style="
-                                              line-height: 1px;
-                                              font-size: 1px;
-                                            "
-                                          >
-                                            &nbsp;
-                                          </td>
-                                        </tr>
+                                            <tr>
+                                                <td>
+                                                    <table width="100%" bgcolor="#F8F8F8" border="0" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td width="50" class="em_hide">&nbsp;</td>
+                                                                <td valign="top" class="em_side_space">
+                                                                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+
+                                                                        <tbody>
+                                                                            <tr>
+                                                                                <td height="45" style="line-height:1px;font-size:1px;">
+                                                                                    &nbsp;
+                                                                                </td>
+                                                                            </tr>
 
                                         <tr>
                                           <td
@@ -44,7 +27,7 @@
                                               font-family: 'Roboto', sans-serif;
                                             "
                                           >
-                                          Dear {{$body->name}},
+                                          Dear {{$name}},
                                           </td>
                                         </tr>
                                         <tr>
@@ -75,7 +58,7 @@
                                             Congratulations on successfully
                                             completing the course completion
                                             criteria for the
-                                            <strong>{{$body->course_name}}, {{$body->batch_name}}!</strong>
+                                            <strong>{{$course_name}}, {{$batch_name}}!</strong>
                                           </td>
                                         </tr>
 

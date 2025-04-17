@@ -6,6 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class CourseCompletionEmail extends Mailable implements ShouldQueue
@@ -53,8 +54,12 @@ class CourseCompletionEmail extends Mailable implements ShouldQueue
         //     $this->bodyData['enrollment_code'],
         //     $body
         // );
-        return $this->subject('Congratulations! You’re eligible for Certificate for the ' . $this->bodyData['course_name'])->view('emails.course_completion.email',[
+        return $this->subject('Congratulations! You’re eligible for Certificate for the ' . $this->bodyData['course_name'] . ' | ' . $this->bodyData['batch_name'])->view('emails.course_completion.email',[
             'body' => $this->bodyData,  
+            'name' => $this->bodyData['name'],
+            'course_name' => $this->bodyData['course_name'],
+            'batch_name' => $this->bodyData['batch_name'],
+            'enrollment_code' => $this->bodyData['enrollment_code']
         ]);
     }
 }
