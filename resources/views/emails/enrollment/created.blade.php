@@ -137,7 +137,7 @@
                                             away. Click on the link below to
                                             login:
                                             <br />
-                                            <strong> <a href="{{env('FRONTEND_URL')}}">Student Portal</a></strong>
+                                            <strong> <a href="https://myassignments.lawsikho.in/">Student Portal</a></strong>
                                           </td>
                                         </tr>
                                         <tr>

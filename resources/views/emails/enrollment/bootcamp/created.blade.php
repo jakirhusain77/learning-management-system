@@ -140,7 +140,7 @@
                                             login:
 
                                             <br />
-                                            <strong><a href="{{env('FRONTEND_URL')}}">{{env('FRONTEND_URL')}}</a> </strong>
+                                            <strong><a href="https://myassignments.lawsikho.in/">https://myassignments.lawsikho.in/</a> </strong>
                                                                                   </td>
                                         </tr>
                                         <tr>
