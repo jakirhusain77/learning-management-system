@@ -1112,18 +1112,20 @@ trait StudentTrait
             $enrollmentNames = [];
             
             if ($enrollments->count() > 0) {
+                $packageEnrollment = $enrollments->where('type', 2)->where('package_id', '!=', null)->first();
+        if ($packageEnrollment) {
+            $package = Package::find($packageEnrollment->package_id);
+            if ($package) {
+                $enrollmentTypes[] = 'Package';
+                $enrollmentNames[] = $package->name;
+            }
+        }
                 foreach ($enrollments as $enrollment) {
                     if ($enrollment->type == 1 && $enrollment->course_id) {
                         $course = Course::find($enrollment->course_id);
                         if ($course) {
                             $enrollmentTypes[] = 'Course';
                             $enrollmentNames[] = $course->course_name;
-                        }
-                    } elseif ($enrollment->type == 2 && $enrollment->package_id) {
-                        $package = Package::find($enrollment->package_id);
-                        if ($package) {
-                            $enrollmentTypes[] = 'Package';
-                            $enrollmentNames[] = $package->name;
                         }
                     } elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
                         $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($enrollment->bootcamp_id);
