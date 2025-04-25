@@ -1112,22 +1112,22 @@ trait StudentTrait
             $enrollmentNames = [];
             
             if ($enrollments->count() > 0) {
-                $packageEnrollment = $enrollments->where('type', 2)->where('package_id', '!=', null)->first();
-        if ($packageEnrollment) {
-            $package = Package::find($packageEnrollment->package_id);
-            if ($package) {
-                $enrollmentTypes[] = 'Package';
-                $enrollmentNames[] = $package->name;
-            }
-        }
-        $bootcampEnrollment = $enrollments->where('type', 3)->where('bootcamp_id', '!=', null)->first();
-        if ($bootcampEnrollment) {
-            $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($bootcampEnrollment->bootcamp_id);
-            if ($bootcamp) {
-                $enrollmentTypes[] = 'Bootcamp';
-                $enrollmentNames[] = $bootcamp->name;
-            }
-        }
+        //         $packageEnrollment = $enrollments->where('type', 2)->where('package_id', '!=', null)->first();
+        // if ($packageEnrollment) {
+        //     $package = Package::find($packageEnrollment->package_id);
+        //     if ($package) {
+        //         $enrollmentTypes[] = 'Package';
+        //         $enrollmentNames[] = $package->name;
+        //     }
+        // }
+        // $bootcampEnrollment = $enrollments->where('type', 3)->where('bootcamp_id', '!=', null)->first();
+        // if ($bootcampEnrollment) {
+        //     $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($bootcampEnrollment->bootcamp_id);
+        //     if ($bootcamp) {
+        //         $enrollmentTypes[] = 'Bootcamp';
+        //         $enrollmentNames[] = $bootcamp->name;
+        //     }
+        // }
 
                 foreach ($enrollments as $enrollment) {
                     if ($enrollment->type == 1 && $enrollment->course_id) {
@@ -1137,16 +1137,22 @@ trait StudentTrait
                             $enrollmentNames[] = $course->course_name;
                         }
                     } 
-                    // elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
-                    //     $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($enrollment->bootcamp_id);
-                    //     if ($bootcamp) {
-                    //         $enrollmentTypes[] = 'Bootcamp';
-                    //         $enrollmentNames[] = $bootcamp->name;
-                    //     }
-                    // }
-                }
+                    elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
+                        $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($enrollment->bootcamp_id);
+                        if ($bootcamp) {
+                            $enrollmentTypes[] = 'Bootcamp';
+                            $enrollmentNames[] = $bootcamp->name;
+                        }
+                    }
+                    elseif ($enrollment->type == 2 && $enrollment->package_id) {
+                        $package = Package::find($enrollment->package_id);
+                        if ($package) {
+                            $enrollmentTypes[] = 'Package';
+                            $enrollmentNames[] = $package->name;
+                        }
+                    }
             }
-            
+        }
             // Create student data with enrollments to pass to email
             // $studentData = $email;
             $studentData['enrollment_types'] = $enrollmentTypes;
@@ -1199,22 +1205,22 @@ trait StudentTrait
             $enrollmentNames = [];
             
             if ($enrollments->count() > 0) {
-                $packageEnrollment = $enrollments->where('type', 2)->where('package_id', '!=', null)->first();
-        if ($packageEnrollment) {
-            $package = Package::find($packageEnrollment->package_id);
-            if ($package) {
-                $enrollmentTypes[] = 'Package';
-                $enrollmentNames[] = $package->name;
-            }
-        }
-        $bootcampEnrollment = $enrollments->where('type', 3)->where('bootcamp_id', '!=', null)->first();
-        if ($bootcampEnrollment) {
-            $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($bootcampEnrollment->bootcamp_id);
-            if ($bootcamp) {
-                $enrollmentTypes[] = 'Bootcamp';
-                $enrollmentNames[] = $bootcamp->name;
-            }
-        }
+        //         $packageEnrollment = $enrollments->where('type', 2)->where('package_id', '!=', null)->first();
+        // if ($packageEnrollment) {
+        //     $package = Package::find($packageEnrollment->package_id);
+        //     if ($package) {
+        //         $enrollmentTypes[] = 'Package';
+        //         $enrollmentNames[] = $package->name;
+        //     }
+        // }
+        // $bootcampEnrollment = $enrollments->where('type', 3)->where('bootcamp_id', '!=', null)->first();
+        // if ($bootcampEnrollment) {
+        //     $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($bootcampEnrollment->bootcamp_id);
+        //     if ($bootcamp) {
+        //         $enrollmentTypes[] = 'Bootcamp';
+        //         $enrollmentNames[] = $bootcamp->name;
+        //     }
+        // }
 
                 foreach ($enrollments as $enrollment) {
                     if ($enrollment->type == 1 && $enrollment->course_id) {
@@ -1224,13 +1230,21 @@ trait StudentTrait
                             $enrollmentNames[] = $course->course_name;
                         }
                     } 
-                    // elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
-                    //     $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($enrollment->bootcamp_id);
-                    //     if ($bootcamp) {
-                    //         $enrollmentTypes[] = 'Bootcamp';
-                    //         $enrollmentNames[] = $bootcamp->name;
-                    //     }
-                    // }
+                    elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
+                        $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($enrollment->bootcamp_id);
+                        if ($bootcamp) {
+                            $enrollmentTypes[] = 'Bootcamp';
+                            $enrollmentNames[] = $bootcamp->name;
+                        }
+                    }
+                    elseif ($enrollment->type == 2 && $enrollment->package_id) {
+                        $package = Package::find($enrollment->package_id);
+                        if ($package) {
+                            $enrollmentTypes[] = 'Package';
+                            $enrollmentNames[] = $package->name;
+                        }
+                    }
+
                 }
             }
             
