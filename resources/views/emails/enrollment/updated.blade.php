@@ -74,7 +74,7 @@
                                             Your enrollment under code
                                             <strong>{{$enrollment->enrollment_code}}</strong>
                                             for course ({{$enrollment->course->course_name}}) has
-                                            been {{ $status == 'Deactive' ? 'deactivated' : ($status == 'Active' ? 'activated' : $status) }} for the batch
+                                            been {{ $status == 'Deactivated' ? 'deactivated' : ($status == 'Activated' ? 'activated' : $status) }} for the batch
                                             <strong
                                               >{{$enrollment?->batch?->batch_date?? ""}}</strong
                                             >.
