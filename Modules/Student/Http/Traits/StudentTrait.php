@@ -1105,11 +1105,43 @@ trait StudentTrait
             'student activated',
             1
         );
-
         $emails = Student::whereIn('id', $studentIds)->get()->toArray();
         foreach ($emails as $email) {
+            $enrollments = Enrollment::where('student_id', $email['id'])->get();
+            $enrollmentTypes = [];
+            $enrollmentNames = [];
+            
+            if ($enrollments->count() > 0) {
+                foreach ($enrollments as $enrollment) {
+                    if ($enrollment->type == 1 && $enrollment->course_id) {
+                        $course = Course::find($enrollment->course_id);
+                        if ($course) {
+                            $enrollmentTypes[] = 'Course';
+                            $enrollmentNames[] = $course->course_name;
+                        }
+                    } elseif ($enrollment->type == 2 && $enrollment->package_id) {
+                        $package = Package::find($enrollment->package_id);
+                        if ($package) {
+                            $enrollmentTypes[] = 'Package';
+                            $enrollmentNames[] = $package->name;
+                        }
+                    } elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
+                        $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($enrollment->bootcamp_id);
+                        if ($bootcamp) {
+                            $enrollmentTypes[] = 'Bootcamp';
+                            $enrollmentNames[] = $bootcamp->name;
+                        }
+                    }
+                }
+            }
+            
+            // Create student data with enrollments to pass to email
+            // $studentData = $email;
+            $studentData['enrollment_types'] = $enrollmentTypes;
+            $studentData['enrollment_names'] = $enrollmentNames;
+            
             Mail::to($email['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
-                new StatusActivated($request->get('status'),$email)
+                new StatusActivated($request->get('status'),$email,$studentData)
             );
         }
         return apiResponse($data, 'Activated Successfully', statusCode: 200);
