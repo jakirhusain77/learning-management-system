@@ -71,8 +71,16 @@
                                             "
                                           >
                                             This is to inform you that your
-                                            access 
-                                            has been deactivated.
+                                            access to the following courses, packages, and bootcamps has been deactivated. You will no longer have access to your courses, attend classes, or use all the platform features as before.
+                                            Below are the details for your reference:
+                                            <ul>
+                                                @foreach($studentData['enrollment_types'] as $index => $type)
+                                                    <li>
+                                                        <strong>{{ $type }}:</strong>
+                                                        {{ $studentData['enrollment_names'][$index] }}
+                                                    </li>
+                                                @endforeach
+                                            </ul>
                                           </td>
                                         </tr>
 

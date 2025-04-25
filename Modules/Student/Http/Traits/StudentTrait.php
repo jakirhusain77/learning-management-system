@@ -1184,8 +1184,42 @@ trait StudentTrait
 
         $emails = Student::whereIn('id', $studentIds)->get()->toArray();
         foreach ($emails as $email) {
+            $enrollments = Enrollment::where('student_id', $email['id'])->get();
+            $enrollmentTypes = [];
+            $enrollmentNames = [];
+            
+            if ($enrollments->count() > 0) {
+                $packageEnrollment = $enrollments->where('type', 2)->where('package_id', '!=', null)->first();
+        if ($packageEnrollment) {
+            $package = Package::find($packageEnrollment->package_id);
+            if ($package) {
+                $enrollmentTypes[] = 'Package';
+                $enrollmentNames[] = $package->name;
+            }
+        }
+                foreach ($enrollments as $enrollment) {
+                    if ($enrollment->type == 1 && $enrollment->course_id) {
+                        $course = Course::find($enrollment->course_id);
+                        if ($course) {
+                            $enrollmentTypes[] = 'Course';
+                            $enrollmentNames[] = $course->course_name;
+                        }
+                    } elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
+                        $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($enrollment->bootcamp_id);
+                        if ($bootcamp) {
+                            $enrollmentTypes[] = 'Bootcamp';
+                            $enrollmentNames[] = $bootcamp->name;
+                        }
+                    }
+                }
+            }
+            
+            // Create student data with enrollments to pass to email
+            // $studentData = $email;
+            $studentData['enrollment_types'] = $enrollmentTypes;
+            $studentData['enrollment_names'] = $enrollmentNames;
             Mail::to($email['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
-                new StatusDeactivated($request->get('status'),$email)
+                new StatusDeactivated($request->get('status'),$email,$studentData)
             );
         }
         return apiResponse(
