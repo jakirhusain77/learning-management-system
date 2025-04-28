@@ -1629,8 +1629,8 @@ class EnrollmentController extends Controller
             ->log($request->comment);
 
         Mail::to($enrollment->student->email)->queue(
-            new EnrollmentUpdated($request->get('status'))
-        );
+            new EnrollmentUpdated($request->get('status') , $enrollment)
+                );
 
         // if enrollnment has student and batch then check if batch exsit at edmingle then add student to batch at edmingle on activationa and remove student on deactivation
         if ($enrollment->student_id && $enrollment->batch_id) {

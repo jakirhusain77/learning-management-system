@@ -1105,11 +1105,61 @@ trait StudentTrait
             'student activated',
             1
         );
-
-        $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
+        $emails = Student::whereIn('id', $studentIds)->get()->toArray();
         foreach ($emails as $email) {
-            Mail::to($email)->queue(
-                new StatusActivated($request->get('status'))
+            $enrollments = Enrollment::where('student_id', $email['id'])->get();
+            $enrollmentTypes = [];
+            $enrollmentNames = [];
+            
+            if ($enrollments->count() > 0) {
+        //         $packageEnrollment = $enrollments->where('type', 2)->where('package_id', '!=', null)->first();
+        // if ($packageEnrollment) {
+        //     $package = Package::find($packageEnrollment->package_id);
+        //     if ($package) {
+        //         $enrollmentTypes[] = 'Package';
+        //         $enrollmentNames[] = $package->name;
+        //     }
+        // }
+        // $bootcampEnrollment = $enrollments->where('type', 3)->where('bootcamp_id', '!=', null)->first();
+        // if ($bootcampEnrollment) {
+        //     $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($bootcampEnrollment->bootcamp_id);
+        //     if ($bootcamp) {
+        //         $enrollmentTypes[] = 'Bootcamp';
+        //         $enrollmentNames[] = $bootcamp->name;
+        //     }
+        // }
+
+                foreach ($enrollments as $enrollment) {
+                    if ($enrollment->type == 1 && $enrollment->course_id) {
+                        $course = Course::find($enrollment->course_id);
+                        if ($course) {
+                            $enrollmentTypes[] = 'Course';
+                            $enrollmentNames[] = $course->course_name;
+                        }
+                    } 
+                    elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
+                        $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($enrollment->bootcamp_id);
+                        if ($bootcamp) {
+                            $enrollmentTypes[] = 'Bootcamp';
+                            $enrollmentNames[] = $bootcamp->name;
+                        }
+                    }
+                    elseif ($enrollment->type == 2 && $enrollment->package_id) {
+                        $package = Package::find($enrollment->package_id);
+                        if ($package) {
+                            $enrollmentTypes[] = 'Package';
+                            $enrollmentNames[] = $package->name;
+                        }
+                    }
+            }
+        }
+            // Create student data with enrollments to pass to email
+            // $studentData = $email;
+            $studentData['enrollment_types'] = $enrollmentTypes;
+            $studentData['enrollment_names'] = $enrollmentNames;
+            
+            Mail::to($email['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
+                new StatusActivated($request->get('status'),$email,$studentData)
             );
         }
         return apiResponse($data, 'Activated Successfully', statusCode: 200);
@@ -1148,10 +1198,62 @@ trait StudentTrait
         // remove students from edmingle side mapped with enrollement batches
         DeactivateStudentEdmingleBatches::dispatch($request?->all())->onQueue('default_medium');
 
-        $emails = Student::whereIn('id', $studentIds)->pluck('email')->toArray();
+        $emails = Student::whereIn('id', $studentIds)->get()->toArray();
         foreach ($emails as $email) {
-            Mail::to($email)->queue(
-                new StatusDeactivated($request->get('status'))
+            $enrollments = Enrollment::where('student_id', $email['id'])->get();
+            $enrollmentTypes = [];
+            $enrollmentNames = [];
+            
+            if ($enrollments->count() > 0) {
+        //         $packageEnrollment = $enrollments->where('type', 2)->where('package_id', '!=', null)->first();
+        // if ($packageEnrollment) {
+        //     $package = Package::find($packageEnrollment->package_id);
+        //     if ($package) {
+        //         $enrollmentTypes[] = 'Package';
+        //         $enrollmentNames[] = $package->name;
+        //     }
+        // }
+        // $bootcampEnrollment = $enrollments->where('type', 3)->where('bootcamp_id', '!=', null)->first();
+        // if ($bootcampEnrollment) {
+        //     $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($bootcampEnrollment->bootcamp_id);
+        //     if ($bootcamp) {
+        //         $enrollmentTypes[] = 'Bootcamp';
+        //         $enrollmentNames[] = $bootcamp->name;
+        //     }
+        // }
+
+                foreach ($enrollments as $enrollment) {
+                    if ($enrollment->type == 1 && $enrollment->course_id) {
+                        $course = Course::find($enrollment->course_id);
+                        if ($course) {
+                            $enrollmentTypes[] = 'Course';
+                            $enrollmentNames[] = $course->course_name;
+                        }
+                    } 
+                    elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
+                        $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($enrollment->bootcamp_id);
+                        if ($bootcamp) {
+                            $enrollmentTypes[] = 'Bootcamp';
+                            $enrollmentNames[] = $bootcamp->name;
+                        }
+                    }
+                    elseif ($enrollment->type == 2 && $enrollment->package_id) {
+                        $package = Package::find($enrollment->package_id);
+                        if ($package) {
+                            $enrollmentTypes[] = 'Package';
+                            $enrollmentNames[] = $package->name;
+                        }
+                    }
+
+                }
+            }
+            
+            // Create student data with enrollments to pass to email
+            // $studentData = $email;
+            $studentData['enrollment_types'] = $enrollmentTypes;
+            $studentData['enrollment_names'] = $enrollmentNames;
+            Mail::to($email['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
+                new StatusDeactivated($request->get('status'),$email,$studentData)
             );
         }
         return apiResponse(

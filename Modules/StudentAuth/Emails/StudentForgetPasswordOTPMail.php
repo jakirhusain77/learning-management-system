@@ -34,7 +34,8 @@ class StudentForgetPasswordOTPMail extends Mailable
         $this->student->update(['verification_otp' => $otp]);
 
         return $this->view('emails.student_frontend.forget_password.otp', [
-            'otp' => $otp
-        ])->subject('Forget password otp');
+            'otp' => $otp,
+            'student' => $this->student
+        ])->subject('Your OTP for Login Verification');
     }
 }

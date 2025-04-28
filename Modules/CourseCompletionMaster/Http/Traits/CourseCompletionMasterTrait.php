@@ -438,7 +438,8 @@ trait CourseCompletionMasterTrait
             'name' => $enrollment->student->full_name,
             'course_name' => $enrollment->course->course_name,
             'batch_name' => $enrollment?->batch?->batch_date,
-            'enrollment_code' => $enrollment->enrollment_code
+            'enrollment_code' => $enrollment->enrollment_code,
+            'student_name' => $enrollment->student->full_name
         ];
         Mail::to($enrollment->student->email)->queue(
             new CourseCompletionEmail(

@@ -27,7 +27,8 @@ class PackageEnrollmentCreated extends Mailable
      */
     public function build()
     {
-        return $this->view('emails.enrollment.package.created', [
+        return $this->subject('New Package Added')
+        ->markdown('emails.enrollment.package.created', [
             'enrollment' => $this->enrollment
         ]);
     }

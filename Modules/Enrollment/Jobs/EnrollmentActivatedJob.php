@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\LazyCollection;
+use Modules\Enrollment\Emails\EnrollmentActivated;
 use Modules\Enrollment\Emails\EnrollmentCSVCompletedMail;
 use Modules\Enrollment\Emails\EnrollmentUpdated;
 use Modules\Enrollment\Entities\Enrollment;
@@ -43,8 +44,8 @@ class EnrollmentActivatedJob implements ShouldQueue
     {
         $this->enrollments->each(function ($enrollment) {
             Mail::to($enrollment->student->email)->send(
-                new EnrollmentUpdated($enrollment)
-            );
+                new EnrollmentActivated($enrollment->status, $enrollment)    
+                    );
         });
     }
 }

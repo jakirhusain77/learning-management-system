@@ -28,7 +28,8 @@ class BootcampEnrollmentCreated extends Mailable
      */
     public function build()
     {
-        return $this->view('emails.enrollment.bootcamp.created', [
+        return  $this->subject('New Bootcamp Added')
+        ->markdown('emails.enrollment.bootcamp.created', [
             'bootcamp_name' => $this->bootcamp_name,
             'student'       => $this->student
         ]);

@@ -29,8 +29,9 @@ class EnrollmentCreated extends Mailable implements ShouldQueue
      */
     public function build()
     {
-        return $this->markdown('emails.enrollment.created', [
-            'enrollment' => $this->enrollment
-        ]);
+        return $this->subject('New Course Added ')
+            ->markdown('emails.enrollment.created', [
+                'enrollment' => $this->enrollment
+            ]);
     }
 }
