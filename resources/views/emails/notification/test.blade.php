@@ -81,7 +81,7 @@
                                               font-size: 1px;
                                             "
                                           >
-                                          {{$data['content']}}  
+                                          {!$data['content']!}  
                                           </td>
                                         </tr>
                                         <tr>
