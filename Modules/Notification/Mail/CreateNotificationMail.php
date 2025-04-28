@@ -13,6 +13,8 @@ class CreateNotificationMail extends Mailable implements ShouldQueue
 
     public function __construct(private $data)
     {
+        $this->data = $data;
+        \Log::info("notification data", $this->data);
     }
 
     /**
