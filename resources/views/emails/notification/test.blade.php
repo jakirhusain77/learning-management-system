@@ -70,7 +70,7 @@
                                               padding: 0;
                                             "
                                           >
-                                            <strong>New Announcement:</strong>
+                                            <strong>New Announcement: {{ $data['title'] }}</strong>
                                           </td>
                                         </tr>
                                         <tr>
@@ -81,7 +81,7 @@
                                               font-size: 1px;
                                             "
                                           >
-                                          {{ $data['content'] }}  
+                                          {{ !! $data['content'] !! }}  
                                           </td>
                                         </tr>
                                         <tr>
