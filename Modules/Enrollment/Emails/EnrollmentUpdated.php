@@ -26,7 +26,8 @@ class EnrollmentUpdated extends Mailable
     public function build()
     {
         $status = $this->status ? 'Activated' : 'Deactivated';
-        return $this->subject(' Batch ' . $status . ' for ' . $this->enrollment->course->course_name . ' & ' . $this->enrollment->batch->batch_date)
+        return $this->subject(' Batch ' . $status . ' for ' . $this->enrollment->course->course_name .
+            (isset($this->enrollment->batch) ? ' & ' . $this->enrollment->batch->batch_date : ''))
             ->markdown('emails.enrollment.updated', [
                 'status' => $status,
                 'enrollment' => $this->enrollment
