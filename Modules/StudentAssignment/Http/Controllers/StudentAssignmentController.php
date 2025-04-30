@@ -600,7 +600,7 @@ class StudentAssignmentController extends Controller
             $this->triggerUpdateAssignmentEvent($studentAssignment,'Assignment.Updated.AP');
             // Send the Mail to Student
             Mail::to($studentAssignment->enrollment->student->email)->queue(
-                new StudentAssignmentUpdated($studentAssignment)
+                new StudentAssignmentUpdated($studentAssignment, $studentAssignment->enrollment->student->full_name, $studentAssignment->enrollment->course->course_name, $studentAssignment->assignment->topic->title)
             );
         });
         return apiResponse(
