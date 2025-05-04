@@ -77,8 +77,8 @@
                                           <td
                                             height="25"
                                             style="
-                                              line-height: 1px;
-                                              font-size: 1px;
+                                              line-height: 24px;
+                                              font-size: 14px;
                                             "
                                           >
                                           {!!$data['content']!!}  
