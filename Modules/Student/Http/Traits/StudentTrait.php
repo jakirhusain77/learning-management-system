@@ -310,7 +310,8 @@ trait StudentTrait
                 return [
                     'package_name' => $enrollment->package->name,
                     'package_id' => $enrollment->package_id,
-                    'package_img' => $enrollment->package->image_path ? $enrollment->package->image_path : 'https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?crop=entropy&cs=tinysrgb&fm=jpg&ixlib=rb-1.2.1&q=80&raw_url=true&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374',
+                    'package_img' => $enrollment->package->image_path ?
+                        $enrollment->package->image_path : 'https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?crop=entropy&cs=tinysrgb&fm=jpg&ixlib=rb-1.2.1&q=80&raw_url=true&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374',
                     'package_assign_date' => $enrollment->created_at
                 ];
             })
@@ -422,11 +423,11 @@ trait StudentTrait
             ->whereNull('bootcamp_name')
             ->when(
                 !is_null(request('with_batch')) && request('with_batch') == 1,
-                fn (Builder $builder) => $builder->whereNotNull('batch_id')
+                fn(Builder $builder) => $builder->whereNotNull('batch_id')
             )
             ->when(
                 is_null(request('with_batch')) || request('with_batch') == 0,
-                fn (Builder $builder) => $builder->whereNull('batch_id')
+                fn(Builder $builder) => $builder->whereNull('batch_id')
             )
             // ->whereNull('batch_id')
             ->latest('id');
@@ -730,7 +731,7 @@ trait StudentTrait
             ->studentAssignments()
             ->when(!is_null(request('search')), function (Builder $query) {
                 $query->where(
-                    fn (Builder $builder) => $builder
+                    fn(Builder $builder) => $builder
                         ->whereRelation(
                             'assignment',
                             'assignment_code',
@@ -739,7 +740,7 @@ trait StudentTrait
                         )
                         ->orWhereHas(
                             'assignment',
-                            fn (Builder $builder) => $builder->whereRelation(
+                            fn(Builder $builder) => $builder->whereRelation(
                                 'topic',
                                 'title',
                                 'LIKE',
@@ -814,7 +815,7 @@ trait StudentTrait
             ->studentAssignments()
             ->when(!is_null(request('search')), function (Builder $query) {
                 $query->where(
-                    fn (Builder $builder) => $builder
+                    fn(Builder $builder) => $builder
                         ->whereRelation(
                             'assignment',
                             'assignment_code',
@@ -823,7 +824,7 @@ trait StudentTrait
                         )
                         ->orWhereHas(
                             'assignment',
-                            fn (Builder $builder) => $builder->whereRelation(
+                            fn(Builder $builder) => $builder->whereRelation(
                                 'topic',
                                 'title',
                                 'LIKE',
@@ -848,7 +849,7 @@ trait StudentTrait
             })
             ->when(!is_null(request('search')), function (Builder $query) {
                 $query->where(
-                    fn (Builder $builder) => $builder
+                    fn(Builder $builder) => $builder
                         ->whereRelation(
                             'assignment',
                             'assignment_code',
@@ -857,7 +858,7 @@ trait StudentTrait
                         )
                         ->orWhereHas(
                             'assignment',
-                            fn (Builder $builder) => $builder->whereRelation(
+                            fn(Builder $builder) => $builder->whereRelation(
                                 'topic',
                                 'title',
                                 'LIKE',
@@ -877,8 +878,8 @@ trait StudentTrait
             ->when(!is_null(request('search')), function (Builder $query) {
                 $query->whereRelation(
                     'student_assignment',
-                    fn (Builder $query) => $query->where(
-                        fn (Builder $builder) => $builder
+                    fn(Builder $query) => $query->where(
+                        fn(Builder $builder) => $builder
                             ->whereRelation(
                                 'assignment',
                                 'assignment_code',
@@ -887,7 +888,7 @@ trait StudentTrait
                             )
                             ->orWhereHas(
                                 'assignment',
-                                fn (Builder $builder) => $builder->whereRelation(
+                                fn(Builder $builder) => $builder->whereRelation(
                                     'topic',
                                     'title',
                                     'LIKE',
@@ -899,9 +900,9 @@ trait StudentTrait
             })
             ->whereRelation(
                 'student_assignment',
-                fn (Builder $builder) => $builder->whereRelation(
+                fn(Builder $builder) => $builder->whereRelation(
                     'enrollment',
-                    fn (Builder $builder) => $builder->where(
+                    fn(Builder $builder) => $builder->where(
                         'id',
                         $enrollment->id
                     )
@@ -1092,11 +1093,10 @@ trait StudentTrait
             'comment' => ['required', 'string']
         ])->validate();
         $studentIds = $request['student_ids'];
-        $authId = auth()->user()->id;
 
         // Activate Students
         $data = $this->studentRepo->activate($request['student_ids']);
-        $this->triggerStudentActivateEvent($request,'Student.Activate.AP');
+        $this->triggerStudentActivateEvent($request, 'Student.Activate.AP');
         $this->addActivityLogsAndComments(
             $studentIds,
             $request,
@@ -1110,24 +1110,8 @@ trait StudentTrait
             $enrollments = Enrollment::where('student_id', $email['id'])->get();
             $enrollmentTypes = [];
             $enrollmentNames = [];
-            
+
             if ($enrollments->count() > 0) {
-        //         $packageEnrollment = $enrollments->where('type', 2)->where('package_id', '!=', null)->first();
-        // if ($packageEnrollment) {
-        //     $package = Package::find($packageEnrollment->package_id);
-        //     if ($package) {
-        //         $enrollmentTypes[] = 'Package';
-        //         $enrollmentNames[] = $package->name;
-        //     }
-        // }
-        // $bootcampEnrollment = $enrollments->where('type', 3)->where('bootcamp_id', '!=', null)->first();
-        // if ($bootcampEnrollment) {
-        //     $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($bootcampEnrollment->bootcamp_id);
-        //     if ($bootcamp) {
-        //         $enrollmentTypes[] = 'Bootcamp';
-        //         $enrollmentNames[] = $bootcamp->name;
-        //     }
-        // }
 
                 foreach ($enrollments as $enrollment) {
                     if ($enrollment->type == 1 && $enrollment->course_id) {
@@ -1136,30 +1120,28 @@ trait StudentTrait
                             $enrollmentTypes[] = 'Course';
                             $enrollmentNames[] = $course->course_name;
                         }
-                    } 
-                    elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
+                    } elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
                         $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($enrollment->bootcamp_id);
                         if ($bootcamp) {
                             $enrollmentTypes[] = 'Bootcamp';
                             $enrollmentNames[] = $bootcamp->name;
                         }
-                    }
-                    elseif ($enrollment->type == 2 && $enrollment->package_id) {
+                    } elseif ($enrollment->type == 2 && $enrollment->package_id) {
                         $package = Package::find($enrollment->package_id);
                         if ($package) {
                             $enrollmentTypes[] = 'Package';
                             $enrollmentNames[] = $package->name;
                         }
                     }
+                }
             }
-        }
             // Create student data with enrollments to pass to email
             // $studentData = $email;
             $studentData['enrollment_types'] = $enrollmentTypes;
             $studentData['enrollment_names'] = $enrollmentNames;
-            
+
             Mail::to($email['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
-                new StatusActivated($request->get('status'),$email,$studentData)
+                new StatusActivated($request->get('status'), $email, $studentData)
             );
         }
         return apiResponse($data, 'Activated Successfully', statusCode: 200);
@@ -1178,11 +1160,10 @@ trait StudentTrait
         ])->validate();
 
         $studentIds = $request['student_ids'];
-        $authId = auth()->user()->id;
 
         // Deactivate Student
         $data = $this->studentRepo->deactivate($studentIds);
-        $this->triggerStudentDeactivateEvent($request,'Student.Deactivate.AP');
+        $this->triggerStudentDeactivateEvent($request, 'Student.Deactivate.AP');
         $this->addActivityLogsAndComments(
             $studentIds,
             $request,
@@ -1203,24 +1184,8 @@ trait StudentTrait
             $enrollments = Enrollment::where('student_id', $email['id'])->get();
             $enrollmentTypes = [];
             $enrollmentNames = [];
-            
+
             if ($enrollments->count() > 0) {
-        //         $packageEnrollment = $enrollments->where('type', 2)->where('package_id', '!=', null)->first();
-        // if ($packageEnrollment) {
-        //     $package = Package::find($packageEnrollment->package_id);
-        //     if ($package) {
-        //         $enrollmentTypes[] = 'Package';
-        //         $enrollmentNames[] = $package->name;
-        //     }
-        // }
-        // $bootcampEnrollment = $enrollments->where('type', 3)->where('bootcamp_id', '!=', null)->first();
-        // if ($bootcampEnrollment) {
-        //     $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($bootcampEnrollment->bootcamp_id);
-        //     if ($bootcamp) {
-        //         $enrollmentTypes[] = 'Bootcamp';
-        //         $enrollmentNames[] = $bootcamp->name;
-        //     }
-        // }
 
                 foreach ($enrollments as $enrollment) {
                     if ($enrollment->type == 1 && $enrollment->course_id) {
@@ -1229,31 +1194,28 @@ trait StudentTrait
                             $enrollmentTypes[] = 'Course';
                             $enrollmentNames[] = $course->course_name;
                         }
-                    } 
-                    elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
+                    } elseif ($enrollment->type == 3 && $enrollment->bootcamp_id) {
                         $bootcamp = \Modules\Bootcamp\Entities\Bootcamp::find($enrollment->bootcamp_id);
                         if ($bootcamp) {
                             $enrollmentTypes[] = 'Bootcamp';
                             $enrollmentNames[] = $bootcamp->name;
                         }
-                    }
-                    elseif ($enrollment->type == 2 && $enrollment->package_id) {
+                    } elseif ($enrollment->type == 2 && $enrollment->package_id) {
                         $package = Package::find($enrollment->package_id);
                         if ($package) {
                             $enrollmentTypes[] = 'Package';
                             $enrollmentNames[] = $package->name;
                         }
                     }
-
                 }
             }
-            
+
             // Create student data with enrollments to pass to email
             // $studentData = $email;
             $studentData['enrollment_types'] = $enrollmentTypes;
             $studentData['enrollment_names'] = $enrollmentNames;
             Mail::to($email['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
-                new StatusDeactivated($request->get('status'),$email,$studentData)
+                new StatusDeactivated($request->get('status'), $email, $studentData)
             );
         }
         return apiResponse(
@@ -1420,8 +1382,6 @@ trait StudentTrait
             return apiResponse('', 'Invalid Token', 'error', 401);
         }
 
-        // vanillaForumAuthentication($student, uniqid('oas', true));
-
         $student->update(['last_login' => now()]);
 
         return response()->json([
@@ -1514,7 +1474,7 @@ trait StudentTrait
                 ->select(['bootcamp_id', 'bootcamp_name'])
                 ->when(
                     \request()?->has('except') && \request()?->input('except'),
-                    fn (Builder $builder) => $builder->where(
+                    fn(Builder $builder) => $builder->where(
                         'bootcamp_id',
                         '!=',
                         \request()?->input('except')
@@ -1546,24 +1506,6 @@ trait StudentTrait
             'comment' => ['string']
         ]);
 
-        // check if the student has a kanboard id
-        // if (!is_null($student->kanboard_id)) {
-        //     $kanboardRequest = $this->updateUser([
-        //         'id' => $student->kanboard_id,
-        //         'username' => $validatedData['email'],
-        //         'email' => $validatedData['email']
-        //     ]);
-
-        //     // check if the request was not successful
-        //     if ($kanboardRequest->json()['result'] === false) {
-        //         return apiResponse(
-        //             [],
-        //             'project management user email update unsuccessful',
-        //             'error'
-        //         );
-        //     }
-        // }
-
         // LMS id
         if (!is_null($student->lms_id)) {
             $country = Country::find($validatedData['country_id']);
@@ -1574,23 +1516,27 @@ trait StudentTrait
             }
             try {
                 $client = new Client();
-                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT') . 'organization/students/' . $student->lms_id, [
-                    'headers' => [
-                        'apikey' => env('EDMINGLE_API_KEY'),
-                        'ORGID' => env('EDMINGLE_API_ORGID'),
-                        'Content-Type' => 'application/x-www-form-urlencoded',
-                    ],
-                    'form_params' => [
-                        'JSONString' => json_encode([
-                            "email" => $validatedData['email'],
-                            "name" => $validatedData['full_name'],
-                            "contact_number" => $validatedData['phone'],
-                            "contact_number_country_id" => $edmingleCountry->country_code_id
-                        ]),
-                    ],
-                    'verify' => false,
-                    'allow_redirects' => true
-                ]);
+                $response = $client->request(
+                    'POST',
+                    env('EDMINGLE_API_ENDPOINT') . 'organization/students/' . $student->lms_id,
+                    [
+                        'headers' => [
+                            'apikey' => env('EDMINGLE_API_KEY'),
+                            'ORGID' => env('EDMINGLE_API_ORGID'),
+                            'Content-Type' => 'application/x-www-form-urlencoded',
+                        ],
+                        'form_params' => [
+                            'JSONString' => json_encode([
+                                "email" => $validatedData['email'],
+                                "name" => $validatedData['full_name'],
+                                "contact_number" => $validatedData['phone'],
+                                "contact_number_country_id" => $edmingleCountry->country_code_id
+                            ]),
+                        ],
+                        'verify' => false,
+                        'allow_redirects' => true
+                    ]
+                );
                 $responseBody = $response->getBody()->getContents();
                 \Log::info($responseBody);
             } catch (QueryException $e) {
@@ -1607,7 +1553,8 @@ trait StudentTrait
                 }
                 return apiResponse(
                     [],
-                    'Please try after sometime. We are faceing problem to update in Edmingle: ' . getEdmingleMessasge($e->getMessage()),
+                    'Please try after sometime. We are faceing problem to update in Edmingle: '
+                        . getEdmingleMessasge($e->getMessage()),
                     'error',
                     422
                 );
@@ -1626,16 +1573,26 @@ trait StudentTrait
                 'country_id'  => $student->country_id,
             ])
             ->event('Student Record Upated!')
-            ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
+            ->log("Updated record from Email:
+             {$student->email},
+              Name: {$student->full_name},
+               Phone: {$student->phone},
+               Country: {$student->countryRelation?->name},
+                Comment: {$validatedData['comment']}");
 
         // update student profile at lawsikho side
         $this->updateLawsikhoProfile($student, $validatedData);
         // update student profile at revenue side
 
         $this->updateRevenueProfile($student, $validatedData);
-        if($validatedData['email'] != $student->email){
-            $this->triggerEventForEmailUpdate($student, 'Email.Updated', $validatedData['email'], $validatedData['comment']);
-        }else{
+        if ($validatedData['email'] != $student->email) {
+            $this->triggerEventForEmailUpdate(
+                $student,
+                'Email.Updated',
+                $validatedData['email'],
+                $validatedData['comment']
+            );
+        } else {
             $this->triggerEventforUpdate($student, 'Student.Profile.Updated', $validatedData['comment']);
         }
 
@@ -1704,13 +1661,12 @@ trait StudentTrait
 
     private function package_meta($package)
     {
-        $res = [
+        return [
             'package' => [
                 'id' => $package->id ?? null,
                 'name' => $package->name ?? null
             ]
         ];
-        return $res;
     }
 
     /**
@@ -1735,7 +1691,6 @@ trait StudentTrait
                         "country_code" => $countryCode ? $countryCode : ''
                     ],
                 ]);
-                $responseBody = $response->getBody()->getContents();
             } else {
                 $response = $client->request('POST', env('MAIN_APP_URL') . '/myprofile/update_user', [
                     'headers' => [
@@ -1808,8 +1763,6 @@ trait StudentTrait
                     ],
 
                 ]);
-
-                $responseBody = $response->getBody()->getContents();
             } else {
                 $response = $client->request('POST', env('REVENUE_API_GATEWAY') . '/update-by-ap', [
                     'headers' => [
@@ -1842,7 +1795,8 @@ trait StudentTrait
 
     public function triggerEventForEmailUpdate($student, $event, $email, $comment)
     {
-        $actionDescription = '"' . auth()->user()->full_name . '" have updated your email from "' . $student->email . '" to "' . $email . '"';
+        $actionDescription = '"' . auth()->user()->full_name . '" have updated your email from "' .
+            $student->email . '" to "' . $email . '"';
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
             'actionType' => 'Your email has been updated',
@@ -1852,7 +1806,7 @@ trait StudentTrait
             'display_json' => [
                 "comment" => $comment,
                 "description" => $actionDescription,
-                "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
+                "commented_by" => auth()->user()->full_name . ' (' . auth()->user()->email . ')',
                 "commented_at" => now()
             ]
         ]));
@@ -1874,23 +1828,24 @@ trait StudentTrait
 
     public function triggerEventforUpdate($student, $event, $comment)
     {
-        $actionDescription = '"' . auth()->user()->full_name . ' (' . auth()->user()->email . ')' . '" have updated student profile';
+        $actionDescription =
+            '"' . auth()->user()->full_name . ' (' . auth()->user()->email . ')' . '" have updated student profile';
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
             'actionType' => 'Student profile has been updated',
             'actionDescription' => $actionDescription,
             'student' => $student,
             'display_json' => [
-               "comment" => $comment,
+                "comment" => $comment,
                 "description" => $actionDescription,
-                "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
+                "commented_by" => auth()->user()->full_name . ' (' . auth()->user()->email . ')',
                 "commented_at" => now()
             ]
         ]));
     }
-    public function triggerStudentActivateEvent($request,$event)
+    public function triggerStudentActivateEvent($request, $event)
     {
-        // dd($packageCourses);
+
         $students = Student::whereIn('id', $request['student_ids'])->get();
 
         // Create a collection of payloads for each student
@@ -1907,19 +1862,16 @@ trait StudentTrait
                 ]
             ];
         });
-        
+
         // Dispatch the events
-        $studentPayloads->each(function ($payload) use ($event) {  // Add use ($event) here to make it available in the closure
+        $studentPayloads->each(function ($payload) use ($event) {
             event(new WebhookTriggered($event, $payload));
         });
-        
-
-        
     }
 
-    public function triggerStudentDeactivateEvent($request,$event)
+    public function triggerStudentDeactivateEvent($request, $event)
     {
-        // dd($packageCourses);
+
         $students = Student::whereIn('id', $request['student_ids'])->get();
 
         // Create a collection of payloads for each student
@@ -1936,29 +1888,26 @@ trait StudentTrait
                 ]
             ];
         });
-        
+
         // Dispatch the events
-        $studentPayloads->each(function ($payload) use ($event) {  // Add use ($event) here to make it available in the closure
+        $studentPayloads->each(function ($payload) use ($event) {
             event(new WebhookTriggered($event, $payload));
         });
-        
-
-        
     }
 
     // get the availability of the student
     public function getStudentAvailability(Student $student)
     {
         $availabilities = $student->weekdayAvailability;
-        if($availabilities->isEmpty()){
+        if ($availabilities->isEmpty()) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'No availability marked by this student'
             ], 404);
         }
-        
-        $availability = $availabilities->groupBy('weekday_id')->map(function ($items){
-            return $items->map(function ($item){
+
+        $availability = $availabilities->groupBy('weekday_id')->map(function ($items) {
+            return $items->map(function ($item) {
                 return [
                     'start_time' => Carbon::parse($item->start_time)->format('H:i'),
                     'end_time' => Carbon::parse($item->end_time)->format('H:i'),
