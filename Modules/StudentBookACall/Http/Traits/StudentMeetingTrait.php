@@ -19,14 +19,17 @@ trait StudentMeetingTrait
     public function studentMeetings(Request $request)
     {
         $studentId = Auth::user()->id;
+        $channelId = "1";
+
         $request->merge(['studentId' => $studentId]);
+        $request->merge(['channelId' => $channelId]);
 
         if (!$request->has('meeting_status')) {
             $request->merge(['meeting_status' => "upcoming_calls"]);
         }
 
         $payload = $request->all();
-        $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'student/meetings/' . $studentId;
+        $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'student/meetings/' . $studentId . '/' . $channelId;
         $bookACallResponse = Http::get($bookACallApiEndPoint, $payload);
 
         if (!$bookACallResponse->successful()) {
@@ -48,7 +51,10 @@ trait StudentMeetingTrait
     public function studentDashboardMeetings(Request $request)
     {
         $studentId = Auth::user()->id;
+        $channelId = "1";
+
         $request->merge(['studentId' => $studentId]);
+        $request->merge(['channelId' => $channelId]);
 
         if (!$request->has('meeting_status')) {
             $request->merge(['meeting_status' => "upcoming_calls"]);
@@ -56,7 +62,7 @@ trait StudentMeetingTrait
 
         $payload = $request->all();
 
-        $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'dashboard-meetings/' . $studentId;
+        $bookACallApiEndPoint = env('BOOK_A_CALL_API') . 'dashboard-meetings/' . $studentId . '/' . $channelId;
 
         $bookACallResponse = Http::get($bookACallApiEndPoint, $payload);
 
