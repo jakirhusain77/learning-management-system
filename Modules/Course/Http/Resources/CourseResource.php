@@ -70,9 +70,10 @@ class CourseResource extends JsonResource
             'evaluators' => CourseEvaluatorsMappingResource::collection(
                 $this->evaluators
             ),
-
             'instructors' => $this->when($this->instructors->isNotEmpty(), function () {
-                return $this->instructors->map(function ($instructor) {
+                return $this->instructors->filter(function ($instructor) {
+                    return is_null($instructor->deleted_at);
+                })->map(function ($instructor) {
                     return [
                         'id' => $instructor->user->id,
                         'first_name' => $instructor->user->first_name,
@@ -128,20 +129,19 @@ class CourseResource extends JsonResource
                 'last_name'
             ),
             'criteria' => CourseCriteriaResourse::make($this->criteria),
-             'question'=> $this->mockQuestions()
+            'question' => $this->mockQuestions()
         ];
-
     }
 
     public function mockQuestions()
-    {   $que=[];
-        $questions=[];
-        $questions=$this->mockQuestions;
-        foreach($questions as $question)
-        {
-            if($question->status==1){
-            $que[]=$question->question;
-        }
+    {
+        $que = [];
+        $questions = [];
+        $questions = $this->mockQuestions;
+        foreach ($questions as $question) {
+            if ($question->status == 1) {
+                $que[] = $question->question;
+            }
         }
         return $que;
     }
