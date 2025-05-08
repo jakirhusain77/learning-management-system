@@ -35,6 +35,7 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Support\Facades\Auth;
 use Firebase\JWT\JWT;
+use Spatie\Permission\Exceptions\UnauthorizedException;
 
 trait StudentLmsTrait
 {
@@ -66,9 +67,8 @@ trait StudentLmsTrait
             ]);
 
             // Get the JSON-decoded response body
-            $data = $response->json();
-            \Log::info($data);
-            return $data;
+            return $response->json();
+        
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -101,11 +101,12 @@ trait StudentLmsTrait
                 foreach ($data['notifications'] as &$notification) {
                     $notification['notification_time'] = Carbon::createFromTimestamp($notification['notification_time'])->toIso8601String();
                 }
-                return $data;
+              
             } else {
-                \Log::error("Error {$response->status()}: {$response->body()}");
-                return $response;
+               
+                $data =  $response;
             }
+            return $data;
         } catch (\Exception $e) {
             \Log::error($e->getMessage());
             return response()->json(['error' => 'An error occurred while processing the request'], 500);
@@ -353,7 +354,7 @@ trait StudentLmsTrait
     {
         try {
             if (!Auth::check()) {
-                throw new \Exception('User is not authenticated.');
+                throw new UnauthorizedException('User is not authenticated.');
             }
 
             $lmsId =  Auth::user()->lms_id;
@@ -399,7 +400,7 @@ trait StudentLmsTrait
                     'data' => $responseData
                 ]);
             } else {
-                throw new \Exception('Failed to fetch announcement data. Status code: ' . $response->getStatusCode());
+                throw new UnauthorizedException('Failed to fetch announcement data. Status code: ' . $response->getStatusCode());
             }
         } catch (\Exception $e) {
             // Log the error message
