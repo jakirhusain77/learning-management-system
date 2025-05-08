@@ -856,9 +856,7 @@ trait EnrollmentTrait
      */
     public function addBatch(StoreBatchRequest $request): mixed
     {
-        // $request['status'] == 3 new batch
-        // $request['status'] == 2 batch is at AP but not at Edmingle batch
-        // $request['status'] == 1 batch at both only update enrollment column
+      
         try {
             DB::beginTransaction();
 
@@ -870,7 +868,7 @@ trait EnrollmentTrait
                 $batchId = CourseBatch::where('batch_date', $request['batch_title'])->first();
                 $request->request->add(['batch_id' => $batchId->id]);
             }
-            // return $request['batch_id'];
+          
             $count_enrollment = count($request->enrollment_ids);
             $batchNotAddedForFewEnrollment = false;
             foreach ($request->enrollment_ids as $enrollment) {
@@ -2840,17 +2838,13 @@ trait EnrollmentTrait
         $categoryId = '';
         if (!is_null($request['bootcamp_id'])) {
             $dashboardJourneyStep = $this->getBootcampSteps($request['bootcamp_id']);
-            // $type = 'bootcamp';
+          
         } elseif (!is_null($request['package_id'])) {
             $dashboardJourneyStep = $this->getPackageSteps($request['package_id']);
-            // $type = 'package';
+           
         } else {
             $dashboardJourneyStep = $this->getCourseSteps($request['course_id']);
-            // $course = Course::findorFail($request['course_id']);
-            // if($course->course_category_id){
-            // $categoryId = $course->course_category_id;
-            // }
-            // $type = 'course';
+          
         }
         $formattedJourneySteps = collect();
 
@@ -2874,7 +2868,7 @@ trait EnrollmentTrait
     {
         $course = Course::with('category')->findOrFail($courseId);
         $dashboardJourneyStep = StudentDashboardJourneyStep::where('is_published', 1)
-        // where('status', StudentDashboardJourneyStep::ACTIVE)
+       
             ->where('stepable_id', $courseId)
             ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
             ->where('is_for_new', 1)
@@ -2908,23 +2902,6 @@ trait EnrollmentTrait
                 ->get();
         }
 
-        // $dashboardJourneyStep = StudentDashboardJourneyStep::where(function ($query) use ($courseId, $course) {
-        //     $query->where('status', StudentDashboardJourneyStep::ACTIVE)
-        //         ->where('is_published', 1)
-        //         ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
-        //         ->where(function ($query) use ($courseId, $course) {
-        //             $query->where('stepable_id', $courseId)
-        //                 ->orWhere('stepable_id', $course->course_category_id)
-        //                 ->orWhereNull('stepable_id');
-        //         });
-        // })->get();
-
-        // if ($dashboardJourneyStep->isEmpty()) {
-        //     $dashboardJourneyStep = StudentDashboardJourneyStep::where('status', StudentDashboardJourneyStep::ACTIVE)
-        //         ->where('is_published', 1)
-        //         ->where('type', StudentDashboardJourneyStep::TYPE_ALL)
-        //         ->get();
-        // }
         return $dashboardJourneyStep;
     }
 
@@ -3109,7 +3086,7 @@ trait EnrollmentTrait
     public function createNewBatch($request)
     {
         try {
-            $newBatch = CourseBatch::create([
+            return CourseBatch::create([
                 'batch_date' => $request['batch_title'],
                 'status' => CourseBatch::STATUS_ACTIVE,
                 'start_date' => $request['start_date'] ?? null,
@@ -3117,7 +3094,7 @@ trait EnrollmentTrait
                 'added_by' => $request['added_by']
             ]);
 
-            return $newBatch;
+           
         } catch (\Exception $e) {
             Log::error($e->getMessage());
         }
@@ -3210,9 +3187,9 @@ trait EnrollmentTrait
     }
     public function triggerPackageEnrollmentEvent($request,$enrollment,$event)
     {
-        // dd($packageCourses);
+       
         $packageName = Package::where('id',$request->package_id)->pluck('name')->implode(', ');
-        // dd($packageName);
+       
         event(new WebhookTriggered($event, [
             'type' => 'ap_enrollment',
             'actionType' => 'Student is enrolled in package',
@@ -3251,34 +3228,38 @@ trait EnrollmentTrait
 
     }
 
-    public function triggerEventForBatch($enrollment, $event, $oldEnrollment = null, $comment,$request)
+    public function triggerEventForBatch($enrollment, $event, $oldEnrollment, $comment,$request)
     {
         $enrollmentData = Enrollment::with('batch','course', 'student')->find($enrollment->id);
         if($oldEnrollment){
             $oldBatch = CourseBatch::where('id', $oldEnrollment->batch_id)->value('batch_date');
+        $assignmentTextBatchAdd = '';
+        if ($event == 'Batch.Add' && $request->shift_batch == 'true') {
+            $assignmentTextBatchAdd = ' With this batch`s all assignments are assigned to you.';
         }
-        $assignmentTextBatchAdd = ($event == 'Batch.Add' && $request->shift_batch == 'true') 
-    ? ' With this batch`s all assignments are assigned to you.' 
-    : '';
+  
+   
+        if ($event != 'Batch.Add') {
+            if ($request->shift_assignment == 1) {
+                $assignmentTextBatchMigrate = ' All the assignments of previous batch is assigned to you.';
+            } else {
+                $assignmentTextBatchMigrate = ' All the assignments of this batch is assigned to you.';
+            }
+        } else {
+            $assignmentTextBatchMigrate = '';
+        }
 
-$assignmentTextBatchMigrate = ($event != 'Batch.Add') 
-    ? ($request->shift_assignment == 1
-        ?' All the assignments of previous batch is assigned to you.' 
-        : ' All the assignments of this batch is assigned to you.' )
-    : '';
-
-$actionDescription = $event == 'Batch.Add'
-    ? 'Student is assigned in new batch: "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ').' . $assignmentTextBatchAdd
-    : 'Student is migrated from: "' . $oldBatch . '" to "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ').' . $assignmentTextBatchMigrate;
-
-    
-
+        if($event == 'Batch.Add'){
+            $actionDescription =  'Student is assigned in new batch: "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ').' . $assignmentTextBatchAdd;
+            $actionType = 'Batch.Add';
+        }else {
+            $actionDescription =  'Student is migrated from: "' . $oldBatch . '" to "' . $enrollmentData->batch->batch_date . '" for Course "' . $enrollmentData->course->course_name . '" by "' . auth()->user()->full_name . '" (' . auth()->user()->email . ').' . $assignmentTextBatchMigrate;
+            $actionType = 'Batch Migrated';
+        }
 
         event(new WebhookTriggered($event, [
             'type' => 'ap_batch',
-            'actionType' => $event == 'Batch.Add'
-            ? 'Batch Allocated'
-            : 'Batch Migrated',
+            'actionType' => $actionType,
             'actionDescription' => $actionDescription,
             'student' => $enrollmentData->student,
             'enrollmentId' => $enrollment->id,
@@ -3290,6 +3271,7 @@ $actionDescription = $event == 'Batch.Add'
             ]
         ]));
     }
+}
 
     public function triggerEventForPackage($enrollment, $event)
     {
@@ -3328,10 +3310,9 @@ $actionDescription = $event == 'Batch.Add'
     }
     public function triggerCourseMigrateEvent($validated,$enrollment,$newEnrollment,$event)
     {
-        // dd($enrollment->course_id);
+    
         $courseName = Course::where('id',$validated['course_id'])->pluck('course_name')->implode(', ');
         $oldCourseName = Course::where('id',$enrollment->course_id)->pluck('course_name')->implode(', ');
-        // dd($courseName);
         event(new WebhookTriggered($event, [
             'type' => 'ap_course_migrate',
             'actionType' => 'Course Migrated',
