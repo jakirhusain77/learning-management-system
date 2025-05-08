@@ -2546,7 +2546,7 @@ trait EnrollmentTrait
 
     public function studentToEdmingleBatch($request, $edmingleBatchId, $enrollment)
     {
-
+        $request = $request;
         $url = env('EDMINGLE_API_ENDPOINT') . 'students/batches/add';
 
         // get students ids from enrollments
@@ -2738,11 +2738,14 @@ trait EnrollmentTrait
 
                 // Check if the 'tutors' key exists and is not null
                 if (isset($responseData['tutors']) && $responseData['tutors'] !== null) {
-                    $tutors = $responseData['tutors'];
-                    return response()->json(['data' => $tutors], 200);
+                    $tutors =['data' => $responseData['tutors']] ;
+                    $code = 200;
+                  
                 } else {
-                    return response()->json(['error' => 'No tutors found'], 404);
+                    $tutors = ['error' => 'No tutors found'];
+                    $code = 404;
                 }
+                return response()->json($tutors, 200);
             } else {
                 return response()->json(['error' => 'API request failed'], $response->status());
             }
@@ -2761,7 +2764,7 @@ trait EnrollmentTrait
         $batchName = $validated['batch_title'];
         $courseId = $validated['course_id'];
         $batch = CourseBatch::where('batch_date', $batchName)->first();
-        // return $batch;
+      
 
         if ($batch) {
             $data  = [
@@ -2771,7 +2774,7 @@ trait EnrollmentTrait
             $emingleBatch = EdmingleBatch::where('batch_id', $batch->id)
                 ->where('course_id', $courseId)
                 ->first();
-            // return $emingleBatch;
+         ;
             if ($emingleBatch) {
                 return response()->json(['status' => 1, 'data' => $data], 200);
             } else {
@@ -3203,8 +3206,9 @@ trait EnrollmentTrait
         ]));
     }
 
-    public function triggerBootcampEnrollmentEvent($student, $courseEnrollment, $event, $bootcampName = null, $writtenCourseEnrollment = null)
+    public function triggerBootcampEnrollmentEvent($student, $courseEnrollment, $event, $bootcampName = null, $writtenCourseEnrollment = null )
     {
+        $writtenCourseEnrollment = $writtenCourseEnrollment;
         $enrollmentId = null;
         if($event == 'Bootcamp.Enrollment.AP'){
             $bootcampName = $bootcampName;
