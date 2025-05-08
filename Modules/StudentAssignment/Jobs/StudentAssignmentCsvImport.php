@@ -230,7 +230,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
             $studentName = $studentAssignment->enrollment->student->full_name;
             $course_name = $studentAssignment->enrollment->course->course_name;
             Mail::to($studentAssignment->enrollment->student->email)->send(
-                new StudentAssignmentCreated($studentAssignment,$studentName,$course_name)
+                new StudentAssignmentCreated($studentAssignment,$studentName,$course_name,$topic->title)
             );
 
             return [

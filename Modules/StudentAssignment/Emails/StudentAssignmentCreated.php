@@ -42,6 +42,6 @@ public function __construct(StudentAssignment $studentAssignment, string $studen
             'studentName' => $this->studentName,
             'course_name' => $this->course_name,
             'topic_name' => $this->topic_name
-        ])->subject('New Assignment Uploaded '. $this->course_name . ' | ' . $this->studentAssignment->enrollment->batch->batch_date);
+        ])->subject('New Assignment Uploaded '. $this->course_name . ' | ' . $this->studentAssignment?->enrollment?->batch?->batch_date);
     }
 }

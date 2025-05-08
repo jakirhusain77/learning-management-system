@@ -569,7 +569,7 @@ trait ResultTrait
             'studentEmailID' => $result->student->email,
             'resultCode' => $result->assignment_id,
             'courseName' => $result->student_assignment->enrollment->course->course_name,
-            'batchName' => $result->student_assignment->enrollment->batch->batch_date,
+            'batchName' => $result->student_assignment->enrollment?->batch?->batch_date,
             'resultTopic' =>
             $result->student_assignment->assignment->topic->title,
             'enrollment_no' =>
