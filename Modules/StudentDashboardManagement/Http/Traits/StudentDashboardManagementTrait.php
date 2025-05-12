@@ -48,7 +48,7 @@ trait StudentDashboardManagementTrait
 {
     /**
      * @param $request
-     * get all the stpes 
+     * get all the stpes
      * @return JsonResponse
      */
     public function getJourneySteps(Request $request)
@@ -411,7 +411,7 @@ trait StudentDashboardManagementTrait
                             'created_by' => auth()->user()->id ?? 1,
                             'updated_by' => auth()->user()->id ?? 1,
                             'is_parent_step' => $isParent,
-                        ]); 
+                        ]);
                     }else{
                        $stepExist->update([
                            'title' => $step['title'] ?? null,
@@ -428,7 +428,7 @@ trait StudentDashboardManagementTrait
                            'updated_by' => auth()->user()->id ?? 1,
                            'is_parent_step' => $stepExist->is_parent_step
                        ]);
-                       // $stepExist->update($step);
+                       
                        $stepExist->refresh();
                        $parentStep = $stepExist;
                     }
@@ -881,14 +881,14 @@ trait StudentDashboardManagementTrait
     
         // Find the step with $maxStepId
         $step = null;
-        $HidedSteps = [];
+        $hidedSteps = [];
         foreach ($dcodeData as $journeyStep) {
             if($journeyStep->parent_id == null && isset($journeyStep->is_hide_for_old) && $journeyStep->is_hide_for_old == 0){
-                $HidedSteps[] = $journeyStep->id;
+                $hidedSteps[] = $journeyStep->id;
             }
         }
-        $decodedData = $dcodeData->filter(function ($step) use ($HidedSteps) {
-           return !in_array($step->id, $HidedSteps);
+        $decodedData = $dcodeData->filter(function ($step) use ($hidedSteps) {
+           return !in_array($step->id, $hidedSteps);
         });
 
         foreach ($decodedData as $journeyStep) {
@@ -985,13 +985,6 @@ trait StudentDashboardManagementTrait
 
         // return null; // or default value if necessary
     }
-
-    /**
-     * @param int $subStepId
-     * @param array $dcodeData
-     * @param string $subjectType
-     * @return String
-     * This method will return current sub-step name
 
 
     /**
@@ -1319,7 +1312,9 @@ trait StudentDashboardManagementTrait
             
             
               
-                  //get all the ids in parentSteps and check if any of these are not in selfSteps as reference id meanse there are new steps added in parent so we have to add those steps in updatedSteps and return 
+                  //get all the ids in parentSteps and check if any of these are not in
+                  // selfSteps as reference id meanse there are new steps added in parent
+                  // so we have to add those steps in updatedSteps and return
                   $parentStepIds = array_column($parentSteps, 'id');
                   $selfStepReferenceIds = array_column($selfStepsArray, 'reference_id');
                   
