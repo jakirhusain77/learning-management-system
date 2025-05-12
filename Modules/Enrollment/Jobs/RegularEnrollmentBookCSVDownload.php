@@ -47,7 +47,7 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
     {
         $filename = 'enrollments-book-' . time() . $this->user->id . '.csv';
 
-        // $filePath = "exports/tmp/enrollments-book/{$filename}";
+        
 
         $fileS3Path = 'exports/tmp/enrollments-book';
 
@@ -107,40 +107,6 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
             new EnrollmentBookCsvExportingCompleted($this->user, $s3FileUrl)
         );
 
-        // $storageInstance->put($filePath, '');
-
-        // $fileContent = $storageInstance->get($filePath);
-
-        // $enrollments = $this->getEnrollments();
-        // try {
-        //     $writer = Writer::createFromString($fileContent);
-        //     $writer->insertOne([
-        //         'Order Date',
-        //         'Order No',
-        //         'Student ID',
-        //         'Student Name',
-        //         'Email ID',
-        //         'Contact',
-        //         'Course Type',
-        //         'Batch',
-        //         'Course/Bootcamp',
-        //         'SKU',
-        //         'Book Name',
-        //         'Address',
-        //         'City',
-        //         'State',
-        //         'Country',
-        //         'Pin Code'
-        //     ]);
-        //     $writer->insertAll($enrollments);
-        // } catch (CannotInsertRecord $e) {
-        //     echo 'exception writer';
-        // }
-
-        // $storageInstance->put($filePath, $writer->getContent());
-
-        // $data['path'] = $storageInstance->url($filePath);
-
         Mail::to($this->user->email)->send(
             new EnrollmentCSVCompletedMail(data: $data)
         );
@@ -148,264 +114,211 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
 
     private function getEnrollments()
     {
-        $enrollments = Enrollment::query()
-            ->when(
-                !Arr::has($this->request, 'type'),
-                fn(Builder $builder) => $builder->whereRelation(
-                    'student',
-                    'country',
-                    'LIKE',
-                    '%' . 'india' . '%'
-                )
-            )
-            ->when(
-                Arr::has($this->request, 'course_batch_id'),
-                fn(Builder $builder) => $builder->whereIn(
-                    'batch_id',
-                    $this->request['course_batch_id']
-                )
-            )
-            ->when(
-                Arr::has($this->request, 'date_from') &&
-                    $this->request['date_from'] !== '',
-                function (Builder $builder) {
-                    $dateFrom = Carbon::make($this->request['date_from']);
-                    if (
-                        Arr::has($this->request, 'date_to') &&
-                        $this->request['date_to'] !== ''
-                    ) {
-                        $dateTo = Carbon::make($this->request['date_to']);
-                        return $builder->whereBetween('created_at', [
-                            $dateFrom,
-                            $dateTo?->addDays()
-                        ]);
-                    }
+        $enrollments = $this->queryEnrollments();
+        return $this->processEnrollmentsData($enrollments);
+    }
 
-                    return $builder->where('created_at', '>', $dateFrom);
-                }
-            )
-            ->when(
-                Arr::has($this->request, 'date_to') &&
-                    $this->request['date_to'] !== '' &&
-                    !Arr::has($this->request, 'date_from'),
-                fn(Builder $builder) => $builder->where(
-                    'created_at',
-                    '<',
-                    Carbon::make($this->request['date_to'])?->addDays()
-                )
-            )
-            ->when(
-                Arr::has($this->request, 'course_id'),
-                fn(Builder $builder) => $builder->whereIn(
-                    'course_id',
-                    $this->request['course_id']
-                )
-            )
-            ->when(
-                Arr::has($this->request, 'package_id'),
-                fn(Builder $builder) => $builder->whereIn(
-                    'package_id',
-                    $this->request['package_id']
-                )
-            )
-            ->when(
-                Arr::has($this->request, 'status'),
-                fn(Builder $builder) => $builder->where(
-                    'status',
-                    $this->request['status']
-                )
-            )
-            ->when(
-                Arr::has($this->request, 'bootcamp_name'),
-                fn(Builder $builder) => $builder->whereIn(
-                    'bootcamp_id',
-                    $this->request['bootcamp_name']
-                )
-            )
-            ->when(
-                Arr::has($this->request, 'enrollment_type') &&
-                    $this->request['enrollment_type'] ==
-                        Enrollment::NORMAL_ENROLLMENT,
-                fn(Builder $builder) => $builder
-                    ->whereNull('package_id')
-                    ->whereNull('bootcamp_id')
-                    ->whereNull('bootcamp_name')
-            )
-            ->when(
-                Arr::has($this->request, 'enrollment_type') &&
-                    $this->request['enrollment_type'] ==
-                        Enrollment::PACKAGE_ENROLLMENT,
-                fn(Builder $builder) => $builder
-                    ->whereNotNull('package_id')
-                    ->whereNull('batch_id')
-                    ->whereNull('bootcamp_id')
-                    ->whereNull('bootcamp_name')
-            )
-            ->when(
-                Arr::has($this->request, 'enrollment_type') &&
-                    $this->request['enrollment_type'] ==
-                        Enrollment::PACKAGE_BATCH_ENROLLMENT,
-                fn(Builder $builder) => $builder
-                    ->whereNotNull('package_id')
-                    ->whereNotNull('batch_id')
-                    ->whereNull('bootcamp_id')
-                    ->whereNull('bootcamp_name')
-            )
-            ->when(
-                Arr::has($this->request, 'enrollment_type') &&
-                    $this->request['enrollment_type'] ==
-                        Enrollment::BOOTCAMP_ENROLLMENT,
-                fn(Builder $builder) => $builder
-                    ->whereNull('package_id')
-                    ->whereNotNull('bootcamp_id')
-                    ->whereNotNull('bootcamp_name')
-            )
-            ->when(
-                Arr::has($this->request, 'is_batch_assigned') &&
-                $this->request['is_batch_assigned'] == Enrollment::BATCH_ASSIGNED,
-                function (Builder $builder) {
-                    return $builder->whereNotNull('batch_id');
-                }
-            )
-            ->when(
-                Arr::has($this->request, 'is_batch_assigned') &&
-                $this->request['is_batch_assigned'] == Enrollment::BATCH_NOT_ASSIGNED,
-                function (Builder $builder) {
-                    return $builder->whereNull('batch_id');
-                }
-            )
-            ->when(
-                Arr::has($this->request, 'search'),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
-                            'enrollment_code',
-                            'like',
-                            $this->request['search'] . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'full_name',
-                            'LIKE',
-                            $this->request['search'] . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'email',
-                            'LIKE',
-                            $this->request['search'] . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'phone',
-                            'LIKE',
-                            $this->request['search'] . '%'
-                        )
-                        ->orWhereRelation(
-                            'package',
-                            'name',
-                            'LIKE',
-                            $this->request['search'] . '%'
-                        );
-                })
-            )
-            ->with(['student', 'course', 'batch'])
-            ->withSum(
-                'studentAssignments as total_exercises',
-                'number_of_exercises'
-            )
+    private function queryEnrollments()
+    {
+        $query = Enrollment::query();
+        
+        $this->applyCountryFilter($query);
+        $this->applyBatchFilter($query);
+        $this->applyDateFilters($query);
+        $this->applyCourseFilter($query);
+        $this->applyPackageFilter($query);
+        $this->applyStatusFilter($query);
+        $this->applyBootcampFilter($query);
+        $this->applyEnrollmentTypeFilters($query);
+        $this->applyBatchAssignmentFilter($query);
+        $this->applySearchFilter($query);
+        
+        return $query->with(['student', 'course', 'batch'])
+            ->withSum('studentAssignments as total_exercises', 'number_of_exercises')
             ->latest('id')
             ->lazy();
-        // $enrollments = $this->enrollmentRepo->allWithSearchWithOutPagination(
-        //     relations: ['student', 'course.books', 'batch']
-        // );
+    }
+
+    private function applyCountryFilter($query)
+    {
+        if (!Arr::has($this->request, 'type')) {
+            $query->whereRelation('student', 'country', 'LIKE', '%' . 'india' . '%');
+        }
+    }
+
+    private function applyBatchFilter($query)
+    {
+        if (Arr::has($this->request, 'course_batch_id')) {
+            $query->whereIn('batch_id', $this->request['course_batch_id']);
+        }
+    }
+
+    private function applyDateFilters($query)
+    {
+        if (Arr::has($this->request, 'date_from') && $this->request['date_from'] !== '') {
+            $dateFrom = Carbon::make($this->request['date_from']);
+            
+            if (Arr::has($this->request, 'date_to') && $this->request['date_to'] !== '') {
+                $dateTo = Carbon::make($this->request['date_to']);
+                $query->whereBetween('created_at', [$dateFrom, $dateTo?->addDays()]);
+            } else {
+                $query->where('created_at', '>', $dateFrom);
+            }
+        } elseif (Arr::has($this->request, 'date_to') && $this->request['date_to'] !== '') {
+            $query->where('created_at', '<', Carbon::make($this->request['date_to'])?->addDays());
+        }
+    }
+
+    private function applyCourseFilter($query)
+    {
+        if (Arr::has($this->request, 'course_id')) {
+            $query->whereIn('course_id', $this->request['course_id']);
+        }
+    }
+
+    private function applyPackageFilter($query)
+    {
+        if (Arr::has($this->request, 'package_id')) {
+            $query->whereIn('package_id', $this->request['package_id']);
+        }
+    }
+
+    private function applyStatusFilter($query)
+    {
+        if (Arr::has($this->request, 'status')) {
+            $query->where('status', $this->request['status']);
+        }
+    }
+
+    private function applyBootcampFilter($query)
+    {
+        if (Arr::has($this->request, 'bootcamp_name')) {
+            $query->whereIn('bootcamp_id', $this->request['bootcamp_name']);
+        }
+    }
+
+    private function applyEnrollmentTypeFilters($query)
+    {
+        if (Arr::has($this->request, 'enrollment_type')) {
+            if ($this->request['enrollment_type'] == Enrollment::NORMAL_ENROLLMENT) {
+                $query->whereNull('package_id')
+                    ->whereNull('bootcamp_id')
+                    ->whereNull('bootcamp_name');
+            } elseif ($this->request['enrollment_type'] == Enrollment::PACKAGE_ENROLLMENT) {
+                $query->whereNotNull('package_id')
+                    ->whereNull('batch_id')
+                    ->whereNull('bootcamp_id')
+                    ->whereNull('bootcamp_name');
+            } elseif ($this->request['enrollment_type'] == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
+                $query->whereNotNull('package_id')
+                    ->whereNotNull('batch_id')
+                    ->whereNull('bootcamp_id')
+                    ->whereNull('bootcamp_name');
+            } elseif ($this->request['enrollment_type'] == Enrollment::BOOTCAMP_ENROLLMENT) {
+                $query->whereNull('package_id')
+                    ->whereNotNull('bootcamp_id')
+                    ->whereNotNull('bootcamp_name');
+            }
+        }
+    }
+
+    private function applyBatchAssignmentFilter($query)
+    {
+        if (Arr::has($this->request, 'is_batch_assigned')) {
+            if ($this->request['is_batch_assigned'] == Enrollment::BATCH_ASSIGNED) {
+                $query->whereNotNull('batch_id');
+            } elseif ($this->request['is_batch_assigned'] == Enrollment::BATCH_NOT_ASSIGNED) {
+                $query->whereNull('batch_id');
+            }
+        }
+    }
+
+    private function applySearchFilter($query)
+    {
+        if (Arr::has($this->request, 'search')) {
+            $query->where(function ($q) {
+                $q->where('enrollment_code', 'like', $this->request['search'] . '%')
+                    ->orWhereRelation('student', 'full_name', 'LIKE', $this->request['search'] . '%')
+                    ->orWhereRelation('student', 'email', 'LIKE', $this->request['search'] . '%')
+                    ->orWhereRelation('student', 'phone', 'LIKE', $this->request['search'] . '%')
+                    ->orWhereRelation('package', 'name', 'LIKE', $this->request['search'] . '%');
+            });
+        }
+    }
+
+    private function processEnrollmentsData($enrollments)
+    {
         $data = [];
         foreach ($enrollments as $enrollment) {
-            if (
-                !is_null($enrollment->student->address) &&
-                !is_null($enrollment->student->pin_code) &&
-                !is_null($enrollment->student->country)
-            ) {
-                // Check if the bootcamp_id is not null
+            if ($this->hasValidAddress($enrollment->student)) {
                 if (is_null($enrollment->bootcamp_id)) {
-                    $books = $enrollment->course->books;
-                    if ($books->count() > 0) {
-                        foreach ($books as $book) {
-                            $data[] = [
-                                today()->format('Y-m-d'),
-                                '',
-                                $enrollment->student->id,
-                                $enrollment->student->full_name,
-                                $enrollment->student->email,
-                                $enrollment->student->phone,
-                                'Normal Course',
-                                $enrollment->batch?->batch_date,
-                                $enrollment->course->course_name,
-                                // null,
-                                $book->sku,
-                                $book->name,
-                                $enrollment->student->address,
-                                is_null($enrollment->student->city)
-                                    ? ''
-                                    : $enrollment->student->city,
-                                is_null($enrollment->student->state)
-                                    ? ''
-                                    : $enrollment->student->state,
-                                $enrollment->student->country,
-                                $enrollment->student->pin_code
-                            ];
-                        }
-                    }
+                    $this->processCourseBooks($enrollment, $data);
                 } else {
-                    $books = BootcampBook::query()
-                        ->where('bootcamp_id', $enrollment->bootcamp_id)
-                        ->get();
-
-                    if ($books->count() > 0) {
-                        foreach ($books as $book) {
-                            $collection = collect($data);
-                            $collection
-                                ->where(
-                                    'student_id',
-                                    '=',
-                                    $enrollment->student->id
-                                )
-                                ->where(
-                                    'bootcamp_id',
-                                    '=',
-                                    $enrollment->bootcamp_id
-                                )
-                                ->all();
-                            if ($collection->count() < $books->count()) {
-                                $data[] = [
-                                    today()->format('Y-m-d'),
-                                    '',
-                                    $enrollment->student->id,
-                                    $enrollment->student->full_name,
-                                    $enrollment->student->email,
-                                    $enrollment->student->phone,
-                                    'Bootcamp',
-                                    $enrollment->batch?->batch_date,
-                                    $book->bootcamp_name,
-                                    // $book->bootcamp_id,
-                                    $book->sku,
-                                    $book->book_name,
-                                    $enrollment->student->address,
-                                    is_null($enrollment->student->city)
-                                        ? ''
-                                        : $enrollment->student->city,
-                                    is_null($enrollment->student->state)
-                                        ? ''
-                                        : $enrollment->student->state,
-                                    $enrollment->student->country,
-                                    $enrollment->student->pin_code
-                                ];
-                            }
-                        }
-                    }
+                    $this->processBootcampBooks($enrollment, $data);
                 }
             }
         }
         return $data;
+    }
+
+    private function hasValidAddress($student)
+    {
+        return !is_null($student->address) &&
+               !is_null($student->pin_code) &&
+               !is_null($student->country);
+    }
+
+    private function processCourseBooks($enrollment, &$data)
+    {
+        $books = $enrollment->course->books;
+        if ($books->count() > 0) {
+            foreach ($books as $book) {
+                $data[] = $this->createBookDataRow($enrollment, $book, 'Normal Course', $enrollment->course->course_name);
+            }
+        }
+    }
+
+    private function processBootcampBooks($enrollment, &$data)
+    {
+        $books = BootcampBook::query()
+            ->where('bootcamp_id', $enrollment->bootcamp_id)
+            ->get();
+
+        if ($books->count() > 0) {
+            foreach ($books as $book) {
+                $collection = collect($data);
+                $filtered = $collection
+                    ->where('student_id', '=', $enrollment->student->id)
+                    ->where('bootcamp_id', '=', $enrollment->bootcamp_id)
+                    ->all();
+                    
+                if (count($filtered) < $books->count()) {
+                    $data[] = $this->createBookDataRow($enrollment, $book, 'Bootcamp', $book->bootcamp_name, true);
+                }
+            }
+        }
+    }
+
+    private function createBookDataRow($enrollment, $book, $courseType, $courseName, $isBootcamp = false)
+    {
+        $student = $enrollment->student;
+        return [
+            today()->format('Y-m-d'),
+            '',
+            $student->id,
+            $student->full_name,
+            $student->email,
+            $student->phone,
+            $courseType,
+            $enrollment->batch?->batch_date,
+            $courseName,
+            $isBootcamp ? $book->sku : $book->sku,
+            $isBootcamp ? $book->book_name : $book->name,
+            $student->address,
+            is_null($student->city) ? '' : $student->city,
+            is_null($student->state) ? '' : $student->state,
+            $student->country,
+            $student->pin_code
+        ];
     }
 }
