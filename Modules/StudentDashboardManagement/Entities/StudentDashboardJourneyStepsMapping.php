@@ -97,10 +97,10 @@ class StudentDashboardJourneyStepsMapping extends Model
                 function (Builder $query) use ($filters) {
                     return $query->whereHasMorph(
                         'subject',
-                        [Course::class],   
+                        [Course::class],
                          function ($query, $type) use ($filters) {
                         $query->whereIn('id', $filters['course_id']);
-                    });  
+                    });
                 }
             )
             ->when(
@@ -108,10 +108,10 @@ class StudentDashboardJourneyStepsMapping extends Model
                 function (Builder $query) use ($filters) {
                     return $query->whereHasMorph(
                         'subject',
-                        [Package::class],   
+                        [Package::class],
                          function ($query, $type) use ($filters) {
                         $query->whereIn('id', $filters['package_id']);
-                    });  
+                    });
                 }
             )
             ->when(
@@ -119,16 +119,16 @@ class StudentDashboardJourneyStepsMapping extends Model
                 function (Builder $query) use ($filters) {
                     return $query->whereHasMorph(
                         'subject',
-                        [Bootcamp::class],   
+                        [Bootcamp::class],
                          function ($query, $type) use ($filters) {
                         $query->whereIn('id', $filters['bootcamp_id']);
-                    });  
+                    });
                 }
             )
             ->when(
                 isset($filters['batch_id']) && $filters['batch_id'] != '',
                 function (Builder $query) use ($filters) {
-                    return $query->whereHas(  
+                    return $query->whereHas(
                         'enrollment',
                             function ($query) use ($filters) {
                                 $query->whereHas(
