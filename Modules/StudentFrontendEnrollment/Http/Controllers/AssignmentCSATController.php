@@ -69,7 +69,8 @@ class AssignmentCSATController extends Controller
             }
             
         });
-        $this->triggerAssignmentCsatEvent($studentAssignment,'assignment_csat_submitted',$request->input('comment'), $request->input('rating'));
+        $this->triggerAssignmentCsatEvent($studentAssignment,
+        'assignment_csat_submitted',$request->input('comment'), $request->input('rating'));
         return response()->json([
             'status' => 'success',
             'message' => 'Assignment Rating Successfully'
@@ -90,12 +91,15 @@ class AssignmentCSATController extends Controller
         foreach($reasonsIds as $reason){
             $reasonName[] = AssignmentCSATFormReasons::find($reason)->question;
         }
-        // $reasons = implode(',', $reasonName);
+        
 
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment CSAT Submitted',
-            'actionDescription' => 'Assignment CSAT submitted for topic name "' . $studentAssignment?->assignment->topic->title . '" for Course: "' . $studentAssignment?->enrollment?->course?->course_name . '" and Batch: "' . $studentAssignment?->enrollment?->batch?->batch_date . '"',
+            'actionDescription' => 'Assignment CSAT submitted for topic name "' .
+                $studentAssignment?->assignment->topic->title .
+                '" for Course: "' . $studentAssignment?->enrollment?->course?->course_name .
+                '" and Batch: "' . $studentAssignment?->enrollment?->batch?->batch_date . '"',
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
             'display_json' => [

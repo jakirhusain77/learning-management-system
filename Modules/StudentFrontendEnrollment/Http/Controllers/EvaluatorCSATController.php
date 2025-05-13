@@ -52,12 +52,14 @@ class EvaluatorCSATController extends Controller
             ],
             'highRateOptions' => [
                 'question' =>
-                    "Please help us understand what was valuable about the evaluator's feedback on your last assignment",
+                    "Please help us understand what was valuable about the " .
+                    "evaluator's feedback on your last assignment",
                 'options' => EvaluatorCSATFormReason::query()
                     ->where(
                         'question',
                         '=',
-                        "Please help us understand what was valuable about the evaluator's feedback on your last assignment"
+                        "Please help us understand what was valuable about the " .
+                        "evaluator's feedback on your last assignment"
                     )
                     ->first()
                     ?->children()
