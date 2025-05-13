@@ -72,8 +72,7 @@
                                             "
                                           >
                                             We are pleased to inform you that
-                                            your access to the following courses, packages, and bootcamps has been successfully reactivated. You can now access your courses, attend classes, and use all the platform features as before.
-                                            Below are the details for your reference:
+                                            your access to the following
                                             <ul>
                                                 @foreach($studentData['enrollment_types'] as $index => $type)
                                                     <li>
@@ -82,7 +81,8 @@
                                                     </li>
                                                 @endforeach
                                             </ul>
-                                            
+                                            has been successfully reactivated. You can now access your courses, attend classes, and use all the platform features as before.
+                                            Below are the details for your reference:
                                             
                           
                                           </td>
