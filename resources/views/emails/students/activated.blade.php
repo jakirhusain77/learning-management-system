@@ -73,7 +73,7 @@
                                           >
                                             We are pleased to inform you that
                                             your access to the following
-                                            {{ implode(', ', $studentData['enrollment_names']) }}
+                                            <strong>{{ implode(', ', $studentData['enrollment_names']) }}</strong>
                                             has been successfully reactivated. You can now access your courses, attend classes, and use all the platform features as before.
                                             Below are the details for your reference:
                                             
