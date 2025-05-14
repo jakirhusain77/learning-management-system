@@ -73,14 +73,7 @@
                                           >
                                             We are pleased to inform you that
                                             your access to the following
-                                            <ul>
-                                                @foreach($studentData['enrollment_types'] as $index => $type)
-                                                    <li>
-                                                        <strong>{{ $type }}:</strong>
-                                                        {{ $studentData['enrollment_names'][$index] }}
-                                                    </li>
-                                                @endforeach
-                                            </ul>
+                                            {{ implode(', ', $studentData['enrollment_names']) }}
                                             has been successfully reactivated. You can now access your courses, attend classes, and use all the platform features as before.
                                             Below are the details for your reference:
                                             
