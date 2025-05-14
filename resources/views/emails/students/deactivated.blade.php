@@ -71,15 +71,8 @@
                                             "
                                           >
                                             This is to inform you that your
-                                            access to the following
-                                            <ul>
-                                                @foreach($studentData['enrollment_types'] as $index => $type)
-                                                    <li>
-                                                        <strong>{{ $type }}:</strong>
-                                                        {{ $studentData['enrollment_names'][$index] }}
-                                                    </li>
-                                                @endforeach
-                                            </ul>
+                                            access to the
+                                            <strong>{{ implode(', ', $studentData['enrollment_names']) }}</strong>
                                             has been deactivated.
                                           </td>
                                         </tr>
