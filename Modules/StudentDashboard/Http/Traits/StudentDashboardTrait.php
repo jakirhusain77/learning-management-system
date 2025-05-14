@@ -43,7 +43,7 @@ use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyComment;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStep;
 use Modules\StudentDashboardManagement\Entities\StudentDashboardJourneyStepsMapping;
 use Spatie\Activitylog\Models\Activity;
-use Illuminate\Support\Facades\Http; 
+use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use Modules\StudentDashboard\Jobs\UpdateSequenceId;
@@ -87,7 +87,7 @@ trait StudentDashboardTrait
             $res = [
                 'status' => 1,
                 'data' => [],
-                'error'=> "Some error occured" 
+                'error'=> "Some error occured"
             ];
         }
         return $res;
@@ -109,7 +109,7 @@ trait StudentDashboardTrait
             $res = [
                 'status' => 1,
                 'data' => [],
-                'error'=> "class not found" 
+                'error'=> "class not found"
             ];
         }
         return $res;
@@ -133,7 +133,7 @@ trait StudentDashboardTrait
             $res = [
                 'status' => 1,
                 'data' => [],
-                'error'=> "Assignment not found" 
+                'error'=> "Assignment not found"
             ];
         }
         return $res;
@@ -157,7 +157,7 @@ trait StudentDashboardTrait
             $res = [
                 'status' => 1,
                 'data' => [],
-                'error'=> "no Course Found" 
+                'error'=> "no Course Found"
             ];
         }
         return $res;
@@ -172,8 +172,9 @@ trait StudentDashboardTrait
 
     public function getPackageNameWithCourseCount()
     {
-       return  $data = PackageCourseCountResource::collection($this->studentDashboardRepo->getPackageNameWithCourseCount(auth()->user()->id));
-         return count($data);
+       return PackageCourseCountResource::collection(
+           $this->studentDashboardRepo->getPackageNameWithCourseCount(auth()->user()->id)
+       );
     }
 
 
@@ -189,9 +190,9 @@ trait StudentDashboardTrait
     {
         $surveyData = NPSSurveyResource::make($enrollment);
 
-        // return $surveyData;
+        
 
-        if (isset($surveyData->passing_criteria)) { 
+        if (isset($surveyData->passing_criteria)) {
             $criteria = json_decode($surveyData->passing_criteria, true);
             if (
                 isset($criteria[0]['lms_mcq']) &&
@@ -219,7 +220,7 @@ trait StudentDashboardTrait
         // get assignment created_at data for checking
         $assignment_created_at = StudentAssignment::where('enrollment_id', $surveyData->id)->first();
 
-        // return $assignment_created_at;
+        
 
         if($assignment_created_at){
             if (
@@ -273,7 +274,7 @@ trait StudentDashboardTrait
             $mcqVaild == 'N' &&
             $npsCountComplete == 0
         ) {
-        return    [            
+        return    [
                 'status' => 1,
                 'survey_status' => NPSForm::SURVEY_TYPE_2,
                 'name' => $surveyData->student->full_name,
@@ -295,15 +296,7 @@ trait StudentDashboardTrait
         ];
     }
 
-    // /**
-    //  * @param Enrollment $enrollment
-    //  * Display a listing of the resource.
-    //  * @return mixed
-    // */
-    // public function getSurveyData(Enrollment $enrollment): mixed
-    // {
-    //     return $enrollment;
-    // }
+  
 
 
     /**
@@ -314,49 +307,49 @@ trait StudentDashboardTrait
 
         $input = json_decode(file_get_contents('php://input'), true);
 
-        // return $input;
+        
 
         $npsData =DB::transaction(function () use ($input) {
             if($input['rating'] > 8){
                 $nps = $this->NPSFormRepo->create([
-                    'student_id' => auth()->user()->id, 
+                    'student_id' => auth()->user()->id,
                     'enrollment_id' => $input['enrollId'] ,
                     'course_id' => $input['courseId'] ,
                     'batch_id' => $input['batchId'] ,
                     'survey_type' => $input['surveyType'],
                     'rating' => $input['rating'],
                     'suggestions' => $input['answer'],
-                    'reason' => 'N'         
+                    'reason' => 'N'
                     
                 ]);
             } elseif($input['rating'] > 6) {
                 $nps = $this->NPSFormRepo->create([
-                    'student_id' => auth()->user()->id, 
+                    'student_id' => auth()->user()->id,
                     'enrollment_id' => $input['enrollId'] ,
                     'course_id' => $input['courseId'] ,
                     'batch_id' => $input['batchId'] ,
                     'survey_type' => $input['surveyType'],
                     'rating' => $input['rating'],
                     'experience' => $input['answer'],
-                    'reason' => 'N'         
+                    'reason' => 'N'
                     
                 ]);
             } else {
                 $nps = $this->NPSFormRepo->create([
-                    'student_id' => auth()->user()->id,  
+                    'student_id' => auth()->user()->id,
                     'enrollment_id' => $input['enrollId'] ,
                     'course_id' => $input['courseId'] ,
                     'batch_id' => $input['batchId'] ,
                     'survey_type' => $input['surveyType'],
                     'rating' => $input['rating'],
                     'experience' => $input['answer'],
-                    'reason' => 'Y'         
+                    'reason' => 'Y'
                     
                 ]);
             }
 
             foreach($input['reason'] as $val){
-                    $NPSReasonMaping = $this->NPSFormReasonMappingRepo->create([
+                     $this->NPSFormReasonMappingRepo->create([
                         'nps_id' => $nps->id,
                         'reason_id' => $val
                     ]) ;
@@ -369,7 +362,7 @@ trait StudentDashboardTrait
             return [
                 "status" => 1,
             ];
-        } 
+        }
         return [
             "status" => 1,
             'error' => "Some error occurred"
@@ -391,10 +384,10 @@ trait StudentDashboardTrait
      */
     public function topperlist(Enrollment $enrollment): mixed
     {
-        $results = $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id);
-        if(count($results) > 0){
+        $results = $this->studentDashboardRepo->getTopperData($enrollment->id,
+         $enrollment->course_id, $enrollment->batch_id);
+        if(!empty($results)){
             $list = [];
-            $completed_list = [];
             $pos = 1;
             $count = [];
             
@@ -448,50 +441,7 @@ trait StudentDashboardTrait
                             )
                         )
                         ->first();
-                    // $count_details = [];
-                    // $check_already_taken = [];
-                    // for($j=0;$j<count($count);$j++){
-                    //     if($count[$j] === $result){
-                    //         $details = [
-                    //             'cnt' => $result,
-                    //             'sum' => $sum,
-                    //             'course_name' => $course->course_name,
-                    //             'batch_name' => $batch->batch_date,
-                    //             'fullname' => $student->full_name,
-                    //             'status' => 'A' // static, have to change after discussion
-                    //         ];
-                    //         // $result = $count[$j];
-                    //         array_push($count_details, $details);
-                    //         array_push($check_already_taken, $result);
-                    //         // $result = $count[$j];
-                    //         $list_data = [
-                    //             'cnt' => $count[$j],
-                    //             'details' => $count_details
-                    //         ];
-                    //     } else{
-                    //         if(!in_array($result, $check_already_taken)){
-                    //             array_push($check_already_taken, $result);
-                    //             $details = [
-                    //                 'cnt' => $result,
-                    //                 'sum' => $sum,
-                    //                 'course_name' => $course->course_name,
-                    //                 'batch_name' => $batch->batch_date,
-                    //                 'fullname' => $student->full_name,
-                    //                 'status' => 'A' // static, have to change after discussion
-                    //             ];
-                    //             // $result = $result;
-                    //             array_push($count_details, $details);
-    
-                    //             $list_data = [
-                    //                 'cnt' => $result,
-                    //                 'details' => $count_details
-                    //             ];
-                    //         }
-                            
-    
-                            
-                    //     }
-                    // }
+                   
     
                     $details = [
                         'cnt' => $result,
@@ -506,32 +456,25 @@ trait StudentDashboardTrait
                         'cnt' => $result,
                         'details' => [$details]
                     ];
-                    // array_push($list, $list_data);
-    
-    
-                    // dump($list);
-                    if(count($list)>0){
+                   
+                    if(!empty($list)){
                         foreach($list as $index => $data){
-                            // dump($data);
+                           
                             if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
                                 $list[$index] = [
-                                    'cnt'  => $data['cnt'], 
+                                    'cnt'  => $data['cnt'],
                                     'details' => [
-                                        $data['details'][0], 
-                                        $list_data['details'][0] 
+                                        $data['details'][0],
+                                        $list_data['details'][0]
                                     ]
                                 ];
-                                // dump('Found');
+                               
                                 break;
                             } else{
                                 array_push($list, $list_data);
-                                // break;
-                                // dump('Not Found');
+                              
                             }
-                            // if($data['cnt'] != $list_data['cnt']){
-                            //     array_push($list, $list_data);
-                            //     dump('Not Found');
-                            // }
+                          
                         }
                     } else{
                         array_push($list, $list_data);
@@ -554,16 +497,13 @@ trait StudentDashboardTrait
                     }
                 }
             }
-            // dump($count);
+          
             $course_batch = [
                 'course_name_id' => $enrollment->course_id,
                 'batch_name_id' => $enrollment->batch_id
             ];
     
-            // $list_details = [
-            //     'cnt' => $cnt,
-            //     'details' => ''
-            // ];
+          
 
             
 
@@ -581,43 +521,15 @@ trait StudentDashboardTrait
             ];
         }
         
-        // $cnt = $results->map(function($r) use ($list) {
-        //     $result = ResultExerciseScore::where('result_id', $r->id)->count();
-        //     array_push($list, $result);
-        // });
-        // return $list;
-        // return $cnt;
-
-
-        // $total_sum = [];
-        // foreach($results as $r){
-        //     $sum = ResultExerciseScore::where('result_id', $r->id)->get();
-        //     $sum_count = 0;
-        //     foreach($sum as $s){
-        //         $sum_count += $s->obtain_marks;
-        //     }
-        //     array_push($total_sum, $sum_count);
-        // }
-
-        // $pos = 1;
-        // if(!empty($my_result)){
-        //     // return $results[1]->student_id;
-        //     for($i=0;$i<count($total_sum);$i++){
-        //         if($total_sum[$i] > $my_result->sum){
-        //             $pos = $i + 1;
-        //         }
-        //     }
-        // } else{
-        //     $pos = null;
-        // }
+      
 
         
 
-        if(count($results) <= 0){
+        if(empty($results)){
             $res = [
                 'status' => 1,
                 'data' => [],
-                'error'=> "Toppers Not Available" 
+                'error'=> "Toppers Not Available"
             ];
         }
         return $res;
@@ -630,19 +542,20 @@ trait StudentDashboardTrait
         ->orderBy('id', 'DESC')->first();
         // check if enrollment found for logged in user
         if(empty($enrollment)){
-            $res = [
+            return [
                 'status' => 1,
                 'data' => [],
-                'error'=> "No Enrollment Found For this Student" 
+                'error'=> "No Enrollment Found For this Student"
             ];
-            return $res;
+            
         }
-        $results = $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id);
-        if(count($results) > 0){
+        $results = $this->studentDashboardRepo->getTopperData($enrollment->id,
+         $enrollment->course_id, $enrollment->batch_id);
+        if(!empty($results)){
             $list = [];
             $pos = 1;
             $count = [];
-            $completed_list = [];
+            
 
             for($i=0;$i<count($results);$i++){
                 $result = ResultExerciseScore::where('result_id', $results[$i]->id)->count();
@@ -707,29 +620,25 @@ trait StudentDashboardTrait
                         'cnt' => $result,
                         'details' => [$details]
                     ];
-                    // dump($list);
-                    if(count($list)>0){
+                   
+                    if(!empty($list)){
                         foreach($list as $index => $data){
-                            // dump($data);
+                           
                             if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
                                 $list[$index] = [
-                                    'cnt'  => $data['cnt'], 
+                                    'cnt'  => $data['cnt'],
                                     'details' => [
-                                        $data['details'][0], 
-                                        $list_data['details'][0] 
+                                        $data['details'][0],
+                                        $list_data['details'][0]
                                     ]
                                 ];
-                                // dump('Found');
+                              
                                 break;
                             } else{
                                 array_push($list, $list_data);
-                                // break;
-                                // dump('Not Found');
+                              
                             }
-                            // if($data['cnt'] != $list_data['cnt']){
-                            //     array_push($list, $list_data);
-                            //     dump('Not Found');
-                            // }
+                           
                         }
                     } else{
                         array_push($list, $list_data);
@@ -756,13 +665,7 @@ trait StudentDashboardTrait
                 'batch_name_id' => $enrollment->batch_id
             ];
     
-            // $list_details = [
-            //     'cnt' => $cnt,
-            //     'details' => ''
-            // ];
-
-            
-            // $list = collect($list)->sortByDesc('details.sum')->all();
+           
     
             $final_array = [
                 $course_batch,
@@ -770,9 +673,7 @@ trait StudentDashboardTrait
                 'studentPositions' => $pos
             ];
 
-            // $final_array = array_column($final_array, 'list');
-            // array_multisort($final_array, SORT_ASC, $final_array);
-            // return $final_array;
+            
 
             $res = [
                 'status' => 1,
@@ -781,11 +682,11 @@ trait StudentDashboardTrait
             ];
         }
 
-        if(count($results) <= 0){
+        if(empty($results)){
             $res = [
                 'status' => 1,
                 'data' => [],
-                'error'=> "Toppers Not Available" 
+                'error'=> "Toppers Not Available"
             ];
         }
         return $res;
@@ -809,7 +710,7 @@ trait StudentDashboardTrait
                 $query->select(['id', 'course_name']);
             }
         ])
-        // ->groupBy(['course_id'])
+       
         ->get();
         
         // get all the active bootcamps of login student
@@ -819,7 +720,7 @@ trait StudentDashboardTrait
             ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
             ->where('status', '=', Enrollment::ACTIVE)
             ->where('bootcamp_id', '!=', null)
-            // ->where('dashboard_journey_steps' , '!=', null)
+         
             ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id','dashboard_journey_steps'])
             ->groupBy(['bootcamp_id'])
             ->get();
@@ -830,7 +731,7 @@ trait StudentDashboardTrait
             ?->enrollments()
             ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
             ->where('status', '=', Enrollment::ACTIVE)
-            // ->where('dashboard_journey_steps' , '!=', null)
+           
             ->select(['id', 'package_id', 'student_id', 'dashboard_journey_steps'])
             ->with([
                 'package' => function ($query) {
@@ -860,7 +761,7 @@ trait StudentDashboardTrait
      * This method will return all the steps with status for perticular enrollment
      */
     public function studentJourneyStpes(Request $request)
-    {   
+    {
         $validated = $request->validate([
             'enrollmentId' => 'required',
             'type' => 'required|in:course,bootcamp,package',
@@ -876,7 +777,7 @@ trait StudentDashboardTrait
             ->pluck('dashboard_journey_steps')
             ->first(); // Retrieve the first element directly
 
-        // this will get the completed steps and percentage of steps     
+        // this will get the completed steps and percentage of steps
         // Decode the JSON string to a PHP array
          $decodedData = json_decode($studentJourneySteps);
          
@@ -886,7 +787,8 @@ trait StudentDashboardTrait
                 'data' => []
             ]);
         }
-        $stepStatus = $this->getSubmittedSteps($studentJourneySteps, $validated['subjectId'], auth('student')->user()->id, $validated['type']);
+        $stepStatus = $this->getSubmittedSteps($studentJourneySteps,
+         $validated['subjectId'], auth('student')->user()->id, $validated['type']);
 
         
         // check if studnet marked any steps or take any action on any steps
@@ -894,7 +796,7 @@ trait StudentDashboardTrait
         ->where('subject_id', $validated['subjectId'])
         ->where('subject_type', $subjectType)
         ->with(['comments' => function ($query) {
-            // $query->select('id', 'feedback', 'created_at', 'type', 'step_id')
+         
                 $query->where('type', StudentDashboardJourneyComment::FEEDBACK)
                 ->orderBy('created_at', 'desc')
                 ->get();
@@ -902,11 +804,11 @@ trait StudentDashboardTrait
         ->get();
        
 
-        if($stepExistInMapping->isEmpty()){     
+        if($stepExistInMapping->isEmpty()){
         $formatData = $this->stepsFormate($decodedData, null);
         }else{
             $mappedStepIds = $stepExistInMapping->pluck('step_id')->toArray();
-            // return  $mappedStepIds;
+          
             foreach ($decodedData as $step) {
                 if (in_array($step->id, $mappedStepIds)) {
                     $matchingStep = $stepExistInMapping->where('step_id', $step->id)->first();
@@ -915,8 +817,8 @@ trait StudentDashboardTrait
                     $step->rating = $matchingStep->rating;
                 }
             }
-            // return $decodedData;
-            $formatData = $this->stepsFormate($decodedData, null); 
+         
+            $formatData = $this->stepsFormate($decodedData, null);
         }
         // Filter out steps without substeps
         $formatData  = array_filter($formatData, function($step){
@@ -927,7 +829,7 @@ trait StudentDashboardTrait
         return response()->json([
             'status' => 'success',
             'data' => array_values($formatData),
-            // 'completed' => $stepStatus['completed'],
+          
             'percentage' => $stepStatus['percentage'],
         ]);
     }
@@ -968,8 +870,7 @@ trait StudentDashboardTrait
                 // Add additional properties for substeps or main step
                 if ($step->parent_id != null) {
                     $formattedStep['imageUrl'] = $step->image;
-                    // $formattedStep['status'] = property_exists($step, 'markStatus') ? $step->markStatus : 0;
-                    // $formattedStep['mark_highlight'] = $formattedStep['status'] == 0 ? $step->mark_highlight : 0;
+                 
                     $formattedStep['rating'] = property_exists($step, 'rating') ? $step->rating : null;
                     $formattedStep['isDeleted'] = ($step?->is_hide_for_old ?? 1) == 0 ? 1 : 0;
 
@@ -1006,7 +907,7 @@ trait StudentDashboardTrait
 
             $subjectType = $this->getSubjectType($request->subjectType);
         
-            $mappedStep = StudentDashboardJourneyStepsMapping::firstOrCreate([
+            return  StudentDashboardJourneyStepsMapping::firstOrCreate([
                 'student_id' => auth('student')->user()->id,
                 'subject_id' => $request->subjectId,
                 'subject_type' => $subjectType,
@@ -1019,7 +920,7 @@ trait StudentDashboardTrait
                 'status' => $request->status ?? 0,
                 'enrollment_id' => $request->enrollmentId ?? null,
             ]);
-            return $mappedStep;
+           
 
        }catch(Exception $e){
            \Log::error($e->getMessage());
@@ -1057,7 +958,7 @@ trait StudentDashboardTrait
 
             $mappedStep = $this->updateStep($request, $stepId, $step, $parentStepSequence);
             $status = StudentDashboardJourneyStepsMapping::COMPLETED;
-            // change status 
+            // change status
             $mappedStep->update(['status' => $status]);
             // add activity logs for update status
             $this->addActivityLog($request, $mappedStep->id, 'mark completed');
@@ -1108,7 +1009,7 @@ trait StudentDashboardTrait
                     throw new Exception('Feedback not found');
                 }else{
                     $feedback->update([
-                        'feedback' => $request->feedback 
+                        'feedback' => $request->feedback
                     ]);
                 }
                 $feedbackType = 'update feedback';
@@ -1229,7 +1130,7 @@ trait StudentDashboardTrait
             // if there are bigger steps are exist then mark uncomplte all of them and add activity log for them
 
             if($getAllBiggerStepIds){
-                $updatedRows = StudentDashboardJourneyStepsMapping::whereIn('id', $getAllBiggerStepIds)
+                 StudentDashboardJourneyStepsMapping::whereIn('id', $getAllBiggerStepIds)
                      ->update(
                         [
                          'status' => StudentDashboardJourneyStepsMapping::NOT_COMPLETED,
@@ -1238,7 +1139,7 @@ trait StudentDashboardTrait
                 );
 
                      foreach($getAllBiggerStepIds as $mappedStepId){
-                        $this->addActivityLog($request, $mappedStepId, 'mark uncompleted');       
+                        $this->addActivityLog($request, $mappedStepId, 'mark uncompleted');
                      }
             }
             return response()->json([
@@ -1307,10 +1208,10 @@ trait StudentDashboardTrait
     {
         try{
             $logName = "user added $activityType on step";
-            // $description = $request->$activityType;
+          
             $description = $activityType;
 
-            // return $description;
+           
         
             if ($activityType == 'mark completed') {
                 $description = 'completed';
@@ -1341,16 +1242,16 @@ trait StudentDashboardTrait
     }
     
     public function getSubmittedSteps($studentJourneySteps, $subjectId, $studentId, $type)
-    {   
+    {
         $decodeData = json_decode($studentJourneySteps);
-        // $totol = $this->calculateTotalParentSteps($decodeData);
+      
 
         $totalSteps = $this->calcualteTotalSubSteps($decodeData);
 
         $total = $totalSteps['totalSubSteps'];
         $hideSteps = $totalSteps['hideSteps'];
 
-        $subStepsArray = $this->filterSubSteps($decodeData);
+         $this->filterSubSteps($decodeData);
         
         $subjectType = $this->getSubjectType($type);
 
@@ -1363,9 +1264,9 @@ trait StudentDashboardTrait
 
         $step = $completedStepsExistInMapping->count();
 
-        $current = 0;
+        
         $percentage = 0;
-        // return $stepExistInMapping;
+      
         if(!$completedStepsExistInMapping->isEmpty()){
             if ($total > 0) {
                 $percentage = ($step / $total) * 100;
@@ -1380,7 +1281,7 @@ trait StudentDashboardTrait
         $percentage = round($percentage, 0);
 
         return [
-            // 'completed' => $current,
+           
             'percentage' => $percentage,
         ];
     }
@@ -1426,11 +1327,11 @@ trait StudentDashboardTrait
                         ->toIso8601String();
                 }
                 return $data;
-            } else {  
+            } else {
                 //  Handle the case where the request was not successful
-                $errorCode = $response->status();
-                $errorMessage = $response->body();
-                return $errorMessage;
+                
+                return $response->body();
+                
             }
         } catch (\Exception $e) {
         \Log::error($e->getMessage());
@@ -1440,14 +1341,25 @@ trait StudentDashboardTrait
 
     private function prepareFilter()
     {
-        // Prepare filter parameters 
+        // Prepare filter parameters
        
         $cfFilter = [
-                ["placements_5" => 
+                ["placements_5" =>
                         [
-                            "Daily Opportunities","Job Opportunities","Legal Freelancing","General Freelancing","Legal Jobs","Other Jobs","International Job","HR-Jobs","IPR-Jobs","CA/CS Opportunities","Data Privacy-Jobs","Internships","Internship-Legal","IPR Internships","Other Internships","Internships-International","Contest message","Upwork Opportunity","Referral","Upwork Session","Session"
+                            "Daily Opportunities",
+                            "Job Opportunities",
+                            "Legal Freelancing",
+                            "General Freelancing",
+                            "Legal Jobs","Other Jobs",
+                            "International Job","HR-Jobs",
+                            "IPR-Jobs","CA/CS Opportunities",
+                            "Data Privacy-Jobs","Internships",
+                            "Internship-Legal","IPR Internships",
+                            "Other Internships","Internships-International"
+                            ,"Contest message","Upwork Opportunity","Referral",
+                            "Upwork Session","Session"
                         ]
-                ]        
+                ]
             ];
         
         $cfFilter = json_encode($cfFilter);
