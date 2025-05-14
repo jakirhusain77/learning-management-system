@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Mail;
 
 class StudentDashboardManagementCsvDownloadStart implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, 
+    use Dispatchable, InteractsWithQueue, Queueable,
     SerializesModels,
     StudentDashboardManagementTrait;
 
@@ -137,7 +137,7 @@ class StudentDashboardManagementCsvDownloadStart implements ShouldQueue
         $lastBackslashPosition = strrpos($string, '\\');
         $lastWord = substr($string, $lastBackslashPosition + 1);
 
-        return  $lastWord; 
+        return  $lastWord;
     }
 
     private function getEnrollment($data, $subject_type, $subject_id, $student_id)
