@@ -72,7 +72,7 @@
                                             "
                                           >
                                             We are pleased to inform you that
-                                            your access to the following
+                                            your access to the
                                             <strong>{{ implode(', ', $studentData['enrollment_names']) }}</strong>
                                             has been successfully reactivated. You can now access your courses, attend classes, and use all the platform features as before.
                                             Below are the details for your reference:
@@ -106,7 +106,10 @@
                                             "
                                           >
                                             <ul>
-                                              
+                                              <li>
+                                                <strong>Name:</strong>
+                                                {{ implode(', ', $studentData['enrollment_names']) }}
+                                              </li>
                                               <li>
                                                 <strong>Student Portal:</strong>
                                                 <a
