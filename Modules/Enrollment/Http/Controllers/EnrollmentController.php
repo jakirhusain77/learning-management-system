@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 use Log;
 use Maatwebsite\Excel\Excel;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
@@ -830,11 +831,8 @@ class EnrollmentController extends Controller
                     $student->id
                 )
             ]);
-            if ($student) {
-                if (
-                    isset($request->ls_order_id) &&
-                    $request->ls_order_id != ''
-                ) {
+            if ($student &&    isset($request->ls_order_id) && $request->ls_order_id != '') {
+                
                     $enrollment_with_order_id = Enrollment::where(
                         'ls_order_id',
                         $request->ls_order_id
@@ -869,7 +867,6 @@ class EnrollmentController extends Controller
                             $newRequest = $request;
                             $newRequest->request->add(['course_id' => $value]);
                             $newRequest->request->remove('batch_id');
-                            // $request->request->add(['course_id' => $value]);
                             $enrollment = DB::transaction(function () use (
                                 $student,
                                 $newRequest,
@@ -937,13 +934,12 @@ class EnrollmentController extends Controller
                                 Mail::to($student->email)->queue(
                                     new EnrollmentCreated($courseEnrollment)
                                 );
-                                // trigger event for bootcamp enrollment to send data to student journey
-                                // $this->triggerBootcampEnrollmentEvent($student, $courseEnrollment, 'Bootcamp.Enrollment.Lawsikho');
+                 
                                 return $courseEnrollment;
                             });
                         }
                     }
-                }
+                
             }
         } else {
             // if single course id
@@ -1564,12 +1560,9 @@ class EnrollmentController extends Controller
 
         $student = Student::find($enrollment->student_id);
         if ($request->status == Enrollment::ACTIVE && $student->status != Student::ACTIVE) {
-            return $this->apiResponse(
-                [],
-                'enrollment cannot be activate when student is deactivate',
-                'error',
-                422
-            );
+            throw ValidationException::withMessages([
+                'enrollment' => ['Enrollment cannot be activated when the student is deactivated.']
+            ]);
         }
         // check if same course, batch exist for same student
         if ($request->status == Enrollment::ACTIVE && $enrollment->batch_id && $enrollment->course_id) {
@@ -1579,12 +1572,10 @@ class EnrollmentController extends Controller
                 ->where('status', '!=', Enrollment::PENDING)
                 ->first();
             if ($existEnrollment) {
-                return $this->apiResponse(
-                    [],
-                    'You cannot activate this enrollment as this student is already Enrolled with same batch for this course with active enrollment',
-                    'error',
-                    422
-                );
+                throw ValidationException::withMessages([
+                    'enrollment' => ['You cannot activate this enrollment as this student is already Enrolled with same batch for this course with active enrollment']
+                ]);
+               
             }
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
@@ -1594,13 +1585,7 @@ class EnrollmentController extends Controller
             $request->only('status', 'updated_by')
         );
         $this->triggerEnrollmentUpdateEvent($request->status,$request->comment,$enrollment, 'Enrollment.Updated.AP');
-        // DEACTIVATING COMMENT
-        // $this->deactivate_comment(
-        //     $enrollment->id,
-        //     $request->only('status', 'comment', 'updated_by')
-        // );
-
-        // ACTIVITY
+        
         if ($request->status == Enrollment::ACTIVE) {
             $event = 'Enrollment Activated';
         }
