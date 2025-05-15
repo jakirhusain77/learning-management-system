@@ -49,3 +49,4 @@ class EnrollmentActivatedJob implements ShouldQueue
         });
     }
 }
+

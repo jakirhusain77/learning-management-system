@@ -39,3 +39,4 @@ class EnrollmentDeactivationJob implements ShouldQueue
         });
     }
 }
+
