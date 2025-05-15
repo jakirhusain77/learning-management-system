@@ -36,7 +36,6 @@ class EnrollmentDeactivationJob implements ShouldQueue
             Mail::to($enrollment->student->email)->send(
                 new EnrollmentUpdated($enrollment->status, $enrollment)
                         );
-            
         });
     }
 }
