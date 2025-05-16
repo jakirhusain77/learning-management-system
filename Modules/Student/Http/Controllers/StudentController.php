@@ -40,8 +40,7 @@ class StudentController extends Controller
         protected EnrollmentRepositoryInterface $enrollmentRepo,
         protected Excel $excel,
         protected StudentAssignmentRepositoryInterface $studentAssignmentRepo
-    ) {
-    }
+    ) {}
 
     /**
      * @param Request $request
@@ -72,24 +71,26 @@ class StudentController extends Controller
                 [
                     'enrollments' => function ($query) {
                         $query
-                            ->with(['batch' => function ($query) {
-                                $query->select(['id', 'batch_date']);
-                            },
-                            'course' => function ($query) {
-                                $query->select(['id', 'course_name']);
-                            },
-                            'creator' => function ($query) {
-                                $query->select(['id', 'first_name', 'last_name', 'full_name']);
-                            },
-                            'batchAssigner' => function ($query) {
-                                $query->select(['id', 'first_name', 'last_name', 'full_name']);
-                            },
-                            'package' => function ($query) {
-                                $query
-                                    ->with(['courses' => function ($query) {
-                                        $query->select(['id', 'package_id','course_id']);
-                                    }]);
-                            }]);
+                            ->with([
+                                'batch' => function ($query) {
+                                    $query->select(['id', 'batch_date']);
+                                },
+                                'course' => function ($query) {
+                                    $query->select(['id', 'course_name']);
+                                },
+                                'creator' => function ($query) {
+                                    $query->select(['id', 'first_name', 'last_name', 'full_name']);
+                                },
+                                'batchAssigner' => function ($query) {
+                                    $query->select(['id', 'first_name', 'last_name', 'full_name']);
+                                },
+                                'package' => function ($query) {
+                                    $query
+                                        ->with(['courses' => function ($query) {
+                                            $query->select(['id', 'package_id', 'course_id']);
+                                        }]);
+                                }
+                            ]);
                     },
                     'tags' => function ($query) {
                         $query
@@ -228,12 +229,18 @@ class StudentController extends Controller
                     'LMS ID' => $student->lms_id
                 ])
                 ->event('Student Record Upated!')
-                ->log("Updated record from LinkedIn:{$student->linked_in_link}, DOB: {$dob}, Father Name: {$student->father_name}, Gender:{$student->gender}, LMS ID: {$student->lms_id}, Comment: {$request->comment}");
+                ->log("Updated record from LinkedIn:{$student->linked_in_link},
+                 DOB: {$dob},
+                  Father Name: {$student->father_name},
+                   Gender:{$student->gender},
+                    LMS ID: {$student->lms_id},
+                     Comment: {$request->comment}");
 
             // Build Updatable Array
             $studentupdate = [
                 'linked_in_link' => $request->linked_in_link ?? null,
-                'date_of_birth' => $request->date_of_birth ? Carbon::parse($request->date_of_birth)->format('Y-m-d') : null,
+                'date_of_birth' => $request->date_of_birth ? Carbon::parse($request->date_of_birth)
+                    ->format('Y-m-d') : null,
                 'father_name' => $request->father_name ?? null,
                 'gender' => $request->gender ?? null,
                 'lms_id' => $request->lms_id ?? null,
@@ -252,7 +259,7 @@ class StudentController extends Controller
             }
         });
 
-        $this->triggerEventforUpdate($student, 'Profile.Update.By.Admin',$request->comment);
+        $this->triggerEventforUpdate($student, 'Profile.Update.By.Admin', $request->comment);
 
         // Return response
         return apiResponse(
