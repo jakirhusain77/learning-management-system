@@ -23,7 +23,7 @@ Route::middleware(['auth:student', 'json.response','last.login'])
         ])->name('student_profile.personal_info');
         Route::get('profile/enrollment-form-details', [
             StudentProfileController::class,
-            'enrollment_form_details'
+            'enrollmentFormDetails'
         ])->name('student_profile.enrollment_form_details');
 
         /** Check If Address */
@@ -37,7 +37,7 @@ Route::middleware(['auth:student', 'json.response','last.login'])
         ])->name('student_profile.getAllCountry');
         Route::get('filter/country', [
             StudentProfileController::class,
-            'get_countries'
+            'getCountries'
         ])->name('student_profile.get_countries');
 
         Route::get('getAllState', [
@@ -46,7 +46,7 @@ Route::middleware(['auth:student', 'json.response','last.login'])
         ])->name('student_profile.getAllState');
         Route::get('filter/state', [
             StudentProfileController::class,
-            'get_states'
+            'getStates'
         ])->name('student_profile.get_states');
         Route::post('saveAddress', [
             StudentProfileController::class,
@@ -65,7 +65,7 @@ Route::middleware(['auth:student', 'json.response','last.login'])
 
         Route::get('filter/country_code', [
             StudentProfileController::class,
-            'get_country_code'
+            'getCountryCode'
         ])->name('student_profile.get_country_code');
 
     });
