@@ -74,7 +74,7 @@ class ClassMailJob implements ShouldQueue
                     }
 
                     // Create Notification
-                    create_notification(
+                    createNotification(
                         $this->title,
                         $this->mail_content,
                         $this->class_id,
