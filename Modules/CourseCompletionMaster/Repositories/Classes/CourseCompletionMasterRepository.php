@@ -55,58 +55,44 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     private function searchQuery($relations)
     {
         return $this->enrollment
-            ::query()
-            //  ->where('status', Enrollment::ACTIVE)
-            ->whereNotNull('batch_id')
-            ->when(
+            ::query()->whereNotNull('batch_id')->when(
                 !is_null(request('course_batch_id')),
                 fn(Builder $builder) => $builder->whereIn(
                     'batch_id',
-                    request('course_batch_id')
-                )
-            )
-            ->when(
+                    request('course_batch_id'))
+            )->when(
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereIn(
                     'course_id',
-                    request('course_id')
-                )
-            )
-            ->when(
+                    request('course_id'))
+            )->when(
                 !is_null(request('enrollment_code')),
                 fn(Builder $builder) => $builder->whereIn(
                     'enrollment_code',
-                    request('enrollment_code')
-                )
-            )
-            ->when(
+                    request('enrollment_code'))
+            )->when(
                 !is_null(request('course_category')),
                 fn(Builder $builder) => $builder->whereHas('course', function (
                     Builder $builder
                 ) {
                     $builder->whereIn(
                         'course_category_id',
-                        request('course_category')
-                    );
+                        request('course_category'));
                 })
-            )
-            ->when(
+            )->when(
                 !is_null(request('max_percent')) &&
                     !is_null(request('min_percent')),
                 fn(Builder $builder) => $builder->whereBetween(
                     'current_percent',
                     [request('min_percent'), request('max_percent')]
                 )
-            )
-            ->when(
+            )->when(
                 !is_null(request('start_date')) &&
                     !is_null(request('end_date')),
                 fn(Builder $builder) => $builder->whereBetween('created_at', [
                     request('start_date') . ' 00:00:00',
-                    request('end_date') . ' 23:59:59'
-                ])
-            )
-            ->when(
+                    request('end_date') . ' 23:59:59'])
+            )->when(
                 !is_null(request('course_expiry_start_date')) &&
                     !is_null(request('course_expiry_end_date')),
                 fn(Builder $builder) => $builder->whereBetween(
@@ -116,31 +102,24 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                         request('course_expiry_end_date') . ' 23:59:59'
                     ]
                 )
-            )
-            ->when(
+            )->when(
                 !is_null(request('student_id')),
                 fn(Builder $builder) => $builder->whereIn(
                     'student_id',
-                    request('student_id')
-                )
-            )
-            ->when(
+                    request('student_id'))
+            )->when(
                 !is_null(request('completed_passing_criteria')) &&
                     request('completed_passing_criteria') === 'completed',
                 fn(Builder $builder) => $builder->where(
                     'completed',
-                    Enrollment::COMPLETED
-                )
-            )
-            ->when(
+                    Enrollment::COMPLETED)
+            )->when(
                 !is_null(request('completed_passing_criteria')) &&
                     request('completed_passing_criteria') === 'not_completed',
                 fn(Builder $builder) => $builder->where(
                     'completed',
-                    Enrollment::NOT_COMPLETED
-                )
-            )
-            ->when(
+                    Enrollment::NOT_COMPLETED)
+            )->when(
                 !is_null(request('check_lms_mcq')) &&
                     request('check_lms_mcq') === 'completed',
                 function (Builder $builder) {
@@ -149,8 +128,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                             ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%');
                     })->where('mcq_completed', Enrollment::MCQ_COMPLETED);
                 }
-            )
-            ->when(
+            )->when(
                 !is_null(request('check_lms_mcq')) &&
                     request('check_lms_mcq') === 'not_completed',
                 function (Builder $builder) {
@@ -159,51 +137,36 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                             ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%');
                     })->where('mcq_completed', Enrollment::MCQ_NOT_COMPLETED);
                 }
-            )
-            ->when(
+            )->when(
                 !is_null(request('enrollment_status')),
                 fn(Builder $builder) => $builder->where(
                     'status',
-                    request('enrollment_status')
-                )
-            )
-            ->when(
+                    request('enrollment_status'))
+            )->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
+                    $query->where(
                             'enrollment_code',
                             'like',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
+                            '%' . request('search') . '%')->orWhereRelation(
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
+                            '%' . request('search') . '%')->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
+                            '%' . request('search') . '%')->orWhereRelation(
                             'student',
                             'phone',
                             'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
+                            '%' . request('search') . '%')->orWhereRelation(
                             'package',
                             'name',
                             'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                            '%' . request('search') . '%');
                 })
-            )
-            ->with($relations)
-            ->latest('id');
+            )->with($relations)->latest('id');
     }
 
     /**

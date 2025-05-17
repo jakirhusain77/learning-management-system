@@ -6,16 +6,17 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreBootcampCourseCriteriaRequest extends FormRequest
 {
+     private $required = 'required|integer|min:0';
     public function rules(): array
     {
         return [
             'course_id' =>
                 'required|exists:courses,id|unique:course_criterias,course_id',
-            'no_writing_assignments' => 'required|integer|min:0',
-            'writing_assignments_marks' => 'required|integer|min:0',
-            'pass_marks_needed_percent' => 'required|integer|min:0',
-            'pass_marks_needed' => 'required|integer|min:0',
-            'total_marks' => 'required|integer|min:0'
+            'no_writing_assignments' => $this->required,
+            'writing_assignments_marks' => $this->required,
+            'pass_marks_needed_percent' => $this->required,
+            'pass_marks_needed' => $this->required,
+            'total_marks' => $this->required
         ];
     }
 

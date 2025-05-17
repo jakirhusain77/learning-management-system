@@ -26,7 +26,8 @@ class CourseCriteriaController extends Controller
     {
         Activity::create([
             'log_name' => 'Course Criteria Added',
-            'description' => "Course Criteria Added With Minimum Exercises : " . ($request->minimum_exercises ?? 'null') . ",
+            'description' => "Course Criteria Added With Minimum Exercises : "
+                 . ($request->minimum_exercises ?? 'null') . ",
                 Each Exercises Marks : " . ($request->each_exercises_marks ?? 'null') . ",
                 Min Attempt Exercises Percent : " . ($request->min_attempt_exercises_percent ?? 'null') . ",
                 No Writing Assignments : " . ($request->no_writing_assignments ?? 'null') . ",
@@ -67,7 +68,8 @@ class CourseCriteriaController extends Controller
         $this->updateCourseCriteria($request, $id);
         Activity::create([
             'log_name' => 'Course Criteria Updated',
-            'description' => "Course Criteria Updated With Minimum Exercises : " . ($request->minimum_exercises ?? 'null') . ",
+            'description' => "Course Criteria Updated With Minimum Exercises : "
+             . ($request->minimum_exercises ?? 'null') . ",
                 Each Exercises Marks : " . ($request->each_exercises_marks ?? 'null') . ",
                 Min Attempt Exercises Percent : " . ($request->min_attempt_exercises_percent ?? 'null') . ",
                 No Writing Assignments : " . ($request->no_writing_assignments ?? 'null') . ",
@@ -99,7 +101,6 @@ class CourseCriteriaController extends Controller
     public function destroy($id): JsonResponse
     {
         $topicDocDetail = $this->courseCriteriaRepo->findById($id);
-        // $subject_id = $topicDocDetail->id;
         $course_id = $topicDocDetail['course_id'];
         if (!$this->courseCriteriaRepo->findById($id)) {
             return apiResponse([], 'Course Criteria Not Found', 'error', 404);
