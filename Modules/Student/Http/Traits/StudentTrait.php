@@ -64,6 +64,16 @@ trait StudentTrait
 {
     use ActivationAndDeactivationProcess;
     use kanboardTrait;
+    private $cursorValueTempered = 'Cursor value tempered';
+    private $invalidToken = 'Invalid Token';
+    private $applicationXWwwFormUrlencoded = 'application/x-www-form-urlencoded';
+    private $dataQuestionId = 'data.*.question_id';
+    private $requiredWithData = 'required_with:data';
+    private $existsEnrollmentQuestions = 'exists:enrollment_questions,id';
+    private $questionOperator = 'data.*.question_operator';
+    private $questionOperatorIn = 'in:and,or';
+    private $options = 'data.*.options';
+    private $optionsArray = 'data.*.options.*';
 
     /**
      * @param $data
@@ -78,7 +88,7 @@ trait StudentTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500, $this->cursorValueTempered);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->studentRepo->allWithSearchCountWithNextPageCursor(
@@ -173,7 +183,7 @@ trait StudentTrait
      * @param Student $student
      * @return JsonResponse
      */
-    public function show_profile(Student $student): JsonResponse
+    public function showProfile(Student $student): JsonResponse
     {
         return apiResponse(['profile' => StudentResource::make($student)]);
     }
@@ -182,7 +192,7 @@ trait StudentTrait
      * @param Student $student
      * @return JsonResponse
      */
-    public function show_enrollment_form_data(Student $student): JsonResponse
+    public function showEnrollmentFormData(Student $student): JsonResponse
     {
         $data = EnrollmentQuestionAnswer::where(
             'student_id',
@@ -247,7 +257,7 @@ trait StudentTrait
      * @param Student $student
      * @return JsonResponse
      */
-    public function show_enrollments(Student $student): JsonResponse
+    public function showEnrollments(Student $student): JsonResponse
     {
         return apiResponse([
             'enrollments' => StudentEnrollmentShowResource::collection(
@@ -348,7 +358,7 @@ trait StudentTrait
      * @param Student $student
      * @return AnonymousResourceCollection
      */
-    public function show_package_enrollments(
+    public function showPackageEnrollments(
         Package $package,
         Student $student
     ): AnonymousResourceCollection {
@@ -357,7 +367,7 @@ trait StudentTrait
             $rows = (int) request('rows');
         }
         return StudentEnrollmentShowResource::collection(
-            $this->show_package_enrollments_query($student, $package, $rows)
+            $this->showPackageEnrollmentsQuery($student, $package, $rows)
         )->additional([
             'meta' => [
                 'package' => [
@@ -401,18 +411,18 @@ trait StudentTrait
      * @param $count
      * @return CursorPaginator
      */
-    private function show_package_enrollments_query(
+    private function showPackageEnrollmentsQuery(
         Student $student,
         Package $package,
         $count
     ): CursorPaginator {
-        return $this->show_package_enrollments_general_query(
+        return $this->showPackageEnrollmentsGeneralQuery(
             $student,
             $package
         )->cursorPaginate($count);
     }
 
-    private function show_package_enrollments_general_query(
+    private function showPackageEnrollmentsGeneralQuery(
         Student $student,
         Package $package
     ) {
@@ -451,7 +461,7 @@ trait StudentTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500, $this->cursorValueTempered);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorPackageEnrollments(
@@ -495,7 +505,7 @@ trait StudentTrait
         Student $student,
         Package $package
     ): int {
-        return $this->show_package_enrollments_general_query(
+        return $this->showPackageEnrollmentsGeneralQuery(
             $student,
             $package
         )->count();
@@ -512,7 +522,7 @@ trait StudentTrait
         Student $student,
         Package $package
     ): int {
-        return $this->show_package_enrollments_general_query($student, $package)
+        return $this->showPackageEnrollmentsGeneralQuery($student, $package)
             ->where('id', '>=', $id)
             ->count();
     }
@@ -528,7 +538,7 @@ trait StudentTrait
         $student,
         $package
     ): int {
-        return $this->show_package_enrollments_general_query($student, $package)
+        return $this->showPackageEnrollmentsGeneralQuery($student, $package)
             ->where('id', '<=', $id)
             ->count();
     }
@@ -538,7 +548,7 @@ trait StudentTrait
      * @param Student $student
      * @return AnonymousResourceCollection
      */
-    public function show_bootcamp_enrollments(
+    public function showBootcampEnrollments(
         int $bootcamp,
         Student $student
     ): AnonymousResourceCollection {
@@ -547,24 +557,24 @@ trait StudentTrait
             $rows = (int) request('rows');
         }
         return StudentEnrollmentShowResource::collection(
-            $this->show_bootcamp_enrollments_query($student, $bootcamp, $rows)
+            $this->showBootcampEnrollmentsQuery($student, $bootcamp, $rows)
         )->additional([
-            'meta' => $this->bootcamp_meta($bootcamp, $student, $rows)
+            'meta' => $this->bootcampMeta($bootcamp, $student, $rows)
         ]);
     }
 
-    private function show_bootcamp_enrollments_query(
+    private function showBootcampEnrollmentsQuery(
         $student,
         $bootcamp,
         $count
     ): CursorPaginator {
-        return $this->show_bootcamp_enrollments_general_query(
+        return $this->showBootcampEnrollmentsGeneralQuery(
             $student,
             $bootcamp
         )->cursorPaginate($count);
     }
 
-    private function show_bootcamp_enrollments_general_query(
+    private function showBootcampEnrollmentsGeneralQuery(
         Student $student,
         int $bootcamp
     ) {
@@ -576,10 +586,10 @@ trait StudentTrait
             ->latest('id');
     }
 
-    private function bootcamp_meta($bootcamp, $student, $rows)
+    private function bootcampMeta($bootcamp, $student, $rows)
     {
         $enrollment = Enrollment::where('bootcamp_id', $bootcamp)->first();
-        $res = [
+        return [
             'bootcamp' => [
                 'id' => $bootcamp,
                 'name' => $enrollment->bootcamp_name ?? null
@@ -607,14 +617,14 @@ trait StudentTrait
                 $bootcamp
             )
         ];
-        return $res;
+        
     }
 
     private function allWithSearchWithOutPaginationCountBootcamp(
         $student,
         $bootcamp
     ) {
-        return $this->show_bootcamp_enrollments_general_query(
+        return $this->showBootcampEnrollmentsGeneralQuery(
             $student,
             $bootcamp
         )->count();
@@ -636,7 +646,7 @@ trait StudentTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500, $this->cursorValueTempered);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorBootcamp(
@@ -676,7 +686,7 @@ trait StudentTrait
         $student,
         $bootcamp
     ) {
-        return $this->show_bootcamp_enrollments_general_query(
+        return $this->showBootcampEnrollmentsGeneralQuery(
             $student,
             $bootcamp
         )
@@ -689,7 +699,7 @@ trait StudentTrait
         $student,
         $bootcamp
     ) {
-        return $this->show_bootcamp_enrollments_general_query(
+        return $this->showBootcampEnrollmentsGeneralQuery(
             $student,
             $bootcamp
         )
@@ -711,7 +721,7 @@ trait StudentTrait
         return StudentEnrollmentAssignmentResource::collection(
             $this->showStudentEnrollmentAssignmentsQuery($rows, $enrollment)
         )->additional([
-            'meta' => $this->course_package_meta($enrollment, $rows)
+            'meta' => $this->coursePackageMeta($enrollment, $rows)
         ]);
     }
 
@@ -753,7 +763,7 @@ trait StudentTrait
             ->latest('id');
     }
 
-    public function course_package_meta(Enrollment $enrollment, $rows)
+    public function coursePackageMeta(Enrollment $enrollment, $rows)
     {
         // check if batch null
         if ($enrollment->batch != null) {
@@ -799,8 +809,8 @@ trait StudentTrait
             'total' => $this->showStudentEnrollmentAssignmentsCount(
                 $enrollment
             ),
-            'total_submitted' => $this->total_submitted($enrollment),
-            'total_results' => $this->total_results($enrollment),
+            'total_submitted' => $this->totalSubmitted($enrollment),
+            'total_results' => $this->totalResults($enrollment),
             'range' => $this->calculateRangeForCursorForEnrollmentAssignments(
                 $rows,
                 $enrollment
@@ -840,7 +850,7 @@ trait StudentTrait
      * @param Enrollment $enrollment
      * @return int
      */
-    private function total_submitted(Enrollment $enrollment): int
+    private function totalSubmitted(Enrollment $enrollment): int
     {
         return $enrollment
             ->studentAssignments()
@@ -870,7 +880,7 @@ trait StudentTrait
             ->count();
     }
 
-    private function total_results($enrollment): int
+    private function totalResults($enrollment): int
     {
         return Result::query()
             ->where('latest', Result::ACTIVE)
@@ -921,7 +931,7 @@ trait StudentTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                return abort(500, $this->cursorValueTempered);
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorEnrollmentAssignment(
@@ -988,13 +998,13 @@ trait StudentTrait
     {
         $data = Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
-            'data.*.question_id' => [
-                'required_with:data',
-                'exists:enrollment_questions,id'
+            $this->dataQuestionId => [
+                $this->requiredWithData,
+                $this->existsEnrollmentQuestions
             ],
-            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
-            'data.*.options' => ['required_with:data', 'array'],
-            'data.*.options.*' => ['required_with:data', 'string']
+            $this->questionOperator => [$this->requiredWithData, $this->questionOperatorIn],
+            $this->options => [$this->requiredWithData, 'array'],
+            $this->optionsArray => [$this->requiredWithData, 'string']
         ])->validate();
 
         StudentCSVDownloadStart::dispatch(
@@ -1015,13 +1025,13 @@ trait StudentTrait
     ): JsonResponse {
         Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
-            'data.*.question_id' => [
-                'required_with:data',
-                'exists:enrollment_questions,id'
+            $this->dataQuestionId => [
+                $this->requiredWithData,
+                $this->existsEnrollmentQuestions
             ],
-            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
-            'data.*.options' => ['required_with:data', 'array'],
-            'data.*.options.*' => ['required_with:data', 'string']
+            $this->questionOperator => [$this->requiredWithData, $this->questionOperatorIn],
+            $this->options => [$this->requiredWithData, 'array'],
+            $this->optionsArray => [$this->requiredWithData, 'string']
         ])->validate();
 
         InternationalStudentsBookCsvJob::dispatch(
@@ -1039,17 +1049,17 @@ trait StudentTrait
      * @param Request $request
      * @return JsonResponse
      */
-    public function export_with_enrollment_form(Request $request): JsonResponse
+    public function exportWithEnrollmentForm(Request $request): JsonResponse
     {
         $requestData = Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
-            'data.*.question_id' => [
-                'required_with:data',
-                'exists:enrollment_questions,id'
+            $this->dataQuestionId => [
+                $this->requiredWithData,
+                $this->existsEnrollmentQuestions
             ],
-            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
-            'data.*.options' => ['required_with:data', 'array'],
-            'data.*.options.*' => ['required_with:data', 'string']
+            $this->questionOperator => [$this->requiredWithData, $this->questionOperatorIn],
+            $this->options => [$this->requiredWithData, 'array'],
+            $this->optionsArray => [$this->requiredWithData, 'string']
         ])->validate();
 
         $filename =
@@ -1233,13 +1243,13 @@ trait StudentTrait
     {
         $data = Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
-            'data.*.question_id' => [
-                'required_with:data',
-                'exists:enrollment_questions,id'
+            $this->dataQuestionId => [
+                $this->requiredWithData,
+                $this->existsEnrollmentQuestions
             ],
-            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
-            'data.*.options' => ['required_with:data', 'array'],
-            'data.*.options.*' => ['required_with:data', 'string']
+            $this->questionOperator => [$this->requiredWithData, $this->questionOperatorIn],
+            $this->options => [$this->requiredWithData, 'array'],
+            $this->optionsArray => [$this->requiredWithData, 'string']
         ])->validate();
 
         $activeStudent = $this->studentRepo->allWithSearchActiveCount(
@@ -1286,7 +1296,7 @@ trait StudentTrait
      * @param Request $request
      * @return JsonResponse
      */
-    public function sso_validation(Request $request): JsonResponse
+    public function ssoValidation(Request $request): JsonResponse
     {
         $request->validate(['token' => 'required|string']);
 
@@ -1340,7 +1350,7 @@ trait StudentTrait
     /**
      * @throws Exception
      */
-    public function edmingle_sso_validation(Request $request): JsonResponse
+    public function edmingleSsoValidation(Request $request): JsonResponse
     {
         $request->validate(['token' => 'required|string']);
 
@@ -1350,7 +1360,7 @@ trait StudentTrait
                 'RS256'
             ]);
         } catch (Exception $e) {
-            return apiResponse('', 'Invalid Token', 'error', 401);
+            return apiResponse('', $this->invalidToken, 'error', 401);
         }
 
         // check that the token has email and full_name
@@ -1360,17 +1370,17 @@ trait StudentTrait
             !isset($token->exp) ||
             !isset($token->iat)
         ) {
-            return apiResponse('', 'Invalid Token', 'error', 401);
+            return apiResponse('', $this->invalidToken, 'error', 401);
         }
 
         // check that the token has not expired
         if (time() > $token->exp) {
-            return apiResponse('', 'Invalid Token', 'error', 401);
+            return apiResponse('', $this->invalidToken, 'error', 401);
         }
 
         // check that the iss matches our expected value
         if ($token->iss !== env('JWT_TOKEN_EDMINGLE_ISSUER')) {
-            return apiResponse('', 'Invalid Token', 'error', 401);
+            return apiResponse('', $this->invalidToken, 'error', 401);
         }
 
         $student = Student::query()
@@ -1379,7 +1389,7 @@ trait StudentTrait
 
         // check if student exists
         if (is_null($student)) {
-            return apiResponse('', 'Invalid Token', 'error', 401);
+            return apiResponse('', $this->invalidToken, 'error', 401);
         }
 
         $student->update(['last_login' => now()]);
@@ -1523,7 +1533,7 @@ trait StudentTrait
                         'headers' => [
                             'apikey' => env('EDMINGLE_API_KEY'),
                             'ORGID' => env('EDMINGLE_API_ORGID'),
-                            'Content-Type' => 'application/x-www-form-urlencoded',
+                            'Content-Type' => $this->applicationXWwwFormUrlencoded,
                         ],
                         'form_params' => [
                             'JSONString' => json_encode([
@@ -1659,16 +1669,6 @@ trait StudentTrait
         }
     }
 
-    private function package_meta($package)
-    {
-        return [
-            'package' => [
-                'id' => $package->id ?? null,
-                'name' => $package->name ?? null
-            ]
-        ];
-    }
-
     /**
      * This function will update stduent data at lawsikho side for both dashboard
      */
@@ -1679,9 +1679,9 @@ trait StudentTrait
 
             $client = new Client();
             if ($studentDashboard) {
-                $response = $client->request('POST', env('MAIN_APP_URL') . '/myprofile/update_user', [
+                 $client->request('POST', env('MAIN_APP_URL') . '/myprofile/update_user', [
                     'headers' => [
-                        'Content-Type' => 'application/x-www-form-urlencoded',
+                        'Content-Type' => $this->applicationXWwwFormUrlencoded,
                     ],
                     'form_params' => [
                         "email" => $student->email,
@@ -1692,9 +1692,9 @@ trait StudentTrait
                     ],
                 ]);
             } else {
-                $response = $client->request('POST', env('MAIN_APP_URL') . '/myprofile/update_user', [
+                 $client->request('POST', env('MAIN_APP_URL') . '/myprofile/update_user', [
                     'headers' => [
-                        'Content-Type' => 'application/x-www-form-urlencoded',
+                        'Content-Type' => $this->applicationXWwwFormUrlencoded,
                     ],
                     'form_params' => [
                         "email" => $student->email,
@@ -1704,7 +1704,7 @@ trait StudentTrait
                         "country_code" => $countryCode ? $countryCode : ''
                     ],
                 ]);
-                $responseBody = $response->getBody()->getContents();
+                
             }
         } catch (Exception $e) {
             if (app()->bound('sentry')) {
@@ -1750,9 +1750,9 @@ trait StudentTrait
 
             $client = new Client();
             if ($studentDashboard) {
-                $response = $client->request('POST', env('REVENUE_API_GATEWAY') . '/update-by-ap', [
+                 $client->request('POST', env('REVENUE_API_GATEWAY') . '/update-by-ap', [
                     'headers' => [
-                        'Content-Type' => 'application/x-www-form-urlencoded',
+                        'Content-Type' => $this->applicationXWwwFormUrlencoded,
                     ],
                     'form_params' => [
                         "payee_email" => $student->email,
@@ -1764,9 +1764,9 @@ trait StudentTrait
 
                 ]);
             } else {
-                $response = $client->request('POST', env('REVENUE_API_GATEWAY') . '/update-by-ap', [
+                 $client->request('POST', env('REVENUE_API_GATEWAY') . '/update-by-ap', [
                     'headers' => [
-                        'Content-Type' => 'application/x-www-form-urlencoded',
+                        'Content-Type' => $this->applicationXWwwFormUrlencoded,
                     ],
                     'form_params' => [
                         "payee_email" => $student->email,
@@ -1776,7 +1776,7 @@ trait StudentTrait
                         "registered_user_country_id" => $countryCode ? $countryCode : ''
                     ],
                 ]);
-                $responseBody = $response->getBody()->getContents();
+               
             }
         } catch (Exception $e) {
             if (app()->bound('sentry')) {
