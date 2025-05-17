@@ -85,22 +85,15 @@ trait StudentTrait
         $totalRecordsCount = $this->studentRepo->allWithSearchWithOutPaginationCount(
             $data
         );
+        $response = [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
                 return abort(500, $this->cursorValueTempered);
-            }
-            if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->studentRepo->allWithSearchCountWithNextPageCursor(
-                    $data,
-                    $cursor->id,
-                    ['*']
-                );
-                return [
-                    'from' => $totalBeforeCursor + 1,
-                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
-                    'total' => $totalRecordsCount
-                ];
             }
 
             $totalAfterCursor = $this->studentRepo->allWithSearchCountWithPreviousPageCursor(
@@ -108,7 +101,7 @@ trait StudentTrait
                 $cursor->id,
                 ['*']
             );
-            return [
+            $response = [
                 'from' =>
                 $totalRecordsCount - ($rows + $totalAfterCursor - 1) > 0
                     ? $totalRecordsCount - ($rows + $totalAfterCursor - 1)
@@ -116,12 +109,20 @@ trait StudentTrait
                 'to' => $totalRecordsCount - $totalAfterCursor,
                 'total' => $totalRecordsCount
             ];
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->studentRepo->allWithSearchCountWithNextPageCursor(
+                    $data,
+                    $cursor->id,
+                    ['*']
+                );
+                $response = [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
         }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
+        return $response;
     }
 
     /**
@@ -458,23 +459,15 @@ trait StudentTrait
             $student,
             $package
         );
+        $response = [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
                 return abort(500, $this->cursorValueTempered);
-            }
-            if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorPackageEnrollments(
-                    $cursor->id,
-                    $student,
-                    $package,
-                    ['*']
-                );
-                return [
-                    'from' => $totalBeforeCursor + 1,
-                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
-                    'total' => $totalRecordsCount
-                ];
             }
 
             $totalAfterCursor = $this->allWithSearchCountWithPreviousPageCursorPackageEnrollments(
@@ -483,17 +476,29 @@ trait StudentTrait
                 $package,
                 ['*']
             );
-            return [
+            $response = [
                 'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
                 'to' => $totalRecordsCount - $totalAfterCursor,
                 'total' => $totalRecordsCount
             ];
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorPackageEnrollments(
+                    $cursor->id,
+                    $student,
+                    $package,
+                    ['*']
+                );
+                $response = [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            
         }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
+        
+        return $response;
     }
 
     /**
@@ -643,23 +648,15 @@ trait StudentTrait
             $student,
             $bootcamp
         );
+        $response = [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
                 return abort(500, $this->cursorValueTempered);
-            }
-            if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorBootcamp(
-                    $cursor->id,
-                    $student,
-                    $bootcamp,
-                    ['*']
-                );
-                return [
-                    'from' => $totalBeforeCursor + 1,
-                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
-                    'total' => $totalRecordsCount
-                ];
             }
 
             $totalAfterCursor = $this->allWithSearchCountWithPreviousPageCursorBootcamp(
@@ -668,17 +665,29 @@ trait StudentTrait
                 $bootcamp,
                 ['*']
             );
-            return [
+            $response = [
                 'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
                 'to' => $totalRecordsCount - $totalAfterCursor,
                 'total' => $totalRecordsCount
             ];
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorBootcamp(
+                    $cursor->id,
+                    $student,
+                    $bootcamp,
+                    ['*']
+                );
+                $response = [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+           
         }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
+        
+        return $response;
     }
 
     private function allWithSearchCountWithNextPageCursorBootcamp(
@@ -928,40 +937,43 @@ trait StudentTrait
         $totalRecordsCount = $this->allWithSearchWithOutPaginationCountEnrollmentAssignment(
             $enrollment
         );
+        $response = [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
                 return abort(500, $this->cursorValueTempered);
             }
+            $totalAfterCursor = $this->allWithSearchCountWithPreviousPageCursorEnrollmentAssignment(
+                $cursor->id,
+                $enrollment,
+                ['*']
+            );
+            $response = [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorEnrollmentAssignment(
                     $cursor->id,
                     $enrollment,
                     ['*']
                 );
-                return [
+                $response = [
                     'from' => $totalBeforeCursor + 1,
                     'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
                     'total' => $totalRecordsCount
                 ];
             }
 
-            $totalAfterCursor = $this->allWithSearchCountWithPreviousPageCursorEnrollmentAssignment(
-                $cursor->id,
-                $enrollment,
-                ['*']
-            );
-            return [
-                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
-                'to' => $totalRecordsCount - $totalAfterCursor,
-                'total' => $totalRecordsCount
-            ];
+            
         }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
+        
+        return $response;
     }
 
     private function allWithSearchWithOutPaginationCountEnrollmentAssignment(
