@@ -9,9 +9,10 @@ class Webhook extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['webhook_url', 'webhook_name', 'webhook_secret', 'event_id', 'status', 'failure_count', 'app_name', 'created_by', 'updated_by'];
+    protected $fillable = ['webhook_url', 'webhook_name', 'webhook_secret',
+     'event_id', 'status', 'failure_count', 'app_name', 'created_by', 'updated_by'];
 
-    Public const ACTIVE = 1;
+    public const ACTIVE = 1;
     
     protected static function newFactory()
     {
