@@ -60,6 +60,9 @@ trait StudentMyCoursesTrait
     private AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo;
     private AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo;
     private AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo;
+    private $input = 'php://input';
+    private $dateTimeFormat = 'Y-m-d H:i:s';
+    private $assignmentSubmittedPath = 'uploads/assignments/submitted';
 
 
     public function __construct(
@@ -126,7 +129,7 @@ trait StudentMyCoursesTrait
 
     public function addVideoRating()
     {
-        $input = json_decode(file_get_contents('php://input'), true);
+        $input = json_decode(file_get_contents($this->input), true);
 
         $data['assignment_id'] = Assignment::query()
             ->WhereRelation(
@@ -148,7 +151,7 @@ trait StudentMyCoursesTrait
         $videoRating->assignment_id = $input['student_assignment_id'];
         $videoRating->comment = $input['comment'];
         $videoRating->rating = $input['ratingId'];
-        $videoRating->created_at = date('Y-m-d H:i:s');
+        $videoRating->created_at = date($this->dateTimeFormat);
 
         $videoRating->save();
 
@@ -163,16 +166,11 @@ trait StudentMyCoursesTrait
                 'error' => 'Failed to process!Please try again later'
             ];
         }
-
-        return [
-            'status' => 1,
-            'error' => 'Some Error Occurred..'
-        ];
     }
 
     public function addResultVideoRating()
     {
-        $input = json_decode(file_get_contents('php://input'), true);
+        $input = json_decode(file_get_contents($this->input), true);
 
         $videoRating = new StudentResultVideoMapping();
 
@@ -183,18 +181,11 @@ trait StudentMyCoursesTrait
         $videoRating->result_id = $input['id'];
         $videoRating->comment = $input['comment'];
         $videoRating->rating_value = $input['ratingId'];
-        $videoRating->created_at = date('Y-m-d H:i:s');
+        $videoRating->created_at = date($this->dateTimeFormat);
 
         $videoRating->save();
 
-        // if ($videoRating->id) {
-        //     if ($input['ratingId'] < 5) {
-        //         $sendMail = $this->sendMailFrLowRating($userName, $courseID, $assignId, $evaluatorId, $rating, $comment, $resultId, $topic);
-        //     }
-        //     return true;
-        // } else {
-        //     return false;
-        // }
+        
 
         if ($videoRating->id) {
             return [
@@ -219,13 +210,13 @@ trait StudentMyCoursesTrait
             'written' => 1
         ];
 
-        $res = [
+        return [
             'status' => 1,
             'data' => $data,
             'error' => null
         ];
 
-        return $res;
+        
     }
 
     public function getAllEnrollments()
@@ -249,7 +240,7 @@ trait StudentMyCoursesTrait
         return $res;
     }
 
-    public function all_enrollments()
+    public function allEnrollments()
     {
         $total_result_per_page = 20;
 
@@ -647,12 +638,13 @@ trait StudentMyCoursesTrait
      */
     public function getCSATFormReason($parent_id): mixed
     {
-        $parent =
-            $parent_id == 1 || $parent_id == 2
-            ? 1
-            : ($parent_id == 4 || $parent_id == 5
-                ? 14
-                : 8);
+        $parent = 8; // Default value
+        
+        if ($parent_id == 1 || $parent_id == 2) {
+            $parent = 1;
+        } elseif ($parent_id == 4 || $parent_id == 5) {
+            $parent = 14;
+        }
 
         $res['data'] = AssignmentCSATFormReasons::query()
             ->select('id', 'question as resp')
@@ -673,12 +665,13 @@ trait StudentMyCoursesTrait
      */
     public function getEvaluatorCSATFormReason($parent_id): mixed
     {
-        $parent =
-            $parent_id == 1 || $parent_id == 2
-            ? 1
-            : ($parent_id == 4 || $parent_id == 5
-                ? 17
-                : 12);
+        $parent = 12; // Default value
+        
+        if ($parent_id == 1 || $parent_id == 2) {
+            $parent = 1;
+        } elseif ($parent_id == 4 || $parent_id == 5) {
+            $parent = 17;
+        }
 
         $res['data'] = EvaluatorCSATFormReason::query()
             ->select('id', 'question as resp')
@@ -741,14 +734,14 @@ trait StudentMyCoursesTrait
             $check_data = json_decode($create_check->getBody(), true);
 
             if (isset($check_data['errors']) && !empty($check_data['errors'])) {
-                $retVal = [
+                return [
                     'responseCode' => 2,
                     'msg' => $check_data['errors'],
                     'msgFrStudent' =>
                     'Some technical issue occured. Please try after some time!',
                     'fileName' => $data['orig_name']
                 ];
-                return $retVal;
+                
             }
 
             if (isset($check_data['check']['id'])) {
@@ -761,7 +754,7 @@ trait StudentMyCoursesTrait
                         $similarity = $check_details_data['similarity'];
                         $viewUrl = $check_details_data['view_url'];
                         $reportDetails = $check_details_data['report'];
-                        $retVal = [
+                        return [
                             'responseCode' => 1,
                             'pragPar' => $similarity,
                             'pragref_file' => trim($viewUrl),
@@ -771,45 +764,45 @@ trait StudentMyCoursesTrait
                             ),
                             'unicheck_check_details' => json_encode($check_data)
                         ];
-                        return $retVal;
+                        
                     } else {
                         //Progress status not equal to 1
-                        $retVal = [
+                        return [
                             'responseCode' => 0,
                             'msg' =>
                             'Unable to process! Progress not completed',
                             'fileName' => $data['orig_name']
                         ];
-                        return $retVal;
+                        
                     }
                 } else {
                     //Check if empty check info not found
-                    $retVal = [
+                    return [
                         'responseCode' => 0,
                         'msg' =>
                         'Unable to process! Check Information not found',
                         'fileName' => $data['orig_name']
                     ];
-                    return $retVal;
+                    
                 }
             } else {
                 //Check id not found
-                $retVal = [
+                return [
                     'responseCode' => 0,
                     'msg' =>
                     'Some technical issue occurred, Please try again later.',
                     'fileName' => $data['orig_name']
                 ];
-                return $retVal;
+                
             }
         } else {
             //File id not found
-            $retVal = [
+            return [
                 'responseCode' => 0,
                 'msg' => 'Unable to process! File id not found',
                 'fileName' => $data['orig_name']
             ];
-            return $retVal;
+            
         }
     }
 
@@ -861,7 +854,7 @@ trait StudentMyCoursesTrait
 
         if ($countEnroll == 0 && $countPackage == 0) {
             //Store data in assignment_csat_form Table
-            $csatData = DB::transaction(function () use (
+             DB::transaction(function () use (
                 $request,
                 $studentAssignment
             ) {
@@ -898,25 +891,12 @@ trait StudentMyCoursesTrait
                 ];
             }
 
-            // $studentAssignment
-            //     ->addMediaFromRequest('uploadfile')
-            //     ->toMediaCollection('student_assignments', 's3');
-            // $newMedia =
-            //     count(
-            //         $studentAssignment->fresh()?->getMedia(
-            //             'student_assignments'
-            //         )
-            //     ) - 1;
-
             $file = $request->file('uploadfile');
 
             $fileName = auth()->id() . '_' . time() . '.' . $file->extension();
-            $type = $file->getClientMimeType();
-            $size = $file->getSize();
-            // return $type;
-            // $file->storeAs('uploads', $fileName, 'public');
+            
 
-            $file->storeAs('uploads/assignments/submitted', $fileName, 's3');
+            $file->storeAs($this->assignmentSubmittedPath, $fileName, 's3');
 
             $data['client_name'] = $file->getClientOriginalName();
             $data['file_ext'] = $file->getClientOriginalExtension();
@@ -964,7 +944,7 @@ trait StudentMyCoursesTrait
                             'assignment_id' => $studentAssignment->id,
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
-                            'submitted_date' => date('Y-m-d H:i:s', time()),
+                            'submitted_date' => date($this->dateTimeFormat, time()),
                             'submitted_file' => asset(
                                 'storage/uploads/' . $fileName
                             ),
@@ -993,18 +973,18 @@ trait StudentMyCoursesTrait
                             'plag' => $uniCheckResult
                         ];
                     } elseif ($uniCheckResult['responseCode'] == 2) {
-                        $msg = $uniCheckResult['msg'];
+                        
                         $stuMsg = $uniCheckResult['msg'];
-                        $fileNamewthExtnsn = $uniCheckResult['fileName'];
-                        // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
+                        
+                        
                         $res = [
                             'status' => 2,
                             'msg' => $stuMsg
                         ];
                     } else {
-                        $msg = $uniCheckResult['msg'];
-                        $fileNamewthExtnsn = $uniCheckResult['fileName'];
-                        // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
+                        
+                        
+                        
                         $res = [
                             'status' => 2,
                             'msg' =>
@@ -1019,7 +999,7 @@ trait StudentMyCoursesTrait
                     $postArr1 = [
                         'student_id' => auth()->user()->id,
                         'assignment_id' => $studentAssignment->id,
-                        'submitted_date' => date('Y-m-d H:i:s', time()),
+                        'submitted_date' => date($this->dateTimeFormat, time()),
                         'submitted_file' => $fileName,
                         'is_email_sent' => Result::EMAIL_NOT_SENT,
                         'status' => Result::ACTIVE,
@@ -1101,7 +1081,7 @@ trait StudentMyCoursesTrait
                         'status' => StudentAssignment::STATUS_SUBMITTED,
                         'submit_counter' =>
                         $studentAssignment->submit_counter - 1,
-                        'updated_at' => date('Y-m-d H:i:s')
+                        'updated_at' => date($this->dateTimeFormat, time())
                     ];
                     $this->studentAssignmentRepo->update(
                         $studentAssignment->id,
@@ -1171,7 +1151,7 @@ trait StudentMyCoursesTrait
             $studentAssignment->enrollment->passing_criteria
         );
 
-        $countEnroll = $countPackage = 0;
+        
 
 
         if ($_FILES['attachment']['name'] != '') {
@@ -1188,11 +1168,10 @@ trait StudentMyCoursesTrait
             $file = $request->file('attachment');
 
             $fileName = auth()->id() . '_' . time() . '.' . $file->extension();
-            $filePath = 'uploads/assignments/submitted';
-            $type = $file->getClientMimeType();
-            $size = $file->getSize();
+            $filePath = $this->assignmentSubmittedPath;
+            
 
-            $file->storeAs('uploads/assignments/submitted', $fileName, 's3');
+            $file->storeAs($this->assignmentSubmittedPath, $fileName, 's3');
 
             $data['client_name'] = $file->getClientOriginalName();
             $data['file_ext'] = $file->getClientOriginalExtension();
@@ -1243,7 +1222,7 @@ trait StudentMyCoursesTrait
                             'assignment_id' => $studentAssignment->id,
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
-                            'submitted_date' => date('Y-m-d H:i:s', time()),
+                            'submitted_date' => date($this->dateTimeFormat, time()),
                             'evaluation_due_date' => $this->calculateEvaluationDueDate(
                                 $studentAssignment->submission_last_date
                             ),
@@ -1267,7 +1246,7 @@ trait StudentMyCoursesTrait
                                 StudentAssignment::STATUS_RESUBMITTED,
                                 'submit_counter' =>
                                 $studentAssignment->submit_counter - 1,
-                                'updated_at' => date('Y-m-d H:i:s')
+                                'updated_at' => date($this->dateTimeFormat, time())
                             ];
                             $this->studentAssignmentRepo->update(
                                 $studentAssignment->id,
@@ -1282,7 +1261,7 @@ trait StudentMyCoursesTrait
                                 'status' => StudentAssignment::STATUS_SUBMITTED,
                                 'submit_counter' =>
                                 $studentAssignment->submit_counter - 1,
-                                'updated_at' => date('Y-m-d H:i:s')
+                                'updated_at' => date($this->dateTimeFormat, time())
                             ];
                             $this->studentAssignmentRepo->update(
                                 $studentAssignment->id,
@@ -1303,18 +1282,15 @@ trait StudentMyCoursesTrait
                             'plag' => $uniCheckResult
                         ];
                     } elseif ($uniCheckResult['responseCode'] == 2) {
-                        $msg = $uniCheckResult['msg'];
+                        
                         $stuMsg = $uniCheckResult['msg'];
-                        $fileNamewthExtnsn = $uniCheckResult['fileName'];
-                        // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
                         $res = [
                             'status' => 2,
                             'msg' => $stuMsg
                         ];
                     } else {
-                        $msg = $uniCheckResult['msg'];
-                        $fileNamewthExtnsn = $uniCheckResult['fileName'];
-                        // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
+                        
+                        
                         $res = [
                             'status' => 2,
                             'msg' =>
@@ -1329,7 +1305,7 @@ trait StudentMyCoursesTrait
                     $postArr1 = [
                         'student_id' => auth()->user()->id,
                         'assignment_id' => $studentAssignment->id,
-                        'submitted_date' => date('Y-m-d H:i:s', time()),
+                        'submitted_date' => date($this->dateTimeFormat, time()),
                         'evaluation_due_date' => $this->calculateEvaluationDueDate(
                             $studentAssignment->submission_last_date
                         ),
@@ -1351,7 +1327,7 @@ trait StudentMyCoursesTrait
                         'status' => StudentAssignment::STATUS_SUBMITTED,
                         'submit_counter' =>
                         $studentAssignment->submit_counter - 1,
-                        'updated_at' => date('Y-m-d H:i:s')
+                        'updated_at' => date($this->dateTimeFormat, time())
                     ];
                     $this->studentAssignmentRepo->update(
                         $studentAssignment->id,
@@ -1429,17 +1405,6 @@ trait StudentMyCoursesTrait
                             );
                         }
                     }
-
-                    // $arrUpdateAssignment = [
-                    //     'status' => StudentAssignment::STATUS_SUBMITTED,
-                    //     'submit_counter' =>
-                    //         $studentAssignment->submit_counter - 1,
-                    //     'updated_at' => date('Y-m-d H:i:s')
-                    // ];
-                    // $this->studentAssignmentRepo->update(
-                    //     $studentAssignment->id,
-                    //     $arrUpdateAssignment
-                    // );
                 }
 
                 return $res;
@@ -1487,18 +1452,18 @@ trait StudentMyCoursesTrait
             )
         );
 
-        $res = [
+        return [
             'status' => 1,
             'error' => null,
             'data' => [$data]
         ];
 
-        return $res;
+        
     }
 
     public function requestForCertificate()
     {
-        $input = json_decode(file_get_contents('php://input'), true);
+        $input = json_decode(file_get_contents($this->input), true);
         if (isset($input['bootcampId'])) {
             $bootcampId = $input['bootcampId'];
         } else {

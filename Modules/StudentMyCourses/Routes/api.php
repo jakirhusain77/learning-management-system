@@ -93,7 +93,7 @@ Route::middleware(['auth:student', 'json.response','last.login'])
     ->group(function () {
         Route::get('enrollments', [
             StudentMyCoursesController::class,
-            'all_enrollments'
+            'allEnrollments'
         ]);
         Route::get('enrollments/course', [
             StudentMyCoursesController::class,
