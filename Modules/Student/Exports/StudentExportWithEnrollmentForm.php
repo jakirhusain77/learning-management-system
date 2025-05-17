@@ -79,7 +79,7 @@ class StudentExportWithEnrollmentForm implements
         foreach ($courses as $val) {
             $courseArr[] = $val;
         }
-        $Courses = implode(',', $courseArr);
+        $coursess = implode(',', $courseArr);
 
         $batches = $student->enrollments->map(
             fn($enrollment) => $enrollment->batch?->batch_date
@@ -87,7 +87,7 @@ class StudentExportWithEnrollmentForm implements
         foreach ($batches as $val) {
             $batchArr[] = $val;
         }
-        $Batches = implode(',', $batchArr);
+        $batchess = implode(',', $batchArr);
 
         $enrollment_form_filled = $student->enrollmentQuestionAnswers;
 
@@ -105,8 +105,8 @@ class StudentExportWithEnrollmentForm implements
             $student->country,
             $student->cv_title,
             $student->linked_in_link,
-            $Courses,
-            $Batches,
+            $coursess,
+            $batchess,
             count($enrollment_form_filled) > 0 ? 'Y' : 'N'
         ];
 

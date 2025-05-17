@@ -23,6 +23,7 @@ class StudentExport implements
 
     protected $data;
     protected $hello;
+    private $dateFormat = 'date_format:Y-m-d';
 
     public function __construct($data, $hello)
     {
@@ -418,10 +419,6 @@ class StudentExport implements
             ->with(['enrollments'])
             ->latest()
             ->get();
-
-        // return $this->studentRepo->allWithSearchWithOutPagination(
-        //     $this->data['data'] ?? []
-        // );
     }
 
     public function headings(): array
@@ -453,7 +450,7 @@ class StudentExport implements
         foreach ($courses as $val) {
             $courseArr[] = $val;
         }
-        $Courses = implode(',', $courseArr);
+        $coursess = implode(',', $courseArr);
 
         $packages = $student->enrollments->map(
             fn($enrollment) => $enrollment?->package?->name
@@ -461,14 +458,14 @@ class StudentExport implements
         foreach ($packages as $val) {
             $packageArr[] = $val;
         }
-        $Packages = implode(',', $packageArr);
+        $packagess = implode(',', $packageArr);
         $bootcamps = $student->enrollments->map(
             fn($enrollment) => $enrollment?->bootcamp_name
         );
         foreach ($bootcamps as $val) {
             $bootcampArr[] = $val;
         }
-        $Bootcamp = implode(',', $bootcampArr);
+        $bootcampss = implode(',', $bootcampArr);
         $enrollment_form_filled = $student->enrollment_form_filled_at != null ? 'Y' : 'N';
         return [
             $student->id,
@@ -478,9 +475,9 @@ class StudentExport implements
             $student->address,
             $student->pin_code,
             $student->status,
-            $Courses,
-            $Packages,
-            $Bootcamp,
+            $coursess,
+            $packagess,
+            $bootcampss,
             $enrollment_form_filled,
         ];
     }
@@ -508,7 +505,7 @@ class StudentExport implements
      * @param $options
      * @return void
      */
-    function whereWithOr(Builder $query, $questionId, $options): void
+    private function whereWithOr(Builder $query, $questionId, $options): void
     {
         $query
             ->where('question_id', $questionId)
@@ -532,16 +529,16 @@ class StudentExport implements
      */
     private function checkEnrollmentFormFilledDate($data): bool
     {
-        $validated = Validator::make($data, [
+         Validator::make($data, [
             'enrollment_form_filled_date_from' => [
                 'required',
                 'date',
-                'date_format:Y-m-d'
+                $this->dateFormat
             ],
             'enrollment_form_filled_date_to' => [
                 'required',
                 'date',
-                'date_format:Y-m-d',
+                $this->dateFormat,
                 'after:enrollment_form_filled_date_from'
             ]
         ])->validate();
@@ -555,16 +552,16 @@ class StudentExport implements
      */
     private function checkEnrollmentDate($data): bool
     {
-        $validated = Validator::make($data, [
+         Validator::make($data, [
             'enrollment_created_date_from' => [
                 'required',
                 'date',
-                'date_format:Y-m-d'
+                $this->dateFormat
             ],
             'enrollment_created_date_to' => [
                 'required',
                 'date',
-                'date_format:Y-m-d',
+                $this->dateFormat,
                 'after:enrollment_created_date_from'
             ]
         ])->validate();
@@ -578,7 +575,7 @@ class StudentExport implements
      */
     private function checkCourseIds($data): bool
     {
-        $validated = Validator::make(
+         Validator::make(
             ['course_id' => $data],
             [
                 'course_id' => ['array'],

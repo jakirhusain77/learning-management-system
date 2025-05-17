@@ -28,7 +28,8 @@ class AddColumnStartTimeAndEndTimeToStudentWeekDayAvailabilitiesTable extends Mi
     public function down()
     {
         Schema::table('student_week_day_availabilities', function (Blueprint $table) {
-
+            $table->dropColumn('start_time');
+            $table->dropColumn('end_time');
         });
     }
 }

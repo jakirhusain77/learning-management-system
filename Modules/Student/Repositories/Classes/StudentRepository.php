@@ -107,137 +107,6 @@ class StudentRepository extends BaseRepository implements
     }
 
     /**
-     * @param $data
-     * @return bool
-     */
-    private function checkCourseIds($data): bool
-    {
-        $validated = Validator::make(
-            ['course_id' => $data],
-            [
-                'course_id' => ['array'],
-                'course_id.*' => [
-                    'required_with:course_id',
-                    'exists:courses,id'
-                ]
-            ]
-        )->validate();
-
-        return true;
-    }
-
-    /**
-     * @param $data
-     * @return bool
-     */
-    private function checkPackageIds($data): bool
-    {
-        $validated = Validator::make(
-            ['package_id' => $data],
-            [
-                'package_id' => ['array'],
-                'package_id.*' => [
-                    'required_with:package_id',
-                    'exists:packages,id'
-                ]
-            ]
-        )->validate();
-
-        return true;
-    }
-
-    /**
-     * @param $data
-     * @return bool
-     */
-    private function checkEnrollmentDate($data): bool
-    {
-        $validated = Validator::make($data, [
-            'enrollment_created_date_from' => [
-                'required',
-                'date',
-                'date_format:Y-m-d'
-            ],
-            'enrollment_created_date_to' => [
-                'required',
-                'date',
-                'date_format:Y-m-d'
-            ]
-        ])->validate();
-
-        return true;
-    }
-
-    /**
-     * @param $data
-     * @return bool
-     */
-    private function checkStudentDate($data): bool
-    {
-        $validated = Validator::make($data, [
-            'student_created_date_from' => [
-                'required',
-                'date',
-                'date_format:Y-m-d'
-            ],
-            'student_created_date_to' => [
-                'required',
-                'date',
-                'date_format:Y-m-d'
-            ]
-        ])->validate();
-
-        return true;
-    }
-
-    /**
-     * @param $data
-     * @return bool
-     */
-    private function checkEnrollmentFormFilledDate($data): bool
-    {
-        $validated = Validator::make($data, [
-            'enrollment_form_filled_date_from' => [
-                'required',
-                'date',
-                'date_format:Y-m-d'
-            ],
-            'enrollment_form_filled_date_to' => [
-                'required',
-                'date',
-                'date_format:Y-m-d'
-            ]
-        ])->validate();
-
-        return true;
-    }
-
-    /**
-     * @param $question
-     * @param Collection $data
-     * @param $bool
-     * @return mixed
-     */
-    private function checkQuestion($question, Collection $data, $bool): mixed
-    {
-        $filtered = $data->filter(function ($item) use ($question) {
-            return $item['question_id'] == $question;
-        });
-        if ($bool === true) {
-            return $filtered->first();
-        }
-        return count($filtered->all());
-    }
-
-    private function whereWithAnd(Builder $query, $questionId, $options)
-    {
-        $query->where('question_id', '=', $questionId);
-        foreach ($options as $item) {
-            $query->whereJsonContains('answer', $item);
-        }
-    }
-
-    /**
      * @param array $columns
      * @param array $relations
      * @param $data
@@ -284,15 +153,9 @@ class StudentRepository extends BaseRepository implements
         $data,
         array $relations = []
     ): mixed {
-        $pendingStudent = $this->searchQuery($data, $relations)
+        return $this->searchQuery($data, $relations)
             ->whereIn('status', [Student::PENDING, Student::DISABLED])
             ->count();
-
-        // $disabledStudent = $this->searchQuery($data, $relations)
-        //     ->where('status', Student::DISABLED)
-        //     ->count();
-
-        return $pendingStudent;
     }
 
     /**
@@ -511,7 +374,7 @@ class StudentRepository extends BaseRepository implements
                     $builder->where(function (Builder $query) use ($searchTerm) {
                         $query
                             ->where('id', 'LIKE', '%' . $searchTerm . '%')
-                            ->orWhereRaw('UPPER(city) LIKE ?', ['%' . $searchTerm . '%']); // Case-insensitive search for city
+                            ->orWhereRaw('UPPER(city) LIKE ?', ['%' . $searchTerm . '%']);
                     });
                 }
             )
@@ -574,7 +437,7 @@ class StudentRepository extends BaseRepository implements
                         $builder->where(function (Builder $query) use ($searchTerm) {
                             $query
                                 ->where('id', 'LIKE', '%' . $searchTerm . '%')
-                                ->orWhereRaw('UPPER(city) LIKE ?', ['%' . $searchTerm . '%']); // Case-insensitive search for city
+                                ->orWhereRaw('UPPER(city) LIKE ?', ['%' . $searchTerm . '%']);
                         });
                     }
                 )

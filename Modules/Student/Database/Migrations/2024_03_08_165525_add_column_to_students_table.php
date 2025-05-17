@@ -15,7 +15,7 @@ class AddColumnToStudentsTable extends Migration
     {
         Schema::table('students', function (Blueprint $table) {
             $table->string('edmingle_api_key')->nullable();
-            $table->bigInteger('edmingle_expire_at')->nullable(); 
+            $table->bigInteger('edmingle_expire_at')->nullable();
         });
     }
 
@@ -27,7 +27,8 @@ class AddColumnToStudentsTable extends Migration
     public function down()
     {
         Schema::table('students', function (Blueprint $table) {
-
+            $table->dropColumn('edmingle_api_key');
+            $table->dropColumn('edmingle_expire_at');
         });
     }
 }

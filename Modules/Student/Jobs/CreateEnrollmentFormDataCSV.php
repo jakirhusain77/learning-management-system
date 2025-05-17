@@ -52,22 +52,6 @@ class CreateEnrollmentFormDataCSV implements ShouldQueue
 
             Mail::to($this->user->email)->queue(new EnrollmentFormDataMail($this->data));
 
-            
-            // $attachemntFile = asset('storage/uploads/enrollment-form-data/'.$filename);
-
-            // $data["email"] = "aatmaninfotech@gmail.com";
-            // $data["title"] = "From ItSolutionStuff.com";
-            // $data["body"] = "This is Demo";
-
-            // Mail::to('fahimsultan@gmail.com')->send(new EnrollmentFormDataMail($this->data));
-            // Mail::to($data["email"])->queue(new EnrollmentFormDataMail($this->data));
-            
-                
-
-                // $recipient = 'fahimsultan4@gmail.com';
-                // Mail::to($recipient)->send(new CreateNotificationMail());
-                // Log::info('Emailed order ');
-
         }, function () {
             // Could not obtain lock; this job will be re-queued
             return $this->release(2);

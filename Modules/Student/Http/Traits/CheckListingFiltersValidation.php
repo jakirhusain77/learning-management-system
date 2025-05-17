@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Validator;
 
 trait CheckListingFiltersValidation
 {
+    private $dateFormat = 'date_format:Y-m-d';
     /**
      * @param $courseIds
      * @return bool
@@ -58,12 +59,12 @@ trait CheckListingFiltersValidation
             'enrollment_created_date_from' => [
                 'required',
                 'date',
-                'date_format:Y-m-d'
+                $this->dateFormat
             ],
             'enrollment_created_date_to' => [
                 'required',
                 'date',
-                'date_format:Y-m-d'
+                $this->dateFormat
             ]
         ])->validate();
 
@@ -80,12 +81,12 @@ trait CheckListingFiltersValidation
             'student_created_date_from' => [
                 'required',
                 'date',
-                'date_format:Y-m-d'
+                $this->dateFormat
             ],
             'student_created_date_to' => [
                 'required',
                 'date',
-                'date_format:Y-m-d'
+                $this->dateFormat
             ]
         ])->validate();
 
@@ -102,12 +103,12 @@ trait CheckListingFiltersValidation
             'enrollment_form_filled_date_from' => [
                 'required',
                 'date',
-                'date_format:Y-m-d'
+                $this->dateFormat
             ],
             'enrollment_form_filled_date_to' => [
                 'required',
                 'date',
-                'date_format:Y-m-d'
+                $this->dateFormat
             ]
         ])->validate();
 

@@ -41,7 +41,7 @@ class DeactivateStudentEdmingleBatches implements ShouldQueue
                     $edmingleBatch = $enrollment->edmingleBatch;
 
                     if ($edmingleBatch) {
-                        $response = $this->removeStudentToEdmingleBatch($edmingleBatch->edmingle_batch_id, $enrollment->student->lms_id);
+                         $this->removeStudentToEdmingleBatch($edmingleBatch->edmingle_batch_id, $enrollment->student->lms_id);
                     }
                 });
         } catch (\Exception $e) {

@@ -26,7 +26,7 @@ class AddTimezoneToStudentWeekDayAvailabilitiesTable extends Migration
     public function down()
     {
         Schema::table('student_week_day_availabilities', function (Blueprint $table) {
-
+            $table->dropColumn('timezone');
         });
     }
 }

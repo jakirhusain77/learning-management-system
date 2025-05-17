@@ -11,7 +11,7 @@ class StatusActivated extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    // private $data;
+    
     /**
      * Create a new message instance.
      *
@@ -20,7 +20,7 @@ class StatusActivated extends Mailable implements ShouldQueue
     public function __construct(private $status,private $student,private $studentData)
     {
         
-        // $this->data = $data;
+        
     }
 
     /**

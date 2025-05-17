@@ -66,23 +66,18 @@ class StudentEnrollmentShowResource extends JsonResource
         $enrollment_id,
         $bootcamp_id
     ) {
-        $data = 0;
         if ($bootcamp_id !== null) {
-            $data = app(
+            return app(
                 CourseCompletionMasterController::class
             )->getWrittenDoneByStudent(
                 $student_id,
                 $enrollment_id,
                 $bootcamp_id
             );
-
-            return $data;
         }
 
-        $data = app(
+        return app(
             CourseCompletionMasterController::class
         )->getWrittenDoneByStudent($student_id, $enrollment_id);
-
-        return $data;
     }
 }
