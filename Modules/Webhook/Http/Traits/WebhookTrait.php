@@ -37,7 +37,7 @@ trait WebhookTrait
         if(isset($payload['enrollmentId']) && $payload['enrollmentId'] != null) {
         $enrollmentData = Enrollment::with('course', 'batch', 'student',
         'studentAssignments', 'bootcamp', 'package')->find($payload['enrollmentId']);
-        } else if(isset($payload['newEmail']) && $payload['newEmail'] != null){
+        } elseif(isset($payload['newEmail']) && $payload['newEmail'] != null){
             $oldEmail = $payload['student']['email'];
             $payload['student']['email'] = $payload['newEmail'];
         }

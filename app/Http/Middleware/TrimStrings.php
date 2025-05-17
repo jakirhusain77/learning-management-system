@@ -21,9 +21,6 @@ class TrimStrings extends Middleware
 
     protected function transform($key, $value)
     {
-        // if (in_array($key, $this->except, true)) {
-        //     return $value;
-        // }
         foreach ($this->except as $pattern) {
             if (preg_match("/" . $pattern . "/", $key)) {
                 return $value;
