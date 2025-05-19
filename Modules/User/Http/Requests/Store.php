@@ -47,7 +47,7 @@ class Store extends FormRequest
                 'max:255',
                 'unique:users'
             ],
-            
+
             'alternativeEmail' => [
                 'email',
                 'unique:user_emails,email',
@@ -57,10 +57,10 @@ class Store extends FormRequest
                 'nullable',
                 'email',
                 'unique:user_emails,email',
-                new PrimaryEmailCheck(Request::input('email'),Request::input('is_instructor'))
+                new PrimaryEmailCheck(Request::input('email'), Request::input('is_instructor'))
             ],
-            
-           'calendly_link' => [
+
+            'calendly_link' => [
                 'nullable',
                 'url',
                 // 'unique:users,calendly_link'
@@ -91,7 +91,8 @@ class Store extends FormRequest
     public function messages()
     {
         return [
-            'alternativeEmail.unique' => 'The Alternative Email is already in use with another Account use different one.',
+            'alternativeEmail.unique' => 'The Alternative Email is already in use with another Account use' .
+                'different one.',
             'meeting_email.unique' => 'The Connect Email is already mapped with another Account, use different one.'
         ];
     }
