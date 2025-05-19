@@ -304,7 +304,8 @@ class EnrollmentCsvDownload implements ShouldQueue
                         );
                 })
             )
-            ->with(['student', 'course', 'batch', 'student.weekdayAvailability.range', 'student.weekdayAvailability.weekDay'])
+            ->with(['student', 'course', 'batch', 'student.weekdayAvailability.range',
+            'student.weekdayAvailability.weekDay'])
             ->withSum(
                 'studentAssignments as total_exercises',
                 'number_of_exercises'

@@ -139,10 +139,6 @@ class ClassController extends Controller
             $data = $class_val;
         }
         return apiResponse($data);
-        // return ClassOccurranceDateResource::collection(
-        //     $this->classRepo->searchClassesWithArray()
-        // );
-        // return apiResponse($this->classRepo->searchClassesWithArray());
     }
 
     /**
@@ -300,7 +296,6 @@ class ClassController extends Controller
                     );
                     $occurrence->class_end = $class_end;
                     $occurrence->uuid = $zoom_meet_det['uuid'];
-                    // $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
                     $occurrence->zoom_sync = 'pending';
                     $occurrence->save();
 
@@ -359,8 +354,6 @@ class ClassController extends Controller
                         foreach ($students->toArray() as $student) {
                             $participants = new ClassParticipants();
                             $participants->student_id = $student['student_id'];
-                            // $participants->name = $student['full_name'];
-                            // $participants->email = $student['email'];
                             $participants->class_id = $class->id;
                             $participants->timeMappingId = $occurrence->id;
                             $participants->zoom_meetng_id =
@@ -426,8 +419,6 @@ class ClassController extends Controller
                                 $participants = new ClassParticipants();
                                 $participants->student_id =
                                     $student['student_id'];
-                                // $participants->name = $student['full_name'];
-                                // $participants->email = $student['email'];
                                 $participants->class_id = $class->id;
                                 $participants->timeMappingId = $occurrence->id;
                                 $participants->zoom_meetng_id =
@@ -785,7 +776,6 @@ class ClassController extends Controller
                     );
                     $occurrence->class_end = $class_end;
                     $occurrence->uuid = $update_class['uuid'];
-                    //   $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
                     $occurrence->zoom_sync = 'pending';
                     $occurrence->save();
 
@@ -819,8 +809,6 @@ class ClassController extends Controller
                                     $participants = new ClassParticipants();
                                     $participants->student_id =
                                         $student['student_id'];
-                                    // $participants->name = $student['full_name'];
-                                    // $participants->email = $student['email'];
                                     $participants->zoom_user_id =
                                         $class->zoom_account;
                                     $participants->class_id = $class->id;
@@ -851,8 +839,6 @@ class ClassController extends Controller
                                 $participants = new ClassParticipants();
                                 $participants->student_id =
                                     $student['student_id'];
-                                // $participants->name = $student['full_name'];
-                                // $participants->email = $student['email'];
                                 $participants->zoom_user_id =
                                     $class->zoom_account;
                                 $participants->class_id = $class->id;
@@ -887,7 +873,6 @@ class ClassController extends Controller
                 );
                 $occurrence->class_end = $class_end;
                 $occurrence->uuid = $update_class['uuid'];
-                //   $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
                 $occurrence->zoom_sync = 'pending';
                 $occurrence->save();
 
@@ -920,8 +905,6 @@ class ClassController extends Controller
                                 $participants = new ClassParticipants();
                                 $participants->student_id =
                                     $student['student_id'];
-                                // $participants->name = $student['full_name'];
-                                // $participants->email = $student['email'];
                                 $participants->zoom_user_id =
                                     $class->zoom_account;
                                 $participants->class_id = $class->id;
@@ -947,8 +930,6 @@ class ClassController extends Controller
                         foreach ($students->toArray() as $student) {
                             $participants = new ClassParticipants();
                             $participants->student_id = $student['student_id'];
-                            // $participants->name = $student['full_name'];
-                            // $participants->email = $student['email'];
                             $participants->zoom_user_id = $class->zoom_account;
                             $participants->class_id = $class->id;
                             $participants->timeMappingId = $occurrence->id;
