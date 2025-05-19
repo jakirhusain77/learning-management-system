@@ -35,16 +35,16 @@ Route::middleware(['auth:sanctum', 'json.response'])
         ])->name('students..specific.search');
         Route::get('/students/profile/{student}', [
             StudentController::class,
-            'show_profile'
+            'showProfile'
         ])->name('students.profile.show');
 
         Route::get('/students/enrollment-form-data/{student}', [
             StudentController::class,
-            'show_enrollment_form_data'
+            'showEnrollmentFormData'
         ])->name('students.enrollment-form-data');
         Route::get('/students/enrollments/{student}', [
             StudentController::class,
-            'show_enrollments'
+            'showEnrollments'
         ])->name('students.enrollments');
         Route::get('/students/enrollments/{enrollment}/assignments', [
             StudentController::class,
@@ -52,11 +52,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
         ])->name('students.enrollments.assignments');
         Route::get('/students/package/{package}/enrollments/{student}', [
             StudentController::class,
-            'show_package_enrollments'
+            'showPackageEnrollments'
         ])->name('students.package.enrollments');
         Route::get('/students/bootcamp/{bootcamp}/enrollments/{student}', [
             StudentController::class,
-            'show_bootcamp_enrollments'
+            'showBootcampEnrollments'
         ])->name('students.bootcamp.enrollments');
         Route::post('/students/search/index', [
             StudentController::class,
@@ -68,7 +68,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
         ])->name('students.export');
         Route::post('/students/export-with-enrollment-form', [
             StudentController::class,
-            'export_with_enrollment_form'
+            'exportWithEnrollmentForm'
         ])->name('students.export-with-enrollment-form');
 
         Route::post('/students/international/books/export', [

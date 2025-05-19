@@ -31,6 +31,7 @@ use Carbon\Carbon;
 class StudentController extends Controller
 {
     use StudentTrait, ActivityLog;
+    private $requiredWithData = 'required_with:data';
 
     public function __construct(
         protected StudentRepositoryInterface $studentRepo,
@@ -57,12 +58,21 @@ class StudentController extends Controller
         $data = Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
             'data.*.question_id' => [
-                'required_with:data',
+                $this->requiredWithData,
                 'exists:enrollment_questions,id'
             ],
-            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
-            'data.*.options' => ['required_with:data', 'array'],
-            'data.*.options.*' => ['required_with:data', 'string']
+            'data.*.question_operator' => [
+                $this->requiredWithData,
+                'in:and,or'
+            ],
+            'data.*.options' => [
+                $this->requiredWithData,
+                'array'
+            ],
+            'data.*.options.*' => [
+                $this->requiredWithData,
+                'string'
+            ]
         ])->validate();
 
         return StudentIndexResource::collection(

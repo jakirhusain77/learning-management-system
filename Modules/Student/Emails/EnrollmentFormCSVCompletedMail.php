@@ -10,7 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 class EnrollmentFormCSVCompletedMail extends Mailable
 {
     use Queueable, SerializesModels;
-    
+
     public $data;
 
     /**
@@ -30,6 +30,7 @@ class EnrollmentFormCSVCompletedMail extends Mailable
      */
     public function build()
     {
-        return $this->subject($this->data['subject2'])->view('emails.csv.export.csv_export_completed')->with('data', $this->data);
+        return $this->subject($this->data['subject2'])->view('emails.csv.export.csv_export_completed')
+            ->with('data', $this->data);
     }
 }

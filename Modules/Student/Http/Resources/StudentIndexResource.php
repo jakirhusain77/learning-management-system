@@ -53,15 +53,6 @@ class StudentIndexResource extends JsonResource
         return $last_login ? date('Y-m-d H:i:s', strtotime($last_login)) : null;
     }
 
-    // /**
-    //  * @param $enrollment_form_filled
-    //  * @return string
-    //  */
-    // protected function enrollment_form_filled($enrollment_form_filled): string
-    // {
-    //     return !is_null($enrollment_form_filled) ? 'Y' : 'N';
-    // }
-
     /**
      * @param $list
      * @return array
