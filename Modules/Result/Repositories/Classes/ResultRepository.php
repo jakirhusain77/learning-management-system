@@ -102,7 +102,7 @@ class ResultRepository extends BaseRepository implements
 
     private function checkEvaluationDate($data): array
     {
-        $validatedData = Validator::make($data, [
+        return Validator::make($data, [
             'evaluation_date_from' => ['required', 'date_format:Y-m-d'],
             'evaluation_date_to' => [
                 'nullable',
@@ -110,7 +110,6 @@ class ResultRepository extends BaseRepository implements
                 'after:evaluation_date_from'
             ]
         ])->validate();
-        return $validatedData;
     }
 
     private function checkAssignmentType($data): bool
@@ -147,7 +146,7 @@ class ResultRepository extends BaseRepository implements
 
     private function checkSubmittedDatesForIndex($data): array
     {
-        $validatedData = Validator::make($data, [
+        return Validator::make($data, [
             'submitted_date_from' => ['required', 'date_format:Y-m-d'],
             'submitted_date_to' => [
                 'nullable',
@@ -155,7 +154,6 @@ class ResultRepository extends BaseRepository implements
                 'after:submitted_date_from'
             ]
         ])->validate();
-        return $validatedData;
     }
 
     /**

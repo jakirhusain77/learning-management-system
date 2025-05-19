@@ -51,6 +51,8 @@ use function PHPUnit\Framework\isEmpty;
 
 trait StudentMyCoursesTrait
 {
+    private $phpInput = 'php://input';
+    
     private EnrollmentRepositoryInterface $enrollmentRepo;
     private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
     private ResultRepositoryInterface $resultRepo;
@@ -126,7 +128,7 @@ trait StudentMyCoursesTrait
 
     public function addVideoRating()
     {
-        $input = json_decode(file_get_contents('php://input'), true);
+        $input = json_decode(file_get_contents($this->phpInput ), true);
 
         $data['assignment_id'] = Assignment::query()
             ->WhereRelation(
@@ -172,7 +174,7 @@ trait StudentMyCoursesTrait
 
     public function addResultVideoRating()
     {
-        $input = json_decode(file_get_contents('php://input'), true);
+        $input = json_decode(file_get_contents($this->phpInput ), true);
 
         $videoRating = new StudentResultVideoMapping();
 
@@ -186,15 +188,6 @@ trait StudentMyCoursesTrait
         $videoRating->created_at = date('Y-m-d H:i:s');
 
         $videoRating->save();
-
-        // if ($videoRating->id) {
-        //     if ($input['ratingId'] < 5) {
-        //         $sendMail = $this->sendMailFrLowRating($userName, $courseID, $assignId, $evaluatorId, $rating, $comment, $resultId, $topic);
-        //     }
-        //     return true;
-        // } else {
-        //     return false;
-        // }
 
         if ($videoRating->id) {
             return [
@@ -1306,7 +1299,6 @@ trait StudentMyCoursesTrait
                         $msg = $uniCheckResult['msg'];
                         $stuMsg = $uniCheckResult['msg'];
                         $fileNamewthExtnsn = $uniCheckResult['fileName'];
-                        // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
                         $res = [
                             'status' => 2,
                             'msg' => $stuMsg
@@ -1314,7 +1306,6 @@ trait StudentMyCoursesTrait
                     } else {
                         $msg = $uniCheckResult['msg'];
                         $fileNamewthExtnsn = $uniCheckResult['fileName'];
-                        // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
                         $res = [
                             'status' => 2,
                             'msg' =>
@@ -1429,17 +1420,6 @@ trait StudentMyCoursesTrait
                             );
                         }
                     }
-
-                    // $arrUpdateAssignment = [
-                    //     'status' => StudentAssignment::STATUS_SUBMITTED,
-                    //     'submit_counter' =>
-                    //         $studentAssignment->submit_counter - 1,
-                    //     'updated_at' => date('Y-m-d H:i:s')
-                    // ];
-                    // $this->studentAssignmentRepo->update(
-                    //     $studentAssignment->id,
-                    //     $arrUpdateAssignment
-                    // );
                 }
 
                 return $res;
@@ -1498,7 +1478,7 @@ trait StudentMyCoursesTrait
 
     public function requestForCertificate()
     {
-        $input = json_decode(file_get_contents('php://input'), true);
+        $input = json_decode(file_get_contents($this->phpInput ), true);
         if (isset($input['bootcampId'])) {
             $bootcampId = $input['bootcampId'];
         } else {

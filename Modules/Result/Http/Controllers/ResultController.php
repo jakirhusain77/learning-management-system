@@ -132,21 +132,6 @@ class ResultController extends Controller
                         },
                     ]);
                     },
-                    // 'student_assignment.assignment.topic',
-                    // 'student_assignment.enrollment.course.defaultEvaluator',
-                    // 'student_assignment.enrollment.course.defaultWritingEvaluator',
-                    // 'student_assignment.enrollment' => function ($query) {
-                    //     $query
-                    //         ->with(['batch',
-                    //         'edmingleBatch' => function($query) {
-                    //             $query->select(['id', 'edmingle_batch_name']);
-                    //         }
-                    //         ])
-                    //         ->withSum(
-                    //             'studentAssignments as total_exercises',
-                    //             'number_of_exercises'
-                    //         );
-                    // },
                 ],
                 $rows
             );
@@ -216,21 +201,6 @@ class ResultController extends Controller
                         },
                     ]);
                     },
-                    // 'student_assignment.assignment.topic',
-                    // 'student_assignment.enrollment.course.defaultEvaluator',
-                    // 'student_assignment.enrollment.course.defaultWritingEvaluator',
-                    // 'student_assignment.enrollment' => function ($query) {
-                    //     $query
-                    //         ->with(['batch',
-                    //         'edmingleBatch' => function($query) {
-                    //             $query->select(['id', 'edmingle_batch_name']);
-                    //         }
-                    //         ])
-                    //         ->withSum(
-                    //             'studentAssignments as total_exercises',
-                    //             'number_of_exercises'
-                    //         );
-                    // },
                 ],
                 $rows
             );
@@ -354,7 +324,7 @@ class ResultController extends Controller
 
          // add activity log for result update
             $userId = auth()->user()->id;
-            $activity_changes = Activity::create([
+            Activity::create([
                 'log_name'=> 'Result  updation',
                 'description' => 'Result is updated',
                 'subject_type' => Result::class,

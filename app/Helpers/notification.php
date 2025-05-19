@@ -5,7 +5,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Modules\Notification\Jobs\CreateNotificationForAllForClass;
 use Modules\Student\Entities\Student;
 
-if (!function_exists('create_notification')) {
+if (!function_exists('createNotification')) {
     /**
      * @param string $title
      * @param string $content
@@ -13,7 +13,7 @@ if (!function_exists('create_notification')) {
      * @param User $user
      * @return void
      */
-    function create_notification(
+    function createNotification(
         string $title,
         string $content,
         $class_id,
