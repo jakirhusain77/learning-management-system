@@ -49,14 +49,14 @@ class UpdateStepsForOldStudents implements ShouldQueue
             }
         } catch (\Exception $e) {
             \Log::error('Exception caught in handle method: ' . $e->getMessage());
-        }   
+        }
         
     }
     
     /**
      * This function will update the steps for course for old students
      */
-    public function UpdateStepsForCourseStudetns($data) 
+    public function UpdateStepsForCourseStudetns($data)
     {
         try{
             if(!isset($data['subjectId'])) {
@@ -86,7 +86,7 @@ class UpdateStepsForOldStudents implements ShouldQueue
             }
 
             // Retrieve all journey steps with a single query
-            $CourseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
+            $courseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
                 ->where('stepable_id', $courseId)
                 ->where('type', StudentDashboardJourneyStep::TYPE_COURSE)
                 ->where('is_for_old', 1)
@@ -97,13 +97,13 @@ class UpdateStepsForOldStudents implements ShouldQueue
             $formattedJourneySteps = collect();
 
             // Iterate over all journey steps and ensure proper ordering
-            $mainSteps = $CourseJourneySteps->where('parent_id', null)->sortBy('sequence_id');
+            $mainSteps = $courseJourneySteps->where('parent_id', null)->sortBy('sequence_id');
             foreach ($mainSteps as $mainStep) {
             // Add the main step
             $formattedJourneySteps->push($mainStep);
 
             // Find and add substeps immediately after the main step
-            $subSteps = $CourseJourneySteps->where('parent_id', $mainStep->id)->sortBy('sequence_id');
+            $subSteps = $courseJourneySteps->where('parent_id', $mainStep->id)->sortBy('sequence_id');
             foreach ($subSteps as $subStep) {
                 $formattedJourneySteps->push($subStep);
             }
@@ -124,8 +124,8 @@ class UpdateStepsForOldStudents implements ShouldQueue
                 
                 if (empty($studentCompletedSteps)) {
                     \Log::info('studentCompletedSteps is empty');
-                    $CourseJourneyStepsJson = $formattedJourneySteps->toJson();
-                    $savedJourneySteps->update(['dashboard_journey_steps' => $CourseJourneyStepsJson]);
+                    $courseJourneyStepsJson = $formattedJourneySteps->toJson();
+                    $savedJourneySteps->update(['dashboard_journey_steps' => $courseJourneyStepsJson]);
                 } else {
                     $maxParentSequenceId = max($studentCompletedSteps);
 
@@ -152,8 +152,8 @@ class UpdateStepsForOldStudents implements ShouldQueue
                     }
 
                     // Optionally convert the modified steps to JSON and save back to enrollment
-                    $CourseJourneyStepsJson = $clonedJourneySteps->toJson();
-                    $savedJourneySteps->update(['dashboard_journey_steps' => $CourseJourneyStepsJson]);
+                    $courseJourneyStepsJson = $clonedJourneySteps->toJson();
+                    $savedJourneySteps->update(['dashboard_journey_steps' => $courseJourneyStepsJson]);
                 }
             }
         }
@@ -198,7 +198,7 @@ class UpdateStepsForOldStudents implements ShouldQueue
                     return;
                 }
 
-                $CourseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
+                $courseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
                 ->where('stepable_id', $bootcampId)
                 ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
                 ->where('is_for_old', 1)
@@ -211,13 +211,13 @@ class UpdateStepsForOldStudents implements ShouldQueue
                 $formattedJourneySteps = collect();
 
                 // Iterate over all journey steps and ensure proper ordering
-                $mainSteps = $CourseJourneySteps->where('parent_id', null)->sortBy('sequence_id');
+                $mainSteps = $courseJourneySteps->where('parent_id', null)->sortBy('sequence_id');
                 foreach ($mainSteps as $mainStep) {
                 // Add the main step
                 $formattedJourneySteps->push($mainStep);
 
                 // Find and add substeps immediately after the main step
-                $subSteps = $CourseJourneySteps->where('parent_id', $mainStep->id)->sortBy('sequence_id');
+                $subSteps = $courseJourneySteps->where('parent_id', $mainStep->id)->sortBy('sequence_id');
                 foreach ($subSteps as $subStep) {
                     $formattedJourneySteps->push($subStep);
                 }
@@ -236,8 +236,8 @@ class UpdateStepsForOldStudents implements ShouldQueue
                         ->toArray();
 
                         if (empty($studentCompletedSteps)) {
-                            $CourseJourneyStepsJson = $formattedJourneySteps->toJson();
-                            $savedJourneySteps->update(['dashboard_journey_steps' => $CourseJourneyStepsJson]);
+                            $courseJourneyStepsJson = $formattedJourneySteps->toJson();
+                            $savedJourneySteps->update(['dashboard_journey_steps' => $courseJourneyStepsJson]);
                         } else {
                             $maxParentSequenceId = max($studentCompletedSteps);
         
@@ -256,8 +256,8 @@ class UpdateStepsForOldStudents implements ShouldQueue
                             }
         
                             // Optionally convert the modified steps to JSON and save back to enrollment
-                            $CourseJourneyStepsJson = $clonedJourneySteps->toJson();
-                            $savedJourneySteps->update(['dashboard_journey_steps' => $CourseJourneyStepsJson]);
+                            $courseJourneyStepsJson = $clonedJourneySteps->toJson();
+                            $savedJourneySteps->update(['dashboard_journey_steps' => $courseJourneyStepsJson]);
                         }
                 }
             }
@@ -297,12 +297,12 @@ class UpdateStepsForOldStudents implements ShouldQueue
                 ->pluck('student_id')
                 ->toArray();
 
-                if (empty($studentIds)) {    
+                if (empty($studentIds)) {
                     return;
                 }
                 // get the steps for package
                 
-                $CourseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
+                $courseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
                 ->where('stepable_id', $packageId)
                 ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
                 ->where('is_for_old', 1)
@@ -310,14 +310,14 @@ class UpdateStepsForOldStudents implements ShouldQueue
                 ->get();
 
                 // Create a new collection to hold formatted steps
-                $formattedJourneySteps = collect(); 
+                $formattedJourneySteps = collect();
                 // Iterate over all journey steps and ensure proper ordering
-                $mainSteps = $CourseJourneySteps->where('parent_id', null)->sortBy('sequence_id');
+                $mainSteps = $courseJourneySteps->where('parent_id', null)->sortBy('sequence_id');
                 foreach ($mainSteps as $mainStep) {
                 // Add the main step
-                $formattedJourneySteps->push($mainStep);    
+                $formattedJourneySteps->push($mainStep);
                 // Find and add substeps immediately after the main step
-                $subSteps = $CourseJourneySteps->where('parent_id', $mainStep->id)->sortBy('sequence_id');
+                $subSteps = $courseJourneySteps->where('parent_id', $mainStep->id)->sortBy('sequence_id');
                 foreach ($subSteps as $subStep) {
                     $formattedJourneySteps->push($subStep);
                 }
@@ -335,8 +335,8 @@ class UpdateStepsForOldStudents implements ShouldQueue
                         ->pluck('step_parent_sequence_id')
                         ->toArray();
                         if (empty($studentCompletedSteps)) {
-                            $CourseJourneyStepsJson = $formattedJourneySteps->toJson();
-                            $savedJourneySteps->update(['dashboard_journey_steps' => $CourseJourneyStepsJson]);
+                            $courseJourneyStepsJson = $formattedJourneySteps->toJson();
+                            $savedJourneySteps->update(['dashboard_journey_steps' => $courseJourneyStepsJson]);
                         } else {
                             $maxParentSequenceId = max($studentCompletedSteps);
         
@@ -353,9 +353,9 @@ class UpdateStepsForOldStudents implements ShouldQueue
                                 }
                             }
         
-                            // Optionally convert the modified steps to JSON and save back to enrollment    
-                            $CourseJourneyStepsJson = $clonedJourneySteps->toJson();
-                            $savedJourneySteps->update(['dashboard_journey_steps' => $CourseJourneyStepsJson]);
+                            // Optionally convert the modified steps to JSON and save back to enrollment
+                            $courseJourneyStepsJson = $clonedJourneySteps->toJson();
+                            $savedJourneySteps->update(['dashboard_journey_steps' => $courseJourneyStepsJson]);
                         }
                 }
             }
@@ -387,7 +387,7 @@ class UpdateStepsForOldStudents implements ShouldQueue
         }
     }
     /**
-     * This function will update the steps for all bootcamp if no steps are added for any bootcamps 
+     * This function will update the steps for all bootcamp if no steps are added for any bootcamps
      */
     public function updateOnlyForBootcamp($data)
     {
@@ -404,7 +404,7 @@ class UpdateStepsForOldStudents implements ShouldQueue
                     return;
                 }
                 // get the steps for bootcamp
-                $CourseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
+                $courseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_BOOTCAMP)
                 ->where('is_for_old', 1)
                 ->orderBy('sequence_id') // Order by sequence_id to ensure correct order
@@ -415,13 +415,13 @@ class UpdateStepsForOldStudents implements ShouldQueue
                 $formattedJourneySteps = collect();
 
                 // Iterate over all journey steps and ensure proper ordering
-                $mainSteps = $CourseJourneySteps->where('parent_id', null)->sortBy('sequence_id');
+                $mainSteps = $courseJourneySteps->where('parent_id', null)->sortBy('sequence_id');
                 foreach ($mainSteps as $mainStep) {
                 // Add the main step
                 $formattedJourneySteps->push($mainStep);
 
                 // Find and add substeps immediately after the main step
-                $subSteps = $CourseJourneySteps->where('parent_id', $mainStep->id)->sortBy('sequence_id');
+                $subSteps = $courseJourneySteps->where('parent_id', $mainStep->id)->sortBy('sequence_id');
                 foreach ($subSteps as $subStep) {
                     $formattedJourneySteps->push($subStep);
                 }
@@ -441,8 +441,8 @@ class UpdateStepsForOldStudents implements ShouldQueue
                         ->toArray();
 
                         if (empty($studentCompletedSteps)) {
-                            $CourseJourneyStepsJson = $formattedJourneySteps->toJson();
-                            $savedJourneySteps->update(['dashboard_journey_steps' => $CourseJourneyStepsJson]);
+                            $courseJourneyStepsJson = $formattedJourneySteps->toJson();
+                            $savedJourneySteps->update(['dashboard_journey_steps' => $courseJourneyStepsJson]);
                         } else {
                             $maxParentSequenceId = max($studentCompletedSteps);
 
@@ -461,8 +461,8 @@ class UpdateStepsForOldStudents implements ShouldQueue
                             }
         
                             // Optionally convert the modified steps to JSON and save back to enrollment
-                            $CourseJourneyStepsJson = $clonedJourneySteps->toJson();
-                            $savedJourneySteps->update(['dashboard_journey_steps' => $CourseJourneyStepsJson]);
+                            $courseJourneyStepsJson = $clonedJourneySteps->toJson();
+                            $savedJourneySteps->update(['dashboard_journey_steps' => $courseJourneyStepsJson]);
                         }
                 }
         }  catch (\Exception $e) {
@@ -487,7 +487,7 @@ class UpdateStepsForOldStudents implements ShouldQueue
                     return;
                 }
 
-                $CourseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
+                $courseJourneySteps = StudentDashboardJourneyStep::where('is_published', 1)
                 ->where('type', StudentDashboardJourneyStep::TYPE_PACKAGE)
                 ->where('is_for_old', 1)
                 ->orderBy('sequence_id') // Order by sequence_id to ensure correct order
@@ -497,13 +497,13 @@ class UpdateStepsForOldStudents implements ShouldQueue
                 $formattedJourneySteps = collect();
 
                 // Iterate over all journey steps and ensure proper ordering
-                $mainSteps = $CourseJourneySteps->where('parent_id', null)->sortBy('sequence_id');
+                $mainSteps = $courseJourneySteps->where('parent_id', null)->sortBy('sequence_id');
                 foreach ($mainSteps as $mainStep) {
                 // Add the main step
                 $formattedJourneySteps->push($mainStep);
 
                 // Find and add substeps immediately after the main step
-                $subSteps = $CourseJourneySteps->where('parent_id', $mainStep->id)->sortBy('sequence_id');
+                $subSteps = $courseJourneySteps->where('parent_id', $mainStep->id)->sortBy('sequence_id');
                 foreach ($subSteps as $subStep) {
                     $formattedJourneySteps->push($subStep);
                 }
@@ -522,8 +522,8 @@ class UpdateStepsForOldStudents implements ShouldQueue
                         ->pluck('step_parent_sequence_id')
                         ->toArray();
                         if (empty($studentCompletedSteps)) {
-                            $CourseJourneyStepsJson = $formattedJourneySteps->toJson();
-                            $savedJourneySteps->update(['dashboard_journey_steps' => $CourseJourneyStepsJson]);
+                            $courseJourneyStepsJson = $formattedJourneySteps->toJson();
+                            $savedJourneySteps->update(['dashboard_journey_steps' => $courseJourneyStepsJson]);
                         } else {
                             $maxParentSequenceId = max($studentCompletedSteps);
         
@@ -543,8 +543,8 @@ class UpdateStepsForOldStudents implements ShouldQueue
                             }
         
                             // Optionally convert the modified steps to JSON and save back to enrollment
-                            $CourseJourneyStepsJson = $clonedJourneySteps->toJson();
-                            $savedJourneySteps->update(['dashboard_journey_steps' => $CourseJourneyStepsJson]);
+                            $courseJourneyStepsJson = $clonedJourneySteps->toJson();
+                            $savedJourneySteps->update(['dashboard_journey_steps' => $courseJourneyStepsJson]);
                         }
                 }
         }  catch (\Exception $e) {

@@ -409,7 +409,7 @@ trait StudentProfileTrait
                     ]),
                 ]);
 
-                $responseBody = $response->body();
+                
             } catch (RequestException $e) {
                 // Log the exception
                 if (app()->bound('sentry')) {
@@ -551,9 +551,9 @@ trait StudentProfileTrait
             }
 
             $client = new Client();
-            $responseBody = null;
+            
             try {
-                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT') . 'organization/students/' . $student->lms_id, [
+                 $client->request('POST', env('EDMINGLE_API_ENDPOINT') . 'organization/students/' . $student->lms_id, [
                     'headers' => [
                         'apikey' => env('EDMINGLE_API_KEY'),
                         'ORGID' => env('EDMINGLE_API_ORGID'),
@@ -570,7 +570,7 @@ trait StudentProfileTrait
                     'verify' => false,
                     'allow_redirects' => true
                 ]);
-                $responseBody = $response->getBody()->getContents();
+                
             } catch (\Exception $e) {
                 if (app()->bound('sentry')) {
                     app('sentry')->captureException($e);
@@ -686,7 +686,7 @@ trait StudentProfileTrait
     {
         $data = $this->studentProfileRepo->getProfile();
         if (count($data) > 0) {
-            $final_array = [];
+            
             $details = [];
             foreach ($data as $value) {
                 $details = [
@@ -695,7 +695,7 @@ trait StudentProfileTrait
                     'student_mobile' => $value->phone,
                     'student_username' => $value->email
                 ];
-                // array_push($final_array, $details);
+                
             }
             $res = ['status' => 1, 'data' => $details, 'error' => null];
         }
@@ -756,14 +756,14 @@ trait StudentProfileTrait
 
     public function triggerProfileUpdateEvent($request,$student,$event)
     {
-        // dd($enrollment->course_id);
+        
         $updatedData = array_filter($request->all(), function ($value, $key) use ($student) {
             return isset($student[$key]) && $student[$key] !== $value;
         }, ARRAY_FILTER_USE_BOTH);
         foreach ($updatedData as $key => $value) {
             $updatedArray[$key] = $value;
         }
-        // dd($updatedArray);
+        
         event(new WebhookTriggered($event, [
             'type' => 'ap_profile_update',
             'actionType' => "Student Profile Updated",

@@ -42,6 +42,10 @@ use Spatie\Activitylog\Models\Activity as ModelsActivity;
 
 trait StudentAssignmentTrait
 {
+    public $courseNameString = 'for Course:';
+    public $batchDateString = 'and Batch:';
+    public $topicNameString = 'with topic name:';
+
     /**
      * @param $rows
      * @return array
@@ -55,10 +59,6 @@ trait StudentAssignmentTrait
                 return abort(500, 'Cursor value tempered');
             }
             if ($cursor->_pointsToNextItems === true) {
-                // $totalBeforeCursor = $this->studentAssignmentRepo->allWithSearchCountWithNextPageCursor(
-                //     $cursor->id,
-                //     ['*']
-                // );
                 $id = $cursor->id ?? $cursor->{'student_assignments_view.id'};
                 if (!isset($id)) {
                     return abort(500, 'Cursor value is missing ID');
@@ -206,7 +206,7 @@ trait StudentAssignmentTrait
         AssignmentCSVDownload::dispatch(
             auth()?->user(),
             $request->all()
-            )->onQueue('default_medium');
+        )->onQueue('default_medium');
         return apiResponse('', 'Assignment Csv file exporting started');
     }
 
@@ -217,7 +217,7 @@ trait StudentAssignmentTrait
     public function destroyMultiple(
         DestroyMultipleRequest $request
     ) {
-        $deletedRows =  $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
+        $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
             $request->ids
         );
 
@@ -241,7 +241,7 @@ trait StudentAssignmentTrait
             ];
         }
 
-        $user =  auth()->user();
+        
         // Log the activity with accumulated data
         activity()
             //    ->on($studentAssignmentIds)
@@ -251,7 +251,7 @@ trait StudentAssignmentTrait
             ])
             ->event('Multiple Student Assignments Are Deleted')
             ->log('Multiple Student Assignments Are Deleted');
-        
+
         $this->deleteCorespondingResults($request->ids);
         $this->multipleDeleteFirstAssignmentLog($studentAssignmetDetails);
 
@@ -342,7 +342,12 @@ trait StudentAssignmentTrait
 
                 // Send the Mail to Student
                 Mail::to($studentAssignment->enrollment->student->email)->queue(
-                    new StudentAssignmentUpdated($studentAssignment, $studentAssignment->enrollment->student->full_name, $studentAssignment->enrollment->course->course_name, $request['assignment_topic'])
+                    new StudentAssignmentUpdated(
+                        $studentAssignment,
+                        $studentAssignment->enrollment->student->full_name,
+                        $studentAssignment->enrollment->course->course_name,
+                        $request['assignment_topic']
+                    )
                 );
             }
         }
@@ -426,7 +431,7 @@ trait StudentAssignmentTrait
         $course_name = $studentAssignment->enrollment->course->course_name;
         $topic_name = $request['assignment_topic'];
         Mail::to($studentAssignment->enrollment->student->email)->queue(
-            new StudentAssignmentCreated($studentAssignment,$studentName,$course_name,$topic_name,$topic_name)
+            new StudentAssignmentCreated($studentAssignment, $studentName, $course_name, $topic_name, $topic_name)
         );
         auth()
             ->user()
@@ -564,47 +569,31 @@ trait StudentAssignmentTrait
                             $postArr1['status'] = Result::RESUBMIT;
 
                             // UPDATE STUDENT ASSIGNMENT TABLE
-                            $arrUpdateAssignment = [
-                                'status' =>
-                                StudentAssignment::STATUS_RESUBMITTED,
-                                'submit_counter' =>
-                                $studentAssignment->submit_counter - 1,
-                                'updated_at' => date('Y-m-d H:i:s')
-                            ];
                             $assignment = StudentAssignment::find($studentAssignment->id);
-                            if($assignment){
-                                // $submitAssignment = new StudentAssignment();
-                                $assignment->id=$studentAssignment->id;
-                                $assignment->status=StudentAssignment::STATUS_RESUBMITTED;
-                                $assignment->submit_counter=$studentAssignment->submit_counter - 1;
-                                $assignment->updated_at=date('Y-m-d H:i:s');
+                            if ($assignment) {
+                                $assignment->id = $studentAssignment->id;
+                                $assignment->status = StudentAssignment::STATUS_RESUBMITTED;
+                                $assignment->submit_counter = $studentAssignment->submit_counter - 1;
+                                $assignment->updated_at = date('Y-m-d H:i:s');
                                 $assignment->save();
                             }
-                            // $this->update(
-                            //     $studentAssignment->id,
-                            //     $arrUpdateAssignment
-                            // );
-                        
                         } elseif (!is_null($pragPer) && $pragPer < 40) {
                             $postArr1['status'] = Result::ACTIVE;
 
                             // UPDATE STUDENT ASSIGNMENT TABLE
-                            $arrUpdateAssignment = [
-                                'status' => StudentAssignment::STATUS_SUBMITTED,
-                                'submit_counter' =>
-                                $studentAssignment->submit_counter - 1,
-                                'updated_at' => date('Y-m-d H:i:s')
-                            ];
-                             $assignment = StudentAssignment::find($studentAssignment->id);
-                            if($assignment){
-                                // $submitAssignment = new StudentAssignment();
-                                $assignment->id=$studentAssignment->id;
-                                $assignment->status=StudentAssignment::STATUS_SUBMITTED;
-                                $assignment->submit_counter=$studentAssignment->submit_counter - 1;
-                                $assignment->updated_at=date('Y-m-d H:i:s');
+                            $assignment = StudentAssignment::find($studentAssignment->id);
+                            if ($assignment) {
+                                $assignment->id = $studentAssignment->id;
+                                $assignment->status = StudentAssignment::STATUS_SUBMITTED;
+                                $assignment->submit_counter = $studentAssignment->submit_counter - 1;
+                                $assignment->updated_at = date('Y-m-d H:i:s');
                                 $assignment->save();
                             }
-                            $this->triggerAssignmentSubmitEvent($assignment, $studentAssignment->enrollment, 'Assignment.Submit.AP');
+                            $this->triggerAssignmentSubmitEvent(
+                                $assignment,
+                                $studentAssignment->enrollment,
+                                'Assignment.Submit.AP'
+                            );
                         } else {
                             $postArr1['status'] = Result::ACTIVE;
                         }
@@ -616,18 +605,12 @@ trait StudentAssignmentTrait
                             'msg' => 'success'
                         ];
                     } elseif ($uniCheckResult['responseCode'] == 2) {
-                        $msg = $uniCheckResult['msg'];
                         $stuMsg = $uniCheckResult['msg'];
-                        $fileNamewthExtnsn = $uniCheckResult['fileName'];
-                        // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
                         $res = [
                             'status' => 2,
                             'msg' => $stuMsg
                         ];
                     } else {
-                        $msg = $uniCheckResult['msg'];
-                        $fileNamewthExtnsn = $uniCheckResult['fileName'];
-                        // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
                         $res = [
                             'status' => 2,
                             'msg' =>
@@ -665,33 +648,32 @@ trait StudentAssignmentTrait
                     $result = $this->resultRepo->create($postArr1);
 
                     // UPDATE STUDENT ASSIGNMENT TABLE
-                    $arrUpdateAssignment = [
-                        'status' => StudentAssignment::STATUS_SUBMITTED,
-                        'submit_counter' =>
-                        $studentAssignment->submit_counter - 1,
-                        'updated_at' => date('Y-m-d H:i:s')
-                    ];
                     $assignment = StudentAssignment::find($studentAssignment->id);
-                    if($assignment){
-                        // $submitAssignment = new StudentAssignment();
-                        $assignment->id=$studentAssignment->id;
-                        $assignment->status=StudentAssignment::STATUS_SUBMITTED;
-                        $assignment->submit_counter=$studentAssignment->submit_counter - 1;
-                        $assignment->updated_at=date('Y-m-d H:i:s');
+                    if ($assignment) {
+
+                        $assignment->id = $studentAssignment->id;
+                        $assignment->status = StudentAssignment::STATUS_SUBMITTED;
+                        $assignment->submit_counter = $studentAssignment->submit_counter - 1;
+                        $assignment->updated_at = date('Y-m-d H:i:s');
                         $assignment->save();
                     }
-                    $this->triggerAssignmentSubmitEvent($assignment, $studentAssignment->enrollment, 'Assignment.Submit.AP');
+                    $this->triggerAssignmentSubmitEvent(
+                        $assignment,
+                        $studentAssignment->enrollment,
+                        'Assignment.Submit.AP'
+                    );
 
                     $res = [
                         'status' => 1,
                         'msg' => 'success'
                     ];
                 }
-                 $userId=auth()->user()->id;
-                 $user=User::where('id',$userId)->select('full_name','email')->first();
+                $userId = auth()->user()->id;
+                $user = User::where('id', $userId)->select('full_name', 'email')->first();
                 ModelsActivity::create([
                     'log_name' => 'Student Assignment Submission',
-                    'description' => $user->full_name.' has submitted student assignment successfully on behalf of student  for this enrollment with assignment id '. $studentAssignment->id,
+                    'description' => $user->full_name . ' has submitted student assignment successfully on behalf of
+                         student  for this enrollment with assignment id ' . $studentAssignment->id,
                     'subject_type' => Enrollment::class,
                     'event' =>  'Assignment Submitted',
                     'subject_id' => $studentAssignment->enrollment->id,
@@ -767,7 +749,6 @@ trait StudentAssignmentTrait
                 return $res;
             });
             $response = $submit;
-            // \Log::info('response'.$response);
             if ($response['status'] == 1) {
                 return apiResponse(
                     [],
@@ -834,34 +815,41 @@ trait StudentAssignmentTrait
                     $updateArr['submit_counter'] =
                         $studentAssignment->submit_counter + 1;
                 }
-                if($request['feedback']){
-                $this->triggerAssignmentResubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Assignment.Resubmit.AP',$request['feedback']);
-                } else{
-                $this->triggerAssignmentResubmitEvent($studentAssignment->assignment, $studentAssignment->enrollment, 'Assignment.Resubmit.AP');
-
+                if ($request['feedback']) {
+                    $this->triggerAssignmentResubmitEvent(
+                        $studentAssignment->assignment,
+                        $studentAssignment->enrollment,
+                        'Assignment.Resubmit.AP',
+                        $request['feedback']
+                    );
+                } else {
+                    $this->triggerAssignmentResubmitEvent(
+                        $studentAssignment->assignment,
+                        $studentAssignment->enrollment,
+                        'Assignment.Resubmit.AP'
+                    );
                 }
                 return $studentAssignment->update($updateArr);
             });
-            //    $studentId=Result::pluck('student_id','id');
-            //    $email = Student::where('id',  $studentId)->value('email');
             $assignmentCode = $studentAssignment->assignment->assignment_code;
             $studentName = $studentAssignment->enrollment->student->full_name;
             $courseName = $studentAssignment->enrollment->course->course_name;
             Mail::to($studentAssignment->enrollment->student->email)->queue(
-                new AssignmentResubmit($assignmentCode,$studentName,$courseName)
-             );
-            $userId=auth()->user()->id;
-            $user=User::where('id',$userId)->select('full_name','email')->first();
-           ModelsActivity::create([
-               'log_name' => 'Student Assignment Resubmission',
-               'description' => $user->full_name.' has resubmitted student assignment successfully for this enrollment with assignment id '. $studentAssignment->id,
-               'subject_type' => Enrollment::class,
-               'event' =>  'Assignment Resubmitted By Admin',
-               'subject_id' => $studentAssignment->enrollment->id,
-               'causer_type' => User::class,
-               'causer_id' =>  $userId,
-               'properties' => null,
-           ]);
+                new AssignmentResubmit($assignmentCode, $studentName, $courseName)
+            );
+            $userId = auth()->user()->id;
+            $user = User::where('id', $userId)->select('full_name', 'email')->first();
+            ModelsActivity::create([
+                'log_name' => 'Student Assignment Resubmission',
+                'description' => $user->full_name . ' has resubmitted student assignment successfully for
+                    this enrollment with assignment id ' . $studentAssignment->id,
+                'subject_type' => Enrollment::class,
+                'event' =>  'Assignment Resubmitted By Admin',
+                'subject_id' => $studentAssignment->enrollment->id,
+                'causer_type' => User::class,
+                'causer_id' =>  $userId,
+                'properties' => null,
+            ]);
             return $resubmitData
                 ? apiResponse(
                     $resubmitData,
@@ -918,45 +906,56 @@ trait StudentAssignmentTrait
                             $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDays(
                                 7
                             ),
-                            $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
-                                7
-                            ),
-                            $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
-                                7
-                            ),
-                            $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
-                                7
-                            )
+                            $this->studentAssignmentRepo
+                                ->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
+                                    7
+                                ),
+                            $this->studentAssignmentRepo
+                                ->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
+                                    7
+                                ),
+                            $this->studentAssignmentRepo
+                                ->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
+                                    7
+                                )
                         ],
                         [
                             '30 days',
-                            $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDays(
-                                30
-                            ),
-                            $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
-                                30
-                            ),
-                            $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
-                                30
-                            ),
-                            $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
-                                30
-                            )
+                            $this->studentAssignmentRepo
+                                ->totalStudentAssignmentsForLastSpecificDays(
+                                    30
+                                ),
+                            $this->studentAssignmentRepo
+                                ->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
+                                    30
+                                ),
+                            $this->studentAssignmentRepo
+                                ->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
+                                    30
+                                ),
+                            $this->studentAssignmentRepo
+                                ->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
+                                    30
+                                )
                         ],
                         [
                             '90 days',
-                            $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDays(
-                                90
-                            ),
-                            $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
-                                90
-                            ),
-                            $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
-                                90
-                            ),
-                            $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
-                                90
-                            )
+                            $this->studentAssignmentRepo
+                                ->totalStudentAssignmentsForLastSpecificDays(
+                                    90
+                                ),
+                            $this->studentAssignmentRepo
+                                ->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
+                                    90
+                                ),
+                            $this->studentAssignmentRepo
+                                ->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
+                                    90
+                                ),
+                            $this->studentAssignmentRepo
+                                ->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
+                                    90
+                                )
                         ]
                     ]
                 ]);
@@ -1050,14 +1049,9 @@ trait StudentAssignmentTrait
     public function multipleDeleteFirstAssignmentLog($studentAssignmetDetails)
     {
         $assignmentCollection = collect($studentAssignmetDetails);
-        $assignmentIds = $assignmentCollection->pluck('assignment_id')->toArray();
         $enrollmentIds = $assignmentCollection->pluck('enrollment_id')->toArray();
         $studentAssignmentIds = $assignmentCollection->pluck('id')->toArray();
 
-
-        $subjectiveAssignments = Assignment::where('assignment_type', Assignment::TYPE_SUBJECTIVE)
-            ->whereIn('id', $assignmentIds)
-            ->pluck('id');
 
         $existEnrollmentIds = FirstAssignmentSendLog::whereIn('enrollment_id', $enrollmentIds)
             ->whereIn('assignment_id', $studentAssignmentIds)
@@ -1082,7 +1076,8 @@ trait StudentAssignmentTrait
                     FirstAssignmentSendLog::where('id', $existEnrollmentId->id)
                         ->update([
                             'assignment_id' => $alternativeSubjectiveAssignment->id,
-                            'first_assignment_send_at' => $alternativeSubjectiveAssignment->created_at->format('Y-m-d'),
+                            'first_assignment_send_at' => $alternativeSubjectiveAssignment
+                                ->created_at->format('Y-m-d'),
                         ]);
                 } else {
                     $existEnrollmentId->delete();
@@ -1097,19 +1092,18 @@ trait StudentAssignmentTrait
      * @return void
      * this function will delete all the coresponding results of the student assignments
      */
-     public function deleteCorespondingResults($studentAssignmentIds)
-     {
+    public function deleteCorespondingResults($studentAssignmentIds)
+    {
         $studentAssignmentIds = (array) $studentAssignmentIds;
 
-         $results = Result::whereIn('assignment_id', $studentAssignmentIds)->get();
- 
-         foreach ($results as $result) {
-             $result->delete();
-         }
- 
-     }
+        $results = Result::whereIn('assignment_id', $studentAssignmentIds)->get();
 
-     public function activity($id): mixed
+        foreach ($results as $result) {
+            $result->delete();
+        }
+    }
+
+    public function activity($id): mixed
     {
         if (!$this->studentAssignmentRepo->findById($id)) {
             return apiResponse([], 'StudentAssignment Not Found', 'error', 404);
@@ -1120,18 +1114,20 @@ trait StudentAssignmentTrait
         );
     }
 
-    public function triggerStudentAssignmentEvent($assignment,$enrollment,$event)
+    public function triggerStudentAssignmentEvent($assignment, $enrollment, $event)
     {
         $topicId = $assignment->topic_id;
-        
-        $topicName = Topic::where('id',$topicId)->pluck('title')->toArray();
-        
+
+        $topicName = Topic::where('id', $topicId)->pluck('title')->toArray();
+
         $topic = implode(', ', $topicName);
-        // dd($topic);
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'New Assignment Assigned',
-            'actionDescription' =>'Student has been assigned a new assignment on the Assignment Portal by "' . auth()->user()->full_name . '" with topic name: "' . $topic . '" for Course: "' . $enrollment?->course->course_name . '" and Batch: "' . $enrollment?->batch?->batch_date . '"',
+            'actionDescription' => 'Student has been assigned a new assignment on the Assignment Portal by "' .
+                auth()->user()->full_name . '" with topic name: "' . $topic . '" ' . $this->courseNameString . ' "' .
+                $enrollment?->course->course_name . '" ' . $this->batchDateString . ' "' .
+                $enrollment?->batch?->batch_date . '"',
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
@@ -1144,18 +1140,20 @@ trait StudentAssignmentTrait
         ]));
     }
 
-    public function triggerAssignmentSubmitEvent($assignment, $enrollment,$event)
+    public function triggerAssignmentSubmitEvent($assignment, $enrollment, $event)
     {
-        // dd($assignment);
-        $topicId = Assignment::where('id',$assignment->assignment_id)->get('topic_id');
-        // dd($topicId);
-        $topicName = Topic::whereIn('id',$topicId)->pluck('title')->implode(', ');
-        // dd($topicName);
+
+        $topicId = Assignment::where('id', $assignment->assignment_id)->get('topic_id');
+
+        $topicName = Topic::whereIn('id', $topicId)->pluck('title')->implode(', ');
+
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Submitted By Admin',
-            // 'actionDescription' => "Assignment Submitted on the assignment portal with Assignment Id " . $assignment->assignment_id . " and topic name: " . $topicName . " for Course: " . $enrollment?->course->course_name . " and Batch: " . $enrollment?->batch->batch_date,
-            'actionDescription' => '"' .auth()->user()->full_name .'" has submitted student assignment on behalf of student with assignment id "' . $assignment->id . '" and topic name: "' . $topicName . '" for Course: "' . $enrollment?->course->course_name . '" and Batch: "' . $enrollment?->batch?->batch_date . '"',
+            'actionDescription' => '"' . auth()->user()->full_name . '" has submitted student assignment on behalf of
+                student with assignment id "' . $assignment->id . '" ' . $this->topicNameString . ' "' .
+                $topicName .'" ' . $this->courseNameString . ' "' . $enrollment?->course->course_name . '" ' .
+                $this->batchDateString . ' "' . $enrollment?->batch?->batch_date . '"',
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
@@ -1166,36 +1164,34 @@ trait StudentAssignmentTrait
             ]
         ]));
     }
-    
-    public function triggerAssignmentResubmitEvent($assignment, $enrollment, $event,$feedback = null)
+
+    public function triggerAssignmentResubmitEvent($assignment, $enrollment, $event, $feedback = null)
     {
-        // dd($assignment);
         $topicId = $assignment->topic_id;
-        // dd($topicId);
         $topicName = Topic::where('id', $topicId)->pluck('title')->implode(', ');
-        // dd($topicName);
-        if($feedback == null)
-        {
+        if ($feedback == null) {
             $displayJson = [
                 "topic_name" => $topicName,
                 "type" => $assignment->assignment_type,
                 "exercise" => $assignment->number_of_exercises,
             ];
-        }
-        else{
+        } else {
             $displayJson = [
                 "topic_name" => $topicName,
                 "type" => $assignment->assignment_type,
                 "exercise" => $assignment->number_of_exercises,
                 "comment" => $feedback,
-                "commented_by" => auth()->user()->full_name .' (' . auth()->user()->email . ')',
+                "commented_by" => auth()->user()->full_name . ' (' . auth()->user()->email . ')',
                 "commented_at" => now()
             ];
         }
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Resubmitted',
-            'actionDescription' => '"' . auth()->user()->full_name . '" has changed the assignment status to resubmit for assignment id "' . $assignment->id . '" with topic name: "' . $topicName . '" for Course: "' . $enrollment?->course->course_name . '" and Batch: "' . $enrollment?->batch?->batch_date . '"',
+            'actionDescription' => '"' . auth()->user()->full_name . '" has changed the assignment status to
+                resubmit for assignment id "' . $assignment->id . '" ' . $this->topicNameString . ' "' . $topicName .
+                '" ' . $this->courseNameString . ' "' . $enrollment?->course->course_name . '" ' .
+                $this->batchDateString . ' "' . $enrollment?->batch?->batch_date . '"',
             'student' => $enrollment->student,
             'enrollmentId' => $enrollment->id,
             'timestamp' => now(),
@@ -1204,16 +1200,19 @@ trait StudentAssignmentTrait
         ]));
     }
 
-    public function triggerDeleteAssignmentEvent($studentAssignment,$event)
+    public function triggerDeleteAssignmentEvent($studentAssignment, $event)
     {
         $topicId = $studentAssignment->assignment->topic_id;
 
         $topicName = Topic::where('id', $topicId)->pluck('title')->implode(', ');
-        
+
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Deleted',
-            'actionDescription' => '"' . auth()->user()->full_name . '" has deleted assignment with assignment id "' . $studentAssignment->assignment->id . '" and topic name: "' . $topicName . '" for Course: "' . $studentAssignment->enrollment->course->course_name . '" and Batch: "' . $studentAssignment->enrollment?->batch?->batch_date . '"',
+            'actionDescription' => '"' . auth()->user()->full_name . '" has deleted assignment with
+                assignment id "' . $studentAssignment->assignment->id . '" and topic name: "' . $topicName .
+                '" for Course: "' . $studentAssignment->enrollment->course->course_name . '" and Batch: "' .
+                $studentAssignment->enrollment?->batch?->batch_date . '"',
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
             'timestamp' => now(),
@@ -1225,14 +1224,17 @@ trait StudentAssignmentTrait
         ]));
     }
 
-    public function triggerUpdateAssignmentEvent($studentAssignment,$event)
+    public function triggerUpdateAssignmentEvent($studentAssignment, $event)
     {
         $topicId = $studentAssignment->assignment->topic_id;
         $topicName = Topic::where('id', $topicId)->pluck('title')->implode(', ');
         event(new WebhookTriggered($event, [
             'type' => 'ap_assignment',
             'actionType' => 'Assignment Updated',
-            'actionDescription' => '"' . auth()->user()->full_name . '" has updated assignment with assignment id "' . $studentAssignment->assignment->id . '" and topic name: "' . $topicName . '" for Course: "' . $studentAssignment->enrollment->course->course_name . '" and Batch: "' . $studentAssignment->enrollment?->batch?->batch_date . '"',
+            'actionDescription' => '"' . auth()->user()->full_name . '" has updated assignment with
+                assignment id "' . $studentAssignment->assignment->id . '" and topic name: "' . $topicName .
+                '" for Course: "' . $studentAssignment->enrollment->course->course_name . '" and Batch: "' .
+                $studentAssignment->enrollment?->batch?->batch_date . '"',
             'student' => $studentAssignment->enrollment->student,
             'enrollmentId' => $studentAssignment->enrollment->id,
             'timestamp' => now(),
