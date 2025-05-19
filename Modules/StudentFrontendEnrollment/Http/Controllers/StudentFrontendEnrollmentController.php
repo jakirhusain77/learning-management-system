@@ -325,73 +325,7 @@ class StudentFrontendEnrollmentController extends Controller
             ]);
         }
 
-        // $project = Project::query()
-        //     ->where('course_id', $enrollment->course_id)
-        //     ->where('batch_id', $enrollment->batch_id)
-        //     ->first();
-
-        // if (is_null($project)) {
-        //     return response()->json([
-        //         'status' => 'success',
-        //         'data' => [],
-        //         'meta' => [
-        //             'course' => $enrollment->course?->course_name,
-        //             'batch' => $enrollment->batch?->batch_date,
-        //             'package' => $enrollment->package?->name,
-        //             'project' => null,
-        //             'bootcamp' => $enrollment->bootcamp_name
-        //         ]
-        //     ]);
-        // }
-
-        // try {
-        //     $getAllTasksResponse = collect(
-        //         $this->getAllTasks(
-        //             $project->kan_project_id,
-        //             'assignee:' .
-        //                 auth('student')->user()->kanboard_id .
-        //                 ' ' .
-        //                 request('search') ??
-        //                 ''
-        //         )->json('result')
-        //     );
-        // } catch (RequestException $e) {
-        //     return apiResponse(
-        //         '',
-        //         'kanboard getAllTasks api is not working',
-        //         'error',
-        //         500
-        //     );
-        // }
-        // try {
-        //     $getColumnsResponse = collect(
-        //         $this->getColumns($project->kan_project_id)->json('result')
-        //     );
-        // } catch (RequestException $e) {
-        //     return apiResponse(
-        //         '',
-        //         'kanboard getColumns api is not working',
-        //         'error',
-        //         500
-        //     );
-        // }
-        $tasks = collect();
-
-        // $getColumnsResponse->map(function ($column) use (
-        //     $getAllTasksResponse,
-        //     $tasks
-        // ) {
-        //     $filteredTasks = $getAllTasksResponse
-        //         ->where('column_id', '=', $column['id'])
-        //         ->values()
-        //         ->all();
-        //     $tasks->push([
-        //         $column['title'] => [
-        //             'id' => $column['id'],
-        //             'tasks' => $filteredTasks
-        //         ]
-        //     ]);
-        // });
+       $tasks = collect();
 
         return response()->json([
             'status' => 'success',
@@ -423,7 +357,7 @@ class StudentFrontendEnrollmentController extends Controller
                 422
             );
         }
-        // $user = auth()->user();
+       
         $student=$enrollment->student;
          $enrollment->update(['request_for_certificate' => 1]);
          $this->triggerCertificateRequestEvent($enrollment, 'Certificate.Request.AP');
@@ -449,7 +383,8 @@ class StudentFrontendEnrollmentController extends Controller
         Mail::to($enrollment->student->email)->queue(
             new CertificateGenerate($course_name)
         );
-        Mail::to("support@lawsikho.in")->queue(new CertificateGenerateAdmin($course_name,$batch,$email,$phone_no,$name));
+        Mail::to("support@lawsikho.in")->queue(new CertificateGenerateAdmin($course_name,
+        $batch,$email,$phone_no,$name));
         
         return response()->json([
             'status' => 'success',
@@ -501,10 +436,7 @@ class StudentFrontendEnrollmentController extends Controller
                     $writing_course_enrollment->passing_criteria
                 );
                 if (isset($writing_pass_criteria)) {
-                    $min_subjective_percen =
-                        $pass_criteria[0]->subjectivePassPercent;
-                    $min_written_percen =
-                        $writing_pass_criteria[0]->wittenPassPercent;
+                    
                     $totalExercise =
                         $pass_criteria[0]->totalExercise >= 0
                             ? $pass_criteria[0]->totalExercise
@@ -514,16 +446,13 @@ class StudentFrontendEnrollmentController extends Controller
                     $minSubjectiveAssignment =
                         $pass_criteria[0]->minSubjectiveAssignment;
                 } else {
-                    $min_subjective_percen = null;
-                    $min_written_percen = null;
+                    
                     $totalExercise = null;
                     $totalWrittenAssignment = null;
                     $minSubjectiveAssignment = null;
                 }
             } else {
-                $min_subjective_percen =
-                    $pass_criteria[0]->subjectivePassPercent;
-                $min_written_percen = $pass_criteria[0]->wittenPassPercent;
+               
                 $totalExercise =
                     $pass_criteria[0]->totalExercise >= 0
                         ? $pass_criteria[0]->totalExercise
@@ -534,8 +463,7 @@ class StudentFrontendEnrollmentController extends Controller
                     $pass_criteria[0]->minSubjectiveAssignment;
             }
         } else {
-            $min_subjective_percen = null;
-            $min_written_percen = null;
+            
             $totalExercise = null;
             $totalWrittenAssignment = null;
             $minSubjectiveAssignment = null;
@@ -654,41 +582,6 @@ class StudentFrontendEnrollmentController extends Controller
         }
     }
 
-    private function getTotalAssignment($id, $var)
-    {
-        $data = app(StudentMyCoursesController::class)->exerciseCalculation(
-            $id
-        );
-
-        if ($var == 'given_assignment') {
-            return $data['given_assignment'];
-        }
-
-        if ($var == 'submit_assignment') {
-            return $data['submit_assignment'];
-        }
-
-        if ($var == 'submit_percentage') {
-            return $data['submit_percentage'];
-        }
-
-        if ($var == 'total_submitted_weekly_assignment') {
-            return $data['total_submitted_weekly_assignment'];
-        }
-
-        if ($var == 'total_submitted_writing_assignment') {
-            return $data['total_submitted_writing_assignment'];
-        }
-
-        if ($var == 'total_weekly_assignment') {
-            return $data['total_weekly_assignment'];
-        }
-
-        if ($var == 'total_writing_assignment') {
-            return $data['total_writing_assignment'];
-        }
-    }
-
 
     /**
      * Save a token for a student.
@@ -766,11 +659,11 @@ class StudentFrontendEnrollmentController extends Controller
 
     public function triggerCertificateRequestEvent($enrollment,$event)
     {
-        // dd($enrollment->course_id);
+        
         $courseId = $enrollment->course_id;
         
         $courseName = Course::where('id',$courseId)->pluck('course_name')->implode(' ',);
-        // dd($courseName);
+       
         event(new WebhookTriggered($event, [
             'type' => 'ap_enrollment',
             'actionType' => "Certificate Requested",
