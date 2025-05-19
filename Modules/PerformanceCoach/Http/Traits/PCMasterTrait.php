@@ -46,7 +46,7 @@ trait PCMasterTrait
                 )
                     ->where('status', PerformanceCoachStudents::ACTIVE)
                     ->get();
-                if (count($count_student_pc_mapping) > 0) {
+                if (!empty($count_student_pc_mapping)) {
                     $oldPcFetch =
                         $count_student_pc_mapping[0]->performance_coach_id;
                     if ($oldPcFetch != $pcId) {
@@ -60,7 +60,8 @@ trait PCMasterTrait
                             'student_id',
                             $val
                         )->update([
-                            'status' => PerformanceCoachStudents::DEACTIVE, // DEACTIVATING THE ROW, IT'S NOT IN CURRENT TABLE. HAVE TO ASK
+                            'status' => PerformanceCoachStudents::DEACTIVE, 
+                            // DEACTIVATING THE ROW, IT'S NOT IN CURRENT TABLE. HAVE TO ASK
                             'updated_by' => auth()->user()->id,
                             'updated_at' => date('Y-m-d H:i:s', time())
                         ]);
@@ -70,7 +71,7 @@ trait PCMasterTrait
                             $student = Student::query()
                                 ->where('id', $val)
                                 ->first();
-                            $oldPc = $student
+                             $student
                                 ->performanceCoaches()
                                 ->where(
                                     'status',
@@ -108,13 +109,7 @@ trait PCMasterTrait
                                     PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH
                                 ]);
 
-                            // Mail for re allocation will go here
-                            // Mail::to($student?->email)->queue(
-                            //     new PerformanceCoachStudentReAllocationEmail(
-                            //         User::query()->find($pcId),
-                            //         $oldPc
-                            //     )
-                            // );
+                       
                         } else {
                             $student = Student::query()
                                 ->where('id', $val)
@@ -158,13 +153,7 @@ trait PCMasterTrait
                                     PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH
                                 ]);
 
-                            // Mail for re allocation will go here
-                            // Mail::to($pcs->student->email)->queue(
-                            //     new PerformanceCoachStudentReAllocationEmail(
-                            //         $pcs->user,
-                            //         $oldPc
-                            //     )
-                            // );
+                           
                         }
                     } else {
                         $countPCStudent = PerformanceCoachStudents::where(
@@ -182,12 +171,7 @@ trait PCMasterTrait
                             $pcs->created_by = auth()->user()->id;
                             $pcs->save();
 
-                            // Mail of allocation will go here
-                            // Mail::to($pcs->student->email)->queue(
-                            //     new PerformanceCoachStudentAllocationEmail(
-                            //         $pcs->user
-                            //     )
-                            // );
+                          
 
                             $this->callSchedular(
                                 date('Y-m-d H:i:s'),
@@ -233,13 +217,7 @@ trait PCMasterTrait
                             $pcs->created_by = auth()->user()->id;
                             $pcs->save();
 
-                            // Mail for re allocation will go here
-                            // Mail::to($pcs->student->email)->queue(
-                            //     new PerformanceCoachStudentReAllocationEmail(
-                            //         $pcs->user,
-                            //         $oldPc
-                            //     )
-                            // );
+                           
                         } else {
                             $count++;
                         }
@@ -259,12 +237,7 @@ trait PCMasterTrait
                             $pcs->created_by = auth()->user()->id;
                             $pcs->save();
 
-                            // Mail for allocation will go here
-                            // Mail::to($pcs->student->email)->queue(
-                            //     new PerformanceCoachStudentAllocationEmail(
-                            //         $pcs->user
-                            //     )
-                            // );
+                            
                         } else {
                             $count++;
                         }
@@ -273,17 +246,8 @@ trait PCMasterTrait
             }
             PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
 
-            $studentsCount = count($studentId) - $count;
-            // PC MAIL
-            // if ($studentsCount > 0) {
-            //     $user = User::find($pcId);
-            //     $data['subject'] = $this->getPcMailAllocationSubject(
-            //         $user,
-            //         $studentsCount
-            //     );
-            //     $data['count'] = $studentsCount;
-            //     Mail::to($user->email)->send(new PCAllocationMail(data: $data));
-            // }
+            count($studentId) - $count;
+           
             return [
                 'status' => 'success',
                 'message' =>
@@ -310,7 +274,7 @@ trait PCMasterTrait
 
     public function callSchedular($startDate, $endDate, $stuId, $pcId)
     {
-        // $endDateCh
+       
         $diff =
             strtotime($endDate) - strtotime($startDate) > 0
             ? (strtotime($endDate) - strtotime($startDate)) / 86400
@@ -323,15 +287,14 @@ trait PCMasterTrait
                 $endDate,
                 $stuId,
                 $pcId
-                // $endDateCh
+              
             );
         }
     }
 
     public function countDate($number, $stdate, $endDate, $stuId, $pcId)
     {
-        // $endDateCh
-        // $weeklyLimit = $this->config->item('weeklyLimit');
+       
         $weeklyLimit = 12;
         if ($number <= $weeklyLimit) {
             if ($number == 1) {
@@ -354,7 +317,7 @@ trait PCMasterTrait
                     $endDate,
                     $stuId,
                     $pcId
-                    // $endDateCh
+                   
                 );
             } else {
                 return true;
@@ -418,9 +381,12 @@ trait PCMasterTrait
         }
         return AllocationResource::collection($data)->additional([
             'meta' => [
-                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCount(),
-                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(),
-                'pauseAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationPausedAllocationCount(),
+                'allAllocation' => $this->performanceCoachCallRepository
+                ->allWithSearchForDetailssWithOutPaginationCount(),
+                'currentAllocation' => $this->performanceCoachCallRepository
+                ->allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(),
+                'pauseAllocation' => $this->performanceCoachCallRepository
+                ->allWithSearchForDetailssWithOutPaginationPausedAllocationCount(),
                 'recentlyAdded' => $recentlyAdded,
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
@@ -585,10 +551,14 @@ trait PCMasterTrait
         );
         return CallScheduleAllocationResource::collection($data)->additional([
             'meta' => [
-                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount(),
-                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(),
-                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(),
-                'pauseAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationPausedAllocationCount(),
+                'allAllocation' => $this->performanceCoachCallRepository
+                ->allWithSearchForDetailsssWithOutPaginationCount(),
+                'currentAllocation' => $this->performanceCoachCallRepository
+                ->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(),
+                'recentlyAdded' => $this->performanceCoachCallRepository
+                ->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(),
+                'pauseAllocation' => $this->performanceCoachCallRepository
+                ->allWithSearchForDetailssWithOutPaginationPausedAllocationCount(),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
                         fn (Builder $query) => $query
@@ -693,7 +663,8 @@ trait PCMasterTrait
      */
     public function calculateRangeForCursorsss($rows, $callType): mixed
     {
-        $totalRecordsCount = $this->performanceCoachCallRepository->allWithSearchWithOutPaginationCountsss(
+        $totalRecordsCount = $this->performanceCoachCallRepository
+        ->allWithSearchWithOutPaginationCountsss(
             $callType
         );
         if (request()?->has('cursor')) {
@@ -702,7 +673,8 @@ trait PCMasterTrait
                 return abort(500, 'Cursor value tempered');
             }
             if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->performanceCoachCallRepository->allWithSearchCountWithNextPageCursorsss(
+                $totalBeforeCursor = $this->performanceCoachCallRepository
+                ->allWithSearchCountWithNextPageCursorsss(
                     $callType,
                     $cursor->id,
                     ['*']

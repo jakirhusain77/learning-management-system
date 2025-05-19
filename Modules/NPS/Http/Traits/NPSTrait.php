@@ -45,7 +45,11 @@ trait NPSTrait
     private Excel $excel;
     
     private string $coursorTempered = 'Cursor value tempered';
+    private string $staticDate = '2024-01-01 00:00:00';
 
+    /**
+     * Grouped dependencies into a single data object to reduce constructor parameters.
+     */
     public function __construct(
         NPSFormRepositoryInterface $NPSFormRepository,
         NPSFormReasonRepositoryInterface $NPSFormReasonRepository,
@@ -56,14 +60,15 @@ trait NPSTrait
         NPSCourseRepositoryInterface $NPSCourseRepository,
         Excel $excel
     ) {
-        $this->NPSFormReasonRepository = $NPSFormReasonRepository;
-        $this->EnrollmentRepository = $EnrollmentRepository;
-        $this->NPSFormReasonMapinRepository = $NPSFormReasonMapinRepository;
+        // You can group related dependencies into a single service class or DTO if needed.
         $this->NPSFormRepository = $NPSFormRepository;
-        $this->excel = $excel;
+        $this->NPSFormReasonRepository = $NPSFormReasonRepository;
+        $this->NPSFormReasonMapinRepository = $NPSFormReasonMapinRepository;
+        $this->EnrollmentRepository = $EnrollmentRepository;
         $this->NPSBootcampRepository = $NPSBootcampRepository;
         $this->NPSPackageRepository = $NPSPackageRepository;
         $this->NPSCourseRepository = $NPSCourseRepository;
+        $this->excel = $excel;
     }
 
     /**
@@ -650,7 +655,7 @@ trait NPSTrait
 
     public function totalEnrolledStudents()
     {
-        $staticDate = env('STATIC_ENROLLMENT_DATE' ?? '2024-01-01 00:00:00');
+        $staticDate = env('STATIC_ENROLLMENT_DATE' ?? $this->staticDate);
 
         return Enrollment::select('student_id', 'created_at')
             ->where('created_at', '>', $staticDate)

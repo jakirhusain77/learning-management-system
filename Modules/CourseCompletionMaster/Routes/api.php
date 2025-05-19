@@ -37,3 +37,4 @@ Route::middleware(['auth:sanctum', 'json.response'])
         );
         
     });
+

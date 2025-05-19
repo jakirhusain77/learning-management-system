@@ -6,14 +6,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateBootcampCourseCriteriaRequest extends FormRequest
 {
+    private $nullable = 'nullable|integer|min:0';
+
     public function rules(): array
     {
         return [
-            'no_writing_assignments' => 'nullable|integer|min:0',
-            'writing_assignments_marks' => 'nullable|integer|min:0',
-            'pass_marks_needed_percent' => 'nullable|integer|min:0',
-            'pass_marks_needed' => 'nullable|integer|min:0',
-            'total_marks' => 'nullable|integer|min:0'
+            'no_writing_assignments' => $this->nullable,
+            'writing_assignments_marks' => $this->nullable,
+            'pass_marks_needed_percent' => $this->nullable,
+            'pass_marks_needed' => $this->nullable,
+            'total_marks' => $this->nullable
         ];
     }
 

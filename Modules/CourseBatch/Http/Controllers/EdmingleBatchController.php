@@ -160,6 +160,11 @@ class EdmingleBatchController extends Controller
     public function calculateRangeForCursor($rows): array
     {
         $totalRecordsCount = $this->edmingleBatchRepo->allWithSearchWithOutPaginationCount();
+        $ret = [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
@@ -181,17 +186,13 @@ class EdmingleBatchController extends Controller
                 $cursor->id,
                 ['*']
             );
-            return [
+             $ret =  [
                 'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
                 'to' => $totalRecordsCount - $totalAfterCursor,
                 'total' => $totalRecordsCount
             ];
         }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
+        return $ret;
     }
 
     public function activity($id): mixed

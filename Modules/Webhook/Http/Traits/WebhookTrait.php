@@ -35,8 +35,9 @@ trait WebhookTrait
             return;
         }
         if(isset($payload['enrollmentId']) && $payload['enrollmentId'] != null) {
-        $enrollmentData = Enrollment::with('course', 'batch', 'student', 'studentAssignments', 'bootcamp', 'package')->find($payload['enrollmentId']);
-        } else if(isset($payload['newEmail']) && $payload['newEmail'] != null){
+        $enrollmentData = Enrollment::with('course', 'batch', 'student',
+        'studentAssignments', 'bootcamp', 'package')->find($payload['enrollmentId']);
+        } elseif(isset($payload['newEmail']) && $payload['newEmail'] != null){
             $oldEmail = $payload['student']['email'];
             $payload['student']['email'] = $payload['newEmail'];
         }
@@ -69,31 +70,41 @@ trait WebhookTrait
         ];
 
         \Log::info('payload ', ['payload' => json_encode($payload)]);
-        $jobs = [];
+      
         \Log::info('webhooks ', ['webhooks' => $webhooks]);
         foreach($webhooks as $webhook) {
             \Log::info('job dispatched', ['webhook' => $webhook]);
-            // $jobs = new SendWebhookJob($event, $payload, $webhook);
+         
             SendWebhookJob::dispatch($event, $payload, $webhook);
         }
 
-            // Dispatch jobs in a batch
-            // Bus::batch($jobs)->dispatch();
     }
 
 
     protected function getActionDescription($actionType, $enrollmentData)
     {
+        
         switch ($actionType) {
             case 'Course.Enrollment.AP':
-                return 'You are enrolled in course enrollment on assignment portal manually by ' . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData->batch->batch_date;
+                 $return =  'You are enrolled in course enrollment on assignment portal manually by '
+                  . auth()->user()->full_name .' with course : ' . $enrollmentData->course->course_name . '
+                   and batch : ' . $enrollmentData->batch->batch_date;
+                   break;
             case 'Course.Enrollment.Lawsikho':
-                return 'You have purchased Course from lawsikho with course : ' . $enrollmentData->course->course_name . ' and batch : ' . $enrollmentData?->batch?->batch_date;
+                 $return =  'You have purchased Course from lawsikho with course : '
+                  . $enrollmentData->course->course_name . '
+                    and batch : '. $enrollmentData?->batch?->batch_date;
+                   break;
             case 'Bootcamp.Enrollment.Lawsikho':
-                return 'You have purchased Bootcamp from lawsikho with Bootcamp : ' . $enrollmentData->bootcamp->bootcamp_name . ' and batch : ' . $enrollmentData?->batch?->batch_date;
+                 $return =  'You have purchased Bootcamp from lawsikho with Bootcamp : '
+                  . $enrollmentData->bootcamp->bootcamp_name . ' and batch : '
+                   . $enrollmentData?->batch?->batch_date;
+                   break;
             default:
-             return 'no event found';
+                $return =  'no event found';
+                break;
         }
+        return $return;
 
     }
 }

@@ -6,6 +6,9 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class Update extends FormRequest
 {
+
+        private $nullable = 'nullable|integer|min:0';
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -24,15 +27,15 @@ class Update extends FormRequest
     public function rules()
     {
         return [
-            'minimum_exercises' => 'nullable|integer|min:0',
-            'each_exercises_marks' => 'nullable|integer|min:0',
-            'min_attempt_exercises_percent' => 'nullable|integer|min:0',
-            'no_writing_assignments' => 'nullable|integer|min:0',
-            'writing_assignments_marks' => 'nullable|integer|min:0',
+            'minimum_exercises' => $this->nullable,
+            'each_exercises_marks' => $this->nullable,
+            'min_attempt_exercises_percent' => $this->nullable,
+            'no_writing_assignments' => $this->nullable,
+            'writing_assignments_marks' => $this->nullable,
             'lms_mcq' => 'nullable|boolean',
-            'pass_marks_needed_percent' => 'nullable|integer|min:0',
-            'pass_marks_needed' => 'nullable|integer|min:0',
-            'total_marks' => 'nullable|integer|min:0'
+            'pass_marks_needed_percent' => $this->nullable,
+            'pass_marks_needed' => $this->nullable,
+            'total_marks' => $this->nullable
         ];
     }
 }
