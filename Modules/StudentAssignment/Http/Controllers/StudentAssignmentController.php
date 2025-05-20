@@ -43,6 +43,10 @@ class StudentAssignmentController extends Controller
         private TopicRepositoryInterface $topicRepo,
         private AssignmentRepositoryInterface $assignmentRepo,
         private EnrollmentRepositoryInterface $enrollmentRepo,
+        private TagRepositoryInterface $tagRepo,
+        private ResultRepositoryInterface $resultRepo,
+        private ResultExerciseScoreRepositoryInterface $resultExerciseRepo,
+private Excel $excel,
 
     ) {}
 
