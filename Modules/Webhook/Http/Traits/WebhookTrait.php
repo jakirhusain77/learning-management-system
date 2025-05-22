@@ -24,14 +24,11 @@ trait WebhookTrait
     {
         $eventId = WebhookEvent::where('event_name', $event)->value('id');
 
-        \Log::info('Event ID: ' . $eventId);
 
         $webhooks = Webhook::where('event_id', $eventId)
                ->where('status', Webhook::ACTIVE)
                ->get();
-        \Log::info('Webhooks found: ' . $webhooks->count());
         if($webhooks->isEmpty()) {
-            \Log::info('No webhooks found for event: ' . $event);
             return;
         }
         if(isset($payload['enrollmentId']) && $payload['enrollmentId'] != null) {
@@ -69,11 +66,8 @@ trait WebhookTrait
             'display_json' => json_encode($payload['display_json']) ?? [],
         ];
 
-        \Log::info('payload ', ['payload' => json_encode($payload)]);
       
-        \Log::info('webhooks ', ['webhooks' => $webhooks]);
         foreach($webhooks as $webhook) {
-            \Log::info('job dispatched', ['webhook' => $webhook]);
          
             SendWebhookJob::dispatch($event, $payload, $webhook);
         }

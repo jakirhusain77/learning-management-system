@@ -100,9 +100,7 @@ class WebhookController extends Controller
 
     public function test(Request $request)
     {
-        \Log::info('this is test webhook route ');
-        \Log::info(['request' => $request->all()]);
-        
+      
 
         return response()->json([
             'message' => 'this is test webhook route '
