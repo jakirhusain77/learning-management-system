@@ -222,8 +222,9 @@ class EnrollmentsBooksDispatch extends Command
                         fn (Builder $builder) => $builder->where(
                             'is_send_able',
                             '=',
-                            Book::SEND_ABLE
+                            Book::SEND_ABLE,
                         )
+                        ->where('delivery_start_date', '>', today())
                     )
                 )
             )

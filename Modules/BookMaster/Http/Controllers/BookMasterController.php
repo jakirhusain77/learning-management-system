@@ -28,8 +28,8 @@ class BookMasterController extends Controller
     use ActivityLog;
 
     public function __construct(
-        private BookMasterRepositoryInterface $bookMasterRepo,
-        private BookCourseMappingRepositoryInterface $bookCourseMappingRepo
+        protected BookMasterRepositoryInterface $bookMasterRepo,
+        protected BookCourseMappingRepositoryInterface $bookCourseMappingRepo
     ) {
     }
 
