@@ -326,7 +326,6 @@ trait StudentLmsTrait
             $responseData = $response->getBody()->getContents();
             $responseArray = json_decode($responseData, true);
 
-            \Log::info($responseData);
 
             if ($response->getStatusCode() === 200) {
                 return response()->json([
@@ -459,14 +458,12 @@ trait StudentLmsTrait
 
             // Get response body
             $responseData = $response->getBody()->getContents();
-            \Log::info($responseData);
 
             // Parse JSON response
             $data = json_decode($responseData, true);
 
             // Check if the API response contains an error message
             if (isset($data['error'])) {
-                \Log::error("API error: " . $data['error']['message']);
                 // Handle the error gracefully
                 // For example, you can log the error and return a failure response
                 return response()->json([
@@ -516,7 +513,6 @@ trait StudentLmsTrait
             $responseData = $response->getBody()->getContents();
             $responseArray = json_decode($responseData, true);
 
-            \Log::info($responseData);
 
             if ($response->getStatusCode() === 200) {
                 return response()->json([
@@ -556,7 +552,6 @@ trait StudentLmsTrait
             $responseData = $response->getBody()->getContents();
             $responseArray = json_decode($responseData, true);
 
-            \Log::info($responseData);
 
             if ($response->getStatusCode() === 200) {
                 return response()->json([

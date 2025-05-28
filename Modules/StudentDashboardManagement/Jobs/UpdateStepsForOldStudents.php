@@ -123,7 +123,6 @@ class UpdateStepsForOldStudents implements ShouldQueue
                     ->toArray();
                 
                 if (empty($studentCompletedSteps)) {
-                    \Log::info('studentCompletedSteps is empty');
                     $courseJourneyStepsJson = $formattedJourneySteps->toJson();
                     $savedJourneySteps->update(['dashboard_journey_steps' => $courseJourneyStepsJson]);
                 } else {

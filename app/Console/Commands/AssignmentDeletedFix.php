@@ -60,7 +60,6 @@ class AssignmentDeletedFix extends Command
             echo $assignment->id . "\n";
 
 
-            \Log::info("");
             File::append(storage_path('logs/laravel.log'), "Assignment ::" . $assignment->id . "-");
 
             // Check assignment id is present or not if not then add

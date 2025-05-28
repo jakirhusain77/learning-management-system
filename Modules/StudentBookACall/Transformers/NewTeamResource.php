@@ -38,7 +38,7 @@ class NewTeamResource extends JsonResource
         foreach ($teamMembers as $member) {
 
             $localUser = User::where('meeting_id', $member)->first();
-             \Log::info($localUser);
+           //  \Log::info($localUser);
             if($localUser){
                 $members[] =  [
                     'id' => $localUser ? $localUser->id : null,

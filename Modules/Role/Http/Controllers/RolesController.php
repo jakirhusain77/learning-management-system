@@ -166,7 +166,6 @@ class RolesController extends Controller
      */
     public function show($id): JsonResponse
     {
-        \Log::info($id);
 
         if (!($role = $this->roleRepository->findById($id))) {
             return $this->apiResponse([], 'Role Not Found', 'error', 404);

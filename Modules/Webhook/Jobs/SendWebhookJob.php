@@ -48,13 +48,10 @@ class SendWebhookJob implements ShouldQueue
             'X-Webhook-Secret' => $this->webhook->webhook_secret,
         ])->post($this->webhook->webhook_url, $this->payload);
 
-        \Log::info('response ', ['responsedfsdfsd' => $response]);
         
 
-        \Log::info($response);
         $isSuccessful = $response->successful();
 
-        \Log::info('sucess ' . $isSuccessful);
 
         WebhookLog::create([
             'webhook_id' => $this->webhook->id,
@@ -68,7 +65,6 @@ class SendWebhookJob implements ShouldQueue
         // Handle failure
         if (!$isSuccessful) {
             $this->webhook->increment('failure_count');
-            \Log::info('failure count test '. $this->webhook->failure_count);
             // Retry if failure count is less than max attempts
             if ($this->webhook->failure_count < $this->maxAttempts) {
                 self::dispatch($this->event, $this->payload,$this->webhook)->delay(now()->addMinutes(10));

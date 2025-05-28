@@ -19,8 +19,7 @@ class StudentPasswordGeneration extends Mailable implements ShouldQueue
      */
     public function __construct($data)
     {
-        \Log::info("Message From Constructor.");
-        \Log::info(json_encode($data));
+ 
         $this->data = $data;
     }
 
@@ -31,8 +30,7 @@ class StudentPasswordGeneration extends Mailable implements ShouldQueue
      */
     public function build()
     {
-        \Log::info("Message From Build");
-        \Log::info(json_encode($this->data));
+       
 
         return $this->markdown('emails.students.password-generated', [
             'full_name' => $this->data['full_name'],
