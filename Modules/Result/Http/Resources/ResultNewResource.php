@@ -75,7 +75,7 @@ class ResultNewResource extends JsonResource
                 'id' => $this->student_assignment->id,
                 'submission_last_date' => $this->student_assignment->submission_last_date ? $this->student_assignment->submission_last_date . ' 23:59:59' : null,
             ],
-            'enrollment_type' => $this->get_enrollment_type(
+            'enrollment_type' => $this->getEnrollmentType(
                 $this->student_assignment->enrollment
             ),
             'enrollment' => $this->getEnrollmentInfo(
@@ -110,7 +110,7 @@ class ResultNewResource extends JsonResource
      * @param $enrollment
      * @return string
      */
-   private function get_enrollment_type($enrollment): string
+   private function getEnrollmentType($enrollment): string
     {
         if ($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
             return 'Package With Batch';

@@ -23,7 +23,7 @@ class ActivityResource extends JsonResource
             'actionName' => $this->event,
             'causedBy' => User::find($this->causer_id)?->email,
             'actionedAt' => date(
-                'Y-m-d G:i:s', 
+                'Y-m-d G:i:s',
                 strtotime($this->created_at)
             ),
             'description' => $this->description,

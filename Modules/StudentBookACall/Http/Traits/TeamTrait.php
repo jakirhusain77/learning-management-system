@@ -243,7 +243,7 @@ trait TeamTrait
             }
 
             // Log the fetched teams
-            \Log::info('Fetched teams:', ['teams' => $teams]);
+          //  \Log::info('Fetched teams:', ['teams' => $teams]);
 
             // Format the response
             $responseTeams = $teams->map(function ($team) {
@@ -254,7 +254,7 @@ trait TeamTrait
             });
 
             // Log the formatted response
-            \Log::info('Formatted default teams:', ['data' => $responseTeams]);
+           // \Log::info('Formatted default teams:', ['data' => $responseTeams]);
 
             return response()->json([
                 'status' => 'success',
@@ -305,7 +305,7 @@ trait TeamTrait
             DefaultTeam::where('userId', $meeting_id)->delete();
 
             // Optionally, log the deleted default teams
-            \Log::info('Deleted default teams:', ['userId' => $meeting_id, 'teams' => $defaultTeams]);
+          //  \Log::info('Deleted default teams:', ['userId' => $meeting_id, 'teams' => $defaultTeams]);
 
             return response()->json([
                 'status' => 'success',

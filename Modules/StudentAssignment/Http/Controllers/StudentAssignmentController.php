@@ -42,13 +42,13 @@ class StudentAssignmentController extends Controller
         private StudentAssignmentRepositoryInterface $studentAssignmentRepo,
         private TopicRepositoryInterface $topicRepo,
         private AssignmentRepositoryInterface $assignmentRepo,
-        private Excel $excel,
         private EnrollmentRepositoryInterface $enrollmentRepo,
         private TagRepositoryInterface $tagRepo,
         private ResultRepositoryInterface $resultRepo,
-        private ResultExerciseScoreRepositoryInterface $resultExerciseRepo
-    ) {
-    }
+        private ResultExerciseScoreRepositoryInterface $resultExerciseRepo,
+private Excel $excel,
+
+    ) {}
 
     /**
      * @return AnonymousResourceCollection
@@ -57,7 +57,7 @@ class StudentAssignmentController extends Controller
     {
         $rows = request('rows') ?? 15;
 
-        // $total = $this->studentAssignmentRepo->allWithSearchTotalCount();
+
         $allParams = request()->all();
         if (
             (count($allParams) == 1 && array_key_exists('rows', $allParams)) ||
@@ -67,19 +67,19 @@ class StudentAssignmentController extends Controller
             return StudentAssignmentOldResource::collection(
                 $this->studentAssignmentRepo->allWithSearch(
                     [
-                    'id',
-                    'enrollment_id',
-                    'assignment_id',
-                    'submission_last_date',
-                    'submit_counter',
-                    'status',
-                    'number_of_exercises',
-                    'mandatory',
-                    'created_by',
-                    'updated_by',
-                    'created_at',
-                    'updated_at'
-                ],
+                        'id',
+                        'enrollment_id',
+                        'assignment_id',
+                        'submission_last_date',
+                        'submit_counter',
+                        'status',
+                        'number_of_exercises',
+                        'mandatory',
+                        'created_by',
+                        'updated_by',
+                        'created_at',
+                        'updated_at'
+                    ],
                     [
                         'enrollment' => function ($query) {
                             $query
@@ -157,11 +157,6 @@ class StudentAssignmentController extends Controller
                 )
             )->additional([
                 'meta' => [
-                    // 'total' => $total,
-                    // 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
-                    // // 'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
-                    // 'created_assignment' => $total,
-                    // $this->studentAssignmentRepo->allWithSearchCreatedCount(),
                     'range' => $this->calculateRangeForCursor($rows)
                 ]
             ]);
@@ -264,11 +259,6 @@ class StudentAssignmentController extends Controller
                 )
             )->additional([
                 'meta' => [
-                    // 'total' => $total,
-                    // 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
-                    // // 'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
-                    // 'created_assignment' => $total,
-                    // $this->studentAssignmentRepo->allWithSearchCreatedCount(),
                     'range' => $this->calculateRangeForCursor($rows)
                 ]
             ]);
@@ -281,16 +271,16 @@ class StudentAssignmentController extends Controller
      * @return jsonResponse
      */
 
-     public function getMetaData() : JsonResponse
-     {
-         return apiResponse([
-             'data' => [
-                 'total' => $total = $this->studentAssignmentRepo->allWithSearchTotalCount(),
-                 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
-             ],
-             
-         ]);
-     }
+    public function getMetaData(): JsonResponse
+    {
+        return apiResponse([
+            'data' => [
+                'total' =>  $this->studentAssignmentRepo->allWithSearchTotalCount(),
+                'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
+            ],
+
+        ]);
+    }
 
     /**
      * @param StoreRequest $request
@@ -308,14 +298,15 @@ class StudentAssignmentController extends Controller
             )
         ) {
             try {
-                $studentAssignment = DB::transaction(function () use (
+                DB::transaction(function () use (
                     $topic,
                     $request
                 ) {
                     foreach ($request['enrollment_ids'] as $id) {
                         $enrollment = Enrollment::query()
                             ->where(function ($query) use ($id) {
-                                $query->where('id', $id)->whereRelation('course', 'course_category_id', 8)->orwhereNotNull('batch_id');
+                                $query->where('id', $id)->whereRelation('course', 'course_category_id', 8)
+                                    ->orwhereNotNull('batch_id');
                             })
                             ->where('id', $id)
                             ->first();
@@ -351,7 +342,9 @@ class StudentAssignmentController extends Controller
                                     'Y-m-d H:i:s'
                                 );
                                 $assignmentLogMapping->save();
-                                throw new \Exception('This Enrollment Already Has This Topic, Please try with another topic');
+                                throw new \Exception(
+                                    'This Enrollment Already Has This Topic, Please try with another topic'
+                                );
                             }
 
                             // create assignment
@@ -360,7 +353,7 @@ class StudentAssignmentController extends Controller
                                 $topic->id,
                                 $enrollment
                             );
-                           
+
                             // $this->triggerStudentAssignmentEvent($assignment,$enrollment,'Assignment.Create.AP');
                             // Attach Tags to Assignment
                             $this->attachTags($request, $assignment);
@@ -371,7 +364,7 @@ class StudentAssignmentController extends Controller
                                 $id,
                                 $assignment->id
                             );
-                            $this->triggerStudentAssignmentEvent($assignment,$enrollment,'Assignment.Create.AP');
+                            $this->triggerStudentAssignmentEvent($assignment, $enrollment, 'Assignment.Create.AP');
                             $assignmentLogMapping = new AssignmentLogMapping();
                             $assignmentLogMapping->assignment_log_id =
                                 $assignmentLog->id;
@@ -404,33 +397,31 @@ class StudentAssignmentController extends Controller
                             // CHECK IF THE ASSIGNMENT TYPE IS SUBJECTIVE FOR FIRST_ASSIGNMENT_SENDING_LOG
                             if (
                                 $request['assignment_type'] ==
-                                Assignment::TYPE_SUBJECTIVE
+                                Assignment::TYPE_SUBJECTIVE && count($check_if_enrollment_exist) == 1
                             ) {
-                                if (count($check_if_enrollment_exist) == 1) {
-                                    $course_batch = Enrollment::where(
-                                        'id',
-                                        $id
-                                    )->first();
-                                    $fasl = new FirstAssignmentSendLog();
-                                    $fasl->enrollment_id = $id;
-                                    $fasl->assignment_id = $student_assignment->id;
-                                    $fasl->course_id = $course_batch->course_id;
-                                    $fasl->batch_id = $course_batch->batch_id;
-                                    $fasl->first_assignment_send_at = date(
-                                        'Y-m-d',
-                                        strtotime($student_assignment->created_at)
-                                    );
-                                    $fasl->status =
-                                        FirstAssignmentSendLog::status_1;
-                                    $fasl->save();
-                                }
+
+                                $course_batch = Enrollment::where(
+                                    'id',
+                                    $id
+                                )->first();
+                                $fasl = new FirstAssignmentSendLog();
+                                $fasl->enrollment_id = $id;
+                                $fasl->assignment_id = $student_assignment->id;
+                                $fasl->course_id = $course_batch->course_id;
+                                $fasl->batch_id = $course_batch->batch_id;
+                                $fasl->first_assignment_send_at = date(
+                                    'Y-m-d',
+                                    strtotime($student_assignment->created_at)
+                                );
+                                $fasl->status =
+                                    FirstAssignmentSendLog::status_1;
+                                $fasl->save();
                             }
                         }
                     }
-                    
                 });
 
-                
+
                 return apiResponse(
                     [],
                     'Student Assignments created successfully',
@@ -443,7 +434,7 @@ class StudentAssignmentController extends Controller
         }
 
         // If we didn't find a topic then
-        $studentAssignment = DB::transaction(function () use ($request) {
+        DB::transaction(function () use ($request) {
             $topic = $this->topicRepo->create([
                 'title' => $request['assignment_topic'],
                 'created_by' => $request['created_by']
@@ -483,7 +474,7 @@ class StudentAssignmentController extends Controller
                         $id,
                         $assignment->id
                     );
-                    $this->triggerStudentAssignmentEvent($assignment,$enrollment,'Assignment.Create.AP');
+                    $this->triggerStudentAssignmentEvent($assignment, $enrollment, 'Assignment.Create.AP');
                     $assignmentLogMapping = new AssignmentLogMapping();
                     $assignmentLogMapping->assignment_log_id =
                         $assignmentLog->id;
@@ -514,25 +505,24 @@ class StudentAssignmentController extends Controller
                     // CHECK IF THE ASSIGNMENT TYPE IS SUBJECTIVE FOR FIRST_ASSIGNMENT_SENDING_LOG
                     if (
                         $request['assignment_type'] ==
-                        Assignment::TYPE_SUBJECTIVE
+                        Assignment::TYPE_SUBJECTIVE && count($check_if_enrollment_exist) == 1
                     ) {
-                        if (count($check_if_enrollment_exist) == 1) {
-                            $course_batch = Enrollment::where(
-                                'id',
-                                $id
-                            )->first();
-                            $fasl = new FirstAssignmentSendLog();
-                            $fasl->enrollment_id = $id;
-                            $fasl->assignment_id = $student_assignment->id;
-                            $fasl->course_id = $course_batch->course_id;
-                            $fasl->batch_id = $course_batch->batch_id;
-                            $fasl->first_assignment_send_at = date(
-                                'Y-m-d',
-                                strtotime($student_assignment->created_at)
-                            );
-                            $fasl->status = FirstAssignmentSendLog::status_1;
-                            $fasl->save();
-                        }
+
+                        $course_batch = Enrollment::where(
+                            'id',
+                            $id
+                        )->first();
+                        $fasl = new FirstAssignmentSendLog();
+                        $fasl->enrollment_id = $id;
+                        $fasl->assignment_id = $student_assignment->id;
+                        $fasl->course_id = $course_batch->course_id;
+                        $fasl->batch_id = $course_batch->batch_id;
+                        $fasl->first_assignment_send_at = date(
+                            'Y-m-d',
+                            strtotime($student_assignment->created_at)
+                        );
+                        $fasl->status = FirstAssignmentSendLog::status_1;
+                        $fasl->save();
                     }
                 }
             }
@@ -555,9 +545,7 @@ class StudentAssignmentController extends Controller
         StudentAssignment $studentAssignment
     ): JsonResponse {
         $request->request->add(['updated_by' => auth()->user()->id]);
-        // $topic = $this->topicRepo->findById(
-        //     $studentAssignment->assignment->topic_id
-        // );
+
         if (
             $topic = $this->topicRepo->find(
                 'title',
@@ -571,7 +559,7 @@ class StudentAssignmentController extends Controller
                 'created_by' => $request['updated_by']
             ]);
         }
-        $topic_id = $request->request->add(['topic_id' => $topic->id]);
+        $request->request->add(['topic_id' => $topic->id]);
         DB::transaction(function () use ($studentAssignment, $topic, $request) {
             $this->topicRepo->update(
                 $topic->id,
@@ -597,10 +585,15 @@ class StudentAssignmentController extends Controller
                 ])
             );
             $this->syncTags($request, $studentAssignment->assignment);
-            $this->triggerUpdateAssignmentEvent($studentAssignment,'Assignment.Updated.AP');
+            $this->triggerUpdateAssignmentEvent($studentAssignment, 'Assignment.Updated.AP');
             // Send the Mail to Student
             Mail::to($studentAssignment->enrollment->student->email)->queue(
-                new StudentAssignmentUpdated($studentAssignment, $studentAssignment->enrollment->student->full_name, $studentAssignment->enrollment->course->course_name, $studentAssignment->assignment->topic->title)
+                new StudentAssignmentUpdated(
+                    $studentAssignment,
+                    $studentAssignment->enrollment->student->full_name,
+                    $studentAssignment->enrollment->course->course_name,
+                    $studentAssignment->assignment->topic->title
+                )
             );
         });
         return apiResponse(
@@ -647,7 +640,7 @@ class StudentAssignmentController extends Controller
             ->log('Student Assignment Deleted');
 
         $studentAssignment->delete();
-        $this->triggerDeleteAssignmentEvent($studentAssignment,'Assignment.Deleted.AP');
+        $this->triggerDeleteAssignmentEvent($studentAssignment, 'Assignment.Deleted.AP');
         $this->deleteCorespondingResults($studentAssignment->id);
         return apiResponse([], 'Student Assignment deleted successfully');
     }
@@ -662,7 +655,6 @@ class StudentAssignmentController extends Controller
             'subject2' => 'Large CSV Export Request'
         ];
         $admin_user = ['sultanul@lawsikho.in', 'dipanajan@lawsikho.in'];
-        $admin = ['sudeep@ipleaders.in', 'sudeep@lawsikho.in'];
         Mail::to($admin_user)
             ->send(new BypassLargeData(data: $data));
 
@@ -672,5 +664,4 @@ class StudentAssignmentController extends Controller
             'status' => 'success'
         ];
     }
-
 }

@@ -26,10 +26,7 @@ class HandleWebhook
      */
     public function handle(WebhookTriggered $event)
     {
-        \Log::info('listener is triggered', 
-        ['eventName' => $event->eventName,
-          'payload' => $event->payload,
-        ]);
+      
 
 
         $this->processWebhook($event->eventName, $event->payload);

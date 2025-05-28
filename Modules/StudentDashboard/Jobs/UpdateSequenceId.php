@@ -72,13 +72,10 @@ class UpdateSequenceId implements ShouldQueue
                     ->where('step_parent_id', $stepParentId)
                     ->update(['step_parent_sequence_id' => $getAllParentStepsSequenceId[$stepParentId]]);
 
-                \Log::info("Updated step_parent_sequence_id for step_parent_id {$stepParentId} to {$getAllParentStepsSequenceId[$stepParentId]}");
             } else {
-                \Log::info("No update needed for step_parent_id {$stepParentId}");
             }
         }
 
-        \Log::info('Comparison and updates completed successfully.');
 
        
     }

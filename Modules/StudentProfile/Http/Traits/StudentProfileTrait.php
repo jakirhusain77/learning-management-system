@@ -28,6 +28,7 @@ trait StudentProfileTrait
 {
     use StudentTrait;
     private StudentProfileRepositoryInterface $studentProfileRepo;
+    private $noCountriesFound = 'No Countries Found';
 
     public function __construct(
         StudentProfileRepositoryInterface $studentProfileRepo
@@ -153,7 +154,7 @@ trait StudentProfileTrait
     /**
      * @return array
      */
-    public function enrollment_form_details()
+    public function enrollmentFormDetails()
     {
         $data = EnrollmentQuestionAnswer::where(
             'student_id',
@@ -282,14 +283,14 @@ trait StudentProfileTrait
         } else {
             $res = [
                 'data' => null,
-                'error' => 'No Countries Found',
+                'error' => $this->noCountriesFound,
                 'status' => 1
             ];
         }
         return $res;
     }
 
-    public function get_countries()
+    public function getCountries()
     {
         $countries = Country::all();
 
@@ -304,7 +305,7 @@ trait StudentProfileTrait
         } else {
             $res = [
                 'data' => null,
-                'error' => 'No Countries Found',
+                'error' => $this->noCountriesFound,
                 'status' => 'error'
             ];
         }
@@ -333,7 +334,7 @@ trait StudentProfileTrait
         return $res;
     }
 
-    public function get_states()
+    public function getStates()
     {
         $states = State::all();
 
@@ -366,8 +367,8 @@ trait StudentProfileTrait
         $student->pin_code = $request->zipcode;
         $student->save();
 
-        $res = ['data' => true, 'error' => null, 'status' => 1];
-        return $res;
+        return ['data' => true, 'error' => null, 'status' => 1];
+        
     }
 
     public function addressSave(AddressRequest $request)
@@ -577,7 +578,8 @@ trait StudentProfileTrait
                 }
                 return apiResponse(
                     [],
-                    'Please try after sometime. We are faceing problem to update in Edmingle: ' . getEdmingleMessasge($e->getMessage()),
+                    'Please try after sometime. We are faceing problem to update in Edmingle: ' .
+                    getEdmingleMessasge($e->getMessage()),
                     'error',
                     422
                 );
@@ -638,8 +640,8 @@ trait StudentProfileTrait
                 ]
             ]);
         }
-        if ($request->has('state')) {
-            if ($student->state != $request->state) {
+        
+            if ($request->has('state') && $student->state != $request->state) {
                 array_push($changedArray, [
                     'state' => [
                         'old_state' => $student->state,
@@ -647,7 +649,7 @@ trait StudentProfileTrait
                     ]
                 ]);
             }
-        }
+        
         if ($student->pin_code != $request->pincode) {
             array_push($changedArray, [
                 'pin_code' => [
@@ -739,7 +741,7 @@ trait StudentProfileTrait
     }
 
 
-    public function get_country_code()
+    public function getCountryCode()
     {
         $countries = Country::select('id', 'common_name', 'phone_code')->get();
         if ($countries) {
@@ -747,7 +749,7 @@ trait StudentProfileTrait
         } else {
             $res = [
                 'data' => null,
-                'error' => 'No Countries Found',
+                'error' => $this->noCountriesFound,
                 'status' => 'error'
             ];
         }

@@ -26,6 +26,8 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
+    private $passing_criteria_str =  '% where as the passing criteria is ';
+
     /**
      * Create a new job instance.
      *
@@ -48,7 +50,6 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
         $filename =
             'course-completion-master-' . time() . $this->user->id . '.csv';
 
-        // $filePath = "exports/tmp/course-completion-master/{$filename}";
         $fileS3Path = 'exports/tmp/course-completion-master';
 
         $data = [
@@ -92,9 +93,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
         $this->getCourseCompletionMaster()->chunk(5000, function ($ccmChunk) use ($handle) {
             foreach ($ccmChunk as $ccm) {
             fputcsv($handle, [
-                $ccm->enrollment_code,
-                $ccm->student->full_name,
-                $ccm->student->email,
+                $ccm->enrollment_code,$ccm->student->full_name,$ccm->student->email,
                 $ccm->student->phone,
                 $ccm->student?->countryRelation?->phone_code,
                 $ccm->course->course_name,
@@ -196,7 +195,10 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
         }
 
         return Enrollment::query()
-            ->select(['id', 'enrollment_code', 'student_id', 'batch_id', 'course_id', 'passing_criteria', 'bootcamp_id', 'current_percent', 'created_at', 'status', 'enrollment_code_created_at', 'course_expiry_date','subjective_passing_percent', 'written_passing_percent', 'mcq_completed', 'completed'])
+            ->select(['id', 'enrollment_code', 'student_id', 'batch_id', 'course_id',
+             'passing_criteria', 'bootcamp_id', 'current_percent', 'created_at',
+              'status', 'enrollment_code_created_at', 'course_expiry_date',
+              'subjective_passing_percent', 'written_passing_percent', 'mcq_completed', 'completed'])
             ->with([
                 'student' => function ($query) {
                     $query->select(['id', 'full_name', 'email', 'phone', 'country_id']);
@@ -211,37 +213,27 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                 'course:id,course_name',
                 'batch:id,batch_date',
             ])
-            // ->where('status', Enrollment::ACTIVE)
-            ->whereNotNull('batch_id')
-            ->when(
+            ->whereNotNull('batch_id')->when(
                 Arr::has($this->request, 'course_batch_id'),
                 fn (Builder $builder) => $builder->whereIn(
                     'batch_id',
                     $this->request['course_batch_id']
-                )
-            )
-            ->when(
+                ))->when(
                 Arr::has($this->request, 'course_id') &&
                     is_array($this->request['course_id']),
                 fn (Builder $builder) => $builder->whereIn(
                     'course_id',
                     $this->request['course_id']
-                )
-            )
-            ->when(
+                ))->when(
                 Arr::has($this->request, 'enrollment_code'),
                 fn (Builder $builder) => $builder->whereIn(
                     'enrollment_code',
                     $this->request['enrollment_code']
-                )
-            )
-            ->when(
+                ))->when(
                 Arr::has($this->request, 'course_category') && is_array($this->request['course_category']),
                 fn (Builder $builder) => $builder->whereHas('course', function (Builder $builder) {
                     $builder->whereIn('course_category_id', $this->request['course_category']);
-                })
-            )
-            ->when(
+                }))->when(
                 Arr::has($this->request, 'max_percent') &&
                     Arr::has($this->request, 'min_percent'),
                 fn (Builder $builder) => $builder->whereBetween(
@@ -250,17 +242,13 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                         $this->request['min_percent'],
                         $this->request['max_percent']
                     ]
-                )
-            )
-            ->when(
+                ))->when(
                 Arr::has($this->request, 'start_date') &&
                     Arr::has($this->request, 'end_date'),
                 fn (Builder $builder) => $builder->whereBetween('created_at', [
                     $this->request['start_date'] . ' 00:00:00',
                     $this->request['end_date'] . ' 23:59:59'
-                ])
-            )
-            ->when(
+                ]))->when(
                 !is_null(request('course_expiry_start_date')) &&
                     !is_null(request('course_expiry_end_date')),
                 fn (Builder $builder) => $builder->whereBetween(
@@ -269,34 +257,26 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                         request('course_expiry_start_date') . ' 00:00:00',
                         request('course_expiry_end_date') . ' 23:59:59'
                     ]
-                )
-            )
-            ->when(
+                ))->when(
                 Arr::has($this->request, 'student_id'),
                 fn (Builder $builder) => $builder->whereIn(
                     'student_id',
                     $this->request['student_id']
-                )
-            )
-            ->when(
+                ))->when(
                 Arr::has($this->request, 'completed_passing_criteria') &&
                     $this->request['completed_passing_criteria'] ===
                     'completed',
                 fn (Builder $builder) => $builder->where(
                     'completed',
                     Enrollment::COMPLETED
-                )
-            )
-            ->when(
+                ))->when(
                 Arr::has($this->request, 'completed_passing_criteria') &&
                     $this->request['completed_passing_criteria'] ===
                     'not_completed',
                 fn (Builder $builder) => $builder->where(
                     'completed',
                     Enrollment::NOT_COMPLETED
-                )
-            )
-            ->when(
+                ))->when(
                 !is_null(request('check_lms_mcq')) &&
                     request('check_lms_mcq') === 'completed',
                 function (Builder $builder) {
@@ -305,8 +285,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                             ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%');
                     })->where('mcq_completed', Enrollment::MCQ_COMPLETED);
                 }
-            )
-            ->when(
+            )->when(
                 !is_null(request('check_lms_mcq')) &&
                     request('check_lms_mcq') === 'not_completed',
                 function (Builder $builder) {
@@ -315,51 +294,41 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                             ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%');
                     })->where('mcq_completed', Enrollment::MCQ_NOT_COMPLETED);
                 }
-            )
-            ->when(
+            )->when(
                 Arr::has($this->request, 'enrollment_status'),
                 fn (Builder $builder) => $builder->where(
                     'status',
                     $this->request['enrollment_status']
                 )
-            )
-            ->when(
+            )->when(
                 Arr::has($this->request, 'search'),
                 fn (Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
+                    $query->where(
                             'enrollment_code',
                             'like',
                             $this->request['search'] . '%'
-                        )
-                        ->orWhereRelation(
+                        )->orWhereRelation(
                             'student',
                             'full_name',
                             'LIKE',
                             $this->request['search'] . '%'
-                        )
-                        ->orWhereRelation(
+                        )->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
                             $this->request['search'] . '%'
-                        )
-                        ->orWhereRelation(
+                        )->orWhereRelation(
                             'student',
                             'phone',
                             'LIKE',
                             $this->request['search'] . '%'
-                        )
-                        ->orWhereRelation(
+                        )->orWhereRelation(
                             'package',
                             'name',
                             'LIKE',
                             $this->request['search'] . '%'
                         );
-                })
-            )
-            ->latest();
-            // ->lazy();
+                }))->latest();
     }
 
     private function get_submission_subjective_exercise(
@@ -586,7 +555,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             $data .=
                 'Current percentage of total score is ' .
                 $subjectivePassingPercent .
-                '% where as the passing criteria is ' .
+                $this->passing_criteria_str .
                 $subjectivePassingCriteria .
                 '%.<br>';
         }
@@ -601,7 +570,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             $data .=
                 'Current percentage of written score is ' .
                 $writtenPassingPercent .
-                '% where as the passing criteria is ' .
+                 $this->passing_criteria_str .
                 $writtenePassingCriteria .
                 '%.<br>';
         }
@@ -610,7 +579,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             $data .=
                 'Current percentage of total score is ' .
                 $totalGotPercent .
-                '% where as the passing criteria is ' .
+                 $this->passing_criteria_str .
                 $totalPassPercent .
                 '%';
         }

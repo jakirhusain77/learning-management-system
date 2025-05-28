@@ -75,7 +75,7 @@ class ResultResource extends JsonResource
                 'id' => $this->student_assignment?->id,
                 'submission_last_date' => $this->student_assignment?->submission_last_date ? $this->student_assignment?->submission_last_date . ' 23:59:59' : null,
             ],
-            'enrollment_type' => $this->get_enrollment_type(
+            'enrollment_type' => $this->getEnrollmentType(
                 $this->student_assignment?->enrollment
             ),
             'enrollment' => $this->getEnrollmentInfo(
@@ -110,7 +110,7 @@ class ResultResource extends JsonResource
      * @param $enrollment
      * @return string
      */
-   private function get_enrollment_type($enrollment): string
+   private function getEnrollmentType($enrollment): string
     {
         if ($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
             return 'Package With Batch';
@@ -209,22 +209,18 @@ class ResultResource extends JsonResource
     ) {
         $data = 0;
         if ($bootcamp_id !== null) {
-            $data = app(
+            return app(
                 CourseCompletionMasterController::class
             )->getWrittenDoneByStudent(
                 $student_id,
                 $enrollment_id,
                 $bootcamp_id
             );
-
-            return $data;
         }
 
-        $data = app(
+        return app(
             CourseCompletionMasterController::class
         )->getWrittenDoneByStudent($student_id, $enrollment_id);
-
-        return $data;
     }
 
     /**

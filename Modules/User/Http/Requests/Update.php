@@ -89,7 +89,8 @@ class Update extends FormRequest
     public function messages()
     {
         return [
-            'alternativeEmail.unique' => 'The Alternative Email is already in use with another Account use different one.',
+            'alternativeEmail.unique' => 'The Alternative Email is already in use with another Account use'.
+                'different one.',
             'meeting_email.unique' => 'The Connect Email is already mapped with another Account, use different one.'
         ];
     }

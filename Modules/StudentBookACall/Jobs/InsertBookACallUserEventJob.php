@@ -38,7 +38,7 @@ class InsertBookACallUserEventJob implements ShouldQueue
 
             if ($eventData && isset($eventData['event_type']['link'])) {
                 $this->createBookACallUserEvent($eventData);
-                \Log::info("BookACallUserEvent created successfully.");
+             //   \Log::info("BookACallUserEvent created successfully.");
             }
         } catch (\Exception $e) {
             \Log::error("Error occurred while handling the job: " . $e->getMessage());

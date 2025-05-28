@@ -25,4 +25,4 @@ class LogUserActivity implements ShouldQueue
             })
             ->log('log in');
     }
-} 
+}

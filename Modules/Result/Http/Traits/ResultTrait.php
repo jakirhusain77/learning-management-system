@@ -39,7 +39,7 @@ trait ResultTrait
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
+                 abort(500, 'Cursor value tempered');
             }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->resultRepo->allWithSearchCountWithNextPageCursor(
@@ -224,7 +224,7 @@ trait ResultTrait
             }
             // add activity log for result add
             $userId = auth()->user()->id;
-            $activity_changes = Activity::create([
+            Activity::create([
                 'log_name' => 'Result  creation',
                 'description' => 'Result is created',
                 'subject_type' => Result::class,
@@ -359,14 +359,12 @@ trait ResultTrait
         if ($request['change_all']) {
             $result = $this->resultRepo->findById($result_id);
 
-            if ($result !== null) {
-                if ($result->evaluator_id) {
+                if ($result !== null && $result->evaluator_id) {
                     $update = $this->resultRepo->assignEvaluatorSingle(
                         $result->evaluator_id,
                         $request['evaluator_id']
                     );
                 }
-            }
             if ($update) {
                 return apiResponse(
                     [$update],
@@ -427,7 +425,7 @@ trait ResultTrait
 
             $i = 0;
             $response = [];
-            foreach ($result_ids as $res => $val) {
+            foreach ($result_ids as $val) {
                 $evalIndex = $i % $totalEvaluator;
                 $updateArray = [
                     'evaluator_id' => $request['evaluator_id'][$evalIndex]
@@ -446,7 +444,7 @@ trait ResultTrait
 
         $i = 0;
         $response = [];
-        foreach ($request['result_id'] as $res => $val) {
+        foreach ($request['result_id'] as  $val) {
             $evalIndex = $i % $totalEvaluator;
             $updateArray = [
                 'evaluator_id' => $request['evaluator_id'][$evalIndex]
@@ -473,10 +471,6 @@ trait ResultTrait
         $batch = $result->student_assignment->enrollment->batch->only('id');
         $assignment_id = $result->assignment_id;
         $topic = $result->student_assignment->assignment->topic->only('id');
-
-        // $getCount = $this->courseFeaturedAssignmentMappingRepo->checkFeatureAlreadyDone(
-        //     $topic['id'],$course['id'], $batch['id']
-        // );
 
         $fetchFeaturedResult = $this->courseFeaturedAssignmentMappingRepo->getDuplicatFeatureResultId(
             $topic['id'],
@@ -622,7 +616,6 @@ trait ResultTrait
     public function triggerResultEvaluationEvent($result, $event)
     {
         $resultExerciseScores = $result->resultExerciseScores->pluck('obtain_marks');
-        // dd($result->feedback_file);
         event(new WebhookTriggered($event, [
             'type' => 'ap_result',
             'actionType' => 'Result Evaluated',

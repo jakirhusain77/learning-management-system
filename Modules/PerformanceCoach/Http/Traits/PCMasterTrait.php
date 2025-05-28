@@ -30,266 +30,189 @@ use Throwable;
 
 trait PCMasterTrait
 {
-    public function pc_allocate(PCAllocationRequest $request)
+    public function pcAllocate(PCAllocationRequest $request)
     {
         $studentId = $request->input('studentId');
         $pcId = $request->input('pcId');
-        $count = 0;
-
-        if ($studentId && $pcId) {
-            foreach ($studentId as $val) {
-                $pcChange = false;
-
-                $count_student_pc_mapping = PerformanceCoachStudents::where(
-                    'student_id',
-                    $val
-                )
-                    ->where('status', PerformanceCoachStudents::ACTIVE)
-                    ->get();
-                if (count($count_student_pc_mapping) > 0) {
-                    $oldPcFetch =
-                        $count_student_pc_mapping[0]->performance_coach_id;
-                    if ($oldPcFetch != $pcId) {
-                        $pcChange = true;
-                    }
-                }
-                if (count($studentId) == 1) {
-                    if ($pcChange) {
-                        // update portion
-                        PerformanceCoachStudents::where(
-                            'student_id',
-                            $val
-                        )->update([
-                            'status' => PerformanceCoachStudents::DEACTIVE, // DEACTIVATING THE ROW, IT'S NOT IN CURRENT TABLE. HAVE TO ASK
-                            'updated_by' => auth()->user()->id,
-                            'updated_at' => date('Y-m-d H:i:s', time())
-                        ]);
-                        // CHECK IF PC ALREADY ASSOCIATE WITH THIS STUDENT
-                        if ($this->updatePCCheck($pcId, $val)) {
-                            // UPDATE PC
-                            $student = Student::query()
-                                ->where('id', $val)
-                                ->first();
-                            $oldPc = $student
-                                ->performanceCoaches()
-                                ->where(
-                                    'status',
-                                    PerformanceCoachStudents::DEACTIVE
-                                )
-                                ->orderBy('id', 'desc')
-                                ->first()->user;
-                            PerformanceCoachCallSchedule::where(
-                                'student_id',
-                                $val
-                            )
-                                ->whereNull('call_initiated_on')
-                                ->update([
-                                    'performance_coach_id' => $pcId
-                                ]);
-                            // UPDATE is_old_pc
-                            PerformanceCoachCallSchedule::where(
-                                'student_id',
-                                $val
-                            )
-                                ->where('performance_coach_id', $pcId)
-                                ->whereNotNull('call_initiated_on')
-                                ->update([
-                                    'is_old_pc' =>
-                                    PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH
-                                ]);
-                            PerformanceCoachCallSchedule::where(
-                                'student_id',
-                                $val
-                            )
-                                ->where('performance_coach_id', '!=', $pcId)
-                                ->whereNotNull('call_initiated_on')
-                                ->update([
-                                    'is_old_pc' =>
-                                    PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH
-                                ]);
-
-                            // Mail for re allocation will go here
-                            // Mail::to($student?->email)->queue(
-                            //     new PerformanceCoachStudentReAllocationEmail(
-                            //         User::query()->find($pcId),
-                            //         $oldPc
-                            //     )
-                            // );
-                        } else {
-                            $student = Student::query()
-                                ->where('id', $val)
-                                ->first();
-                            $oldPc = $student
-                                ->performanceCoaches()
-                                ->where(
-                                    'status',
-                                    PerformanceCoachStudents::DEACTIVE
-                                )
-                                ->orderBy('id', 'desc')
-                                ->first()->user;
-
-                            $pcs = new PerformanceCoachStudents();
-                            $pcs->student_id = $val;
-                            $pcs->performance_coach_id = $pcId;
-                            $pcs->status =
-                                count($studentId) == 1
-                                ? PerformanceCoachStudents::ACTIVE
-                                : PerformanceCoachStudents::PENDING;
-                            $pcs->created_by = auth()->user()->id;
-                            $pcs->save();
-
-                            // UPDATE PC
-                            PerformanceCoachCallSchedule::where(
-                                'student_id',
-                                $val
-                            )
-                                ->whereNull('call_initiated_on')
-                                ->update([
-                                    'performance_coach_id' => $pcId
-                                ]);
-                            // UPDATE is_old_pc
-                            PerformanceCoachCallSchedule::where(
-                                'student_id',
-                                $val
-                            )
-                                ->whereNotNull('call_initiated_on')
-                                ->update([
-                                    'is_old_pc' =>
-                                    PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH
-                                ]);
-
-                            // Mail for re allocation will go here
-                            // Mail::to($pcs->student->email)->queue(
-                            //     new PerformanceCoachStudentReAllocationEmail(
-                            //         $pcs->user,
-                            //         $oldPc
-                            //     )
-                            // );
-                        }
-                    } else {
-                        $countPCStudent = PerformanceCoachStudents::where(
-                            'student_id',
-                            $val
-                        )->first();
-                        if (!$countPCStudent) {
-                            $pcs = new PerformanceCoachStudents();
-                            $pcs->student_id = $val;
-                            $pcs->performance_coach_id = $pcId;
-                            $pcs->status =
-                                count($studentId) == 1
-                                ? PerformanceCoachStudents::ACTIVE
-                                : PerformanceCoachStudents::PENDING;
-                            $pcs->created_by = auth()->user()->id;
-                            $pcs->save();
-
-                            // Mail of allocation will go here
-                            // Mail::to($pcs->student->email)->queue(
-                            //     new PerformanceCoachStudentAllocationEmail(
-                            //         $pcs->user
-                            //     )
-                            // );
-
-                            $this->callSchedular(
-                                date('Y-m-d H:i:s'),
-                                date('Y-m-d H:i:s', strtotime('+90 days')),
-                                $val,
-                                $pcId
-                            );
-                        } else {
-                            $count++;
-                        }
-                    }
-                } else {
-                    if ($pcChange) {
-                        PerformanceCoachStudents::where(
-                            'student_id',
-                            $val
-                        )->update([
-                            'status' => PerformanceCoachStudents::DEACTIVE,
-                            'updated_by' => auth()->user()->id,
-                            'updated_at' => date('Y-m-d H:i:s', time())
-                        ]);
-                        if (!$this->updatePCCheck($pcId, $val)) {
-                            $student = Student::query()
-                                ->where('id', $val)
-                                ->first();
-
-                            $oldPc = $student
-                                ->performanceCoaches()
-                                ->where(
-                                    'status',
-                                    PerformanceCoachStudents::DEACTIVE
-                                )
-                                ->orderBy('id', 'desc')
-                                ->first()->user;
-
-                            $pcs = new PerformanceCoachStudents();
-                            $pcs->student_id = $val;
-                            $pcs->performance_coach_id = $pcId;
-                            $pcs->status =
-                                count($studentId) == 1
-                                ? PerformanceCoachStudents::ACTIVE
-                                : PerformanceCoachStudents::PENDING;
-                            $pcs->created_by = auth()->user()->id;
-                            $pcs->save();
-
-                            // Mail for re allocation will go here
-                            // Mail::to($pcs->student->email)->queue(
-                            //     new PerformanceCoachStudentReAllocationEmail(
-                            //         $pcs->user,
-                            //         $oldPc
-                            //     )
-                            // );
-                        } else {
-                            $count++;
-                        }
-                    } else {
-                        $countPCStudent = PerformanceCoachStudents::where(
-                            'student_id',
-                            $val
-                        )->first();
-                        if (!$countPCStudent) {
-                            $pcs = new PerformanceCoachStudents();
-                            $pcs->student_id = $val;
-                            $pcs->performance_coach_id = $pcId;
-                            $pcs->status =
-                                count($studentId) == 1
-                                ? PerformanceCoachStudents::ACTIVE
-                                : PerformanceCoachStudents::PENDING;
-                            $pcs->created_by = auth()->user()->id;
-                            $pcs->save();
-
-                            // Mail for allocation will go here
-                            // Mail::to($pcs->student->email)->queue(
-                            //     new PerformanceCoachStudentAllocationEmail(
-                            //         $pcs->user
-                            //     )
-                            // );
-                        } else {
-                            $count++;
-                        }
-                    }
-                }
-            }
-            PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
-
-            $studentsCount = count($studentId) - $count;
-            // PC MAIL
-            // if ($studentsCount > 0) {
-            //     $user = User::find($pcId);
-            //     $data['subject'] = $this->getPcMailAllocationSubject(
-            //         $user,
-            //         $studentsCount
-            //     );
-            //     $data['count'] = $studentsCount;
-            //     Mail::to($user->email)->send(new PCAllocationMail(data: $data));
-            // }
-            return [
-                'status' => 'success',
-                'message' =>
-                'PC Allocation successful, Please Check Notification For Status'
-            ];
+        
+        if (!$studentId || !$pcId) {
+            return null;
         }
+        
+        $count = 0;
+        foreach ($studentId as $val) {
+            $pcChange = $this->isPcChanged($val, $pcId);
+            
+            if (count($studentId) == 1) {
+                $count += $this->handleSingleStudentAllocation($val, $pcId, $pcChange, $studentId);
+            } else {
+                $count += $this->handleMultipleStudentAllocation($val, $pcId, $pcChange, $studentId);
+            }
+        }
+        
+        PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
+
+        return [
+            'status' => 'success',
+            'message' => 'PC Allocation successful, Please Check Notification For Status'
+        ];
+    }
+
+    private function isPcChanged($studentId, $pcId)
+    {
+        $count_student_pc_mapping = PerformanceCoachStudents::where('student_id', $studentId)
+            ->where('status', PerformanceCoachStudents::ACTIVE)
+            ->get();
+        
+        if (count($count_student_pc_mapping) > 0) {
+            $oldPcFetch = $count_student_pc_mapping[0]->performance_coach_id;
+            return $oldPcFetch != $pcId;
+        }
+        
+        return false;
+    }
+
+    private function handleSingleStudentAllocation($studentId, $pcId, $pcChange, $allStudentIds)
+    {
+        if ($pcChange) {
+            return $this->handlePcChangeForSingleStudent($studentId, $pcId);
+        } else {
+            return $this->handleExistingPcForSingleStudent($studentId, $pcId, $allStudentIds);
+        }
+    }
+
+    private function handlePcChangeForSingleStudent($studentId, $pcId)
+    {
+        // Deactivate current PC allocation
+        PerformanceCoachStudents::where('student_id', $studentId)->update([
+            'status' => PerformanceCoachStudents::DEACTIVE,
+            'updated_by' => auth()->user()->id,
+            'updated_at' => date('Y-m-d H:i:s', time())
+        ]);
+        
+        // Check if PC already associated with this student
+        if ($this->updatePCCheck($pcId, $studentId)) {
+            $this->updateCallSchedulesForExistingPc($studentId, $pcId);
+            return 0;
+        } else {
+            $this->createNewPcAllocation($studentId, $pcId, 1);
+            $this->updateCallSchedulesForNewPc($studentId, $pcId);
+            return 0;
+        }
+    }
+
+    private function updateCallSchedulesForExistingPc($studentId, $pcId)
+    {
+        $student = Student::query()->where('id', $studentId)->first();
+        $student->performanceCoaches()
+            ->where('status', PerformanceCoachStudents::DEACTIVE)
+            ->orderBy('id', 'desc')
+            ->first()->user;
+        
+        // Update PC in call schedules
+        PerformanceCoachCallSchedule::where('student_id', $studentId)
+            ->whereNull('call_initiated_on')
+            ->update(['performance_coach_id' => $pcId]);
+        
+        // Update is_old_pc for new PC
+        PerformanceCoachCallSchedule::where('student_id', $studentId)
+            ->where('performance_coach_id', $pcId)
+            ->whereNotNull('call_initiated_on')
+            ->update(['is_old_pc' => PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH]);
+        
+        // Update is_old_pc for old PC
+        PerformanceCoachCallSchedule::where('student_id', $studentId)
+            ->where('performance_coach_id', '!=', $pcId)
+            ->whereNotNull('call_initiated_on')
+            ->update(['is_old_pc' => PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH]);
+    }
+
+    private function updateCallSchedulesForNewPc($studentId, $pcId)
+    {
+        // Update PC in call schedules
+        PerformanceCoachCallSchedule::where('student_id', $studentId)
+            ->whereNull('call_initiated_on')
+            ->update(['performance_coach_id' => $pcId]);
+        
+        // Update is_old_pc
+        PerformanceCoachCallSchedule::where('student_id', $studentId)
+            ->whereNotNull('call_initiated_on')
+            ->update(['is_old_pc' => PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH]);
+    }
+
+    private function handleExistingPcForSingleStudent($studentId, $pcId, $allStudentIds)
+    {
+        $countPCStudent = PerformanceCoachStudents::where('student_id', $studentId)->first();
+        if (!$countPCStudent) {
+            $this->createNewPcAllocation($studentId, $pcId, count($allStudentIds));
+            $this->callSchedular(
+                date('Y-m-d H:i:s'),
+                date('Y-m-d H:i:s', strtotime('+90 days')),
+                $studentId,
+                $pcId
+            );
+            return 0;
+        } else {
+            return 1;
+        }
+    }
+
+    private function handleMultipleStudentAllocation($studentId, $pcId, $pcChange, $allStudentIds)
+    {
+        if ($pcChange) {
+            return $this->handlePcChangeForMultipleStudents($studentId, $pcId, $allStudentIds);
+        } else {
+            return $this->handleExistingPcForMultipleStudents($studentId, $pcId, $allStudentIds);
+        }
+    }
+
+    private function handlePcChangeForMultipleStudents($studentId, $pcId, $allStudentIds)
+    {
+        PerformanceCoachStudents::where('student_id', $studentId)->update([
+            'status' => PerformanceCoachStudents::DEACTIVE,
+            'updated_by' => auth()->user()->id,
+            'updated_at' => date('Y-m-d H:i:s', time())
+        ]);
+        
+        if (!$this->updatePCCheck($pcId, $studentId)) {
+            $this->createNewPcAllocation($studentId, $pcId, count($allStudentIds));
+            return 0;
+        } else {
+            return 1;
+        }
+    }
+
+    private function handleExistingPcForMultipleStudents($studentId, $pcId, $allStudentIds)
+    {
+        $countPCStudent = PerformanceCoachStudents::where('student_id', $studentId)->first();
+        if (!$countPCStudent) {
+            $this->createNewPcAllocation($studentId, $pcId, count($allStudentIds));
+            return 0;
+        } else {
+            return 1;
+        }
+    }
+
+    private function createNewPcAllocation($studentId, $pcId, $studentCount)
+    {
+        $student = null;
+        
+        if ($studentCount == 1) {
+            $student = Student::query()->where('id', $studentId)->first();
+            $student->performanceCoaches()
+                ->where('status', PerformanceCoachStudents::DEACTIVE)
+                ->orderBy('id', 'desc')
+                ->first()->user;
+        }
+        
+        $pcs = new PerformanceCoachStudents();
+        $pcs->student_id = $studentId;
+        $pcs->performance_coach_id = $pcId;
+        $pcs->status = $studentCount == 1 
+            ? PerformanceCoachStudents::ACTIVE 
+            : PerformanceCoachStudents::PENDING;
+        $pcs->created_by = auth()->user()->id;
+        $pcs->save();
     }
 
     private function updatePCCheck($pc_id, $student_id): bool
@@ -310,7 +233,7 @@ trait PCMasterTrait
 
     public function callSchedular($startDate, $endDate, $stuId, $pcId)
     {
-        // $endDateCh
+       
         $diff =
             strtotime($endDate) - strtotime($startDate) > 0
             ? (strtotime($endDate) - strtotime($startDate)) / 86400
@@ -323,15 +246,14 @@ trait PCMasterTrait
                 $endDate,
                 $stuId,
                 $pcId
-                // $endDateCh
+              
             );
         }
     }
 
     public function countDate($number, $stdate, $endDate, $stuId, $pcId)
     {
-        // $endDateCh
-        // $weeklyLimit = $this->config->item('weeklyLimit');
+       
         $weeklyLimit = 12;
         if ($number <= $weeklyLimit) {
             if ($number == 1) {
@@ -354,7 +276,7 @@ trait PCMasterTrait
                     $endDate,
                     $stuId,
                     $pcId
-                    // $endDateCh
+                   
                 );
             } else {
                 return true;
@@ -378,7 +300,7 @@ trait PCMasterTrait
      * @param int $id
      * @return AnonymousResourceCollection
      */
-    public function pc_dashboard_allocation(): mixed
+    public function pcDashboardAllocation(): mixed
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -418,13 +340,16 @@ trait PCMasterTrait
         }
         return AllocationResource::collection($data)->additional([
             'meta' => [
-                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCount(),
-                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(),
-                'pauseAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationPausedAllocationCount(),
+                'allAllocation' => $this->performanceCoachCallRepository
+                    ->allWithSearchForDetailssWithOutPaginationCount(),
+                'currentAllocation' => $this->performanceCoachCallRepository
+                    ->allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(),
+                'pauseAllocation' => $this->performanceCoachCallRepository
+                    ->allWithSearchForDetailssWithOutPaginationPausedAllocationCount(),
                 'recentlyAdded' => $recentlyAdded,
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -447,7 +372,7 @@ trait PCMasterTrait
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -466,7 +391,7 @@ trait PCMasterTrait
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -489,7 +414,7 @@ trait PCMasterTrait
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -585,13 +510,17 @@ trait PCMasterTrait
         );
         return CallScheduleAllocationResource::collection($data)->additional([
             'meta' => [
-                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount(),
-                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(),
-                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(),
-                'pauseAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationPausedAllocationCount(),
+                'allAllocation' => $this->performanceCoachCallRepository
+                ->allWithSearchForDetailsssWithOutPaginationCount(),
+                'currentAllocation' => $this->performanceCoachCallRepository
+                ->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(),
+                'recentlyAdded' => $this->performanceCoachCallRepository
+                ->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(),
+                'pauseAllocation' => $this->performanceCoachCallRepository
+                ->allWithSearchForDetailssWithOutPaginationPausedAllocationCount(),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -613,7 +542,7 @@ trait PCMasterTrait
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -635,7 +564,7 @@ trait PCMasterTrait
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -657,7 +586,7 @@ trait PCMasterTrait
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -693,7 +622,8 @@ trait PCMasterTrait
      */
     public function calculateRangeForCursorsss($rows, $callType): mixed
     {
-        $totalRecordsCount = $this->performanceCoachCallRepository->allWithSearchWithOutPaginationCountsss(
+        $totalRecordsCount = $this->performanceCoachCallRepository
+        ->allWithSearchWithOutPaginationCountsss(
             $callType
         );
         if (request()?->has('cursor')) {
@@ -702,7 +632,8 @@ trait PCMasterTrait
                 return abort(500, 'Cursor value tempered');
             }
             if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->performanceCoachCallRepository->allWithSearchCountWithNextPageCursorsss(
+                $totalBeforeCursor = $this->performanceCoachCallRepository
+                ->allWithSearchCountWithNextPageCursorsss(
                     $callType,
                     $cursor->id,
                     ['*']
@@ -738,7 +669,7 @@ trait PCMasterTrait
      * @return JsonResponse
      * @throws Throwable
      */
-    public function update_call($callId, Request $request): JsonResponse
+    public function updateCall($callId, Request $request): JsonResponse
     {
         $request->validate([
             'callInitAt' => 'required',
@@ -800,7 +731,7 @@ trait PCMasterTrait
                 'status' => 1
             ]);
 
-            $outcome = PerformanceCoachCallOutcome::query()->create([
+            PerformanceCoachCallOutcome::query()->create([
                 'pc_call_schedule_id' => $call->id,
                 'outcome' => $request->input('outcome'),
                 'link' => $request->input('link')
@@ -821,7 +752,7 @@ trait PCMasterTrait
      * @return JsonResponse
      * @throws Throwable
      */
-    public function update_call_link($callId, Request $request): JsonResponse
+    public function updateCallLink($callId, Request $request): JsonResponse
     {
         $user = auth()->user();
         $request->validate([

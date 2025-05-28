@@ -104,4 +104,4 @@ class HandleMissedAssignments implements ShouldQueue
             \Log::error($e->getMessage());
         }
     }
-} 
+}

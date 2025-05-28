@@ -87,14 +87,6 @@ class Student extends Authenticatable
         );
     }
 
-    /**
-     * @return HasMany
-     */
-    // public function meetings(): HasMany
-    // {
-    //     return $this->hasMany(BookACallMeeting::class, 'student_id');
-    // }
-
 
     public function courses()
     {
