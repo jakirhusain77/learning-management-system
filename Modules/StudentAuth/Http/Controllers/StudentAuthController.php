@@ -62,7 +62,7 @@ class StudentAuthController extends Controller
             ->first();
 
         if ($student?->tmp_verification_token_expire_at->lt(now())) {
-            $this->addLoginActivityLog($student->id, 'login', 'failed', 'Token expired');
+            $this->addLoginActivityLog($student->id, 'login', 'failed', 'Student Login Failed dut to token expired');
             return apiResponse('', 'Token invalid.', 'error', 400);
         }
 
@@ -76,7 +76,7 @@ class StudentAuthController extends Controller
                 $student->password
             )
         ) {
-            $this->addLoginActivityLog($student->id, 'failed', 'Student tried with incorrect password.');
+            $this->addLoginActivityLog($student->id, 'failed', 'Student login failed as student tried with incorrect password.');
             throw ValidationException::withMessages([
                 'password' => ['Password is incorrect.']
             ]);
