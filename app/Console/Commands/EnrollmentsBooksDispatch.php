@@ -217,6 +217,8 @@ class EnrollmentsBooksDispatch extends Command
                 'course',
                 fn (Builder $builder) => $builder->whereHas(
                     'courseBooksMapping',
+                    fn (Builder $builder) => $builder->where('delivery_start_date', '>', today()),
+                    
                     fn (Builder $builder) => $builder->whereHas(
                         'book',
                         fn (Builder $builder) => $builder->where(
@@ -224,7 +226,6 @@ class EnrollmentsBooksDispatch extends Command
                             '=',
                             Book::SEND_ABLE,
                         )
-                        ->where('delivery_start_date', '>', today())
                     )
                 )
             )
