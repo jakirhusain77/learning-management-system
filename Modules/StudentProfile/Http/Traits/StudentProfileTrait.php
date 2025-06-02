@@ -539,9 +539,6 @@ trait StudentProfileTrait
             );
         }
 
-        // SEND MAIL IF ADDRESS CHANGED TO SPECIFIC USERS
-        $this->checkIfAddressChangedMail($student, $request);
-
         /** Update LMS */
         if ($student->lms_id !== null) {
             $country = Country::find($request->country_id);

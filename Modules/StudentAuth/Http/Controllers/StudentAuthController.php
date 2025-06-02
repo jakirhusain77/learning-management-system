@@ -175,6 +175,7 @@ class StudentAuthController extends Controller
     {
         Activity::create([
             'log_name' => 'Student Login',
+            'event' => $status == 'success' ? 'Student Login Success' : 'Student Login Failed',
             'description' => $message,
             'subject_id' => $studentId,
             'subject_type' => 'Modules\Student\Entities\Student',
