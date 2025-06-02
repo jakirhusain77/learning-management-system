@@ -14,6 +14,7 @@ use Modules\Auth\Http\Controllers\AuthController;
 use Modules\Student\Entities\Student;
 use Modules\StudentAuth\Http\Requests\LoginAndPasswordForgetEmailVerificationRequest;
 use Modules\StudentAuth\Http\Requests\LoginPasswordVerificationRequest;
+use Spatie\Activitylog\Models\Activity;
 
 class StudentAuthController extends Controller
 {
@@ -61,6 +62,7 @@ class StudentAuthController extends Controller
             ->first();
 
         if ($student?->tmp_verification_token_expire_at->lt(now())) {
+            $this->addLoginActivityLog($student->id, 'login', 'failed', 'Student Login Failed dut to token expired');
             return apiResponse('', 'Token invalid.', 'error', 400);
         }
 
@@ -74,6 +76,7 @@ class StudentAuthController extends Controller
                 $student->password
             )
         ) {
+            $this->addLoginActivityLog($student->id, 'failed', 'Student login failed as student tried with incorrect password.');
             throw ValidationException::withMessages([
                 'password' => ['Password is incorrect.']
             ]);
@@ -103,6 +106,12 @@ class StudentAuthController extends Controller
             $expirationTime = $tomorrowDate->setTime(23, 59);
             $tokenModel->update(['expires_at' => $expirationTime]);
         }
+        /*
+        this function is used to add activity log for student login in activity_logs table with sucess or failed status
+        */
+
+        $this->addLoginActivityLog($student->id, 'success', 'Student logged in successfully.');
+
 
         return apiResponse(
             [
@@ -159,6 +168,20 @@ class StudentAuthController extends Controller
                 env('LMS_SECRET'),
                 'HS256'
             )
+        ]);
+    }
+
+    private function addLoginActivityLog($studentId, $status, $message)
+    {
+        Activity::create([
+            'log_name' => 'Student Login',
+            'event' => $status == 'success' ? 'Student Login Success' : 'Student Login Failed',
+            'description' => $message,
+            'subject_id' => $studentId,
+            'subject_type' => 'Modules\Student\Entities\Student',
+            'causer_id' => $studentId,
+            'causer_type' => 'Modules\Student\Entities\Student',
+            'properties' => json_encode(['status' => $status])
         ]);
     }
 }
