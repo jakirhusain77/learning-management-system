@@ -213,20 +213,13 @@ class EnrollmentsBooksDispatch extends Command
                     $query->select(['id', 'batch_date']);
                 }
             ])
-            ->whereHas(
-                'course',
-                fn (Builder $builder) => $builder->whereHas(
-                    'courseBooksMapping',
-                    fn (Builder $builder) => $builder->where('delivery_start_date', '>', today()),
-                    
-                    fn (Builder $builder) => $builder->whereHas(
-                        'book',
-                        fn (Builder $builder) => $builder->where(
-                            'is_send_able',
-                            '=',
-                            Book::SEND_ABLE,
+            ->whereHas('course', fn (Builder $builder) =>
+                $builder->whereHas('courseBooksMapping', fn (Builder $builder) =>
+                    $builder
+                        ->where('delivery_start_date', '>', today())
+                        ->whereHas('book', fn (Builder $builder) =>
+                            $builder->where('is_send_able', Book::SEND_ABLE)
                         )
-                    )
                 )
             )
             ->groupBy(['student_id', 'course_id'])
