@@ -1162,7 +1162,7 @@ trait StudentTrait
             $studentData['enrollment_types'] = $enrollmentTypes;
             $studentData['enrollment_names'] = $enrollmentNames;
 
-            Mail::to($email['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
+            Mail::to($email['email'])->cc(['staging-ls-analytics@addictivelearn.com'])->queue(
                 new StatusActivated($request->get('status'), $email, $studentData)
             );
         }
@@ -1236,7 +1236,7 @@ trait StudentTrait
             // $studentData = $email;
             $studentData['enrollment_types'] = $enrollmentTypes;
             $studentData['enrollment_names'] = $enrollmentNames;
-            Mail::to($email['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
+            Mail::to($email['email'])->cc(['staging-ls-analytics@addictivelearn.com'])->queue(
                 new StatusDeactivated($request->get('status'), $email, $studentData)
             );
         }
