@@ -1236,7 +1236,7 @@ trait StudentTrait
             // $studentData = $email;
             $studentData['enrollment_types'] = $enrollmentTypes;
             $studentData['enrollment_names'] = $enrollmentNames;
-            Mail::to($email['email'])->cc(env('ADMIN_EMAIL_ID')))->queue(
+            Mail::to($email['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
                 new StatusDeactivated($request->get('status'), $email, $studentData)
             );
         }
