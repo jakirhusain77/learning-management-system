@@ -218,8 +218,10 @@ class StudentAssignmentImport implements
             ]);
             $studentName = $studentAssignment->enrollment->student->full_name;
             $course_name = $studentAssignment->enrollment->course->course_name;
-            Mail::to($studentAssignment->enrollment->student->email)->queue(
-                new StudentAssignmentCreated($studentAssignment,$studentName,$course_name)
+            $topic_name = $studentAssignment->enrollment->course->course_name;
+
+            Mail::to($studentAssignment->enrollment->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
+                new StudentAssignmentCreated($studentAssignment,$studentName,$course_name,$topic_name)
             );
 
             return [

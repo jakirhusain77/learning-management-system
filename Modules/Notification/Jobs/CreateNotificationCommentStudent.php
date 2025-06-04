@@ -71,7 +71,7 @@ class CreateNotificationCommentStudent implements ShouldQueue
                         $data['content'] = $this->data['comment'];
                         $data['user_name'] = $this->user->full_name;
                         $data['student'] = $email;
-                        Mail::to($email->email)->queue(new CreateNotificationCommentMail($data));
+                        Mail::to($email->email)->cc(env('ADMIN_EMAIL_ID'))->queue(new CreateNotificationCommentMail($data));
                     }
                 }
             });

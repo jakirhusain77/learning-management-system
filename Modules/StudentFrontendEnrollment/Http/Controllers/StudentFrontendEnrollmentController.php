@@ -380,7 +380,7 @@ class StudentFrontendEnrollmentController extends Controller
         $country_code=$student->countryRelation?->phone_code;
         $phone_no=$country_code.$phone;
         $name=$student->full_name;
-        Mail::to($enrollment->student->email)->queue(
+        Mail::to($enrollment->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
             new CertificateGenerate($course_name)
         );
         Mail::to("support@lawsikho.in")->queue(new CertificateGenerateAdmin($course_name,

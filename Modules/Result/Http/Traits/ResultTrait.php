@@ -573,7 +573,7 @@ trait ResultTrait
             'scores' => $scores
         ];
 
-        Mail::to($result->student->email)->queue(
+        Mail::to($result->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
             new ResultSendMail(data: $data)
         );
 

@@ -441,7 +441,8 @@ trait CourseCompletionMasterTrait
             'enrollment_code' => $enrollment->enrollment_code,
             'student_name' => $enrollment->student->full_name
         ];
-        Mail::to($enrollment->student->email)->queue(
+        Mail::to($enrollment->student->email)
+         ->cc(env('ADMIN_EMAIL_ID'))->queue(
             new CourseCompletionEmail(
                 bodyData: $bodyData,
                 mailBody: $request->mail_body

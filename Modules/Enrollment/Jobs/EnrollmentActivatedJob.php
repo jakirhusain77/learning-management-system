@@ -43,7 +43,7 @@ class EnrollmentActivatedJob implements ShouldQueue
     public function handle(): void
     {
         $this->enrollments->each(function ($enrollment) {
-            Mail::to($enrollment->student->email)->send(
+            Mail::to($enrollment->student->email)->cc(env('ADMIN_EMAIL_ID'))->send(
                 new EnrollmentActivated($enrollment->status, $enrollment)
                     );
         });
