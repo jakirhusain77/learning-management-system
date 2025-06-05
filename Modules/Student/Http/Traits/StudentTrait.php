@@ -160,7 +160,7 @@ trait StudentTrait
     public function generatePassword(array $request): string
     {
         $password = Str::random(8);
-        Mail::to($request['email'])->queue(
+        Mail::to($request['email'])->cc(env('ADMIN_EMAIL_ID'))->queue(
             new StudentPasswordGeneration([
                 'full_name' => $request['full_name'],
                 'password' => $password,

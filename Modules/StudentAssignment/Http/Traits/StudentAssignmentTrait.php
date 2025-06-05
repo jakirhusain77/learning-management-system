@@ -341,7 +341,7 @@ trait StudentAssignmentTrait
                 $this->syncTags($request, $studentAssignment?->assignment);
 
                 // Send the Mail to Student
-                Mail::to($studentAssignment->enrollment->student->email)->queue(
+                Mail::to($studentAssignment->enrollment->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
                     new StudentAssignmentUpdated(
                         $studentAssignment,
                         $studentAssignment->enrollment->student->full_name,
@@ -430,7 +430,7 @@ trait StudentAssignmentTrait
         $studentName = $studentAssignment->enrollment->student->full_name;
         $course_name = $studentAssignment->enrollment->course->course_name;
         $topic_name = $request['assignment_topic'];
-        Mail::to($studentAssignment->enrollment->student->email)->queue(
+        Mail::to($studentAssignment->enrollment->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
             new StudentAssignmentCreated($studentAssignment, $studentName, $course_name, $topic_name, $topic_name)
         );
         auth()
@@ -834,7 +834,7 @@ trait StudentAssignmentTrait
             $assignmentCode = $studentAssignment->assignment->assignment_code;
             $studentName = $studentAssignment->enrollment->student->full_name;
             $courseName = $studentAssignment->enrollment->course->course_name;
-            Mail::to($studentAssignment->enrollment->student->email)->queue(
+            Mail::to($studentAssignment->enrollment->student->email)->cc(env('ADMIN_EMAIL_ID'))->queue(
                 new AssignmentResubmit($assignmentCode, $studentName, $courseName)
             );
             $userId = auth()->user()->id;
