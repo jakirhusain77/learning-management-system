@@ -11,6 +11,8 @@ use Modules\StudentDegree\Repositories\Interfaces\StudentDegreeRepositoryInterfa
 class StudentDegreeRepository extends BaseRepository implements
     StudentDegreeRepositoryInterface
 {
+    private const DEGREE_QUESTION = 'What are the educational degrees and diplomas that you hold?';
+
     /**
      * UserRepository constructor.
      *
@@ -35,7 +37,7 @@ class StudentDegreeRepository extends BaseRepository implements
                 'question',
                 'question',
                 'LIKE',
-                '%What are the educational degrees and diplomas that you hold?%'
+                '%' . self::DEGREE_QUESTION . '%'
             )
             ->when(
                 !is_null(request('search')),
@@ -77,7 +79,7 @@ class StudentDegreeRepository extends BaseRepository implements
                 'question',
                 'question',
                 'LIKE',
-                '%What are the educational degrees and diplomas that you hold?%'
+                '%' . self::DEGREE_QUESTION . '%'
             )
             ->offset($offset)
             ->limit($limit)
@@ -92,16 +94,21 @@ class StudentDegreeRepository extends BaseRepository implements
     {
         $searchTerm = request('search');
 
-        $query = $this->model::query();
+        $query = $this->model::query()
+            ->select('answer')
+            ->distinct()
+            ->whereHas('question', function($q) {
+                $q->where('question', 'LIKE', '%' . self::DEGREE_QUESTION . '%');
+            });
 
         if (!is_null($searchTerm)) {
             $query->where('answer', 'LIKE', '%' . $searchTerm . '%');
         }
 
-        $query->whereHas('question', function($q) {
-            $q->where('question', 'LIKE', '%What are the educational degrees and diplomas that you hold?%');
-        });
+        if (!empty($relations)) {
+            $query->with($relations);
+        }
 
-        return $query->distinct('answer')->count('answer');
+        return $query->count();
     }
 }
