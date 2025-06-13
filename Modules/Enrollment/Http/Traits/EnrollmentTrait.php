@@ -3110,9 +3110,9 @@ trait EnrollmentTrait
         try {
 
             if ($siftBatch) {
-                $description = 'Batch Added Successfully with all assignments in this batch added to this student';
+                $description = 'Batch Added Successfully with all assignments in this batch added to this student : ' . $dbEnrollment->comment;
             } else {
-                $description = 'Batch Added Successfully';
+                $description = 'Batch Added Successfully with comment : ' . $dbEnrollment->comment;
             }
 
             Activity::create([
@@ -3158,7 +3158,7 @@ trait EnrollmentTrait
             // Common activity creation for batch migration
             Activity::create([
                 'log_name' => 'Batch Migrated to ' . $new_batch_date,
-                'description' => 'The batch migration to the ' . $new_batch_date . ' batch',
+                'description' => 'The batch migration to the ' . $new_batch_date . ' batch with comment : ' . $secondLatestEnrollment->comment,
                 'subject_type' => Enrollment::class,
                 'event' => 'Batch is migrated to other Batch',
                 'subject_id' => $secondLatestEnrollment->id,
@@ -3168,13 +3168,13 @@ trait EnrollmentTrait
             // Determine the description based on conditions
             if ($request->shift_batch == 1 && $request->shift_assignment == 0) {
                 $description = 'Batch migration successfull from the ' . $old_batch_date .
-                    ' batch, with all assignments in this batch assigned to this student';
+                    ' batch, with all assignments in this batch assigned to this student with comment : ' . $secondLatestEnrollment->comment;
             } elseif ($request->shift_batch == 0 && $request->shift_assignment == 1) {
                 $description = 'Batch migration from the ' . $old_batch_date .
                     ' batch completed successfully. All assignments from previous batches ' .
-                    'have been assigned to this student';
+                    'have been assigned to this student with comment : ' . $secondLatestEnrollment->comment;
             } else {
-                $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully';
+                $description = 'Batch migration from the ' . $old_batch_date . ' batch completed successfully with comment : ' . $secondLatestEnrollment->comment;
             }
 
             // Create activity for batch migration with dynamic description
