@@ -67,5 +67,6 @@ class Kernel extends HttpKernel
         'json.response' => \App\Http\Middleware\ForceJsonResponse::class,
         'last.login' => \App\Http\Middleware\StudentActivity::class,
         'check_ip' => \App\Http\Middleware\CheckIpMiddleware::class,
+        'log.third.party' => \App\Http\Middleware\LogThirdPartyRequestResponse::class,
     ];
 }
