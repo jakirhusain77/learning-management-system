@@ -7,7 +7,7 @@ use Modules\LawSikho\Http\Controllers\LawSikhoController;
 use Modules\Student\Http\Controllers\StudentController;
 
 
-Route::middleware(['json.response'])
+Route::middleware(['json.response', 'log.third.party'])
     ->prefix('v1')
     ->group(function () {
         /** Student */
