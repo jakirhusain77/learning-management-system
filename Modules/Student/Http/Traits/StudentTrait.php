@@ -233,11 +233,15 @@ trait StudentTrait
 
         // check if logged in user has data
         if (count($data) > 0) {
+
+               $questionIds = $data->pluck('question_id')->unique()->toArray();
+            $questions = EnrollmentQuestion::whereIn('id', $questionIds)->get()->keyBy('id');
+
             foreach ($data as $value) {
-                $question = EnrollmentQuestion::where(
-                    'id',
-                    $value->question_id
-                )->first();
+                $question = $questions->get($value->question_id);
+                if (!$question) {
+                    continue;
+                }
 
                 $qstn = [
                     'question' => $question->question,
@@ -250,6 +254,24 @@ trait StudentTrait
 
                 array_push($question_answer, $qstn);
             }
+            // $eQ = new EnrollmentQuestion();
+            // foreach ($data as $value) {
+            //     $question = $eQ->where(
+            //         'id',
+            //         $value->question_id
+            //     )->first();
+
+            //     $qstn = [
+            //         'question' => $question->question,
+            //         'answer' => $this->enrollmentQuestionAnswerRepo->specificStudentWithSpecificQuestion(
+            //             $student->id,
+            //             $question->id,
+            //             ['is_other', 'answer']
+            //         )
+            //     ];
+
+            //     array_push($question_answer, $qstn);
+            // }
         }
         return apiResponse(['enrollment_form_data' => $question_answer]);
     }
