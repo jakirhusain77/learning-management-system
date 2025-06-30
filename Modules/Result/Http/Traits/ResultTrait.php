@@ -423,16 +423,17 @@ trait ResultTrait
                 $result_ids[] = $id['id'];
             }
 
-            $i = 0;
-            $response = [];
-            foreach ($result_ids as $val) {
+            $evaluatorAssignments = [];
+            foreach ($result_ids as $i => $resultId) {
                 $evalIndex = $i % $totalEvaluator;
-                $updateArray = [
-                    'evaluator_id' => $request['evaluator_id'][$evalIndex]
-                ];
-                $response[] = $this->resultRepo->update($val, $updateArray);
+                $evaluatorId = $request['evaluator_id'][$evalIndex];
+                $evaluatorAssignments[$evaluatorId][] = $resultId;
+            }
 
-                $i++;
+            $response = [];
+            foreach ($evaluatorAssignments as $evaluatorId => $ids) {
+                $updated = Result::whereIn('id', $ids)->update(['evaluator_id' => $evaluatorId]);
+                $response[] = ['evaluator_id' => $evaluatorId, 'updated_count' => $updated, 'result_ids' => $ids];
             }
 
             return apiResponse(
@@ -442,16 +443,17 @@ trait ResultTrait
             );
         }
 
-        $i = 0;
-        $response = [];
-        foreach ($request['result_id'] as  $val) {
+        $evaluatorAssignments = [];
+        foreach ($request['result_id'] as $i => $val) {
             $evalIndex = $i % $totalEvaluator;
-            $updateArray = [
-                'evaluator_id' => $request['evaluator_id'][$evalIndex]
-            ];
-            $response[] = $this->resultRepo->update($val, $updateArray);
+            $evaluatorId = $request['evaluator_id'][$evalIndex];
+            $evaluatorAssignments[$evaluatorId][] = $val;
+        }
 
-            $i++;
+        $response = [];
+        foreach ($evaluatorAssignments as $evaluatorId => $ids) {
+            $updated = Result::whereIn('id', $ids)->update(['evaluator_id' => $evaluatorId]);
+            $response[] = ['evaluator_id' => $evaluatorId, 'updated_count' => $updated, 'result_ids' => $ids];
         }
 
         return apiResponse(

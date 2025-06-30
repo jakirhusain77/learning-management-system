@@ -166,8 +166,7 @@ class AddUserToMeetingsAPI implements ShouldQueue
 
             if ($response->successful()) {
 
-
-                $url = $baseUrl . 'create-account?token=' . $token . '&brandId=1';
+                $url = $baseUrl . 'create-new-account-steps?email_token=' . $token . '&brandId=2';
 
 
                 Mail::to($user->email)->send(new UserRegisteredInSchedulingApp($user, $url));
