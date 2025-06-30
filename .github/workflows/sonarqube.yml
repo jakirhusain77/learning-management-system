@@ -1,0 +1,21 @@
+name: production release code check
+on:
+  push:
+    branches: ['production']
+
+
+jobs:
+  sonarqube:
+    name: SonarQube Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: SonarQube Scan
+        uses: sonarsource/sonarqube-scan-action@master
+        env:
+          SONAR_TOKEN: ${{ secrets.PROD_SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.PROD_SONAR_HOST_URL }}
