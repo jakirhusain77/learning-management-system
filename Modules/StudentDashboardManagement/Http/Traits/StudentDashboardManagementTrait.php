@@ -887,7 +887,7 @@ trait StudentDashboardManagementTrait
                 $hidedSteps[] = $journeyStep->id;
             }
         }
-        $decodedData = $dcodeData->filter(function ($step) use ($hidedSteps) {
+        $decodedData = collect($dcodeData)->filter(function ($step) use ($hidedSteps) {
            return !in_array($step->id, $hidedSteps);
         });
 
