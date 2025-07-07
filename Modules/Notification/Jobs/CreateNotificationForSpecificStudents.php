@@ -57,11 +57,7 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
             DB::transaction(function () use ($students) {
                 
 
-               $update_notification = Notification::find($this->notification_id);
-               $update_notification->status = 1;
-               $update_notification->sent_at = now();
-               $update_notification->request_data = null;
-               $update_notification->save();
+       
 
                 // table => 'notification_tag'
                 $notification_tag = new NotificationTag();
