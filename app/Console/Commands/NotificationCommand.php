@@ -33,7 +33,7 @@ class NotificationCommand extends Command
            
             CreateNotificationForSpecificStudents::dispatch(
                 json_decode($item->request_data, true), 
-                auth()->user(),
+              //  auth()->user(),
                 $item->id
             )->onQueue('default_medium');
             $item->status = 1;
