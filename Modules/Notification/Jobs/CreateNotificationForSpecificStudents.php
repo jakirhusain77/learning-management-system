@@ -28,7 +28,7 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
 
     public function __construct(
         protected array $requestData,
-        //protected User $user,
+        protected User $user,
         protected int $notification_id
     ) {
     }

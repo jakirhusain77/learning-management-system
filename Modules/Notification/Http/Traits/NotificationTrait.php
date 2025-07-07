@@ -84,7 +84,7 @@ trait NotificationTrait
         $notification->created_by = auth()->user()->id;
         $notification->request_data = json_encode($request->all());
         if ($request->radio == 'now') {
-            $notification->sent_at = now();
+           // $notification->sent_at = now();
             $notification->scheduled_time = now();
         } else {
           //  $notification->sent_at = now();
