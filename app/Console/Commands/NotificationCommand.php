@@ -30,9 +30,7 @@ class NotificationCommand extends Command
         //
         $notification = Notification::where('status', '=', 0)->where('scheduled_time', '<=', now())->get();
         foreach ($notification as $item) {
-            $item->status = 1;
-            $item->sent_at = now();
-            $item->save();
+        
             CreateNotificationForSpecificStudents::dispatch(
                 $item->request_data,
                // auth()->user(),
