@@ -28,7 +28,8 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
 
     public function __construct(
         protected array $requestData,
-        protected User $user
+      //  protected User $user,
+        protected int $notification_id
     ) {
     }
 
@@ -54,41 +55,26 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
         // check if the students count is 0
         if ($students->count() != 0) {
             DB::transaction(function () use ($students) {
-                $notification = new Notification();
-                $notification->title = $this->requestData['title'];
-                $notification->content = $this->requestData['content'];
-                $notification->category_id = $this->requestData['category_id'];
-                $notification->created_by = $this->user->id;
-                if ($this->requestData['radio'] == 'now') {
-                    $notification->sent_at = now();
-                    $notification->scheduled_time = now();
-                } else {
-                    $notification->sent_at = now();
-                    $notification->scheduled_time = date(
-                        'Y-m-d H:i:s',
-                        strtotime($this->requestData['scheduled_time'])
-                    );
-                }
-                $notification->save();
+                
 
-                $notification_id = $notification->id;
+       
 
                 // table => 'notification_tag'
                 $notification_tag = new NotificationTag();
-                $notification_tag->notification_id = $notification_id;
+                $notification_tag->notification_id = $this->notification_id;
                 $notification_tag->tag_id = $this->requestData['tag_id'];
                 $notification_tag->save();
 
                 // table => 'channel_notification'
                 $notification_channel = new ChannelNotification();
-                $notification_channel->notification_id = $notification_id;
+                $notification_channel->notification_id = $this->notification_id;
                 $notification_channel->channel_id =
                     $this->requestData['channel_id'];
                 $notification_channel->save();
 
                 foreach ($students as $student) {
                     $notification_user = new NotificationUser();
-                    $notification_user->notification_id = $notification_id;
+                    $notification_user->notification_id = $this->notification_id;
                     $notification_user->user_id = $student->id;
                     $notification_user->save();
 
@@ -106,7 +92,7 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
                 if (isset($this->requestData['course_id'])) {
                     foreach ($this->requestData['course_id'] as $course) {
                         $course_notification = new CourseNotification();
-                        $course_notification->notification_id = $notification_id;
+                        $course_notification->notification_id = $this->notification_id;
                         $course_notification->course_id = $course;
                         $course_notification->save();
                     }
@@ -116,7 +102,7 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
                     foreach ($this->requestData['batch_id'] as $batch) {
                         // table => 'batch_notification'
                         $batch_notification = new BatchNotification();
-                        $batch_notification->notification_id = $notification_id;
+                        $batch_notification->notification_id = $this->notification_id;
                         $batch_notification->batch_id = $batch;
                         $batch_notification->save();
                     }
@@ -126,7 +112,7 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
                     foreach ($this->requestData['package_id'] as $package) {
                         // table => 'package_notification'
                         $package_notification = new PackageNotification();
-                        $package_notification->notification_id = $notification_id;
+                        $package_notification->notification_id = $this->notification_id;
                         $package_notification->package_id = $package;
                         $package_notification->save();
                     }

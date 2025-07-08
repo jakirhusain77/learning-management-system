@@ -379,7 +379,7 @@ class NotificationRepository extends BaseRepository implements
     public function total_pending_notification(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-            ->where('sent_at', '=', null)
+            ->where('status', '=', 0)
             ->count();
     }
 
@@ -390,7 +390,7 @@ class NotificationRepository extends BaseRepository implements
     public function total_sent_notification(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-            ->where('sent_at', '!=', null)
+            ->where('status', '=', 1)
             ->count();
     }
 
