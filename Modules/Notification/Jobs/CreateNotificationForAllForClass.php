@@ -54,6 +54,7 @@ class CreateNotificationForAllForClass implements ShouldQueue
                     strtotime($this->data['scheduled_time'])
                 );
             }
+            $notification->status = 1; // 0 => pending, 1 => sent
             $notification->save();
 
             $notification_id = $notification->id;
