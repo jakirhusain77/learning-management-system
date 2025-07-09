@@ -102,7 +102,7 @@ trait NotificationTrait
         $notification = Notification::find($id);
         $notification->status = 2;
         $notification->save();
-        return apiResponse([], 'Notification Status Changed');
+        return apiResponse([], 'Notification Deleted');
     }
 
     /**
