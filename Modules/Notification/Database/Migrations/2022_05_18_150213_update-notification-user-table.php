@@ -13,7 +13,7 @@ class UpdateNotificationUserTable extends Migration
      */
     public function up()
     {
-        Schema::table('notification_user', function($table) {
+        Schema::table('notification_user', function(Blueprint $table) {
             $table->datetime('read_at')->nullable();
             $table->tinyInteger('new_comments')->default(0);
         });
@@ -26,7 +26,7 @@ class UpdateNotificationUserTable extends Migration
      */
     public function down()
     {
-        Schema::table('notification_user', function($table) {
+        Schema::table('notification_user', function(Blueprint $table) {
             $table->dropColumn('read_at');
             $table->dropColumn('new_comments');
         });

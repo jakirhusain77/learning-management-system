@@ -27,6 +27,7 @@ class NotificationResource extends JsonResource
                     'scheduled_time',
                     'new_comments',
                     'category_id',
+                    'status',
                 ])
             ),
             'sent_at' => date(

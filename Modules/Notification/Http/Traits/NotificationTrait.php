@@ -98,6 +98,13 @@ trait NotificationTrait
         return apiResponse([], 'Notification Created');
     }
 
+    public function changeNotificationStatus($id){
+        $notification = Notification::find($id);
+        $notification->status = 2;
+        $notification->save();
+        return apiResponse([], 'Notification Deleted');
+    }
+
     /**
      * @param StoreNotificationRequest $request
      * @return JsonResponse
