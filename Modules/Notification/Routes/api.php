@@ -55,7 +55,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'image_upload'
         ])->name('text_editor.image_upload');
 
-        Route::put( 'notification/{notification_id}', [
+        Route::put( 'notification-status/{notification_id}', [
             NotificationController::class,
             'changeNotificationStatus'
         ])->name('notification.change.status');
