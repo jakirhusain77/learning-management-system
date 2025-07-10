@@ -30,10 +30,10 @@ class NotificationResource extends JsonResource
                     'status',
                 ])
             ),
-            'sent_at' => date(
+            'sent_at' =>$this->sent_at ? date(
                 'Y-m-d G:i:s',
                 strtotime($this->sent_at)
-            ),
+            ) : null,
             'category' => $this->category->only('title'),
             'tags' => $this->tags->map(function ($tag) {
                 return $tag->notificationTag->only('id', 'title');
