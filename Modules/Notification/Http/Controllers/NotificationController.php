@@ -100,7 +100,19 @@ class NotificationController extends Controller
         $notification->category_id = $request->category_id;
         $notification->created_by = auth()->user()->id;
         $req = json_decode($notification->request_data);
-        $request->merge(['student_id' => $req->student_id]);
+        if($req->has('student_id')){
+            $request->merge(['student_id' => $req->student_id]);
+        }
+        if($req->has('course_id')){
+            $request->merge(['course_id' => $req->course_id]);
+        }
+        if($req->has('batch_id')){
+            $request->merge(['batch_id' => $req->batch_id]);
+        }
+        if($req->has('package_id')){
+            $request->merge(['package_id' => $req->package_id]);
+        }
+       
         $notification->request_data = json_encode($request->all());
         if ($request->radio == 'now') {
        
