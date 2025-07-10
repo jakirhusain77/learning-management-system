@@ -55,7 +55,7 @@ class NotificationController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    function show($id){
+   public function show($id){
         $notification = Notification::find($id);
         return apiResponse([
             'notification' => $notification
@@ -70,7 +70,7 @@ class NotificationController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    function update(Request $request, $id){
+     public function update(Request $request, $id){
         $request->validate([
             'title' => 'required',
             'content' => 'required',
