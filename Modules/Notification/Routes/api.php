@@ -59,4 +59,13 @@ Route::middleware(['auth:sanctum', 'json.response'])
             NotificationController::class,
             'changeNotificationStatus'
         ])->name('notification.change.status');
+
+        Route::get('notification/{id}', [
+            NotificationController::class,
+            'show'
+        ])->name('notification.show');
+        Route::put('notification/{id}', [
+            NotificationController::class,
+            'update'
+        ])->name('notification.update');
     });
