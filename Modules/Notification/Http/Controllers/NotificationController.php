@@ -13,6 +13,7 @@ use Modules\Notification\Entities\Notification;
 use Modules\Notification\Entities\NotificationCategory;
 use Modules\Notification\Entities\NotificationTag;
 use Modules\Notification\Entities\NotificationChannel;
+use Modules\Notification\Entities\NotificationTags;
 use Modules\Notification\Entities\Tag;
 
 class NotificationController extends Controller
@@ -65,14 +66,14 @@ class NotificationController extends Controller
         $request_data = json_decode($notification->request_data);
 
       
-        $tags = NotificationTag::find($request_data->tag_id);
+        
         $notification->category = NotificationCategory::find($request_data->category_id);
-        $notification->tags = NotificationTag::find($request_data->tag_id);
+        $notification->tags = NotificationTags::find($request_data->tag_id);
         $notification->channel = NotificationChannel::find($request_data->channel_id);
+        $notification->radio = $request_data->radio;
         return apiResponse([
             'notification' => $notification,
-            'category' => $category,
-            'tags' => $tags
+            
         ], 'Success', 'success', 200);
     }
 
