@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Modules\Notification\Entities\Notification;
 use Modules\Notification\Entities\NotificationCategory;
 use Modules\Notification\Entities\NotificationTag;
+use Modules\Notification\Entities\NotificationChannel;
 use Modules\Notification\Entities\Tag;
 
 class NotificationController extends Controller
