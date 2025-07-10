@@ -63,8 +63,11 @@ class NotificationController extends Controller
 
         $request_data = json_decode($notification->request_data);
 
-        $category = NotificationCategory::find($request_data->category_id);
-        $tags = NotificationTag::find($request_data->tags);
+      
+        $tags = NotificationTag::find($request_data->tag_id);
+        $notification->category = NotificationCategory::find($request_data->category_id);
+        $notification->tags = NotificationTag::find($request_data->tag_id);
+        $notification->channel = NotificationChannel::find($request_data->channel_id);
         return apiResponse([
             'notification' => $notification,
             'category' => $category,
