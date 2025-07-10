@@ -93,12 +93,14 @@ class NotificationController extends Controller
             'radio' => 'required',
             'scheduled_time' => 'required_if:radio,later',
         ]);
-
+        
         $notification = Notification::find($id);
         $notification->title = $request->title;
         $notification->content = $request->content;
         $notification->category_id = $request->category_id;
         $notification->created_by = auth()->user()->id;
+        $req = json_decode($notification->request_data);
+        $request->merge(['student_id' => $req->student_id]);
         $notification->request_data = json_encode($request->all());
         if ($request->radio == 'now') {
        
