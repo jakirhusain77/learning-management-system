@@ -113,40 +113,27 @@ trait NotificationTrait
     public function create_notification_for_all(
     StoreNotificationRequest $request
 ): JsonResponse {
-    // Check if scheduled time is 'now'
-    if ($request->radio == 'now') {
-        // Dispatch the job immediately
-        CreateNotificationForAll::dispatch(
-            $request->all(),
-            auth()->user()
-        )->onQueue('default_medium');
-
-        // Return a success response
-        return apiResponse([], 'Notifications creation started.');
-    } else {
-        // Parse the scheduled time and check if it's in the future
-        try {
-            // Parse the scheduled time
-            $scheduledTime = Carbon::parse($request->scheduled_time);
-
-            // Calculate the delay in minutes
-            $delay = now()->diffInSeconds($scheduledTime);
-         
-            // Dispatch the job with delay
-            CreateNotificationForAll::dispatch(
-                $request->all(),
-                auth()->user()
-            )->onQueue('default_medium')
-             ->delay(now()->addSecond($delay));
-
-            // Return a success response
-            return apiResponse([], 'Notifications creation started.');
-        } catch (\Exception $e) {
-            // Handle any exceptions (e.g., invalid date format)
-           return apiResponse([], 'Invalid Scheddule time');
-        }
+     // Check if scheduled time is 'now'
+     $notification = new Notification();
+     $notification->title = $request->title;
+     $notification->content = $request->content;
+     $notification->category_id = $request->category_id;
+     $notification->created_by = auth()->user()->id;
+     $notification->request_data = json_encode($request->all());
+     if ($request->radio == 'now') {
+        // $notification->sent_at = now();
+         $notification->scheduled_time = now();
+     } else {
+       //  $notification->sent_at = now();
+         $notification->scheduled_time = date(
+             'Y-m-d H:i:s',
+             strtotime($request->scheduled_time)
+         );
+     }
+     $notification->save();
+     return apiResponse([], 'Notification Created');
     }
-}
+
 
 
 
