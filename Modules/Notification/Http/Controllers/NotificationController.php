@@ -10,6 +10,9 @@ use Modules\Notification\Http\Traits\NotificationTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Modules\Notification\Entities\Notification;
+use Modules\Notification\Entities\NotificationCategory;
+use Modules\Notification\Entities\NotificationTag;
+use Modules\Notification\Entities\Tag;
 
 class NotificationController extends Controller
 {
@@ -57,9 +60,16 @@ class NotificationController extends Controller
 
    public function show($id){
         $notification = Notification::find($id);
+
+        $request_data = json_decode($notification->request_data);
+
+        $category = NotificationCategory::find($request_data->category_id);
+        $tags = NotificationTag::find($request_data->tags);
         return apiResponse([
-            'notification' => $notification
-        ], 'Success', 'success', 200); 
+            'notification' => $notification,
+            'category' => $category,
+            'tags' => $tags
+        ], 'Success', 'success', 200);
     }
 
     /**
