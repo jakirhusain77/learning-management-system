@@ -65,7 +65,6 @@ class EnrollmentsBooksDispatch extends Command
         $logs = BookDeliveryLog::query()
             ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
             ->where('is_deliverable', '=', BookDeliveryLog::DELIVERABLE)
-            ->where('country', 'LIKE', '%india%')
             ->lazy(400);
 
         $localFileName = storage_path("tmp/{$filename}");
