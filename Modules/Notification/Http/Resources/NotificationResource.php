@@ -7,7 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\Notification\Entities\CourseNotification;
 use Modules\Notification\Entities\NotificationCategory;
+use Modules\Notification\Entities\NotificationChannel;
+use Modules\Notification\Entities\PackageNotification;
 
 class NotificationResource extends JsonResource
 {
@@ -41,8 +44,12 @@ class NotificationResource extends JsonResource
             }),
             'channel' => $this->channel->map(function ($nc) {
                 return $nc->notification_channel->only('id', 'title');
+            }) ?? NotificationChannel::where('id', $this->request->channel_id)->map(function ($nc) {
+                return $nc->notification_channel->only('id', 'title');
             }),
             'course_notification' => $this->course_notification->map(function ($cn) {
+                return $cn->courses->only('id', 'course_name');
+            }) ?? CourseNotification::whereIn('id', $this->request->course_id)->map(function ($cn) {
                 return $cn->courses->only('id', 'course_name');
             }),
             'batch_notification' => $this->batch_notification->map(function ($bn) {
@@ -50,7 +57,9 @@ class NotificationResource extends JsonResource
             }),
             'package_notification' => $this->package_notification->map(function ($pn) {
                 return $pn->packages->only('id', 'name');
-            })
+            }) ?? PackageNotification::whereIn('id', $this->request->package_id)->map(function ($pn) {
+                return $pn->packages->only('id', 'name');
+            }),
         ];
     }
 }
