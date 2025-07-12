@@ -24,6 +24,77 @@ class NotificationResource extends JsonResource
      */
     public function toArray($request)
     {
+        $tag = null;
+        if($this->tags == null || $this->tags->isEmpty()){
+            $tag = $this->tags->map(function ($tag) {
+                return $tag->notificationTag->only('id', 'title');
+            });
+        }else{
+            if($this->request->has('tag_id')){
+                $tag = NotificationTag::whereIn('id', $this->request->tag_id)->map(function ($tag) {
+                    return $tag->notificationTag->only('id', 'title');
+                });
+            }else {
+                      $tag = null;
+            }
+        }
+        $channel = null;
+        if($this->channel == null || $this->channel->isEmpty()){
+            $channel = $this->channel->map(function ($channel) {
+                return $channel->notificationChannel->only('id', 'title');
+            });
+        }else{
+            if($this->request->has('channel_id')){
+                $channel = NotificationChannel::where('id', $this->request->channel_id)->map(function ($channel) {
+                    return $channel->notificationChannel->only('id', 'title');
+                });
+            }else {
+                $channel = null;
+            }
+        }
+        $course = null;
+        if($this->course_notification == null || $this->course_notification->isEmpty()){
+            $course = $this->course_notification->map(function ($course) {
+                return $course->courses->only('id', 'course_name');
+            });
+        }else{
+            if($this->request->has('course_id')){
+                $course = CourseNotification::whereIn('id', $this->request->course_id)->map(function ($course) {
+                    return $course->courses->only('id', 'course_name');
+                });
+            }else {
+                $course = null;
+            }
+        }
+        $batch = null;
+        if($this->batch_notification == null || $this->batch_notification->isEmpty()){
+            $batch = $this->batch_notification->map(function ($batch) {
+                return $batch->batches->only('id', 'batch_date');
+            });
+        }else{
+            if($this->request->has('batch_id')){    
+                $batch = BatchNotification::whereIn('id', $this->request->batch_id)->map(function ($batch) {
+                    return $batch->batches->only('id', 'batch_date');
+                });
+            }else {
+                $batch = null;
+            }
+        }
+        $package = null;
+        if($this->package_notification == null || $this->package_notification->isEmpty()){
+            $package = $this->package_notification->map(function ($package) {
+                return $package->packages->only('id', 'name');
+            });
+        }else{
+            if($this->request->has('package_id')){
+                $package = PackageNotification::whereIn('id', $this->request->package_id)->map(function ($package) {
+                    return $package->packages->only('id', 'name');
+                });
+            }else {
+                $package = null;
+            }
+        }
+
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
@@ -41,31 +112,11 @@ class NotificationResource extends JsonResource
                 strtotime($this->sent_at)
             ) : null,
             'category' => $this->category->only('title') ?? NotificationCategory::find($this->request->category_id)->only('title'),
-            'tags' => $this->tags == null || $this->tags->isEmpty() ? $this->tags->map(function ($tag) {
-                return $tag->notificationTag->only('id', 'title');
-            }) : NotificationTag::whereIn('id', $this->request->tag_id)->map(function ($tag) {
-                return $tag->notificationTag->only('id', 'title');
-            }),
-            'channel' => $this->channel == null || $this->channel->isEmpty() ? $this->channel->map(function ($nc) {
-                return $nc->notification_channel->only('id', 'title');
-            }) : NotificationChannel::where('id', $this->request->channel_id)->map(function ($nc) {
-                return $nc->notification_channel->only('id', 'title');
-            }),
-            'course_notification' => $this->course_notification == null || $this->course_notification->isEmpty() ? $this->course_notification->map(function ($cn) {
-                return $cn->courses->only('id', 'course_name');
-            }) : CourseNotification::whereIn('id', $this->request->course_id)->map(function ($cn) {
-                return $cn->courses->only('id', 'course_name');
-            }),
-            'batch_notification' => $this->batch_notification == null || $this->batch_notification->isEmpty() ? $this->batch_notification->map(function ($bn) {
-                return $bn->batches->only('id', 'batch_date');
-            }) : BatchNotification::whereIn('id', $this->request->batch_id)->map(function ($bn) {
-                return $bn->batches->only('id', 'batch_date');
-            }),
-            'package_notification' => $this->package_notification == null || $this->package_notification->isEmpty() ? $this->package_notification->map(function ($pn) {
-                return $pn->packages->only('id', 'name');
-            }) : PackageNotification::whereIn('id', $this->request->package_id)->map(function ($pn) {
-                return $pn->packages->only('id', 'name');
-            }),
+            'tags' => $tag,
+            'channel' => $channel,
+            'course_notification' => $course,
+            'batch_notification' => $batch,
+            'package_notification' => $package,
         ];
     }
 }
