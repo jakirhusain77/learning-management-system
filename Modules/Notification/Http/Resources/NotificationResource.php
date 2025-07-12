@@ -67,7 +67,9 @@ class NotificationResource extends JsonResource
             });
         }else{
             if(isset($request_data->course_id)){
-                $course = Course::select('id', 'course_name')->whereIn('id', [(int)$request_data->course_id])->get()->toArray();
+                // Handle array of course IDs
+                $course_ids = is_array($request_data->course_id) ? $request_data->course_id : [$request_data->course_id];
+                $course = Course::select('id', 'course_name')->whereIn('id', array_map('intval', $course_ids))->get()->toArray();
             }else {
                 $course = [];
             }
@@ -79,7 +81,9 @@ class NotificationResource extends JsonResource
             });
         }else{
             if(isset($request_data->batch_id)){
-                $batch = CourseBatch::select('id', 'batch_date')->whereIn('id', [(int)$request_data->batch_id])->get()->toArray();
+                // Handle array of batch IDs
+                $batch_ids = is_array($request_data->batch_id) ? $request_data->batch_id : [$request_data->batch_id];
+                $batch = CourseBatch::select('id', 'batch_date')->whereIn('id', array_map('intval', $batch_ids))->get()->toArray();
             }else {
                 $batch = [];
             }
@@ -91,7 +95,9 @@ class NotificationResource extends JsonResource
             });
         }else{
             if(isset($request_data->package_id)){
-                $package = Package::select('id', 'name')->whereIn('id', [(int)$request_data->package_id])->get()->toArray();
+                // Handle array of package IDs
+                $package_ids = is_array($request_data->package_id) ? $request_data->package_id : [$request_data->package_id];
+                $package = Package::select('id', 'name')->whereIn('id', array_map('intval', $package_ids))->get()->toArray();
             }else {
                 $package = [];
             }
@@ -113,7 +119,7 @@ class NotificationResource extends JsonResource
                 'Y-m-d G:i:s',
                 strtotime($this->sent_at)
             ) : null,
-            'category' => $this->category->only('title') ?? NotificationCategory::find($this->request->category_id)->only('title'),
+            'category' => $this->category ? $this->category->only('title') : (isset($request_data->category_id) ? NotificationCategory::find($request_data->category_id)->only('title') : null),
             'tags' => $tag,
             'channel' =>$channel,
             'course_notification' => $course,
