@@ -36,8 +36,8 @@ class NotificationResource extends JsonResource
         if( !$this->tags->isEmpty()){
            
             $tag = $this->tags->map(function ($tag) {
-                return $tag->notificationTag->only('id', 'title');
-            });
+                return $tag->notificationTag ? $tag->notificationTag->only('id', 'title') : null;
+            })->filter()->values();
         }else{
             if(isset($request_data->tag_id)){
               
@@ -51,8 +51,8 @@ class NotificationResource extends JsonResource
         $channel = null;
         if(!$this->channel->isEmpty()){
             $channel = $this->channel->map(function ($channel) {
-                return $channel->notificationChannel->only('id', 'title');
-            });
+                return $channel->notificationChannel ? $channel->notificationChannel->only('id', 'title') : null;
+            })->filter()->values();
         }else{
             if(isset($request_data->channel_id)){
                 $channel = NotificationChannel::select('id', 'title')->whereIn('id', [(int)$request_data->channel_id])->get()->toArray();
@@ -63,8 +63,8 @@ class NotificationResource extends JsonResource
         $course = null;
         if(!$this->course_notification->isEmpty()){
             $course = $this->course_notification->map(function ($course) {
-                return $course->courses->only('id', 'course_name');
-            });
+                return $course->courses ? $course->courses->only('id', 'course_name') : null;
+            })->filter()->values();
         }else{
             if(isset($request_data->course_id)){
                 // Handle array of course IDs
@@ -77,8 +77,8 @@ class NotificationResource extends JsonResource
         $batch = null;
         if(!$this->batch_notification->isEmpty()){
             $batch = $this->batch_notification->map(function ($batch) {
-                return $batch->batches->only('id', 'batch_date');
-            });
+                return $batch->batches ? $batch->batches->only('id', 'batch_date') : null;
+            })->filter()->values();
         }else{
             if(isset($request_data->batch_id)){
                 // Handle array of batch IDs
@@ -91,8 +91,8 @@ class NotificationResource extends JsonResource
         $package = null;
         if(!$this->package_notification->isEmpty()){
             $package = $this->package_notification->map(function ($package) {
-                return $package->packages->only('id', 'name');
-            });
+                return $package->packages ? $package->packages->only('id', 'name') : null;
+            })->filter()->values();
         }else{
             if(isset($request_data->package_id)){
                 // Handle array of package IDs
