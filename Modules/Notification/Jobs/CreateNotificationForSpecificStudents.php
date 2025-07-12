@@ -57,21 +57,6 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
             DB::transaction(function () use ($students) {
                 
 
-       
-
-                // table => 'notification_tag'
-                $notification_tag = new NotificationTag();
-                $notification_tag->notification_id = $this->notification_id;
-                $notification_tag->tag_id = $this->requestData['tag_id'];
-                $notification_tag->save();
-
-                // table => 'channel_notification'
-                $notification_channel = new ChannelNotification();
-                $notification_channel->notification_id = $this->notification_id;
-                $notification_channel->channel_id =
-                    $this->requestData['channel_id'];
-                $notification_channel->save();
-
                 foreach ($students as $student) {
                     $notification_user = new NotificationUser();
                     $notification_user->notification_id = $this->notification_id;
@@ -89,34 +74,7 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
                     );
                 }
 
-                if (isset($this->requestData['course_id'])) {
-                    foreach ($this->requestData['course_id'] as $course) {
-                        $course_notification = new CourseNotification();
-                        $course_notification->notification_id = $this->notification_id;
-                        $course_notification->course_id = $course;
-                        $course_notification->save();
-                    }
-                }
-
-                if (isset($this->requestData['batch_id'])) {
-                    foreach ($this->requestData['batch_id'] as $batch) {
-                        // table => 'batch_notification'
-                        $batch_notification = new BatchNotification();
-                        $batch_notification->notification_id = $this->notification_id;
-                        $batch_notification->batch_id = $batch;
-                        $batch_notification->save();
-                    }
-                }
-
-                if (isset($this->requestData['package_id'])) {
-                    foreach ($this->requestData['package_id'] as $package) {
-                        // table => 'package_notification'
-                        $package_notification = new PackageNotification();
-                        $package_notification->notification_id = $this->notification_id;
-                        $package_notification->package_id = $package;
-                        $package_notification->save();
-                    }
-                }
+               
             });
         }
     }
