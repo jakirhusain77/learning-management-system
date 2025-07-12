@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\Notification\Entities\NotificationCategory;
 
 class NotificationResource extends JsonResource
 {
@@ -34,7 +35,7 @@ class NotificationResource extends JsonResource
                 'Y-m-d G:i:s',
                 strtotime($this->sent_at)
             ) : null,
-            'category' => $this->category->only('title'),
+            'category' => $this->category->only('title') ?? NotificationCategory::find($this->request->category_id)->only('title'),
             'tags' => $this->tags->map(function ($tag) {
                 return $tag->notificationTag->only('id', 'title');
             }),
