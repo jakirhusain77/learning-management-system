@@ -29,72 +29,67 @@ class NotificationResource extends JsonResource
      */
     public function toArray($request)
     {
+
+        $request_data = json_decode($this->request_data);
         $tag = null;
-        if($this->tags !== null && !$this->tags->isEmpty()){
+        if( $this->tags == []){
+           
             $tag = $this->tags->map(function ($tag) {
                 return $tag->notificationTag->only('id', 'title');
             });
         }else{
-            if(isset($this->request->tag_id)){
-                $tag = NotificationTags::whereIn('id', $this->request->tag_id)->map(function ($tag) {
-                    return $tag->notificationTag->only('id', 'title');
-                });
+            if(isset($request_data->tag_id)){
+              
+                $tag = NotificationTags::select('id', 'title')->whereIn('id', [(int)$request_data->tag_id])->get()->toArray();
             }else {
                       $tag = null;
             }
         }
+     
         $channel = null;
-        if($this->channel !== null && !$this->channel->isEmpty()){
+        if($this->channel == []){
             $channel = $this->channel->map(function ($channel) {
                 return $channel->notificationChannel->only('id', 'title');
             });
         }else{
-            if(isset($this->request->channel_id)){
-                $channel = ChannelNotification::where('id', $this->request->channel_id)->map(function ($channel) {
-                    return $channel->notificationChannel->only('id', 'title');
-                });
+            if(isset($request_data->channel_id)){
+                $channel = NotificationChannel::select('id', 'title')->whereIn('id', [(int)$request_data->channel_id])->get()->toArray();
             }else {
                 $channel = null;
             }
         }
         $course = null;
-        if($this->course_notification !== null && !$this->course_notification->isEmpty()){
+        if( $this->course_notification == []){
             $course = $this->course_notification->map(function ($course) {
                 return $course->courses->only('id', 'course_name');
             });
         }else{
-            if(isset($this->request->course_id)){
-                $course = Course::whereIn('id', $this->request->course_id)->map(function ($course) {
-                    return $course->courses->only('id', 'course_name');
-                });
+            if(isset($request_data->course_id)){
+                $course = Course::select('id', 'course_name')->whereIn('id', [(int)$request_data->course_id])->get()->toArray();
             }else {
                 $course = null;
             }
         }
         $batch = null;
-        if($this->batch_notification !== null && !$this->batch_notification->isEmpty()){
+        if($this->batch_notification == []){
             $batch = $this->batch_notification->map(function ($batch) {
                 return $batch->batches->only('id', 'batch_date');
             });
         }else{
-            if(isset($this->request->batch_id)){
-                $batch = CourseBatch::whereIn('id', $this->request->batch_id)->map(function ($batch) {
-                    return $batch->batches->only('id', 'batch_date');
-                });
+            if(isset($request_data->batch_id)){
+                $batch = CourseBatch::select('id', 'batch_date')->whereIn('id', [(int)$request_data->batch_id])->get()->toArray();
             }else {
                 $batch = null;
             }
         }
         $package = null;
-        if($this->package_notification !== null && !$this->package_notification->isEmpty()){
+        if($this->package_notification == []){
             $package = $this->package_notification->map(function ($package) {
                 return $package->packages->only('id', 'name');
             });
         }else{
-            if(isset($this->request->package_id)){
-                $package = Package::whereIn('id', $this->request->package_id)->map(function ($package) {
-                    return $package->packages->only('id', 'name');
-                });
+            if(isset($request_data->package_id)){
+                $package = Package::select('id', 'name')->whereIn('id', [(int)$request_data->package_id])->get()->toArray();
             }else {
                 $package = null;
             }
