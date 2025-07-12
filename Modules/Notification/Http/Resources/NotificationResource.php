@@ -30,7 +30,7 @@ class NotificationResource extends JsonResource
                 return $tag->notificationTag->only('id', 'title');
             });
         }else{
-            if($this->request->has('tag_id')){
+            if(isset($this->request->tag_id)){
                 $tag = NotificationTag::whereIn('id', $this->request->tag_id)->map(function ($tag) {
                     return $tag->notificationTag->only('id', 'title');
                 });
@@ -44,7 +44,7 @@ class NotificationResource extends JsonResource
                 return $channel->notificationChannel->only('id', 'title');
             });
         }else{
-            if($this->request->has('channel_id')){
+            if(isset($this->request->channel_id)){
                 $channel = NotificationChannel::where('id', $this->request->channel_id)->map(function ($channel) {
                     return $channel->notificationChannel->only('id', 'title');
                 });
@@ -58,7 +58,7 @@ class NotificationResource extends JsonResource
                 return $course->courses->only('id', 'course_name');
             });
         }else{
-            if($this->request->has('course_id')){
+            if(isset($this->request->course_id)){
                 $course = CourseNotification::whereIn('id', $this->request->course_id)->map(function ($course) {
                     return $course->courses->only('id', 'course_name');
                 });
@@ -72,7 +72,7 @@ class NotificationResource extends JsonResource
                 return $batch->batches->only('id', 'batch_date');
             });
         }else{
-            if($this->request->has('batch_id')){    
+            if(isset($this->request->batch_id)){
                 $batch = BatchNotification::whereIn('id', $this->request->batch_id)->map(function ($batch) {
                     return $batch->batches->only('id', 'batch_date');
                 });
@@ -86,7 +86,7 @@ class NotificationResource extends JsonResource
                 return $package->packages->only('id', 'name');
             });
         }else{
-            if($this->request->has('package_id')){
+            if(isset($this->request->package_id)){
                 $package = PackageNotification::whereIn('id', $this->request->package_id)->map(function ($package) {
                     return $package->packages->only('id', 'name');
                 });
