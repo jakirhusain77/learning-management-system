@@ -42,11 +42,11 @@ class NotificationResource extends JsonResource
               
                 $tag = NotificationTags::select('id', 'title')->whereIn('id', [(int)$request_data->tag_id])->get()->toArray();
             }else {
-                      $tag = null;
+                      $tag = [];
             }
         }
      
-        $channel = null;
+        $channel = [];
         if($this->channel == []){
             $channel = $this->channel->map(function ($channel) {
                 return $channel->notificationChannel->only('id', 'title');
@@ -55,10 +55,10 @@ class NotificationResource extends JsonResource
             if(isset($request_data->channel_id)){
                 $channel = NotificationChannel::select('id', 'title')->whereIn('id', [(int)$request_data->channel_id])->get()->toArray();
             }else {
-                $channel = null;
+                $channel = [];
             }
         }
-        $course = null;
+        $course = [];
         if( $this->course_notification == []){
             $course = $this->course_notification->map(function ($course) {
                 return $course->courses->only('id', 'course_name');
@@ -67,10 +67,10 @@ class NotificationResource extends JsonResource
             if(isset($request_data->course_id)){
                 $course = Course::select('id', 'course_name')->whereIn('id', [(int)$request_data->course_id])->get()->toArray();
             }else {
-                $course = null;
+                $course = [];
             }
         }
-        $batch = null;
+        $batch = [];
         if($this->batch_notification == []){
             $batch = $this->batch_notification->map(function ($batch) {
                 return $batch->batches->only('id', 'batch_date');
@@ -79,10 +79,10 @@ class NotificationResource extends JsonResource
             if(isset($request_data->batch_id)){
                 $batch = CourseBatch::select('id', 'batch_date')->whereIn('id', [(int)$request_data->batch_id])->get()->toArray();
             }else {
-                $batch = null;
+                $batch = [];
             }
         }
-        $package = null;
+        $package = [];
         if($this->package_notification == []){
             $package = $this->package_notification->map(function ($package) {
                 return $package->packages->only('id', 'name');
@@ -91,7 +91,7 @@ class NotificationResource extends JsonResource
             if(isset($request_data->package_id)){
                 $package = Package::select('id', 'name')->whereIn('id', [(int)$request_data->package_id])->get()->toArray();
             }else {
-                $package = null;
+                $package = [];
             }
         }
 
