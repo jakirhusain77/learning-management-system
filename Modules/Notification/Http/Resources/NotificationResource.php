@@ -32,7 +32,7 @@ class NotificationResource extends JsonResource
 
         $request_data = json_decode($this->request_data);
         $tag = null;
-        if( $this->tags == []){
+        if( $this->tags != []){
            
             $tag = $this->tags->map(function ($tag) {
                 return $tag->notificationTag->only('id', 'title');
@@ -47,7 +47,7 @@ class NotificationResource extends JsonResource
         }
      
         $channel = null;
-        if($this->channel == []){
+        if($this->channel != []){
             $channel = $this->channel->map(function ($channel) {
                 return $channel->notificationChannel->only('id', 'title');
             });
@@ -59,7 +59,7 @@ class NotificationResource extends JsonResource
             }
         }
         $course = null;
-        if( $this->course_notification == []){
+        if( $this->course_notification != []){
             $course = $this->course_notification->map(function ($course) {
                 return $course->courses->only('id', 'course_name');
             });
@@ -71,7 +71,7 @@ class NotificationResource extends JsonResource
             }
         }
         $batch = null;
-        if($this->batch_notification == []){
+        if($this->batch_notification != []){
             $batch = $this->batch_notification->map(function ($batch) {
                 return $batch->batches->only('id', 'batch_date');
             });
@@ -83,7 +83,7 @@ class NotificationResource extends JsonResource
             }
         }
         $package = null;
-        if($this->package_notification == []){
+        if($this->package_notification != []){
             $package = $this->package_notification->map(function ($package) {
                 return $package->packages->only('id', 'name');
             });
