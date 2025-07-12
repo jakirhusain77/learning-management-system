@@ -13,6 +13,7 @@ use Modules\Notification\Entities\NotificationChannel;
 use Modules\Notification\Entities\NotificationTag;
 use Modules\Notification\Entities\PackageNotification;
 use Modules\Notification\Entities\BatchNotification;
+use Modules\Notification\Entities\NotificationTags;
 
 class NotificationResource extends JsonResource
 {
@@ -25,13 +26,13 @@ class NotificationResource extends JsonResource
     public function toArray($request)
     {
         $tag = null;
-        if($this->tags == null || $this->tags->isEmpty()){
+        if($this->tags !== null && !$this->tags->isEmpty()){
             $tag = $this->tags->map(function ($tag) {
                 return $tag->notificationTag->only('id', 'title');
             });
         }else{
             if(isset($this->request->tag_id)){
-                $tag = NotificationTag::whereIn('id', $this->request->tag_id)->map(function ($tag) {
+                $tag = NotificationTags::whereIn('id', $this->request->tag_id)->map(function ($tag) {
                     return $tag->notificationTag->only('id', 'title');
                 });
             }else {
@@ -39,7 +40,7 @@ class NotificationResource extends JsonResource
             }
         }
         $channel = null;
-        if($this->channel == null || $this->channel->isEmpty()){
+        if($this->channel !== null && !$this->channel->isEmpty()){
             $channel = $this->channel->map(function ($channel) {
                 return $channel->notificationChannel->only('id', 'title');
             });
@@ -53,7 +54,7 @@ class NotificationResource extends JsonResource
             }
         }
         $course = null;
-        if($this->course_notification == null || $this->course_notification->isEmpty()){
+        if($this->course_notification !== null && !$this->course_notification->isEmpty()){
             $course = $this->course_notification->map(function ($course) {
                 return $course->courses->only('id', 'course_name');
             });
@@ -67,7 +68,7 @@ class NotificationResource extends JsonResource
             }
         }
         $batch = null;
-        if($this->batch_notification == null || $this->batch_notification->isEmpty()){
+        if($this->batch_notification !== null && !$this->batch_notification->isEmpty()){
             $batch = $this->batch_notification->map(function ($batch) {
                 return $batch->batches->only('id', 'batch_date');
             });
@@ -81,7 +82,7 @@ class NotificationResource extends JsonResource
             }
         }
         $package = null;
-        if($this->package_notification == null || $this->package_notification->isEmpty()){
+        if($this->package_notification !== null && !$this->package_notification->isEmpty()){
             $package = $this->package_notification->map(function ($package) {
                 return $package->packages->only('id', 'name');
             });
