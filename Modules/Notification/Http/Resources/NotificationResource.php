@@ -31,7 +31,71 @@ class NotificationResource extends JsonResource
     {
 
         $request_data = json_decode($this->request_data);
+        $tag = null;
         
+        if( !$this->tags->isEmpty()){
+           
+            $tag = $this->tags->map(function ($tag) {
+                return $tag->notificationTag->only('id', 'title');
+            });
+        }else{
+            if(isset($request_data->tag_id)){
+              
+                $tag = NotificationTags::select('id', 'title')->whereIn('id', [(int)$request_data->tag_id])->get()->toArray();
+            }else {
+                      $tag = [];
+            }
+        }
+
+     
+        $channel = null;
+        if(!$this->channel->isEmpty()){
+            $channel = $this->channel->map(function ($channel) {
+                return $channel->notificationChannel->only('id', 'title');
+            });
+        }else{
+            if(isset($request_data->channel_id)){
+                $channel = NotificationChannel::select('id', 'title')->whereIn('id', [(int)$request_data->channel_id])->get()->toArray();
+            }else {
+                $channel = [];
+            }
+        }
+        $course = null;
+        if(!$this->course_notification->isEmpty()){
+            $course = $this->course_notification->map(function ($course) {
+                return $course->courses->only('id', 'course_name');
+            });
+        }else{
+            if(isset($request_data->course_id)){
+                $course = Course::select('id', 'course_name')->whereIn('id', [(int)$request_data->course_id])->get()->toArray();
+            }else {
+                $course = [];
+            }
+        }
+        $batch = null;
+        if(!$this->batch_notification->isEmpty()){
+            $batch = $this->batch_notification->map(function ($batch) {
+                return $batch->batches->only('id', 'batch_date');
+            });
+        }else{
+            if(isset($request_data->batch_id)){
+                $batch = CourseBatch::select('id', 'batch_date')->whereIn('id', [(int)$request_data->batch_id])->get()->toArray();
+            }else {
+                $batch = [];
+            }
+        }
+        $package = null;
+        if(!$this->package_notification->isEmpty()){
+            $package = $this->package_notification->map(function ($package) {
+                return $package->packages->only('id', 'name');
+            });
+        }else{
+            if(isset($request_data->package_id)){
+                $package = Package::select('id', 'name')->whereIn('id', [(int)$request_data->package_id])->get()->toArray();
+            }else {
+                $package = [];
+            }
+        }
 
         return [
             $this->merge(
@@ -50,21 +114,11 @@ class NotificationResource extends JsonResource
                 strtotime($this->sent_at)
             ) : null,
             'category' => $this->category->only('title') ?? NotificationCategory::find($this->request->category_id)->only('title'),
-            'tags' => $this->tags != [] ? $this->tags->map(function ($tag) {
-                return $tag->notificationTag->only('id', 'title');
-            }):NotificationTags::select('id', 'title')->whereIn('id', [(int)$request_data->tag_id])->get()->toArray(),
-            'channel' => $this->channel != [] ? $this->channel->map(function ($channel) {
-                return $channel->notificationChannel->only('id', 'title');
-            }):NotificationChannel::select('id', 'title')->whereIn('id', [(int)$request_data->channel_id])->get()->toArray(),
-            'course_notification' => $this->course_notification != [] ? $this->course_notification->map(function ($course) {
-                return $course->courses->only('id', 'course_name');
-            }):Course::select('id', 'course_name')->whereIn('id', [(int)$request_data->course_id])->get()->toArray(),
-            'batch_notification' => $this->batch_notification != [] ? $this->batch_notification->map(function ($batch) {
-                return $batch->batches->only('id', 'batch_date');
-            }):CourseBatch::select('id', 'batch_date')->whereIn('id', [(int)$request_data->batch_id])->get()->toArray(),
-            'package_notification' => $this->package_notification != [] ? $this->package_notification->map(function ($package) {
-                return $package->packages->only('id', 'name');
-            }):Package::select('id', 'name')->whereIn('id', [(int)$request_data->package_id])->get()->toArray(),
+            'tags' => $tag,
+            'channel' =>$channel,
+            'course_notification' => $course,
+            'batch_notification' => $batch,
+            'package_notification' => $package,
         ];
     }
 }
