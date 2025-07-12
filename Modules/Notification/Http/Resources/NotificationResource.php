@@ -10,7 +10,9 @@ use JsonSerializable;
 use Modules\Notification\Entities\CourseNotification;
 use Modules\Notification\Entities\NotificationCategory;
 use Modules\Notification\Entities\NotificationChannel;
+use Modules\Notification\Entities\NotificationTag;
 use Modules\Notification\Entities\PackageNotification;
+use Modules\Notification\Entities\BatchNotification;
 
 class NotificationResource extends JsonResource
 {
@@ -39,25 +41,29 @@ class NotificationResource extends JsonResource
                 strtotime($this->sent_at)
             ) : null,
             'category' => $this->category->only('title') ?? NotificationCategory::find($this->request->category_id)->only('title'),
-            'tags' => $this->tags->map(function ($tag) {
+            'tags' => $this->tags ? $this->tags->map(function ($tag) {
+                return $tag->notificationTag->only('id', 'title');
+            }) : NotificationTag::whereIn('id', $this->request->tag_id)->map(function ($tag) {
                 return $tag->notificationTag->only('id', 'title');
             }),
-            'channel' => $this->channel->map(function ($nc) {
+            'channel' => $this->channel ? $this->channel->map(function ($nc) {
                 return $nc->notification_channel->only('id', 'title');
-            }) ?? NotificationChannel::where('id', $this->request->channel_id)->map(function ($nc) {
+            }) : NotificationChannel::where('id', $this->request->channel_id)->map(function ($nc) {
                 return $nc->notification_channel->only('id', 'title');
             }),
-            'course_notification' => $this->course_notification->map(function ($cn) {
+            'course_notification' => $this->course_notification ? $this->course_notification->map(function ($cn) {
                 return $cn->courses->only('id', 'course_name');
-            }) ?? CourseNotification::whereIn('id', $this->request->course_id)->map(function ($cn) {
+            }) : CourseNotification::whereIn('id', $this->request->course_id)->map(function ($cn) {
                 return $cn->courses->only('id', 'course_name');
             }),
-            'batch_notification' => $this->batch_notification->map(function ($bn) {
+            'batch_notification' => $this->batch_notification ? $this->batch_notification->map(function ($bn) {
+                return $bn->batches->only('id', 'batch_date');
+            }) : BatchNotification::whereIn('id', $this->request->batch_id)->map(function ($bn) {
                 return $bn->batches->only('id', 'batch_date');
             }),
-            'package_notification' => $this->package_notification->map(function ($pn) {
+            'package_notification' => $this->package_notification ? $this->package_notification->map(function ($pn) {
                 return $pn->packages->only('id', 'name');
-            }) ?? PackageNotification::whereIn('id', $this->request->package_id)->map(function ($pn) {
+            }) : PackageNotification::whereIn('id', $this->request->package_id)->map(function ($pn) {
                 return $pn->packages->only('id', 'name');
             }),
         ];
