@@ -7,13 +7,17 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Notification\Entities\CourseNotification;
 use Modules\Notification\Entities\NotificationCategory;
 use Modules\Notification\Entities\NotificationChannel;
 use Modules\Notification\Entities\NotificationTag;
 use Modules\Notification\Entities\PackageNotification;
 use Modules\Notification\Entities\BatchNotification;
+use Modules\Notification\Entities\ChannelNotification;
 use Modules\Notification\Entities\NotificationTags;
+use Modules\Package\Entities\Package;
 
 class NotificationResource extends JsonResource
 {
@@ -46,7 +50,7 @@ class NotificationResource extends JsonResource
             });
         }else{
             if(isset($this->request->channel_id)){
-                $channel = NotificationChannel::where('id', $this->request->channel_id)->map(function ($channel) {
+                $channel = ChannelNotification::where('id', $this->request->channel_id)->map(function ($channel) {
                     return $channel->notificationChannel->only('id', 'title');
                 });
             }else {
@@ -60,7 +64,7 @@ class NotificationResource extends JsonResource
             });
         }else{
             if(isset($this->request->course_id)){
-                $course = CourseNotification::whereIn('id', $this->request->course_id)->map(function ($course) {
+                $course = Course::whereIn('id', $this->request->course_id)->map(function ($course) {
                     return $course->courses->only('id', 'course_name');
                 });
             }else {
@@ -74,7 +78,7 @@ class NotificationResource extends JsonResource
             });
         }else{
             if(isset($this->request->batch_id)){
-                $batch = BatchNotification::whereIn('id', $this->request->batch_id)->map(function ($batch) {
+                $batch = CourseBatch::whereIn('id', $this->request->batch_id)->map(function ($batch) {
                     return $batch->batches->only('id', 'batch_date');
                 });
             }else {
@@ -88,7 +92,7 @@ class NotificationResource extends JsonResource
             });
         }else{
             if(isset($this->request->package_id)){
-                $package = PackageNotification::whereIn('id', $this->request->package_id)->map(function ($package) {
+                $package = Package::whereIn('id', $this->request->package_id)->map(function ($package) {
                     return $package->packages->only('id', 'name');
                 });
             }else {
