@@ -229,47 +229,47 @@ trait NotificationTrait
 
 
 
-    public function update(
-        StoreNotificationRequest $request,
-        Notification $notification
-    ): JsonResponse {
-        // return $notification;
-        DB::transaction(function () use ($request, $notification) {
-            $notification->title = $request->title;
-            $notification->content = $request->content;
-            $notification->category_id = $request->category_id;
-            $notification->updated_by = auth()->user()->id;
-            if ($request->radio == 'now') {
-                $notification->sent_at = now();
-                $notification->scheduled_time = now();
-            } else {
-                $notification->scheduled_time = $request->scheduled_time;
-            }
-            $notification->save();
+    // public function update(
+    //     StoreNotificationRequest $request,
+    //     Notification $notification
+    // ): JsonResponse {
+    //     // return $notification;
+    //     DB::transaction(function () use ($request, $notification) {
+    //         $notification->title = $request->title;
+    //         $notification->content = $request->content;
+    //         $notification->category_id = $request->category_id;
+    //         $notification->updated_by = auth()->user()->id;
+    //         if ($request->radio == 'now') {
+    //             $notification->sent_at = now();
+    //             $notification->scheduled_time = now();
+    //         } else {
+    //             $notification->scheduled_time = $request->scheduled_time;
+    //         }
+    //         $notification->save();
 
-            $nt_id = NotificationTag::where(
-                'notification_id',
-                $notification->id
-            )->first('id');
-            // table => 'notification_tag'
-            $notification_tag = NotificationTag::find($nt_id->id);
-            $notification_tag->notification_id = $notification->id;
-            $notification_tag->tag_id = $request->tag_id;
-            $notification_tag->save();
+    //         $nt_id = NotificationTag::where(
+    //             'notification_id',
+    //             $notification->id
+    //         )->first('id');
+    //         // table => 'notification_tag'
+    //         $notification_tag = NotificationTag::find($nt_id->id);
+    //         $notification_tag->notification_id = $notification->id;
+    //         $notification_tag->tag_id = $request->tag_id;
+    //         $notification_tag->save();
 
-            $cn_id = ChannelNotification::where(
-                'notification_id',
-                $notification->id
-            )->first('id');
-            // table => 'channel_notification'
-            $notification_channel = ChannelNotification::find($cn_id->id);
-            $notification_channel->notification_id = $notification->id;
-            $notification_channel->channel_id = $request->channel_id;
-            $notification_channel->save();
-        });
+    //         $cn_id = ChannelNotification::where(
+    //             'notification_id',
+    //             $notification->id
+    //         )->first('id');
+    //         // table => 'channel_notification'
+    //         $notification_channel = ChannelNotification::find($cn_id->id);
+    //         $notification_channel->notification_id = $notification->id;
+    //         $notification_channel->channel_id = $request->channel_id;
+    //         $notification_channel->save();
+    //     });
 
-        return apiResponse([], 'Notification Updated');
-    }
+    //     return apiResponse([], 'Notification Updated');
+    // }
 
     public function comments_get($notification_id, $parent_id = null)
     {
