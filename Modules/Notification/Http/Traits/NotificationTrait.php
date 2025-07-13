@@ -20,6 +20,9 @@ use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface
 use Modules\Student\Entities\Student;
 use Modules\Student\Http\Resources\StudentIndexResource;
 use Carbon\Carbon;
+use Modules\Notification\Entities\BatchNotification;
+use Modules\Notification\Entities\CourseNotification;
+use Modules\Notification\Entities\PackageNotification;
 use Modules\Webhook\Events\WebhookTriggered;
 
 trait NotificationTrait
@@ -95,13 +98,57 @@ trait NotificationTrait
         }
         $notification->save();
 
+        $notification_id = $notification->id;
+
+
+        $notification_tag = new NotificationTag();
+        $notification_tag->notification_id = $notification_id;
+        $notification_tag->tag_id = $request->tag_id;
+        $notification_tag->save();
+
+        // table => 'channel_notification'
+        $notification_channel = new ChannelNotification();
+        $notification_channel->notification_id = $notification_id;
+        $notification_channel->channel_id =
+            $request->channel_id;
+        $notification_channel->save();
+
+        if (isset($request->course_id)) {
+            foreach ($request->course_id as $course) {
+                $course_notification = new CourseNotification();
+                $course_notification->notification_id = $notification_id;
+                $course_notification->course_id = $course;
+                $course_notification->save();
+            }
+        }
+
+        if (isset($request->batch_id)) {
+            foreach ($request->batch_id as $batch) {
+                // table => 'batch_notification'
+                $batch_notification = new BatchNotification();
+                $batch_notification->notification_id = $notification_id;
+                $batch_notification->batch_id = $batch;
+                $batch_notification->save();
+            }
+        }
+
+        if (isset($request->package_id)) {
+            foreach ($request->package_id as $package) {
+                // table => 'package_notification'
+                $package_notification = new PackageNotification();
+                $package_notification->notification_id = $notification_id;
+                $package_notification->package_id = $package;
+                $package_notification->save();
+            }
+        }
+
         return apiResponse([], 'Notification Created');
     }
 
     public function changeNotificationStatus($id){
         $notification = Notification::find($id);
-        $notification->status = 2;
-        $notification->save();
+        $notification->delete();
+        // $notification->save();
         return apiResponse([], 'Notification Deleted');
     }
 
@@ -110,74 +157,119 @@ trait NotificationTrait
      * @return JsonResponse
      */
 
-    public function create_notification_for_all(
-    StoreNotificationRequest $request
-): JsonResponse {
+        public function create_notification_for_all(
+        StoreNotificationRequest $request
+    ): JsonResponse {
      // Check if scheduled time is 'now'
-     $notification = new Notification();
-     $notification->title = $request->title;
-     $notification->content = $request->content;
-     $notification->category_id = $request->category_id;
-     $notification->created_by = auth()->user()->id;
-     $notification->request_data = json_encode($request->all());
-     if ($request->radio == 'now') {
-        // $notification->sent_at = now();
-         $notification->scheduled_time = now();
-     } else {
-       //  $notification->sent_at = now();
-         $notification->scheduled_time = date(
-             'Y-m-d H:i:s',
-             strtotime($request->scheduled_time)
-         );
-     }
-     $notification->save();
+        $notification = new Notification();
+        $notification->title = $request->title;
+        $notification->content = $request->content;
+        $notification->category_id = $request->category_id;
+        $notification->created_by = auth()->user()->id;
+        $notification->request_data = json_encode($request->all());
+        if ($request->radio == 'now') {
+            // $notification->sent_at = now();
+            $notification->scheduled_time = now();
+        } else {
+        //  $notification->sent_at = now();
+            $notification->scheduled_time = date(
+                'Y-m-d H:i:s',
+                strtotime($request->scheduled_time)
+            );
+        }
+        $notification->save();
+
+        $notification_id = $notification->id;
+
+
+        $notification_tag = new NotificationTag();
+        $notification_tag->notification_id = $notification_id;
+        $notification_tag->tag_id = $request->tag_id;
+        $notification_tag->save();
+
+        // table => 'channel_notification'
+        $notification_channel = new ChannelNotification();
+        $notification_channel->notification_id = $notification_id;
+        $notification_channel->channel_id =
+            $request->channel_id;
+        $notification_channel->save();
+
+        if (isset($request->course_id)) {
+            foreach ($request->course_id as $course) {
+                $course_notification = new CourseNotification();
+                $course_notification->notification_id = $notification_id;
+                $course_notification->course_id = $course;
+                $course_notification->save();
+            }
+        }
+
+        if (isset($request->batch_id)) {
+            foreach ($request->batch_id as $batch) {
+                // table => 'batch_notification'
+                $batch_notification = new BatchNotification();
+                $batch_notification->notification_id = $notification_id;
+                $batch_notification->batch_id = $batch;
+                $batch_notification->save();
+            }
+        }
+
+        if (isset($request->package_id)) {
+            foreach ($request->package_id as $package) {
+                // table => 'package_notification'
+                $package_notification = new PackageNotification();
+                $package_notification->notification_id = $notification_id;
+                $package_notification->package_id = $package;
+                $package_notification->save();
+            }
+        }
+
      return apiResponse([], 'Notification Created');
     }
 
 
 
 
-    public function update(
-        StoreNotificationRequest $request,
-        Notification $notification
-    ): JsonResponse {
-        // return $notification;
-        DB::transaction(function () use ($request, $notification) {
-            $notification->title = $request->title;
-            $notification->content = $request->content;
-            $notification->category_id = $request->category_id;
-            $notification->updated_by = auth()->user()->id;
-            if ($request->radio == 'now') {
-                $notification->sent_at = now();
-                $notification->scheduled_time = now();
-            } else {
-                $notification->scheduled_time = $request->scheduled_time;
-            }
-            $notification->save();
+    // public function update(
+    //     StoreNotificationRequest $request,
+    //     Notification $notification
+    // ): JsonResponse {
+    //     // return $notification;
+    //     DB::transaction(function () use ($request, $notification) {
+    //         $notification->title = $request->title;
+    //         $notification->content = $request->content;
+    //         $notification->category_id = $request->category_id;
+    //         $notification->updated_by = auth()->user()->id;
+    //         if ($request->radio == 'now') {
+    //             $notification->sent_at = now();
+    //             $notification->scheduled_time = now();
+    //         } else {
+    //             $notification->scheduled_time = $request->scheduled_time;
+    //         }
+    //         $notification->save();
 
-            $nt_id = NotificationTag::where(
-                'notification_id',
-                $notification->id
-            )->first('id');
-            // table => 'notification_tag'
-            $notification_tag = NotificationTag::find($nt_id->id);
-            $notification_tag->notification_id = $notification->id;
-            $notification_tag->tag_id = $request->tag_id;
-            $notification_tag->save();
+    //         $nt_id = NotificationTag::where(
+    //             'notification_id',
+    //             $notification->id
+    //         )->first('id');
+    //         // table => 'notification_tag'
+    //         $notification_tag = NotificationTag::find($nt_id->id);
+    //         $notification_tag->notification_id = $notification->id;
+    //         $notification_tag->tag_id = $request->tag_id;
+    //         $notification_tag->save();
 
-            $cn_id = ChannelNotification::where(
-                'notification_id',
-                $notification->id
-            )->first('id');
-            // table => 'channel_notification'
-            $notification_channel = ChannelNotification::find($cn_id->id);
-            $notification_channel->notification_id = $notification->id;
-            $notification_channel->channel_id = $request->channel_id;
-            $notification_channel->save();
-        });
+    //         $cn_id = ChannelNotification::where(
+    //             'notification_id',
+    //             $notification->id
+    //         )->first('id');
+    //         // table => 'channel_notification'
+    //         $notification_channel = ChannelNotification::find($cn_id->id);
+    //         $notification_channel->notification_id = $notification->id;
+    //         $notification_channel->channel_id = $request->channel_id;
+    //         $notification_channel->save();
+    //     });
 
-        return apiResponse([], 'Notification Updated');
-    }
+    //     return apiResponse([], 'Notification Updated');
+    // }
 
     public function comments_get($notification_id, $parent_id = null)
     {

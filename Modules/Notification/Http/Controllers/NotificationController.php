@@ -9,11 +9,15 @@ use Modules\Notification\Http\Resources\NotificationResource;
 use Modules\Notification\Http\Traits\NotificationTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Modules\Notification\Entities\BatchNotification;
+use Modules\Notification\Entities\ChannelNotification;
+use Modules\Notification\Entities\CourseNotification;
 use Modules\Notification\Entities\Notification;
 use Modules\Notification\Entities\NotificationCategory;
 use Modules\Notification\Entities\NotificationTag;
 use Modules\Notification\Entities\NotificationChannel;
 use Modules\Notification\Entities\NotificationTags;
+use Modules\Notification\Entities\PackageNotification;
 use Modules\Notification\Entities\Tag;
 
 class NotificationController extends Controller
@@ -125,6 +129,27 @@ class NotificationController extends Controller
             );
         }
         $notification->save();
+
+
+        $notification_id = $notification->id;
+
+        NotificationTag::where('notification_id', $notification_id)->delete();
+        ChannelNotification::where('notification_id', $notification_id)->delete();
+
+        $notification_tag = new NotificationTag();
+        $notification_tag->notification_id = $notification_id;
+        $notification_tag->tag_id = $request->tag_id;
+        $notification_tag->save();
+
+        // table => 'channel_notification'
+        $notification_channel = new ChannelNotification();
+        $notification_channel->notification_id = $notification_id;
+        $notification_channel->channel_id =
+        $request->channel_id;
+        $notification_channel->save();
+
+        
+
         return apiResponse([], 'Notification Updated');
 
     }

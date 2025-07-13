@@ -139,7 +139,7 @@ class NotificationRepository extends BaseRepository implements
                     ),
                     date('Y-m-d') . ' 23:59:59'
                 ])
-            )->where('status', '!=', 2)
+            )->whereNull('deleted_at')->where('status', '!=', 2)
             ->with($relations)
             ->latest('id');
     }
