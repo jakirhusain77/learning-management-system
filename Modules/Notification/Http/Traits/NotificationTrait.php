@@ -147,8 +147,8 @@ trait NotificationTrait
 
     public function changeNotificationStatus($id){
         $notification = Notification::find($id);
-        $notification->status = 2;
-        $notification->save();
+        $notification->delete();
+        // $notification->save();
         return apiResponse([], 'Notification Deleted');
     }
 

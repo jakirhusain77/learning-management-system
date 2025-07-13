@@ -56,6 +56,25 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
         if ($students->count() != 0) {
             DB::transaction(function () use ($students) {
                 
+                $notification_id = $this->notification_id;
+
+                $notification_tag = NotificationTag::where('notification_id', $notification_id)->first();
+                if(!$notification_tag){
+                    $notification_tag = new NotificationTag();
+                    $notification_tag->notification_id = $notification_id;
+                    $notification_tag->tag_id = $this->requestData['tag_id'];
+                    $notification_tag->save();
+                }
+
+                $notification_channel = ChannelNotification::where('notification_id', $notification_id)->first();
+                if(!$notification_channel){
+                    $notification_channel = new ChannelNotification();
+                    $notification_channel->notification_id = $notification_id;
+                    $notification_channel->channel_id = $this->requestData['channel_id'];
+                    $notification_channel->save();
+                }
+
+             
 
                 foreach ($students as $student) {
                     $notification_user = new NotificationUser();
@@ -74,7 +93,40 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
                     );
                 }
 
+                // table => 'course_notification'
+                $course_notification = CourseNotification::where('notification_id', $notification_id)->first();
                
+
+                if (isset($this->requestData['course_id']) && !$course_notification) {
+                    foreach ($this->requestData['course_id'] as $course) {
+                        $course_notification = new CourseNotification();
+                        $course_notification->notification_id = $notification_id;
+                        $course_notification->course_id = $course;
+                        $course_notification->save();
+                    }
+                }
+
+                // table => 'batch_notification'
+                $batch_notification = BatchNotification::where('notification_id', $notification_id)->first();
+                if (isset($this->requestData['batch_id']) && !$batch_notification) {
+                    foreach ($this->requestData['batch_id'] as $batch) {
+                        $batch_notification = new BatchNotification();
+                        $batch_notification->notification_id = $notification_id;
+                        $batch_notification->batch_id = $batch;
+                        $batch_notification->save();
+                    }
+                }   
+
+                // table => 'package_notification'
+                $package_notification = PackageNotification::where('notification_id', $notification_id)->first();
+                if (isset($this->requestData['package_id']) && !$package_notification) {
+                    foreach ($this->requestData['package_id'] as $package) {
+                        $package_notification = new PackageNotification();
+                        $package_notification->notification_id = $notification_id;
+                        $package_notification->package_id = $package;
+                        $package_notification->save();
+                    }
+                }
             });
         }
     }
